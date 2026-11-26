@@ -1408,6 +1408,980 @@
         }
       }
     },
+    "/v1/contact-tag-assignments/batch-add": {
+      "post": {
+        "operationId": "batchAddContactTagAssignments",
+        "summary": "Batch Add Contact Tag Assignments",
+        "description": "Adds up to 100 tags to contacts atomically, one contact and tag pair per item: every item commits or none does. A pair that already exists is unchanged.",
+        "tags": [
+          "contact-tag-assignments"
+        ],
+        "x-gd-public-id": "crm.contact_tag_assignments.batch_add",
+        "x-gd-resource": "ContactTagAssignment",
+        "x-gd-effect": {
+          "mutation": "non_additive",
+          "interaction": "closed",
+          "risks": []
+        },
+        "x-required-permissions": {
+          "allOf": [
+            "crm.contact.write"
+          ]
+        },
+        "x-gd-organization-keys-admitted": true,
+        "x-gd-idempotency": "keyed",
+        "x-gd-batch": {
+          "verb": "add",
+          "max_items": 100
+        },
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Required from every principal. Resend the exact same items with the same key after an unknown outcome (network error, timeout, 5xx); a 4xx on a fresh key committed and stored nothing.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "description": "The items to write; all commit or none does. Results and item errors use their index.",
+                    "items": {
+                      "$ref": "#/components/schemas/BatchAddContactTagAssignmentItem"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "results": {
+                          "type": "array",
+                          "description": "One result per submitted item in input order.",
+                          "items": {
+                            "$ref": "#/components/schemas/ContactTagAddResult"
+                          },
+                          "maxItems": 1000
+                        }
+                      },
+                      "required": [
+                        "results"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "success"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: problem document (CRM_CONTACT_NOT_FOUND, CRM_CONTACT_TAG_NOT_FOUND)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CRMContactNotFoundProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CRMContactTagNotFoundProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CRM_CONTACT_NOT_FOUND": "#/components/schemas/CRMContactNotFoundProblem",
+                      "CRM_CONTACT_TAG_NOT_FOUND": "#/components/schemas/CRMContactTagNotFoundProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ConflictProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large: the body exceeds the transport limit and nothing was committed. The body may be plain text rather than a problem document; branch on the status."
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (BATCH_REJECTED, VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BatchAddContactTagAssignmentsBatchRejectedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BATCH_REJECTED": "#/components/schemas/BatchAddContactTagAssignmentsBatchRejectedProblem",
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/contact-tag-assignments/batch-remove": {
+      "post": {
+        "operationId": "batchRemoveContactTagAssignments",
+        "summary": "Batch Remove Contact Tag Assignments",
+        "description": "Removes up to 100 tags from contacts atomically, one contact and tag pair per item: every item commits or none does. A pair that does not exist is unchanged.",
+        "tags": [
+          "contact-tag-assignments"
+        ],
+        "x-gd-public-id": "crm.contact_tag_assignments.batch_remove",
+        "x-gd-resource": "ContactTagAssignment",
+        "x-gd-effect": {
+          "mutation": "non_additive",
+          "interaction": "closed",
+          "risks": [
+            "destructive"
+          ]
+        },
+        "x-required-permissions": {
+          "allOf": [
+            "crm.contact.write"
+          ]
+        },
+        "x-gd-organization-keys-admitted": true,
+        "x-gd-idempotency": "keyed",
+        "x-gd-batch": {
+          "verb": "remove",
+          "max_items": 100
+        },
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Required from every principal. Resend the exact same items with the same key after an unknown outcome (network error, timeout, 5xx); a 4xx on a fresh key committed and stored nothing.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "description": "The items to write; all commit or none does. Results and item errors use their index.",
+                    "items": {
+                      "$ref": "#/components/schemas/BatchRemoveContactTagAssignmentItem"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "results": {
+                          "type": "array",
+                          "description": "One result per submitted item in input order.",
+                          "items": {
+                            "$ref": "#/components/schemas/ContactTagRemoveResult"
+                          },
+                          "maxItems": 1000
+                        }
+                      },
+                      "required": [
+                        "results"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "success"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: problem document (CRM_CONTACT_NOT_FOUND, CRM_CONTACT_TAG_NOT_FOUND)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CRMContactNotFoundProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CRMContactTagNotFoundProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CRM_CONTACT_NOT_FOUND": "#/components/schemas/CRMContactNotFoundProblem",
+                      "CRM_CONTACT_TAG_NOT_FOUND": "#/components/schemas/CRMContactTagNotFoundProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ConflictProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large: the body exceeds the transport limit and nothing was committed. The body may be plain text rather than a problem document; branch on the status."
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (BATCH_REJECTED, VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BatchRemoveContactTagAssignmentsBatchRejectedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BATCH_REJECTED": "#/components/schemas/BatchRemoveContactTagAssignmentsBatchRejectedProblem",
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/contact-tags": {
       "get": {
         "operationId": "fetchContactTags",
@@ -1479,8 +2453,9 @@
           "risks": []
         },
         "x-required-permissions": {
-          "allOf": [
-            "crm.contact.read"
+          "anyOf": [
+            "crm.contact.read",
+            "crm.contact_tag.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -1895,7 +2870,7 @@
       "post": {
         "operationId": "createContactTag",
         "summary": "Create Contact Tag",
-        "description": "Creates a tag definition in the organization's catalogue and returns its ID. Assign it to contacts with contact_tags.add.",
+        "description": "Creates a tag definition in the organization's catalogue and returns its ID. Assign it to contacts with contact_tag_assignments.add.",
         "tags": [
           "contact-tags"
         ],
@@ -1908,7 +2883,7 @@
         },
         "x-required-permissions": {
           "allOf": [
-            "crm.definition.write"
+            "crm.contact_tag.write"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -2315,498 +3290,11 @@
         }
       }
     },
-    "/v1/contact-tags/batch-add": {
-      "post": {
-        "operationId": "batchAddContactTags",
-        "summary": "Batch Add Contact Tags",
-        "description": "Adds up to 100 tags to contacts atomically, one contact and tag pair per item: every item commits or none does. A pair that already exists is unchanged.",
-        "tags": [
-          "contact-tags"
-        ],
-        "x-gd-public-id": "crm.contact_tags.batch_add",
-        "x-gd-resource": "ContactTag",
-        "x-gd-effect": {
-          "mutation": "non_additive",
-          "interaction": "closed",
-          "risks": []
-        },
-        "x-required-permissions": {
-          "allOf": [
-            "crm.contact.read",
-            "crm.contact.write"
-          ]
-        },
-        "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "keyed",
-        "x-gd-batch": {
-          "verb": "add",
-          "max_items": 100
-        },
-        "x-gd-outlet-scope": "filtered",
-        "x-gd-outlet-selector": {
-          "name": "outlet_id",
-          "in": "query"
-        },
-        "security": [
-          {
-            "gatherdealBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "description": "Required from every principal. Resend the exact same items with the same key after an unknown outcome (network error, timeout, 5xx); a 4xx on a fresh key committed and stored nothing.",
-            "schema": {
-              "type": "string",
-              "pattern": "^[!-~]+$",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "$ref": "#/components/parameters/AcceptLanguage"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "items": {
-                    "type": [
-                      "array",
-                      "null"
-                    ],
-                    "description": "The items to write; all commit or none does. Results and item errors use their index.",
-                    "items": {
-                      "$ref": "#/components/schemas/ContactTagMembershipItem"
-                    },
-                    "minItems": 1,
-                    "maxItems": 100
-                  }
-                },
-                "required": [
-                  "items"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success envelope (`status: \"success\"`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "results": {
-                          "type": "array",
-                          "description": "One result per submitted item in input order.",
-                          "items": {
-                            "$ref": "#/components/schemas/ContactTagAddResult"
-                          },
-                          "maxItems": 1000
-                        }
-                      },
-                      "required": [
-                        "results"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "status": {
-                          "type": "string",
-                          "const": "success"
-                        }
-                      },
-                      "required": [
-                        "status"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/BadRequestProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
-                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/UnauthorizedProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
-                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
-                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
-                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
-                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
-                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
-                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
-                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
-                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
-                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
-                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
-                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
-                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
-                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
-                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
-                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
-                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
-                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found: problem document (CRM_CONTACT_NOT_FOUND, CRM_CONTACT_TAG_NOT_FOUND)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/CRMContactNotFoundProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/CRMContactTagNotFoundProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CRM_CONTACT_NOT_FOUND": "#/components/schemas/CRMContactNotFoundProblem",
-                      "CRM_CONTACT_TAG_NOT_FOUND": "#/components/schemas/CRMContactTagNotFoundProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ConflictProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CONFLICT": "#/components/schemas/ConflictProblem",
-                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Payload Too Large: the body exceeds the transport limit and nothing was committed. The body may be plain text rather than a problem document; branch on the status."
-          },
-          "422": {
-            "description": "Unprocessable Entity: problem document (BATCH_REJECTED, VALIDATION_FAILED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/BatchAddContactTagsBatchRejectedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ValidationFailedProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "BATCH_REJECTED": "#/components/schemas/BatchAddContactTagsBatchRejectedProblem",
-                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Upgrade": {
-                "$ref": "#/components/headers/Upgrade"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/InternalErrorProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/contact-tags/batch-create": {
       "post": {
         "operationId": "batchCreateContactTags",
         "summary": "Batch Create Contact Tags",
-        "description": "Creates up to 100 tag definitions in the organization's catalogue atomically: every item commits or none does. Results list each new tag's ID in item order. Assign tags to contacts with contact_tags.batch_add.",
+        "description": "Creates up to 100 tag definitions in the organization's catalogue atomically: every item commits or none does. Results list each new tag's ID in item order. Assign tags to contacts with contact_tag_assignments.batch_add.",
         "tags": [
           "contact-tags"
         ],
@@ -2819,7 +3307,7 @@
         },
         "x-required-permissions": {
           "allOf": [
-            "crm.definition.write"
+            "crm.contact_tag.write"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -3199,495 +3687,6 @@
                     "propertyName": "code",
                     "mapping": {
                       "BATCH_REJECTED": "#/components/schemas/BatchCreateContactTagsBatchRejectedProblem",
-                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Upgrade": {
-                "$ref": "#/components/headers/Upgrade"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/InternalErrorProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/contact-tags/batch-remove": {
-      "post": {
-        "operationId": "batchRemoveContactTags",
-        "summary": "Batch Remove Contact Tags",
-        "description": "Removes up to 100 tags from contacts atomically, one contact and tag pair per item: every item commits or none does. A pair that does not exist is unchanged.",
-        "tags": [
-          "contact-tags"
-        ],
-        "x-gd-public-id": "crm.contact_tags.batch_remove",
-        "x-gd-resource": "ContactTag",
-        "x-gd-effect": {
-          "mutation": "non_additive",
-          "interaction": "closed",
-          "risks": [
-            "destructive"
-          ]
-        },
-        "x-required-permissions": {
-          "allOf": [
-            "crm.contact.read",
-            "crm.contact.write"
-          ]
-        },
-        "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "keyed",
-        "x-gd-batch": {
-          "verb": "remove",
-          "max_items": 100
-        },
-        "x-gd-outlet-scope": "filtered",
-        "x-gd-outlet-selector": {
-          "name": "outlet_id",
-          "in": "query"
-        },
-        "security": [
-          {
-            "gatherdealBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "description": "Required from every principal. Resend the exact same items with the same key after an unknown outcome (network error, timeout, 5xx); a 4xx on a fresh key committed and stored nothing.",
-            "schema": {
-              "type": "string",
-              "pattern": "^[!-~]+$",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
-            "$ref": "#/components/parameters/AcceptLanguage"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "items": {
-                    "type": [
-                      "array",
-                      "null"
-                    ],
-                    "description": "The items to write; all commit or none does. Results and item errors use their index.",
-                    "items": {
-                      "$ref": "#/components/schemas/ContactTagMembershipItem"
-                    },
-                    "minItems": 1,
-                    "maxItems": 100
-                  }
-                },
-                "required": [
-                  "items"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success envelope (`status: \"success\"`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "results": {
-                          "type": "array",
-                          "description": "One result per submitted item in input order.",
-                          "items": {
-                            "$ref": "#/components/schemas/ContactTagRemoveResult"
-                          },
-                          "maxItems": 1000
-                        }
-                      },
-                      "required": [
-                        "results"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "status": {
-                          "type": "string",
-                          "const": "success"
-                        }
-                      },
-                      "required": [
-                        "status"
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/BadRequestProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
-                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/UnauthorizedProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
-                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
-                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
-                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
-                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
-                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
-                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
-                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
-                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
-                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
-                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
-                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
-                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
-                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
-                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
-                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
-                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
-                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found: problem document (CRM_CONTACT_NOT_FOUND, CRM_CONTACT_TAG_NOT_FOUND)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/CRMContactNotFoundProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/CRMContactTagNotFoundProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CRM_CONTACT_NOT_FOUND": "#/components/schemas/CRMContactNotFoundProblem",
-                      "CRM_CONTACT_TAG_NOT_FOUND": "#/components/schemas/CRMContactTagNotFoundProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ConflictProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CONFLICT": "#/components/schemas/ConflictProblem",
-                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Payload Too Large: the body exceeds the transport limit and nothing was committed. The body may be plain text rather than a problem document; branch on the status."
-          },
-          "422": {
-            "description": "Unprocessable Entity: problem document (BATCH_REJECTED, VALIDATION_FAILED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/BatchRemoveContactTagsBatchRejectedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ValidationFailedProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "BATCH_REJECTED": "#/components/schemas/BatchRemoveContactTagsBatchRejectedProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -4973,20 +4972,14 @@
     },
     "/v1/contacts/{contact_id}/tags/{tag_id}": {
       "put": {
-        "operationId": "assignContactTag",
-        "summary": "Assign Contact Tag",
+        "operationId": "addContactTagAssignment",
+        "summary": "Add Contact Tag Assignment",
         "description": "Attaches an existing tag to a contact. Repeating the request for an attached tag changes nothing, including after the tag is archived.",
         "tags": [
-          "contact-tags"
+          "contact-tag-assignments"
         ],
-        "x-gd-public-id": "crm.contact_tags.add",
-        "x-gd-resource": "ContactTag",
-        "x-gd-former-public-ids": [
-          {
-            "id": "crm.contact_tags.assign",
-            "since": "2026-11-26"
-          }
-        ],
+        "x-gd-public-id": "crm.contact_tag_assignments.add",
+        "x-gd-resource": "ContactTagAssignment",
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
@@ -4994,7 +4987,6 @@
         },
         "x-required-permissions": {
           "allOf": [
-            "crm.contact.read",
             "crm.contact.write"
           ]
         },
@@ -5389,14 +5381,14 @@
         }
       },
       "delete": {
-        "operationId": "removeContactTag",
-        "summary": "Remove Contact Tag",
+        "operationId": "removeContactTagAssignment",
+        "summary": "Remove Contact Tag Assignment",
         "description": "Removes one tag from a contact.",
         "tags": [
-          "contact-tags"
+          "contact-tag-assignments"
         ],
-        "x-gd-public-id": "crm.contact_tags.remove",
-        "x-gd-resource": "ContactTag",
+        "x-gd-public-id": "crm.contact_tag_assignments.remove",
+        "x-gd-resource": "ContactTagAssignment",
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
@@ -5406,7 +5398,6 @@
         },
         "x-required-permissions": {
           "allOf": [
-            "crm.contact.read",
             "crm.contact.write"
           ]
         },
@@ -9994,8 +9985,9 @@
           "risks": []
         },
         "x-required-permissions": {
-          "allOf": [
-            "crm.deal.read"
+          "anyOf": [
+            "crm.deal.read",
+            "crm.sales_pipeline.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -10476,14 +10468,34 @@
           "retryable"
         ]
       },
-      "BatchAddContactTagsBatchRejectedProblem": {
+      "BatchAddContactTagAssignmentItem": {
         "type": "object",
-        "description": "BATCH_REJECTED as answered by batchAddContactTags: its errors entries are the operation's item problems (BatchAddContactTagsItemProblem).",
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Contact whose membership to change."
+          },
+          "tag_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Organization tag to add or remove."
+          }
+        },
+        "required": [
+          "contact_id",
+          "tag_id"
+        ],
+        "additionalProperties": false
+      },
+      "BatchAddContactTagAssignmentsBatchRejectedProblem": {
+        "type": "object",
+        "description": "BATCH_REJECTED as answered by batchAddContactTagAssignments: its errors entries are the operation's item problems (BatchAddContactTagAssignmentsItemProblem).",
         "properties": {
           "errors": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/BatchAddContactTagsItemProblem"
+              "$ref": "#/components/schemas/BatchAddContactTagAssignmentsItemProblem"
             }
           }
         },
@@ -10493,9 +10505,9 @@
           }
         ]
       },
-      "BatchAddContactTagsItemProblem": {
+      "BatchAddContactTagAssignmentsItemProblem": {
         "type": "object",
-        "description": "An item problem of batchAddContactTags, discriminated by code: one of CRM_CONTACT_NOT_FOUND, CRM_CONTACT_TAG_NOT_FOUND, FORBIDDEN, VALIDATION_FAILED.",
+        "description": "An item problem of batchAddContactTagAssignments, discriminated by code: one of CRM_CONTACT_NOT_FOUND, CRM_CONTACT_TAG_NOT_FOUND, FORBIDDEN, VALIDATION_FAILED.",
         "properties": {
           "index": {
             "type": "integer",
@@ -10854,14 +10866,34 @@
           "errors"
         ]
       },
-      "BatchRemoveContactTagsBatchRejectedProblem": {
+      "BatchRemoveContactTagAssignmentItem": {
         "type": "object",
-        "description": "BATCH_REJECTED as answered by batchRemoveContactTags: its errors entries are the operation's item problems (BatchRemoveContactTagsItemProblem).",
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Contact whose membership to change."
+          },
+          "tag_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Organization tag to add or remove."
+          }
+        },
+        "required": [
+          "contact_id",
+          "tag_id"
+        ],
+        "additionalProperties": false
+      },
+      "BatchRemoveContactTagAssignmentsBatchRejectedProblem": {
+        "type": "object",
+        "description": "BATCH_REJECTED as answered by batchRemoveContactTagAssignments: its errors entries are the operation's item problems (BatchRemoveContactTagAssignmentsItemProblem).",
         "properties": {
           "errors": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/BatchRemoveContactTagsItemProblem"
+              "$ref": "#/components/schemas/BatchRemoveContactTagAssignmentsItemProblem"
             }
           }
         },
@@ -10871,9 +10903,9 @@
           }
         ]
       },
-      "BatchRemoveContactTagsItemProblem": {
+      "BatchRemoveContactTagAssignmentsItemProblem": {
         "type": "object",
-        "description": "An item problem of batchRemoveContactTags, discriminated by code: one of CRM_CONTACT_NOT_FOUND, CRM_CONTACT_TAG_NOT_FOUND, FORBIDDEN, VALIDATION_FAILED.",
+        "description": "An item problem of batchRemoveContactTagAssignments, discriminated by code: one of CRM_CONTACT_NOT_FOUND, CRM_CONTACT_TAG_NOT_FOUND, FORBIDDEN, VALIDATION_FAILED.",
         "properties": {
           "index": {
             "type": "integer",
@@ -12349,11 +12381,11 @@
           "added",
           "unchanged"
         ],
-        "description": "ContactTagAddOutcome is what contact_tags.batch_add did to one pair."
+        "description": "ContactTagAddOutcome is what contact_tag_assignments.batch_add did to one pair."
       },
       "ContactTagAddResult": {
         "type": "object",
-        "description": "ContactTagAddResult reports one pair of contact_tags.batch_add.",
+        "description": "ContactTagAddResult reports one pair of contact_tag_assignments.batch_add.",
         "properties": {
           "outcome": {
             "$ref": "#/components/schemas/ContactTagAddOutcome"
@@ -12428,38 +12460,17 @@
         ],
         "x-gd-type-name": "ContactTag"
       },
-      "ContactTagMembershipItem": {
-        "type": "object",
-        "description": "ContactTagMembershipItem addresses one membership of a tag batch.",
-        "properties": {
-          "contact_id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Contact whose membership to change."
-          },
-          "tag_id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Organization tag to add or remove."
-          }
-        },
-        "required": [
-          "contact_id",
-          "tag_id"
-        ],
-        "additionalProperties": false
-      },
       "ContactTagRemoveOutcome": {
         "type": "string",
         "enum": [
           "removed",
           "unchanged"
         ],
-        "description": "ContactTagRemoveOutcome is what contact_tags.batch_remove did to one pair."
+        "description": "ContactTagRemoveOutcome is what contact_tag_assignments.batch_remove did to one pair."
       },
       "ContactTagRemoveResult": {
         "type": "object",
-        "description": "ContactTagRemoveResult reports one pair of contact_tags.batch_remove.",
+        "description": "ContactTagRemoveResult reports one pair of contact_tag_assignments.batch_remove.",
         "properties": {
           "outcome": {
             "$ref": "#/components/schemas/ContactTagRemoveOutcome"

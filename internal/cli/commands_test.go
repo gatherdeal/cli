@@ -25,9 +25,10 @@ func TestCommandsPrefix(t *testing.T) {
 		args []string
 		want []string
 	}{
-		{[]string{"crm"}, []string{"crm contacts list", "crm contacts get", "crm contact-logs batch-create", "crm contact-logs create", "crm contact-logs list", "crm contact-tags add", "crm contact-tags batch-add", "crm contact-tags batch-create", "crm contact-tags batch-remove", "crm contact-tags create", "crm contact-tags list", "crm contact-tags remove", "crm contacts batch-create", "crm contacts create", "crm contacts update", "crm deal-fields update", "crm deals create", "crm deals get", "crm deals list", "crm deals move-stage", "crm deals update", "crm sales-pipelines list", "crm contact-tags assign"}},
+		{[]string{"crm"}, []string{"crm contacts list", "crm contacts get", "crm contact-logs batch-create", "crm contact-logs create", "crm contact-logs list", "crm contact-tag-assignments add", "crm contact-tag-assignments batch-add", "crm contact-tag-assignments batch-remove", "crm contact-tag-assignments remove", "crm contact-tags batch-create", "crm contact-tags create", "crm contact-tags list", "crm contacts batch-create", "crm contacts create", "crm contacts update", "crm deal-fields update", "crm deals create", "crm deals get", "crm deals list", "crm deals move-stage", "crm deals update", "crm sales-pipelines list"}},
 		{[]string{"crm", "contacts"}, []string{"crm contacts list", "crm contacts get", "crm contacts batch-create", "crm contacts create", "crm contacts update"}},
-		{[]string{"crm", "contact-tags"}, []string{"crm contact-tags add", "crm contact-tags batch-add", "crm contact-tags batch-create", "crm contact-tags batch-remove", "crm contact-tags create", "crm contact-tags list", "crm contact-tags remove", "crm contact-tags assign"}},
+		{[]string{"crm", "contact-tags"}, []string{"crm contact-tags batch-create", "crm contact-tags create", "crm contact-tags list"}},
+		{[]string{"crm", "contact-tag-assignments"}, []string{"crm contact-tag-assignments add", "crm contact-tag-assignments batch-add", "crm contact-tag-assignments batch-remove", "crm contact-tag-assignments remove"}},
 		{[]string{"whatsapp", "messages"}, []string{"whatsapp messages list", "whatsapp messages get", "whatsapp messages create"}},
 		{[]string{"whatsapp", "agents", "create"}, []string{"whatsapp agents create"}},
 		{[]string{"auth"}, []string{"auth profiles list", "auth login", "auth status", "auth logout"}},
@@ -58,7 +59,7 @@ func TestCommandsUnknownPrefix(t *testing.T) {
 		want string
 	}{
 		{[]string{"pos"}, `unknown command path "pos"; valid next segments: agent-context, auth, commands, crm, outlets, skills, uninstall, update, version, whatsapp`},
-		{[]string{"crm", "orders"}, `unknown command path "crm orders"; valid next segments: contact-logs, contact-tags, contacts, deal-fields, deals, sales-pipelines`},
+		{[]string{"crm", "orders"}, `unknown command path "crm orders"; valid next segments: contact-logs, contact-tag-assignments, contact-tags, contacts, deal-fields, deals, sales-pipelines`},
 		{[]string{"whatsapp", "agents", "send"}, `unknown command path "whatsapp agents send"; valid next segments: create, delete, get, list, pairing, update`},
 		{[]string{"version", "extra"}, `"version" is a command and has no subcommands`},
 	} {
@@ -82,7 +83,7 @@ func TestCommandsSearch(t *testing.T) {
 		// Resource summary: "List, show and send WhatsApp messages."
 		{[]string{"--search", "show and send"}, []string{"whatsapp messages list", "whatsapp messages get", "whatsapp messages create"}},
 		// Combined with a prefix.
-		{[]string{"whatsapp", "--search", "recipient"}, []string{"whatsapp messages create", "whatsapp broadcasts recipients add", "whatsapp broadcasts recipients list", "whatsapp broadcasts recipients remove", "whatsapp broadcasts recipients delete"}},
+		{[]string{"whatsapp", "--search", "recipient"}, []string{"whatsapp messages create", "whatsapp broadcasts recipients add", "whatsapp broadcasts recipients list", "whatsapp broadcasts recipients remove"}},
 		{[]string{"crm", "--search", "outlet"}, []string{"crm contacts list"}},
 		// No match is an empty success.
 		{[]string{"--search", "no such command"}, []string{}},

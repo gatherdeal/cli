@@ -3417,12 +3417,6 @@
         ],
         "x-gd-public-id": "whatsapp.broadcast_suppressions.remove",
         "x-gd-resource": "BroadcastSuppression",
-        "x-gd-former-public-ids": [
-          {
-            "id": "whatsapp.broadcast_suppressions.delete",
-            "since": "2026-11-26"
-          }
-        ],
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
@@ -4239,7 +4233,7 @@
         "x-required-permissions": {
           "allOf": [
             "whatsapp.broadcast.write",
-            "whatsapp.message.create"
+            "whatsapp.message.send"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -5040,7 +5034,7 @@
         "x-required-permissions": {
           "allOf": [
             "whatsapp.broadcast.write",
-            "whatsapp.message.create"
+            "whatsapp.message.send"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -7202,12 +7196,6 @@
         ],
         "x-gd-public-id": "whatsapp.broadcasts.recipients.remove",
         "x-gd-resource": "BroadcastRecipient",
-        "x-gd-former-public-ids": [
-          {
-            "id": "whatsapp.broadcasts.recipients.delete",
-            "since": "2026-11-26"
-          }
-        ],
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
@@ -7631,7 +7619,7 @@
         "x-required-permissions": {
           "allOf": [
             "whatsapp.broadcast.write",
-            "whatsapp.message.create"
+            "whatsapp.message.send"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -8046,7 +8034,7 @@
         "x-required-permissions": {
           "allOf": [
             "whatsapp.broadcast.write",
-            "whatsapp.message.create"
+            "whatsapp.message.send"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -8465,7 +8453,7 @@
         },
         "x-required-permissions": {
           "anyOf": [
-            "whatsapp.inbound.read",
+            "whatsapp.chat.read",
             "whatsapp.message.read"
           ]
         },
@@ -8854,7 +8842,7 @@
         },
         "x-required-permissions": {
           "anyOf": [
-            "whatsapp.inbound.read",
+            "whatsapp.chat.read",
             "whatsapp.message.read"
           ]
         },
@@ -9228,7 +9216,7 @@
         },
         "x-required-permissions": {
           "allOf": [
-            "whatsapp.inbound.read"
+            "whatsapp.chat.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -9680,7 +9668,7 @@
         },
         "x-required-permissions": {
           "allOf": [
-            "whatsapp.inbound.read"
+            "whatsapp.chat.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -10049,7 +10037,7 @@
         },
         "x-required-permissions": {
           "anyOf": [
-            "whatsapp.inbound.read",
+            "whatsapp.chat.read",
             "whatsapp.message.read"
           ]
         },
@@ -10497,8 +10485,8 @@
         },
         "x-required-permissions": {
           "anyOf": [
-            "whatsapp.message.create",
-            "whatsapp.template.read"
+            "whatsapp.message.send",
+            "whatsapp.message_template.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -10911,7 +10899,7 @@
         },
         "x-required-permissions": {
           "allOf": [
-            "whatsapp.template.write"
+            "whatsapp.message_template.write"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -11314,8 +11302,8 @@
         },
         "x-required-permissions": {
           "anyOf": [
-            "whatsapp.message.create",
-            "whatsapp.template.read"
+            "whatsapp.message.send",
+            "whatsapp.message_template.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -11680,7 +11668,7 @@
         },
         "x-required-permissions": {
           "allOf": [
-            "whatsapp.template.write"
+            "whatsapp.message_template.write"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -12094,7 +12082,7 @@
         },
         "x-required-permissions": {
           "allOf": [
-            "whatsapp.template.delete"
+            "whatsapp.message_template.delete"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -12486,8 +12474,8 @@
         },
         "x-required-permissions": {
           "anyOf": [
-            "whatsapp.message.create",
-            "whatsapp.template.read"
+            "whatsapp.message.send",
+            "whatsapp.message_template.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -13369,7 +13357,7 @@
         },
         "x-required-permissions": {
           "allOf": [
-            "whatsapp.message.create"
+            "whatsapp.message.send"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -17482,7 +17470,7 @@
               "array",
               "null"
             ],
-            "description": "Up to 20 sender agents. Setting them, start and resume require\nwhatsapp.message.create on every sender.",
+            "description": "Up to 20 sender agents. Setting them, start and resume require\nwhatsapp.message.send on every sender.",
             "items": {
               "type": "string",
               "format": "uuid"
@@ -17627,7 +17615,7 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.inbound.read."
+            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy"
@@ -17744,7 +17732,7 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.inbound.read."
+            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy"
@@ -17834,7 +17822,7 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.inbound.read."
+            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy"
@@ -17924,7 +17912,7 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.inbound.read."
+            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy"
@@ -18014,7 +18002,7 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.inbound.read."
+            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy"
@@ -18104,7 +18092,7 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.inbound.read."
+            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy"
@@ -20444,7 +20432,7 @@
           "target_id": {
             "type": "string",
             "format": "uuid",
-            "description": "ID of the chat message to react to. A message sent through the API\ncan be identified by its message ID. Reacting to a received message\nrequires `whatsapp.inbound.read`."
+            "description": "ID of the chat message to react to. A message sent through the API\ncan be identified by its message ID. Reacting to a received message\nrequires `whatsapp.chat.read`."
           },
           "emoji": {
             "type": "string",
@@ -21990,7 +21978,7 @@
               "array",
               "null"
             ],
-            "description": "New sender agents, up to 20; replaces the list. Requires whatsapp.message.create on every sender.",
+            "description": "New sender agents, up to 20; replaces the list. Requires whatsapp.message.send on every sender.",
             "items": {
               "type": "string",
               "format": "uuid"

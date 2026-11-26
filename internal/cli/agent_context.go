@@ -185,14 +185,13 @@ var appNotes = map[string]string{
 - contacts create, contact-logs create and deals create use a key from
   meta.write.idempotency_key. For a retry of the same operation, pass that key
   with --idempotency-key; IDEMPOTENCY_KEY_CONFLICT means the key was used for
-  other input. contact-tags add and remove take no key and are safe to
-  repeat.
+  other input. contact-tag-assignments add and remove take no key and are
+  safe to repeat.
 - gatherdeal crm contact-tags create --input '{"name":"VIP"}' --yes creates an
   organization tag and returns data.id; CRM_CONTACT_TAG_ALREADY_EXISTS means
   the name is taken (find it with contact-tags list --search).
-- contacts batch-create, contact-logs batch-create, contact-tags batch-create,
-  batch-add and batch-remove take the same items as the single write, for
-  example {"contact_id":"…","tag_id":"…"} per line for batch-add.
+- Use {"contact_id":"…","tag_id":"…"} per item for contact-tag-assignments
+  batch-add or batch-remove.
 - gatherdeal crm deals create --outlet <id> --input <json> --yes creates a deal
   in that outlet from {"pipeline_id":"…","stage_id":"…"} plus optional type,
   priority and remark; CRM names it and returns data.id. Without --outlet, CRM
@@ -208,7 +207,6 @@ var appNotes = map[string]string{
 - deals update --input takes stage_id, priority, type and remark: omit a member
   to keep it, null clears it. stage_id moves the deal to a stage of its own
   pipeline, for example {"stage_id":"…"}.
-- contact-tags assign is deprecated. Use contact-tags add.
 - deals move-stage and deal-fields update are deprecated; use deals update.
 `,
 	"outlets": `- gatherdeal outlets list [--code CODE] [--id UUID] [--search TEXT] --limit N
@@ -248,8 +246,6 @@ var appNotes = map[string]string{
   add one. Variants left out are removed.
 - messages create sends to one recipient. Message status describes runtime
   acceptance, not recipient delivery.
-- broadcasts recipients delete is deprecated. Use broadcasts recipients remove.
-- broadcast-suppressions delete is deprecated. Use broadcast-suppressions remove.
 `,
 }
 

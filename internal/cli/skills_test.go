@@ -321,8 +321,7 @@ func TestSkillIndexes(t *testing.T) {
 		"crm contact-logs list --contact-id <id>",
 		"filter_fields (allowed root filter operators)",
 		"matching CRM write approval",
-		"contact-tags add and remove take no key and are safe to",
-		"contact-tags assign is deprecated. Use contact-tags add.",
+		"contact-tag-assignments add and remove take no key",
 		"deals move-stage and deal-fields update are deprecated; use deals update.",
 		"pass it unchanged, quotes included, as --if-match",
 	} {
@@ -333,9 +332,7 @@ func TestSkillIndexes(t *testing.T) {
 	if want := "- whatsapp agents: List, create, pair, update and delete WhatsApp agents. Verbs: create, delete, get, list, update.\n- whatsapp agents pairing: Check a WhatsApp agent's pairing. Verbs: get.\n"; !strings.Contains(content["references/whatsapp.md"], want) {
 		t.Errorf("whatsapp index lacks %q", want)
 	}
-	for _, want := range []string{"whatsapp chat-messages list", "--count", "--after-rev", "data.messages", "data.after_rev", "data.has_more",
-		"broadcasts recipients delete is deprecated. Use broadcasts recipients remove.",
-		"broadcast-suppressions delete is deprecated. Use broadcast-suppressions remove."} {
+	for _, want := range []string{"whatsapp chat-messages list", "--count", "--after-rev", "data.messages", "data.after_rev", "data.has_more"} {
 		if !strings.Contains(content["references/whatsapp.md"], want) {
 			t.Errorf("WhatsApp skill lacks %q", want)
 		}

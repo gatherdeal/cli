@@ -8,10 +8,10 @@
       "service_path": "/crm",
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
-      "digest": "sha256:1e0a462977a9b1c654d4d23aa1a20b56e355a879a73e00c3ec647888e67bf6ef",
-      "generated_go_digest": "sha256:4a4d7dfaa4131e38670122623d1e3ed548acff1c74c1294fdbf553c2a8570d45",
-      "source_commit": "2af4b734bcf7739be3ace5b385eb783cab05465e",
-      "utilities_version": "v0.0.0-20261126055054-69106a490751",
+      "digest": "sha256:cbf4a875b8b98ebbd0930dac46c78e2cd78ea6a16a9cc994308dc3ac71d66cc9",
+      "generated_go_digest": "sha256:945c212c62154120c84e4b0b6c5b8c3311bc18bb119ae0fd21d06e81444632e5",
+      "source_commit": "471f3021df32b18228c2c06bdc0f6aed0f96ebb1",
+      "utilities_version": "(devel)",
       "operations": [
         {
           "public_id": "crm.contact_logs.batch_create",
@@ -567,9 +567,9 @@
           "output_type": "FetchContactLogsOutput"
         },
         {
-          "public_id": "crm.contact_tags.add",
-          "command": "crm contact-tags add",
-          "tool": "crm_contact_tags_add",
+          "public_id": "crm.contact_tag_assignments.add",
+          "command": "crm contact-tag-assignments add",
+          "tool": "crm_contact_tag_assignments_add",
           "method": "PUT",
           "path": "/v1/contacts/:contact_id/tags/:tag_id",
           "effect": {
@@ -579,7 +579,6 @@
           },
           "permissions": {
             "allOf": [
-              "crm.contact.read",
               "crm.contact.write"
             ]
           },
@@ -717,22 +716,15 @@
               "retryable": false
             }
           ],
-          "go_method": "AssignContactTag",
-          "input_type": "AssignContactTagInput",
-          "former_ids": [
-            {
-              "public_id": "crm.contact_tags.assign",
-              "command": "crm contact-tags assign",
-              "since": "2026-11-26"
-            }
-          ]
+          "go_method": "AddContactTagAssignment",
+          "input_type": "AddContactTagAssignmentInput"
         },
         {
-          "public_id": "crm.contact_tags.batch_add",
-          "command": "crm contact-tags batch-add",
-          "tool": "crm_contact_tags_batch_add",
+          "public_id": "crm.contact_tag_assignments.batch_add",
+          "command": "crm contact-tag-assignments batch-add",
+          "tool": "crm_contact_tag_assignments_batch_add",
           "method": "POST",
-          "path": "/v1/contact-tags/batch-add",
+          "path": "/v1/contact-tag-assignments/batch-add",
           "effect": {
             "mutation": "non_additive",
             "interaction": "closed",
@@ -740,7 +732,6 @@
           },
           "permissions": {
             "allOf": [
-              "crm.contact.read",
               "crm.contact.write"
             ]
           },
@@ -903,189 +894,16 @@
             "verb": "add",
             "max_items": 100
           },
-          "go_method": "BatchAddContactTags",
-          "input_type": "BatchInputContactTagMembershipItem",
+          "go_method": "BatchAddContactTagAssignments",
+          "input_type": "BatchInputBatchAddContactTagAssignmentItem",
           "output_type": "BatchOutputContactTagAddResult"
         },
         {
-          "public_id": "crm.contact_tags.batch_create",
-          "command": "crm contact-tags batch-create",
-          "tool": "crm_contact_tags_batch_create",
+          "public_id": "crm.contact_tag_assignments.batch_remove",
+          "command": "crm contact-tag-assignments batch-remove",
+          "tool": "crm_contact_tag_assignments_batch_remove",
           "method": "POST",
-          "path": "/v1/contact-tags/batch-create",
-          "effect": {
-            "mutation": "additive",
-            "interaction": "closed",
-            "risks": []
-          },
-          "permissions": {
-            "allOf": [
-              "crm.definition.write"
-            ]
-          },
-          "outlet_scope": "organization_level",
-          "idempotency": "keyed",
-          "errors": [
-            {
-              "code": "BAD_REQUEST",
-              "status": 400,
-              "retryable": false
-            },
-            {
-              "code": "BATCH_REJECTED",
-              "status": 422,
-              "retryable": false
-            },
-            {
-              "code": "CLIENT_UPGRADE_REQUIRED",
-              "status": 426,
-              "retryable": false
-            },
-            {
-              "code": "CONFLICT",
-              "status": 409,
-              "retryable": false
-            },
-            {
-              "code": "CRM_CONTACT_TAG_NOT_FOUND",
-              "status": 404,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_INACTIVE",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_UNSUPPORTED",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "FORBIDDEN",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "IDEMPOTENCY_KEY_CONFLICT",
-              "status": 409,
-              "retryable": false
-            },
-            {
-              "code": "IDEMPOTENCY_KEY_REQUIRED",
-              "status": 400,
-              "retryable": false
-            },
-            {
-              "code": "INTERNAL_ERROR",
-              "status": 500,
-              "retryable": false
-            },
-            {
-              "code": "UNAUTHORIZED",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "VALIDATION_FAILED",
-              "status": 422,
-              "retryable": false
-            }
-          ],
-          "item_errors": [
-            "CRM_CONTACT_TAG_ALREADY_EXISTS",
-            "FORBIDDEN",
-            "VALIDATION_FAILED"
-          ],
-          "batch": {
-            "verb": "create",
-            "max_items": 100
-          },
-          "go_method": "BatchCreateContactTags",
-          "input_type": "BatchInputBatchCreateContactTagItem",
-          "output_type": "BatchOutputKeyedAcknowledgment"
-        },
-        {
-          "public_id": "crm.contact_tags.batch_remove",
-          "command": "crm contact-tags batch-remove",
-          "tool": "crm_contact_tags_batch_remove",
-          "method": "POST",
-          "path": "/v1/contact-tags/batch-remove",
+          "path": "/v1/contact-tag-assignments/batch-remove",
           "effect": {
             "mutation": "non_additive",
             "interaction": "closed",
@@ -1095,7 +913,6 @@
           },
           "permissions": {
             "allOf": [
-              "crm.contact.read",
               "crm.contact.write"
             ]
           },
@@ -1258,9 +1075,337 @@
             "verb": "remove",
             "max_items": 100
           },
-          "go_method": "BatchRemoveContactTags",
-          "input_type": "BatchInputContactTagMembershipItem",
+          "go_method": "BatchRemoveContactTagAssignments",
+          "input_type": "BatchInputBatchRemoveContactTagAssignmentItem",
           "output_type": "BatchOutputContactTagRemoveResult"
+        },
+        {
+          "public_id": "crm.contact_tag_assignments.remove",
+          "command": "crm contact-tag-assignments remove",
+          "tool": "crm_contact_tag_assignments_remove",
+          "method": "DELETE",
+          "path": "/v1/contacts/:contact_id/tags/:tag_id",
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "closed",
+            "risks": [
+              "destructive"
+            ]
+          },
+          "permissions": {
+            "allOf": [
+              "crm.contact.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_TAG_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "RemoveContactTagAssignment",
+          "input_type": "RemoveContactTagAssignmentInput"
+        },
+        {
+          "public_id": "crm.contact_tags.batch_create",
+          "command": "crm contact-tags batch-create",
+          "tool": "crm_contact_tags_batch_create",
+          "method": "POST",
+          "path": "/v1/contact-tags/batch-create",
+          "effect": {
+            "mutation": "additive",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.contact_tag.write"
+            ]
+          },
+          "outlet_scope": "organization_level",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "BATCH_REJECTED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_TAG_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "item_errors": [
+            "CRM_CONTACT_TAG_ALREADY_EXISTS",
+            "FORBIDDEN",
+            "VALIDATION_FAILED"
+          ],
+          "batch": {
+            "verb": "create",
+            "max_items": 100
+          },
+          "go_method": "BatchCreateContactTags",
+          "input_type": "BatchInputBatchCreateContactTagItem",
+          "output_type": "BatchOutputKeyedAcknowledgment"
         },
         {
           "public_id": "crm.contact_tags.create",
@@ -1275,7 +1420,7 @@
           },
           "permissions": {
             "allOf": [
-              "crm.definition.write"
+              "crm.contact_tag.write"
             ]
           },
           "outlet_scope": "organization_level",
@@ -1438,8 +1583,9 @@
             "risks": []
           },
           "permissions": {
-            "allOf": [
-              "crm.contact.read"
+            "anyOf": [
+              "crm.contact.read",
+              "crm.contact_tag.read"
             ]
           },
           "outlet_scope": "organization_level",
@@ -1650,162 +1796,6 @@
           "go_method": "FetchContactTags",
           "input_type": "FetchContactTagsInput",
           "output_type": "FetchContactTagsOutput"
-        },
-        {
-          "public_id": "crm.contact_tags.remove",
-          "command": "crm contact-tags remove",
-          "tool": "crm_contact_tags_remove",
-          "method": "DELETE",
-          "path": "/v1/contacts/:contact_id/tags/:tag_id",
-          "effect": {
-            "mutation": "non_additive",
-            "interaction": "closed",
-            "risks": [
-              "destructive"
-            ]
-          },
-          "permissions": {
-            "allOf": [
-              "crm.contact.read",
-              "crm.contact.write"
-            ]
-          },
-          "outlet_scope": "filtered",
-          "idempotency": "safe",
-          "errors": [
-            {
-              "code": "BAD_REQUEST",
-              "status": 400,
-              "retryable": false
-            },
-            {
-              "code": "CLIENT_UPGRADE_REQUIRED",
-              "status": 426,
-              "retryable": false
-            },
-            {
-              "code": "CONFLICT",
-              "status": 409,
-              "retryable": false
-            },
-            {
-              "code": "CRM_CONTACT_NOT_FOUND",
-              "status": 404,
-              "retryable": false
-            },
-            {
-              "code": "CRM_CONTACT_TAG_NOT_FOUND",
-              "status": 404,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_INACTIVE",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_UNSUPPORTED",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "FORBIDDEN",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "INTERNAL_ERROR",
-              "status": 500,
-              "retryable": false
-            },
-            {
-              "code": "UNAUTHORIZED",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "VALIDATION_FAILED",
-              "status": 422,
-              "retryable": false
-            }
-          ],
-          "go_method": "RemoveContactTag",
-          "input_type": "RemoveContactTagInput"
         },
         {
           "public_id": "crm.contacts.batch_create",
@@ -3860,8 +3850,9 @@
             "risks": []
           },
           "permissions": {
-            "allOf": [
-              "crm.deal.read"
+            "anyOf": [
+              "crm.deal.read",
+              "crm.sales_pipeline.read"
             ]
           },
           "outlet_scope": "organization_level",
@@ -4473,7 +4464,9 @@
       "contract": "contracts/identity/v1/openapi.json",
       "go_package": "internal/generated/identity/v1",
       "digest": "sha256:d5a5da4c14059147091fc8f8e1c8e2c24216f74b703f8f538f4eb31778d549b1",
-      "generated_go_digest": "sha256:518c99cffb84d6c3b0bab4a6e565f251c823ac00d46d7807cef91d77ca85e694",
+      "generated_go_digest": "sha256:667139df8a2bcfa125274a40890cbe82442efeaf9c6efdfcc0bdd9fac18b04c7",
+      "source_commit": "9ea6f3cf7f2ac073a078f49283289f326d317582",
+      "utilities_version": "(devel)",
       "operations": [
         {
           "public_id": "identity.outlets.get",
@@ -5223,8 +5216,10 @@
       "service_path": "/whatsapp",
       "contract": "contracts/whatsapp/v1/openapi.json",
       "go_package": "internal/generated/whatsapp/v1",
-      "digest": "sha256:9439c05e657753cd0ef7606641e33406ec278ab2ce4dc33eeaad46d05938b77b",
-      "generated_go_digest": "sha256:63bccfc34d434c0e5311da16fc003984ab280d69f7109f12755acaf2767dd7fa",
+      "digest": "sha256:28b137ba401e1a68b18f8bd918894635afba50d420a2b04a0967fd893c04e8eb",
+      "generated_go_digest": "sha256:474f642cf2845c89d77e00744e40ab82346e4af7a7b0ed365bff2523809b6f69",
+      "source_commit": "684ffd8cae4b489bdae187195c5c23503280690b",
+      "utilities_version": "(devel)",
       "operations": [
         {
           "public_id": "whatsapp.agents.create",
@@ -6673,14 +6668,7 @@
             }
           ],
           "go_method": "DeleteBroadcastSuppression",
-          "input_type": "DeleteBroadcastSuppressionInput",
-          "former_ids": [
-            {
-              "public_id": "whatsapp.broadcast_suppressions.delete",
-              "command": "whatsapp broadcast-suppressions delete",
-              "since": "2026-11-26"
-            }
-          ]
+          "input_type": "DeleteBroadcastSuppressionInput"
         },
         {
           "public_id": "whatsapp.broadcasts.cancel",
@@ -6852,7 +6840,7 @@
           "permissions": {
             "allOf": [
               "whatsapp.broadcast.write",
-              "whatsapp.message.create"
+              "whatsapp.message.send"
             ]
           },
           "outlet_scope": "filtered",
@@ -7990,14 +7978,7 @@
             }
           ],
           "go_method": "DeleteBroadcastRecipient",
-          "input_type": "DeleteBroadcastRecipientInput",
-          "former_ids": [
-            {
-              "public_id": "whatsapp.broadcasts.recipients.delete",
-              "command": "whatsapp broadcasts recipients delete",
-              "since": "2026-11-26"
-            }
-          ]
+          "input_type": "DeleteBroadcastRecipientInput"
         },
         {
           "public_id": "whatsapp.broadcasts.resume",
@@ -8015,7 +7996,7 @@
           "permissions": {
             "allOf": [
               "whatsapp.broadcast.write",
-              "whatsapp.message.create"
+              "whatsapp.message.send"
             ]
           },
           "outlet_scope": "filtered",
@@ -8177,7 +8158,7 @@
           "permissions": {
             "allOf": [
               "whatsapp.broadcast.write",
-              "whatsapp.message.create"
+              "whatsapp.message.send"
             ]
           },
           "outlet_scope": "filtered",
@@ -8347,7 +8328,7 @@
           "permissions": {
             "allOf": [
               "whatsapp.broadcast.write",
-              "whatsapp.message.create"
+              "whatsapp.message.send"
             ]
           },
           "outlet_scope": "filtered",
@@ -8511,7 +8492,7 @@
           },
           "permissions": {
             "anyOf": [
-              "whatsapp.inbound.read",
+              "whatsapp.chat.read",
               "whatsapp.message.read"
             ]
           },
@@ -8656,7 +8637,7 @@
           },
           "permissions": {
             "anyOf": [
-              "whatsapp.inbound.read",
+              "whatsapp.chat.read",
               "whatsapp.message.read"
             ]
           },
@@ -8801,7 +8782,7 @@
           },
           "permissions": {
             "allOf": [
-              "whatsapp.inbound.read"
+              "whatsapp.chat.read"
             ]
           },
           "outlet_scope": "filtered",
@@ -8945,7 +8926,7 @@
           },
           "permissions": {
             "allOf": [
-              "whatsapp.inbound.read"
+              "whatsapp.chat.read"
             ]
           },
           "outlet_scope": "filtered",
@@ -9124,7 +9105,7 @@
           },
           "permissions": {
             "anyOf": [
-              "whatsapp.inbound.read",
+              "whatsapp.chat.read",
               "whatsapp.message.read"
             ]
           },
@@ -9302,7 +9283,7 @@
           },
           "permissions": {
             "allOf": [
-              "whatsapp.template.write"
+              "whatsapp.message_template.write"
             ]
           },
           "outlet_scope": "organization_level",
@@ -9469,7 +9450,7 @@
           },
           "permissions": {
             "allOf": [
-              "whatsapp.template.delete"
+              "whatsapp.message_template.delete"
             ]
           },
           "outlet_scope": "organization_level",
@@ -9617,8 +9598,8 @@
           },
           "permissions": {
             "anyOf": [
-              "whatsapp.message.create",
-              "whatsapp.template.read"
+              "whatsapp.message.send",
+              "whatsapp.message_template.read"
             ]
           },
           "outlet_scope": "organization_level",
@@ -9762,8 +9743,8 @@
           },
           "permissions": {
             "anyOf": [
-              "whatsapp.message.create",
-              "whatsapp.template.read"
+              "whatsapp.message.send",
+              "whatsapp.message_template.read"
             ]
           },
           "outlet_scope": "organization_level",
@@ -9936,8 +9917,8 @@
           },
           "permissions": {
             "anyOf": [
-              "whatsapp.message.create",
-              "whatsapp.template.read"
+              "whatsapp.message.send",
+              "whatsapp.message_template.read"
             ]
           },
           "outlet_scope": "organization_level",
@@ -10088,7 +10069,7 @@
           },
           "permissions": {
             "allOf": [
-              "whatsapp.template.write"
+              "whatsapp.message_template.write"
             ]
           },
           "outlet_scope": "organization_level",
@@ -10244,7 +10225,7 @@
           },
           "permissions": {
             "allOf": [
-              "whatsapp.message.create"
+              "whatsapp.message.send"
             ]
           },
           "outlet_scope": "filtered",
