@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-11-29)
+
+- **Breaking.** The `add`, `remove`, `batch-add`, and `batch-remove`
+  commands moved from `crm contact-tags` to `crm contact-tag-assignments`.
+  The `crm contact-tags assign` alias was removed. Use
+  `crm contact-tag-assignments add`.
+- **Breaking.** The `whatsapp broadcasts recipients delete` and
+  `whatsapp broadcast-suppressions delete` aliases were removed. Use
+  `remove` in both commands.
 
 - New batch commands write many CRM records from a JSON Lines or JSON array
   file: `crm contacts batch-create`, `crm contact-logs batch-create`,
@@ -12,11 +20,6 @@
   reports each item as `succeeded`, `errored`, `uncommitted` or `unknown`.
   See "Batch writes" in the README.
 - New `crm contact-tags create` creates an organization tag.
-- Move `add`, `remove`, `batch-add` and `batch-remove` from
-  `crm contact-tags` to `crm contact-tag-assignments`. Replace
-  `crm contact-tags assign` with `crm contact-tag-assignments add`.
-- Remove `whatsapp broadcasts recipients delete` and
-  `whatsapp broadcast-suppressions delete`. Use `remove` in both cases.
 - Update permission names. CRM splits `crm.definition.write` into
   `crm.contact_tag.write` and `crm.contact_attribute.write`. WhatsApp replaces
   `whatsapp.message.create` with `whatsapp.message.send`,
