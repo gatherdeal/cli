@@ -300,16 +300,18 @@ gatherdeal crm contact-logs list --contact-id <contact-id> --limit 20
 gatherdeal crm contacts create --input '{"kind":"personal","name":"Amina"}' --yes
 gatherdeal crm contacts update <contact-id> --input '{"remark":"Met at the launch"}' --yes
 gatherdeal crm contact-tags create --input '{"name":"VIP"}' --yes
-gatherdeal crm contact-tags add <contact-id> <tag-id> --yes
-gatherdeal crm contact-tags remove <contact-id> <tag-id> --yes
+gatherdeal crm contact-tag-assignments add <contact-id> <tag-id> --yes
+gatherdeal crm contact-tag-assignments remove <contact-id> <tag-id> --yes
 gatherdeal crm contact-logs create --input '{"contact_id":"<contact-id>","content":"Called to follow up"}' --yes
 ```
 
 Contact updates accept `name`, `phone`, `email`, `remark` and
-`preferred_language`. Tag assignment and removal take both IDs in the order
-shown above.
+`preferred_language`. Tag assignment and removal require `crm.contact.write`
+and take both IDs in the order shown above.
 
-`crm contact-tags create` creates an organization tag and returns its `id`;
+`crm contact-tags list` requires `crm.contact.read` or `crm.contact_tag.read`.
+`crm contact-tags create` and `crm contact-tags batch-create` require
+`crm.contact_tag.write`. Each created tag has an ID.
 `CRM_CONTACT_TAG_ALREADY_EXISTS` means the name is taken.
 
 Contact, contact-log and tag creation generate an idempotency key and
@@ -326,12 +328,12 @@ Batch commands write many records from a file:
 | `gatherdeal crm contacts batch-create` | a contact, as for `contacts create` (no profile image or attributes) |
 | `gatherdeal crm contact-logs batch-create` | `{"contact_id":"…","content":"…"}` (no attachments) |
 | `gatherdeal crm contact-tags batch-create` | `{"name":"…","description":"…"}` |
-| `gatherdeal crm contact-tags batch-add` | `{"contact_id":"…","tag_id":"…"}` |
-| `gatherdeal crm contact-tags batch-remove` | `{"contact_id":"…","tag_id":"…"}` |
+| `gatherdeal crm contact-tag-assignments batch-add` | `{"contact_id":"…","tag_id":"…"}` |
+| `gatherdeal crm contact-tag-assignments batch-remove` | `{"contact_id":"…","tag_id":"…"}` |
 
 ```sh
-gatherdeal crm contact-tags batch-add --outlet <outlet-id> --file tags.jsonl --dry-run
-gatherdeal crm contact-tags batch-add --outlet <outlet-id> --file tags.jsonl --yes
+gatherdeal crm contact-tag-assignments batch-add --outlet <outlet-id> --file tags.jsonl --dry-run
+gatherdeal crm contact-tag-assignments batch-add --outlet <outlet-id> --file tags.jsonl --yes
 jq -c '.[]' contacts.json | gatherdeal crm contacts batch-create --file - --yes
 ```
 
@@ -390,8 +392,9 @@ import, use a new `--idempotency-key`.
 
 ## Read sales pipelines and deals
 
-These commands require `crm.deal.read`. Use `--search` to match names, and
-`--outlet` on deal reads to select one approved outlet.
+Deal reads require `crm.deal.read`. Listing sales pipelines requires
+`crm.deal.read` or `crm.sales_pipeline.read`. Use `--search` to match names
+and `--outlet` on deal reads to select one approved outlet.
 
 ```sh
 gatherdeal crm sales-pipelines list --with-stages
@@ -457,8 +460,10 @@ Keep the same profile; never retry a denial or not-found in another organization
 Use `gatherdeal commands whatsapp` to find broadcast, recipient,
 suppression, chat and message-template commands. For example,
 `gatherdeal whatsapp broadcasts recipients list <broadcast-id> --limit 20`
-lists recipients. Write commands accept `--dry-run`. Starting or resuming
-a broadcast requires `--send`.
+lists recipients. Use `whatsapp broadcasts recipients remove` to remove a
+recipient and `whatsapp broadcast-suppressions remove` to remove a suppression.
+Write commands accept `--dry-run`. Starting or resuming a broadcast requires
+`--send`.
 
 These commands manage WhatsApp API agents. They do not create messaging inbox
 channels; those are a separate system. Registered agents consume paid quota
@@ -518,8 +523,9 @@ A new text or template message names an agent and recipient. A reply can use
 Message status describes runtime acceptance, not recipient delivery.
 `--input` accepts inline JSON (starting with `{` or `[` after whitespace), a file path, or `-` for stdin. Writes accept `--dry-run` for a validated
 preview without dispatch. Configuration writes require `--yes`; message
-creation requires `--send`. Agent, message and template creation accept
-`--idempotency-key`. Keys must match `^[A-Za-z0-9._:-]{8,128}$` and may
+creation requires `--send` and the `whatsapp.message.send` permission.
+Agent, message and template creation accept `--idempotency-key`.
+Keys must match `^[A-Za-z0-9._:-]{8,128}$` and may
 not contain a credential, even within a longer key or with different casing.
 When the key is omitted the CLI generates one and reports it in
 `meta.write`. Before dispatch with a generated key, the CLI prints an invocation

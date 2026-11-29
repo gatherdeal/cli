@@ -39,6 +39,19 @@ type CLIBinding struct {
 	// It is nil when the operation has no explicit allowlist.
 	// A missing field has no explicit operator restriction.
 	FilterFields map[string][]string
+
+	// Batch is set on an atomic batch write; nil otherwise.
+	Batch *CLIBatch
+}
+
+// CLIBatch describes an atomic batch write (body {"items":[...]}): the CLI
+// chunks its input by MaxItems, binds and invokes each chunk as its own
+// request (key "<key>.<n>"), and maps item problems back to global indices.
+// ItemErrors are the codes a BATCH_REJECTED lists by item index.
+type CLIBatch struct {
+	Verb       string
+	MaxItems   int
+	ItemErrors []string
 }
 
 // CLIBindings returns a fresh descriptor for each published operation.

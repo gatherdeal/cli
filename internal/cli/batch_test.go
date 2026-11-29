@@ -16,7 +16,7 @@ import (
 const (
 	batchOutlet  = "33333333-3333-3333-3333-333333333333"
 	batchTag     = "55555555-5555-4555-8555-555555555555"
-	batchAddPath = "/crm/v1/contact-tags/batch-add"
+	batchAddPath = "/crm/v1/contact-tag-assignments/batch-add"
 )
 
 // batchContact is the contact ID of input item i.
@@ -113,7 +113,7 @@ func span(from, to int) []int {
 }
 
 func batchArgs(extra ...string) []string {
-	return append([]string{"crm", "contact-tags", "batch-add", "--outlet", batchOutlet, "--file", "-", "--yes"}, extra...)
+	return append([]string{"crm", "contact-tag-assignments", "batch-add", "--outlet", batchOutlet, "--file", "-", "--yes"}, extra...)
 }
 
 func TestBatchChunksInOrderWithDerivedKeys(t *testing.T) {
@@ -176,7 +176,7 @@ func TestBatchInputForms(t *testing.T) {
 		t.Fatal("write fixtures")
 	}
 	for _, path := range []string{array, lines} {
-		args := []string{"crm", "contact-tags", "batch-add", "--outlet", batchOutlet, "--file", path, "--yes"}
+		args := []string{"crm", "contact-tag-assignments", "batch-add", "--outlet", batchOutlet, "--file", path, "--yes"}
 		if res := te.run(args...); res.exit != 0 || len(batchRows(t, res)) != 2 {
 			t.Fatal(path, res.stdout)
 		}
@@ -202,7 +202,7 @@ func TestBatchInputForms(t *testing.T) {
 			t.Errorf("%q: exit %d: %s", tc.stdin, res.exit, res.stderr)
 		}
 	}
-	if res := te.run("crm", "contact-tags", "batch-add", "--outlet", batchOutlet, "--yes"); res.exit != 2 || !strings.Contains(res.stderr, "--file is required") {
+	if res := te.run("crm", "contact-tag-assignments", "batch-add", "--outlet", batchOutlet, "--yes"); res.exit != 2 || !strings.Contains(res.stderr, "--file is required") {
 		t.Fatal(res.stderr)
 	}
 	if len(*sends) != 2 {
@@ -498,7 +498,7 @@ func TestBatchPreviewAndKeyLimits(t *testing.T) {
 	f, te := loggedIn(t)
 	sends := batchServer(t, f, func(int, batchSend, http.ResponseWriter) {})
 	te.stdin = membershipLines(101)
-	res := te.run("crm", "contact-tags", "batch-add", "--outlet", batchOutlet, "--file", "-", "--dry-run", "--idempotency-key", "preview-key")
+	res := te.run("crm", "contact-tag-assignments", "batch-add", "--outlet", batchOutlet, "--file", "-", "--dry-run", "--idempotency-key", "preview-key")
 	if res.exit != 0 || len(*sends) != 0 {
 		t.Fatal(res.stdout)
 	}
@@ -509,7 +509,7 @@ func TestBatchPreviewAndKeyLimits(t *testing.T) {
 		t.Fatal(res.stdout)
 	}
 	te.stdin = membershipLines(1)
-	if res := te.run("crm", "contact-tags", "batch-add", "--outlet", batchOutlet, "--file", "-"); res.exit != 9 || len(*sends) != 0 {
+	if res := te.run("crm", "contact-tag-assignments", "batch-add", "--outlet", batchOutlet, "--file", "-"); res.exit != 9 || len(*sends) != 0 {
 		t.Fatal(res.stdout)
 	}
 	te.stdin = membershipLines(1)
@@ -525,7 +525,7 @@ func TestBatchCommandsUseTheirRoutes(t *testing.T) {
 		{"contacts batch-create", "/crm/v1/contacts/batch-create", `{"kind":"personal","name":"Amina"}`, `{"id":"` + batchTag + `"}`},
 		{"contact-logs batch-create", "/crm/v1/contact-logs/batch-create", `{"contact_id":"` + batchContact(1) + `","content":"Called"}`, `{"id":"` + batchTag + `"}`},
 		{"contact-tags batch-create", "/crm/v1/contact-tags/batch-create", `{"name":"VIP"}`, `{"id":"` + batchTag + `"}`},
-		{"contact-tags batch-remove", "/crm/v1/contact-tags/batch-remove", `{"contact_id":"` + batchContact(1) + `","tag_id":"` + batchTag + `"}`, `{"outcome":"removed"}`},
+		{"contact-tag-assignments batch-remove", "/crm/v1/contact-tag-assignments/batch-remove", `{"contact_id":"` + batchContact(1) + `","tag_id":"` + batchTag + `"}`, `{"outcome":"removed"}`},
 	} {
 		t.Run(tc.command, func(t *testing.T) {
 			f, te := loggedIn(t)
@@ -552,7 +552,7 @@ func TestBatchCommandsUseTheirRoutes(t *testing.T) {
 
 func TestBatchHelp(t *testing.T) {
 	te := newTestEnv(t, nil)
-	for _, name := range []string{"contacts batch-create", "contact-tags batch-add"} {
+	for _, name := range []string{"contacts batch-create", "contact-tag-assignments batch-add"} {
 		res := te.run(append([]string{"crm"}, append(strings.Fields(name), "--help")...)...)
 		if res.exit != 0 {
 			t.Fatal(res.stdout)

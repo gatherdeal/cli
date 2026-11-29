@@ -144,26 +144,13 @@ func TestWhatsAppRemoveCommands(t *testing.T) {
 				w.WriteHeader(http.StatusNoContent)
 			}
 
-			canonical := "whatsapp " + tc.resource + " remove"
-			former := "whatsapp " + tc.resource + " delete"
-			for _, name := range []string{canonical, former} {
-				args := append(strings.Fields(name), tc.ids...)
-				r := te.run(append(args, "--yes")...)
-				if r.exit != 0 {
-					t.Fatalf("%s: %s", name, r.stdout)
-				}
-				deprecation := r.env["meta"].(map[string]any)["deprecation"]
-				if name == former {
-					want := map[string]any{"successor": canonical, "since": "2026-11-26"}
-					if !reflect.DeepEqual(deprecation, want) || !strings.Contains(r.stderr, "is deprecated") {
-						t.Fatalf("%s: %s %s", name, r.stderr, r.stdout)
-					}
-				} else if deprecation != nil || r.stderr != "" {
-					t.Fatalf("%s: %s %s", name, r.stderr, r.stdout)
-				}
+			args := append(strings.Fields("whatsapp "+tc.resource+" remove"), tc.ids...)
+			r := te.run(append(args, "--yes")...)
+			if r.exit != 0 || r.env["meta"].(map[string]any)["deprecation"] != nil || r.stderr != "" {
+				t.Fatalf("%s: %s %s", tc.resource, r.stderr, r.stdout)
 			}
-			if calls != 2 {
-				t.Fatalf("got %d route calls, want 2", calls)
+			if calls != 1 {
+				t.Fatalf("got %d route calls, want 1", calls)
 			}
 		})
 	}
@@ -258,7 +245,7 @@ func TestChatMessagesRevisionPoll(t *testing.T) {
 
 func TestGeneratedCRMHelp(t *testing.T) {
 	te := newTestEnv(t, nil)
-	for _, name := range []string{"contacts update", "contact-tags add", "contact-tags assign", "contact-tags remove", "contact-logs list", "sales-pipelines list", "deals list", "deals get", "deals create", "deals move-stage", "deals update"} {
+	for _, name := range []string{"contacts update", "contact-tag-assignments add", "contact-tag-assignments remove", "contact-logs list", "sales-pipelines list", "deals list", "deals get", "deals create", "deals move-stage", "deals update"} {
 		t.Run(name, func(t *testing.T) {
 			args := append([]string{"crm"}, strings.Fields(name)...)
 			res := te.run(append(args, "--help")...)
@@ -377,9 +364,8 @@ func TestGeneratedCRMWrites(t *testing.T) {
 	}{
 		{"create contact", http.MethodPost, contacts, `{"kind":"personal","name":"Amina"}`, []string{"contacts", "create"}, true},
 		{"update contact", http.MethodPatch, contacts + "/" + id, `{"remark":null}`, []string{"contacts", "update", id}, false},
-		{"add tag", http.MethodPut, membership, "", []string{"contact-tags", "add", id, tag}, false},
-		{"assign tag alias", http.MethodPut, membership, "", []string{"contact-tags", "assign", id, tag}, false},
-		{"remove tag", http.MethodDelete, membership, "", []string{"contact-tags", "remove", id, tag}, false},
+		{"add tag", http.MethodPut, membership, "", []string{"contact-tag-assignments", "add", id, tag}, false},
+		{"remove tag", http.MethodDelete, membership, "", []string{"contact-tag-assignments", "remove", id, tag}, false},
 		{"create log", http.MethodPost, logs, `{"contact_id":"` + id + `","content":" Follow-up "}`, []string{"contact-logs", "create"}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

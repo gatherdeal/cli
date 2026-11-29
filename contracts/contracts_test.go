@@ -7,7 +7,7 @@ import (
 )
 
 func TestMultipleBundlesAndSafety(t *testing.T) {
-	raw := []byte(`{"format_version":2,"bundles":[{"service":"crm","version":"v1","operations":[{"public_id":"crm.contacts.list","effect":{"mutation":"none","interaction":"closed","risks":[]},"permissions":{"allOf":["crm.contact.read"]},"outlet_scope":"filtered","idempotency":"safe"}]},{"service":"identity","version":"v1","operations":[{"public_id":"identity.outlets.list","permissions":{"allOf":[]}}]},{"service":"whatsapp","version":"v1","operations":[{"public_id":"whatsapp.messages.create","effect":{"mutation":"additive","interaction":"external","risks":["external_communication"]},"permissions":{"anyOf":["whatsapp.message.send","whatsapp.message.create","whatsapp.message.send"]},"outlet_scope":"filtered","idempotency":"keyed"}]}]}`)
+	raw := []byte(`{"format_version":2,"bundles":[{"service":"crm","version":"v1","operations":[{"public_id":"crm.contacts.list","effect":{"mutation":"none","interaction":"closed","risks":[]},"permissions":{"allOf":["crm.contact.read"]},"outlet_scope":"filtered","idempotency":"safe"}]},{"service":"identity","version":"v1","operations":[{"public_id":"identity.outlets.list","permissions":{"allOf":[]}}]},{"service":"whatsapp","version":"v1","operations":[{"public_id":"whatsapp.messages.create","effect":{"mutation":"additive","interaction":"external","risks":["external_communication"]},"permissions":{"anyOf":["whatsapp.message_template.read","whatsapp.message.send","whatsapp.message_template.read"]},"outlet_scope":"filtered","idempotency":"keyed"}]}]}`)
 	m, err := Parse(raw)
 	if err != nil {
 		t.Fatal(err)
@@ -18,7 +18,7 @@ func TestMultipleBundlesAndSafety(t *testing.T) {
 	}
 	write, ok := m.Operation("whatsapp.messages.create")
 	if !ok || write.ReadOnly() || write.Idempotency != IdempotencyKeyed || write.OutletScope != "filtered" ||
-		!write.Permissions.IsAnyOf() || !slices.Equal(write.Permissions.Keys(), []string{"whatsapp.message.create", "whatsapp.message.send"}) ||
+		!write.Permissions.IsAnyOf() || !slices.Equal(write.Permissions.Keys(), []string{"whatsapp.message.send", "whatsapp.message_template.read"}) ||
 		write.Effect.Risks[0] != "external_communication" {
 		t.Fatalf("%+v", write)
 	}

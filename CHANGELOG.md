@@ -1,17 +1,34 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-11-29)
+
+- **Breaking.** The `add`, `remove`, `batch-add`, and `batch-remove`
+  commands moved from `crm contact-tags` to `crm contact-tag-assignments`.
+  The `crm contact-tags assign` alias was removed. Use
+  `crm contact-tag-assignments add`.
+- **Breaking.** The `whatsapp broadcasts recipients delete` and
+  `whatsapp broadcast-suppressions delete` aliases were removed. Use
+  `remove` in both commands.
 
 - New batch commands write many CRM records from a JSON Lines or JSON array
   file: `crm contacts batch-create`, `crm contact-logs batch-create`,
-  `crm contact-tags batch-create`, `crm contact-tags batch-add` and
-  `crm contact-tags batch-remove`. Items are sent in atomic chunks of up to
-  100, keyed `<key>.<n>`; every chunk is sent even when one fails, unless
-  `--stop-on-error` is given. A chunk is resent unchanged, with the same
-  key, after a network or server error and after a rate limit. The result
+  `crm contact-tags batch-create`, `crm contact-tag-assignments batch-add`
+  and `crm contact-tag-assignments batch-remove`. Items are sent in atomic
+  chunks of up to 100, keyed `<key>.<n>`. Every chunk is sent even when one
+  fails, unless `--stop-on-error` is given. A chunk is resent unchanged with
+  the same key after a network or server error and after a rate limit. The result
   reports each item as `succeeded`, `errored`, `uncommitted` or `unknown`.
   See "Batch writes" in the README.
 - New `crm contact-tags create` creates an organization tag.
+- Update permission names. CRM splits `crm.definition.write` into
+  `crm.contact_tag.write` and `crm.contact_attribute.write`. WhatsApp replaces
+  `whatsapp.message.create` with `whatsapp.message.send`,
+  `whatsapp.inbound.read` with `whatsapp.chat.read`, and
+  `whatsapp.template.*` with `whatsapp.message_template.*`. Identity renames
+  `identity.billing.read` and `identity.billing.write` to
+  `identity.subscription.read` and `identity.subscription.write`, and
+  `identity.device.write` and `identity.device.delete` to
+  `identity.staff_device.write` and `identity.staff_device.delete`.
 - Exit code 10 (`CLI_BATCH_INCOMPLETE`) now reports a batch command that
   committed some chunks and not others.
 
