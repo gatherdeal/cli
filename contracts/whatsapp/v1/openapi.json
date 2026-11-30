@@ -15,6 +15,7 @@
       "get": {
         "operationId": "fetchAgents",
         "summary": "Fetch Agents",
+        "description": "Lists WhatsApp agents visible to the caller with their connection status. Use when finding an agent, or checking which agents are assigned to an outlet and connected.",
         "tags": [
           "agents"
         ],
@@ -438,6 +439,7 @@
       "post": {
         "operationId": "createAgent",
         "summary": "Create Agent",
+        "description": "Creates a WhatsApp agent for the specified outlet and starts its pairing process. Use when setting up a new WhatsApp connection for an outlet.",
         "tags": [
           "agents"
         ],
@@ -889,6 +891,7 @@
       "get": {
         "operationId": "fetchAgent",
         "summary": "Fetch Agent",
+        "description": "Retrieves one WhatsApp agent by ID. Use when checking the details or connection status of a known agent.",
         "tags": [
           "agents"
         ],
@@ -1255,6 +1258,7 @@
       "patch": {
         "operationId": "updateAgent",
         "summary": "Update Agent",
+        "description": "Changes or clears a WhatsApp agent's outlet assignment and returns the updated agent. Use when reassigning an agent or removing its outlet assignment.",
         "tags": [
           "agents"
         ],
@@ -1791,11 +1795,16 @@
       "delete": {
         "operationId": "deleteAgent",
         "summary": "Delete Agent",
+        "description": "Deletes a WhatsApp agent by ID and initiates background logout if its account is still linked. Use when retiring an agent and disconnecting its WhatsApp account.",
         "tags": [
           "agents"
         ],
         "x-gd-public-id": "whatsapp.agents.delete",
         "x-gd-resource": "Agent",
+        "x-gd-elicitation": {
+          "kind": "confirm",
+          "reason": "destructive"
+        },
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
@@ -2232,6 +2241,7 @@
       "get": {
         "operationId": "fetchAgentPairing",
         "summary": "Fetch Agent Pairing",
+        "description": "Retrieves an agent's current WhatsApp pairing state, including a QR code or linking code when available. Use when linking a WhatsApp account or checking whether pairing has finished.",
         "tags": [
           "agents"
         ],
@@ -2243,8 +2253,9 @@
           "risks": []
         },
         "x-required-permissions": {
-          "allOf": [
-            "whatsapp.agent.create"
+          "anyOf": [
+            "whatsapp.agent.create",
+            "whatsapp.agent_pairing.read"
           ]
         },
         "x-gd-idempotency": "safe",
@@ -2600,6 +2611,7 @@
       "get": {
         "operationId": "fetchBroadcastSuppressions",
         "summary": "Fetch Broadcast Suppressions",
+        "description": "Lists broadcast suppression entries visible to the caller, optionally filtered by phone number. Use when checking which numbers are excluded from broadcast delivery.",
         "tags": [
           "broadcast-suppressions"
         ],
@@ -2614,8 +2626,9 @@
           "risks": []
         },
         "x-required-permissions": {
-          "allOf": [
-            "whatsapp.broadcast.read"
+          "anyOf": [
+            "whatsapp.broadcast.read",
+            "whatsapp.broadcast_suppression.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -3025,10 +3038,11 @@
       "post": {
         "operationId": "addBroadcastSuppressions",
         "summary": "Add Broadcast Suppressions",
-        "description": "Adds numbers to the organization's broadcast suppression list; broadcasts skip them from then on. A number already on the list is counted as a duplicate.",
+        "description": "Adds phone numbers to the organization's broadcast suppression list and suppresses their pending or queued broadcast deliveries. Use when excluding numbers from broadcast delivery, including in broadcasts already under way.\n\nDeprecated: since 2026-11-30.",
         "tags": [
           "broadcast-suppressions"
         ],
+        "deprecated": true,
         "x-gd-public-id": "whatsapp.broadcast_suppressions.add",
         "x-gd-resource": "BroadcastSuppression",
         "x-gd-effect": {
@@ -3037,8 +3051,9 @@
           "risks": []
         },
         "x-required-permissions": {
-          "allOf": [
-            "whatsapp.broadcast.write"
+          "anyOf": [
+            "whatsapp.broadcast.write",
+            "whatsapp.broadcast_suppression.write"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -3411,12 +3426,15 @@
       "delete": {
         "operationId": "deleteBroadcastSuppression",
         "summary": "Delete Broadcast Suppression",
-        "description": "Removes a suppression entry. Recipients it already suppressed stay suppressed.",
+        "description": "Removes a number from the broadcast suppression list while leaving previously suppressed recipients suppressed. Use when allowing the number to receive future broadcasts.",
         "tags": [
           "broadcast-suppressions"
         ],
-        "x-gd-public-id": "whatsapp.broadcast_suppressions.remove",
+        "x-gd-public-id": "whatsapp.broadcast_suppressions.delete",
         "x-gd-resource": "BroadcastSuppression",
+        "x-gd-elicitation": {
+          "kind": "none"
+        },
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
@@ -3425,8 +3443,9 @@
           ]
         },
         "x-required-permissions": {
-          "allOf": [
-            "whatsapp.broadcast.write"
+          "anyOf": [
+            "whatsapp.broadcast.write",
+            "whatsapp.broadcast_suppression.delete"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -3806,6 +3825,7 @@
       "get": {
         "operationId": "fetchBroadcasts",
         "summary": "Fetch Broadcasts",
+        "description": "Lists broadcasts visible to the caller, optionally filtered by status. Use when finding a draft or reviewing broadcasts by delivery state.",
         "tags": [
           "broadcasts"
         ],
@@ -4220,6 +4240,7 @@
       "post": {
         "operationId": "createBroadcast",
         "summary": "Create Broadcast",
+        "description": "Creates a draft WhatsApp broadcast with the supplied message content and delivery settings. Use when preparing a broadcast before adding recipients and starting delivery.",
         "tags": [
           "broadcasts"
         ],
@@ -4658,6 +4679,7 @@
       "get": {
         "operationId": "broadcastPath",
         "summary": "Broadcast Path",
+        "description": "Retrieves a broadcast by ID with its configuration, status, and recipient counts. Use when checking the settings or delivery progress of a known broadcast.",
         "tags": [
           "broadcasts"
         ],
@@ -5021,6 +5043,7 @@
       "patch": {
         "operationId": "updateBroadcast",
         "summary": "Update Broadcast",
+        "description": "Updates the supplied settings of a draft broadcast and returns the updated broadcast. Use when changing content, sender agents, or delivery settings before sending starts.",
         "tags": [
           "broadcasts"
         ],
@@ -5447,12 +5470,16 @@
       "post": {
         "operationId": "cancelBroadcast",
         "summary": "Cancel Broadcast",
-        "description": "Cancels a broadcast in any state but completed, a draft included. Every recipient not yet sent becomes canceled; a send already in flight still settles.",
+        "description": "Cancels a broadcast, cancels pending recipients, and recalls sends still waiting to be handed to WhatsApp. Use when ending a broadcast early or discarding a draft.",
         "tags": [
           "broadcasts"
         ],
         "x-gd-public-id": "whatsapp.broadcasts.cancel",
         "x-gd-resource": "Broadcast",
+        "x-gd-elicitation": {
+          "kind": "confirm",
+          "reason": "destructive"
+        },
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
@@ -5853,7 +5880,7 @@
       "post": {
         "operationId": "pauseBroadcast",
         "summary": "Pause Broadcast",
-        "description": "Pauses a scheduled or running broadcast. Messages not yet handed to WhatsApp are recalled and their recipients wait again.",
+        "description": "Pauses a scheduled or running broadcast and recalls sends still waiting to be handed to WhatsApp. Use when temporarily suspending broadcast delivery while allowing in-flight sends to finish.",
         "tags": [
           "broadcasts"
         ],
@@ -6257,6 +6284,7 @@
       "get": {
         "operationId": "fetchBroadcastRecipients",
         "summary": "Fetch Broadcast Recipients",
+        "description": "Lists recipients of a broadcast with optional filters for status, sender agent, and phone number. Use when checking who is included or how delivery is progressing for specific recipients.",
         "tags": [
           "broadcasts"
         ],
@@ -6744,7 +6772,7 @@
       "post": {
         "operationId": "addBroadcastRecipients",
         "summary": "Add Broadcast Recipients",
-        "description": "Adds recipients to a draft broadcast. A number the broadcast already has is counted as a duplicate (the first wins) and not added again.",
+        "description": "Adds recipients to a draft broadcast and returns counts of additions and skipped duplicates. Use when building the recipient list before the broadcast starts.",
         "tags": [
           "broadcasts"
         ],
@@ -7190,12 +7218,15 @@
       "delete": {
         "operationId": "deleteBroadcastRecipient",
         "summary": "Delete Broadcast Recipient",
-        "description": "Removes a recipient from a draft broadcast.",
+        "description": "Removes a recipient from a draft broadcast. Use when taking a recipient off the list before the broadcast starts.",
         "tags": [
           "broadcasts"
         ],
         "x-gd-public-id": "whatsapp.broadcasts.recipients.remove",
         "x-gd-resource": "BroadcastRecipient",
+        "x-gd-elicitation": {
+          "kind": "none"
+        },
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
@@ -7603,12 +7634,16 @@
       "post": {
         "operationId": "resumeBroadcast",
         "summary": "Resume Broadcast",
-        "description": "Resumes a paused broadcast; it becomes scheduled or running again. A sender that is no longer usable is marked lost.",
+        "description": "Returns a paused broadcast to scheduled or running status and marks unavailable senders as lost. Use when continuing delivery after a broadcast has been paused.",
         "tags": [
           "broadcasts"
         ],
         "x-gd-public-id": "whatsapp.broadcasts.resume",
         "x-gd-resource": "Broadcast",
+        "x-gd-elicitation": {
+          "kind": "confirm",
+          "reason": "external_communication"
+        },
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "external",
@@ -8018,12 +8053,16 @@
       "post": {
         "operationId": "startBroadcast",
         "summary": "Start Broadcast",
-        "description": "Starts a draft broadcast: it becomes scheduled until not_before, then running. Content, senders and recipients cannot change afterwards.",
+        "description": "Moves a draft broadcast to scheduled or running status and locks its content, senders, and recipient list. Use when starting delivery for a broadcast with its content, senders, and recipients ready.",
         "tags": [
           "broadcasts"
         ],
         "x-gd-public-id": "whatsapp.broadcasts.start",
         "x-gd-resource": "Broadcast",
+        "x-gd-elicitation": {
+          "kind": "confirm",
+          "reason": "external_communication"
+        },
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "external",
@@ -8441,6 +8480,7 @@
       "get": {
         "operationId": "pollChatMessages",
         "summary": "Poll Chat Messages",
+        "description": "Returns an agent's visible chat message records after a given revision, including updates and records marked as merged. Use when keeping a local copy of an agent's chat messages in sync.",
         "tags": [
           "chat-messages"
         ],
@@ -8454,6 +8494,7 @@
         "x-required-permissions": {
           "anyOf": [
             "whatsapp.chat.read",
+            "whatsapp.chat_message.read",
             "whatsapp.message.read"
           ]
         },
@@ -8473,6 +8514,7 @@
           {
             "name": "agent_id",
             "in": "query",
+            "required": true,
             "description": "The WhatsApp connection whose chat messages to list.",
             "schema": {
               "type": "string",
@@ -8830,6 +8872,7 @@
       "get": {
         "operationId": "fetchChatMessage",
         "summary": "Fetch Chat Message",
+        "description": "Retrieves one WhatsApp chat message record by ID. Use when checking the content or details of a known chat message.",
         "tags": [
           "chat-messages"
         ],
@@ -8843,6 +8886,7 @@
         "x-required-permissions": {
           "anyOf": [
             "whatsapp.chat.read",
+            "whatsapp.chat_message.read",
             "whatsapp.message.read"
           ]
         },
@@ -9200,6 +9244,7 @@
       "get": {
         "operationId": "fetchChats",
         "summary": "Fetch Chats",
+        "description": "Lists WhatsApp chats for a given agent that are visible to the caller. Use when finding a conversation associated with a known agent.",
         "tags": [
           "chats"
         ],
@@ -9256,6 +9301,7 @@
           {
             "name": "agent_id",
             "in": "query",
+            "required": true,
             "description": "The agent whose chats to list.",
             "schema": {
               "type": "string",
@@ -9656,6 +9702,7 @@
       "get": {
         "operationId": "chatPath",
         "summary": "Chat Path",
+        "description": "Retrieves one WhatsApp chat by ID. Use when checking the details of a known conversation.",
         "tags": [
           "chats"
         ],
@@ -10025,8 +10072,12 @@
       "get": {
         "operationId": "fetchChatMessages",
         "summary": "Fetch Chat Messages",
+        "description": "Lists messages visible to the caller in one WhatsApp chat. Use when reviewing the message history of a known conversation.",
         "tags": [
           "chats"
+        ],
+        "x-sortable-fields": [
+          "sent_at"
         ],
         "x-gd-public-id": "whatsapp.chats.messages.list",
         "x-gd-resource": "ChatMessage",
@@ -10038,6 +10089,7 @@
         "x-required-permissions": {
           "anyOf": [
             "whatsapp.chat.read",
+            "whatsapp.chat_message.read",
             "whatsapp.message.read"
           ]
         },
@@ -10129,6 +10181,15 @@
             "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Comma-separated sort fields, e.g. \"name\" or \"-create_at,name\". Each field\nsorts ascending unless prefixed with \"-\" for descending.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(-?(?:sent_at))(,-?(?:sent_at))*$"
             }
           },
           {
@@ -10470,6 +10531,7 @@
       "get": {
         "operationId": "fetchMessageTemplates",
         "summary": "Fetch Message Templates",
+        "description": "Lists message templates visible to the caller, optionally filtered by name prefix. Use when finding a reusable template by name.",
         "tags": [
           "message-templates"
         ],
@@ -10885,11 +10947,15 @@
       "post": {
         "operationId": "createMessageTemplate",
         "summary": "Create Message Template",
+        "description": "Creates a reusable message template with parameter definitions and text variants. Use when saving wording and placeholders for future WhatsApp messages.",
         "tags": [
           "message-templates"
         ],
         "x-gd-public-id": "whatsapp.message_templates.create",
         "x-gd-resource": "MessageTemplate",
+        "x-gd-elicitation": {
+          "kind": "none"
+        },
         "x-gd-effect": {
           "mutation": "additive",
           "interaction": "external",
@@ -11290,6 +11356,7 @@
       "get": {
         "operationId": "fetchMessageTemplate",
         "summary": "Fetch Message Template",
+        "description": "Retrieves a message template by ID with its parameter definitions and text variants. Use when checking the inputs or wording of a known template.",
         "tags": [
           "message-templates"
         ],
@@ -11654,11 +11721,15 @@
       "put": {
         "operationId": "replaceMessageTemplate",
         "summary": "Replace Message Template",
+        "description": "Replaces a message template's settings, parameter definitions, and complete set of text variants. Use when revising a saved template, including removing variants omitted from the replacement.",
         "tags": [
           "message-templates"
         ],
         "x-gd-public-id": "whatsapp.message_templates.replace",
         "x-gd-resource": "MessageTemplate",
+        "x-gd-elicitation": {
+          "kind": "none"
+        },
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "external",
@@ -12067,11 +12138,16 @@
       "delete": {
         "operationId": "deleteMessageTemplate",
         "summary": "Delete Message Template",
+        "description": "Deletes a saved message template by ID. Use when removing a template that is no longer needed.",
         "tags": [
           "message-templates"
         ],
         "x-gd-public-id": "whatsapp.message_templates.delete",
         "x-gd-resource": "MessageTemplate",
+        "x-gd-elicitation": {
+          "kind": "confirm",
+          "reason": "destructive"
+        },
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "external",
@@ -12462,6 +12538,7 @@
       "post": {
         "operationId": "previewMessageTemplate",
         "summary": "Preview Message Template",
+        "description": "Renders every variant of a saved message template with the supplied parameter values and flags text that exceeds the message length limit. Use when checking the rendered wording and length before sending.",
         "tags": [
           "message-templates"
         ],
@@ -12842,6 +12919,7 @@
       "get": {
         "operationId": "fetchMessages",
         "summary": "Fetch Messages",
+        "description": "Lists outbound WhatsApp message records visible to the caller, including pending and failed sends. Use when reviewing outbound messages by agent, recipient, status or creation time.",
         "tags": [
           "messages"
         ],
@@ -13343,11 +13421,15 @@
       "post": {
         "operationId": "createMessage",
         "summary": "Create Message",
+        "description": "Submits a WhatsApp text or template message, reply, reaction, edit, or revocation for delivery to one recipient and returns the outbound message record with its ID. Use when sending or replying to a message, reacting to a message, or editing or revoking a message sent by the agent.",
         "tags": [
           "messages"
         ],
         "x-gd-public-id": "whatsapp.messages.create",
         "x-gd-resource": "Message",
+        "x-gd-elicitation": {
+          "kind": "none"
+        },
         "x-gd-effect": {
           "mutation": "additive",
           "interaction": "external",
@@ -13641,7 +13723,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_AGENT_NOT_READY, WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED, WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED, WHATSAPP_MESSAGE_TARGET_NOT_SENT)",
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_AGENT_LOGGED_OUT, WHATSAPP_AGENT_NOT_READY, WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED, WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED, WHATSAPP_MESSAGE_TARGET_NOT_SENT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -13667,6 +13749,9 @@
                       "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/WhatsAppAgentLoggedOutProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppAgentNotReadyProblem"
                     },
                     {
@@ -13684,6 +13769,7 @@
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
                       "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
+                      "WHATSAPP_AGENT_LOGGED_OUT": "#/components/schemas/WhatsAppAgentLoggedOutProblem",
                       "WHATSAPP_AGENT_NOT_READY": "#/components/schemas/WhatsAppAgentNotReadyProblem",
                       "WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED": "#/components/schemas/WhatsAppMessageOperationNotAllowedProblem",
                       "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem",
@@ -13884,6 +13970,7 @@
       "get": {
         "operationId": "fetchMessage",
         "summary": "Fetch Message",
+        "description": "Retrieves one outbound WhatsApp message record by ID. Use when checking the status or details of a known message.",
         "tags": [
           "messages"
         ],
@@ -14753,6 +14840,9 @@
           "content": {
             "$ref": "#/components/schemas/BroadcastContentOutput"
           },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose"
+          },
           "distribution": {
             "$ref": "#/components/schemas/BroadcastDistribution"
           },
@@ -14821,6 +14911,7 @@
           "name",
           "status",
           "content",
+          "purpose",
           "distribution",
           "affinity_fallback",
           "interval",
@@ -17456,6 +17547,11 @@
       "CreateBroadcastInput": {
         "type": "object",
         "properties": {
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "marketing",
+            "description": "will become required; send it explicitly"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -17561,6 +17657,11 @@
           },
           "type": {
             "$ref": "#/components/schemas/CreateMessageType"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "service",
+            "description": "will become required; send it explicitly"
           },
           "text": {
             "oneOf": [
@@ -17714,6 +17815,11 @@
             ],
             "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
           },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "service",
+            "description": "will become required; send it explicitly"
+          },
           "text": {
             "not": {}
           },
@@ -17803,6 +17909,11 @@
               "(60)123456789"
             ],
             "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "service",
+            "description": "will become required; send it explicitly"
           },
           "text": {
             "not": {}
@@ -17894,6 +18005,11 @@
             ],
             "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
           },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "service",
+            "description": "will become required; send it explicitly"
+          },
           "text": {
             "not": {}
           },
@@ -17984,6 +18100,11 @@
             ],
             "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
           },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "service",
+            "description": "will become required; send it explicitly"
+          },
           "text": {
             "not": {}
           },
@@ -18073,6 +18194,11 @@
               "(60)123456789"
             ],
             "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "service",
+            "description": "will become required; send it explicitly"
           },
           "text": {
             "$ref": "#/components/schemas/MessageText"
@@ -20233,6 +20359,9 @@
           "type": {
             "$ref": "#/components/schemas/MessageKind"
           },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose"
+          },
           "text": {
             "$ref": "#/components/schemas/MessageTextOutput"
           },
@@ -20312,6 +20441,7 @@
           "id",
           "agent_id",
           "type",
+          "purpose",
           "is_redacted",
           "status",
           "priority_offset",
@@ -21439,6 +21569,14 @@
         ],
         "description": "A priority band for sending messages. An offset adjusts priority\nwithin the selected class."
       },
+      "SendPurpose": {
+        "type": "string",
+        "enum": [
+          "service",
+          "utility",
+          "marketing"
+        ]
+      },
       "SendWindow": {
         "type": "object",
         "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
@@ -22100,6 +22238,55 @@
           "sun"
         ],
         "description": "Weekday names the local date on which a send window occurrence opens."
+      },
+      "WhatsAppAgentLoggedOutProblem": {
+        "type": "object",
+        "description": "WHATSAPP_AGENT_LOGGED_OUT (409): The agent is logged out and must be paired again.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_AGENT_LOGGED_OUT",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The agent is logged out and must be paired again.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_AGENT_LOGGED_OUT"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
       },
       "WhatsAppAgentNotFoundProblem": {
         "type": "object",
@@ -23764,6 +23951,17 @@
       },
       "problem": {
         "$ref": "#/components/schemas/WhatsAppAgentNotFoundProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_AGENT_LOGGED_OUT",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_AGENT_LOGGED_OUT",
+      "status": 409,
+      "retryable": false,
+      "title": "The agent is logged out and must be paired again.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppAgentLoggedOutProblem"
       }
     },
     {

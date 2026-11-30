@@ -123,17 +123,17 @@ func TestWhatsAppBodylessWriteFlags(t *testing.T) {
 	}
 }
 
-func TestWhatsAppRemoveCommands(t *testing.T) {
+func TestWhatsAppDeleteRoutes(t *testing.T) {
 	const recipientID = "55555555-5555-4555-8555-555555555555"
 	for _, tc := range []struct {
-		resource string
-		path     string
-		ids      []string
+		command string
+		path    string
+		ids     []string
 	}{
-		{"broadcasts recipients", "/whatsapp/v1/broadcasts/" + waAgentID + "/recipients/" + recipientID, []string{waAgentID, recipientID}},
-		{"broadcast-suppressions", "/whatsapp/v1/broadcast-suppressions/" + recipientID, []string{recipientID}},
+		{"broadcasts recipients remove", "/whatsapp/v1/broadcasts/" + waAgentID + "/recipients/" + recipientID, []string{waAgentID, recipientID}},
+		{"broadcast-suppressions delete", "/whatsapp/v1/broadcast-suppressions/" + recipientID, []string{recipientID}},
 	} {
-		t.Run(tc.resource, func(t *testing.T) {
+		t.Run(tc.command, func(t *testing.T) {
 			f, te := loggedIn(t)
 			calls := 0
 			f.whatsapp = func(w http.ResponseWriter, r *http.Request) {
@@ -144,10 +144,10 @@ func TestWhatsAppRemoveCommands(t *testing.T) {
 				w.WriteHeader(http.StatusNoContent)
 			}
 
-			args := append(strings.Fields("whatsapp "+tc.resource+" remove"), tc.ids...)
+			args := append(strings.Fields("whatsapp "+tc.command), tc.ids...)
 			r := te.run(append(args, "--yes")...)
 			if r.exit != 0 || r.env["meta"].(map[string]any)["deprecation"] != nil || r.stderr != "" {
-				t.Fatalf("%s: %s %s", tc.resource, r.stderr, r.stdout)
+				t.Fatalf("%s: %s %s", tc.command, r.stderr, r.stdout)
 			}
 			if calls != 1 {
 				t.Fatalf("got %d route calls, want 1", calls)
@@ -219,6 +219,27 @@ func TestGeneratedPreviewUsesWireBody(t *testing.T) {
 	}
 	if r := te.run(append(args, "--yes")...); r.exit != 8 {
 		t.Fatal(r.stdout)
+	}
+}
+
+func TestWhatsAppChatListsRequireAgent(t *testing.T) {
+	te := newTestEnv(t, nil)
+	for _, resource := range []string{"chats", "chat-messages"} {
+		r := te.run("whatsapp", resource, "list")
+		if r.exit != 2 || !strings.Contains(r.stderr, "--agent-id") {
+			t.Fatalf("%s: exit %d, stderr %s, stdout %s", resource, r.exit, r.stderr, r.stdout)
+		}
+	}
+}
+
+func TestWhatsAppDeprecatedSuppressionAdd(t *testing.T) {
+	_, te := loggedIn(t)
+	r := te.run("whatsapp", "broadcast-suppressions", "add", "--input", `{"to":["+60123456789"]}`, "--dry-run")
+	meta, _ := r.env["meta"].(map[string]any)
+	deprecation, _ := meta["deprecation"].(map[string]any)
+	if r.exit != 0 || deprecation["since"] != "2026-11-30" || deprecation["successor"] != nil ||
+		!strings.Contains(r.stderr, "is deprecated since") || strings.Contains(r.stderr, "; use ") {
+		t.Fatalf("exit %d, stderr %s, stdout %s", r.exit, r.stderr, r.stdout)
 	}
 }
 

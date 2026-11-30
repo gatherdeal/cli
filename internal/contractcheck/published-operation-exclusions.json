@@ -34,13 +34,5 @@
   {
     "id": "crm.contacts.find_or_create",
     "reason": "Available through the API only."
-  },
-  {
-    "id": "crm.contacts.resolve",
-    "reason": "Available through the API only."
-  },
-  {
-    "id": "crm.contacts.share_to_outlet",
-    "reason": "Available through the API only."
   }
 ]

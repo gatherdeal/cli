@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.0 (2026-11-30)
+
+- **Breaking.** `whatsapp chats list` and `whatsapp chat-messages list`
+  now require `--agent-id <uuid>`. Use `whatsapp agents list` to find the ID.
+- **Breaking.** `whatsapp broadcast-suppressions remove` is now
+  `whatsapp broadcast-suppressions delete <suppression-id>`.
+- **Breaking.** The published CRM API removed `crm.contacts.resolve` and
+  `crm.contacts.share_to_outlet`. Use `crm.contacts.find_or_create` and
+  `crm.contact_outlet_shares.grant_access` through the API.
+- New `crm tasks` commands list, get, create, update, complete, reopen, and
+  cancel tasks.
+- New `crm contact-merges` commands list, get, and create contact merges.
+  New `crm contact-duplicates` commands list and dismiss candidate duplicates.
+- `whatsapp broadcast-suppressions add` remains available and now reports
+  a deprecation warning.
+
 ## 0.8.0 (2026-11-30)
 
 - New `crm events subscribe` streams contact and deal changes as NDJSON.

@@ -58,7 +58,10 @@ func (n *commandNode) choices() []string {
 var groupSummaries = map[string]string{
 	"auth":                            "Log in, check or end the access, and list local profiles.",
 	"auth profiles":                   "Inspect local profiles.",
-	"crm":                             "Manage CRM contacts, tags, contact logs and deals, and read sales pipelines.",
+	"crm":                             "Manage CRM contacts, tasks and deals, and read sales pipelines.",
+	"crm contact-duplicates":          "List and dismiss potential duplicate contacts.",
+	"crm contact-merges":              "List, show and create contact merges.",
+	"crm tasks":                       "List, show, create and manage CRM tasks.",
 	"crm contact-tag-assignments":     "Add and remove CRM tags on contacts.",
 	"crm contact-tags":                "List and create CRM tags.",
 	"crm contact-logs":                "List and create contact logs.",

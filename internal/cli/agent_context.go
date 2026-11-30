@@ -222,6 +222,10 @@ var appNotes = map[string]string{
 `,
 	"whatsapp": `- These agents serve the WhatsApp API. They do not appear as messaging inbox
   channels; messaging channels are a separate system.
+- Pass the required --agent-id UUID to whatsapp chats list and
+  whatsapp chat-messages list.
+- Use whatsapp broadcast-suppressions delete <suppression_id> to remove
+  a suppression.
 - gatherdeal whatsapp chat-messages list --agent-id UUID --after-rev 0 --count 100
   polls the chat messages. Read data.messages and save data.after_rev for the
   next poll with the same agent and outlet. While data.has_more is true, poll

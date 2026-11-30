@@ -15,7 +15,7 @@
       "get": {
         "operationId": "fetchOutlets",
         "summary": "Fetch Outlets",
-        "description": "Lists the outlets visible to the caller.",
+        "description": "Lists the outlets the caller may access within the authorized organization. Use when finding an outlet or its ID.",
         "tags": [
           "outlets"
         ],
@@ -722,6 +722,7 @@
       "get": {
         "operationId": "fetchOutletByID",
         "summary": "Fetch Outlet By ID",
+        "description": "Retrieves one outlet by ID. Use when the outlet ID is known and its details are needed.",
         "tags": [
           "outlets"
         ],

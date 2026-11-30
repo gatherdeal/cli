@@ -54,13 +54,12 @@ type Meta struct {
 	Deprecation *Deprecation `json:"deprecation,omitempty"`
 }
 
-// Deprecation describes a deprecated command and the command to use
-// instead.
+// Deprecation describes a deprecated command and its optional replacement.
 type Deprecation struct {
 	// Since is the date (YYYY-MM-DD) the command was deprecated.
 	Since string `json:"since"`
-	// Successor is the command that replaces it, such as "crm deals update".
-	Successor string `json:"successor"`
+	// Successor names the replacement command when one is available.
+	Successor string `json:"successor,omitempty"`
 }
 
 // PageInfo mirrors the API's ListPage keys. Absent members were not in the

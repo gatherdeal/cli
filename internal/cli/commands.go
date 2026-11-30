@@ -184,7 +184,11 @@ func (c *Command) deprecation() *output.Deprecation {
 	if d == nil {
 		return nil
 	}
-	return &output.Deprecation{Since: d.Since, Successor: contracts.MustOperation(d.Successor).Command}
+	deprecation := &output.Deprecation{Since: d.Since}
+	if d.Successor != "" {
+		deprecation.Successor = contracts.MustOperation(d.Successor).Command
+	}
+	return deprecation
 }
 
 type commandInfo struct {
