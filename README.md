@@ -434,6 +434,41 @@ removed in a later release. They still accept their earlier input and send it
 as a `crm deals update`, print a warning on stderr and report
 `meta.deprecation`. Use `crm deals update` instead.
 
+## Stream CRM events
+
+```sh
+gatherdeal crm events subscribe \
+  --types crm.contact.created,crm.contact.updated,crm.contact.deleted \
+  --max-events 10
+```
+
+Select all three lifecycle types for each entity you want to follow. Use
+`crm.contact.created`, `crm.contact.updated`, and `crm.contact.deleted` for
+contacts, or `crm.deal.created`, `crm.deal.updated`, and `crm.deal.deleted` for
+deals. Pass a comma-separated list or repeat `--types`. Contact events and
+snapshots require `crm.contact.read` or `crm.contact_snapshot.read`. Deal
+events and snapshots require `crm.deal.read` or `crm.deal_snapshot.read`.
+
+Each stdout line is a JSON object with `frame`, `cursor`, and `event`.
+A `checkpoint` has `"event":null`. A `data` frame carries the typed event
+envelope, including its `id`, `type`, `timestamp`, `organization_id`, and
+`data`. Only data frames count toward `--max-events`. Omit the limit or set
+it to zero to keep streaming until Ctrl-C or a terminal failure.
+
+Delivery is at least once. Deduplicate by `event.id` and save the cursor
+after processing each line. The CLI resumes automatically after a transient
+disconnect. To resume in a new invocation, pass `--cursor <cursor>` with the
+same event types, credential, and outlet selection. The replay window is 72
+hours.
+
+To bootstrap or recover from `FEED_RESYNC_REQUIRED`, open the stream without
+`--cursor` and wait for its opening checkpoint. While keeping the stream open,
+read the appropriate pages with `crm contact-snapshots list` and
+`crm deal-snapshots list`. Buffer events after the checkpoint and reconcile by
+entity revision after loading the snapshots. Ctrl-C exits successfully.
+Terminal failures, including `FEED_RESYNC_REQUIRED`, HTTP 403, and a failed
+stdout write, exit nonzero and report the error on stderr.
+
 ## Read outlets
 
 ```sh
@@ -559,8 +594,9 @@ missing paths.
 
 ## Output
 
-Every command except `agent-context`, `skills show`, and `--help` prints exactly one JSON
-document on stdout, for success and failure alike:
+Commands with JSON output print one document on stdout for success or failure.
+`agent-context`, `skills show`, and `--help` print text.
+`crm events subscribe` streams NDJSON as described above.
 
 ```json
 {"schema_version":1,"status":"success","data":[…],
