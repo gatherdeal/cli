@@ -1,46 +1,46 @@
 [
   {
     "id": "crm.contact_external_events.create",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   },
   {
     "id": "crm.contact_external_events.list",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   },
   {
     "id": "crm.contact_outlet_shares.grant_access",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   },
   {
     "id": "crm.contact_tag_groups.create",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   },
   {
     "id": "crm.contact_tag_groups.delete",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   },
   {
     "id": "crm.contact_tag_groups.get",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   },
   {
     "id": "crm.contact_tag_groups.list",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   },
   {
     "id": "crm.contact_tag_groups.update",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   },
   {
     "id": "crm.contacts.find_or_create",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   },
   {
     "id": "crm.contacts.resolve",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   },
   {
     "id": "crm.contacts.share_to_outlet",
-    "reason": "Deferred pending separate CLI adoption."
+    "reason": "Available through the API only."
   }
 ]
