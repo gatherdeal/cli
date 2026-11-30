@@ -85,6 +85,19 @@ func (c *Client) Invoke(ctx context.Context, binding crmv1.CLIBinding, input any
 	return raw, call.d.CorrelationID, err
 }
 
+func (c *Client) SubscribeEvents(ctx context.Context, input *crmv1.FeedParams, outlet string, feed crmv1.Feed[crmv1.CRMEvent]) error {
+	// The generated feed manages read idleness and reconnection. Keep the
+	// origin and redirect protections without the ordinary request deadline.
+	httpClient := *c.http
+	httpClient.Timeout = 0
+	call := c.call(outlet)
+	call.d.Next = &httpClient
+	if err := call.api.SubscribeEvents(ctx, input, feed); err != nil {
+		return call.apiError(ctx, err, false)
+	}
+	return nil
+}
+
 // listInput builds the generated list input from p.
 func listInput(p ListContactsParams) (*crmv1.FetchContactsInput, error) {
 	in := &crmv1.FetchContactsInput{

@@ -161,7 +161,7 @@ type Command struct {
 	Summary string
 	Args    []ArgSpec
 	Flags   []FlagSpec
-	// Output is "json" (the envelope) or "text".
+	// Output is "json" (the envelope), "text", or "ndjson" (a stream).
 	Output string
 	// Network is true when the command may contact the server.
 	Network bool
@@ -267,10 +267,19 @@ func runWithCommands(ctx context.Context, env *Env, args []string, cmds []*Comma
 		return int(output.ExitOK)
 	}
 	if err != nil {
+		if cmd.Output == "ndjson" {
+			return emitStreamError(env, err)
+		}
 		return emitError(env, output.Meta{}, err)
 	}
 	inv.commands = cmds
 	data, err := inv.run(ctx)
+	if cmd.Output == "ndjson" {
+		if err != nil {
+			return emitStreamError(env, inv.authRecovery(err))
+		}
+		return int(output.ExitOK)
+	}
 	if err != nil {
 		err = inv.authRecovery(err)
 		if ctx.Err() != nil && errors.Is(ctx.Err(), context.Canceled) {
@@ -301,8 +310,24 @@ func emitError(env *Env, meta output.Meta, err error, data ...any) int {
 	if len(data) > 0 {
 		envl.Data = data[0]
 	}
+	reportError(env, envl, false)
+	_ = output.Write(env.Stdout, envl, env.redact())
+	return int(envl.ExitCode)
+}
+
+func emitStreamError(env *Env, err error) int {
+	envl := output.Failure(err, output.Meta{})
+	reportError(env, envl, true)
+	return int(envl.ExitCode)
+}
+
+func reportError(env *Env, envl output.Envelope, includeCode bool) {
 	if envl.Error != nil {
-		env.stderrf("error: %s\n", envl.Error.Message)
+		if includeCode {
+			env.stderrf("error: %s: %s\n", envl.Error.Code, envl.Error.Message)
+		} else {
+			env.stderrf("error: %s\n", envl.Error.Message)
+		}
 		if envl.Error.Detail != "" {
 			env.stderrf("detail: %s\n", envl.Error.Detail)
 		}
@@ -310,8 +335,6 @@ func emitError(env *Env, meta output.Meta, err error, data ...any) int {
 			env.stderrf("hint: %s\n", envl.Hint)
 		}
 	}
-	_ = output.Write(env.Stdout, envl, env.redact())
-	return int(envl.ExitCode)
 }
 
 func usageError(format string, args ...any) *output.Error {
