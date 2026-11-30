@@ -8,9 +8,9 @@
       "service_path": "/crm",
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
-      "digest": "sha256:977d3ccb7343c98fecbf2f9ec2f81e88792970bdea10149ad328d3737b34d5f0",
-      "generated_go_digest": "sha256:424e6e2d422790c813ce3267a605a402d1c6d3464eb67ad1fce2ff896694310c",
-      "source_commit": "15be13659d40138f1aade4096c440173c76f8fba",
+      "digest": "sha256:2a6e59c95c8079e0213d56b3db03a164111c90436ec3438ee767f8c39d4d06f2",
+      "generated_go_digest": "sha256:fb057ef89e6a6bc3c53eec156572d5fe61e10237d5b206645d08841c9dc492f5",
+      "source_commit": "729a1942dfa63fb830033b2d538cb60bafb6903f",
       "utilities_version": "(devel)",
       "operations": [
         {
@@ -1394,7 +1394,21 @@
             }
           ],
           "go_method": "AddContactTagAssignment",
-          "input_type": "AddContactTagAssignmentInput"
+          "input_type": "AddContactTagAssignmentInput",
+          "former_ids": [
+            {
+              "public_id": "crm.contact_tags.add",
+              "command": "crm contact-tags add",
+              "since": "2026-11-29",
+              "removal_date": "2027-03-01"
+            },
+            {
+              "public_id": "crm.contact_tags.assign",
+              "command": "crm contact-tags assign",
+              "since": "2026-11-26",
+              "removal_date": "2027-03-01"
+            }
+          ]
         },
         {
           "public_id": "crm.contact_tag_assignments.batch_add",
@@ -1909,7 +1923,15 @@
             }
           ],
           "go_method": "RemoveContactTagAssignment",
-          "input_type": "RemoveContactTagAssignmentInput"
+          "input_type": "RemoveContactTagAssignmentInput",
+          "former_ids": [
+            {
+              "public_id": "crm.contact_tags.remove",
+              "command": "crm contact-tags remove",
+              "since": "2026-11-29",
+              "removal_date": "2027-03-01"
+            }
+          ]
         },
         {
           "public_id": "crm.contact_tag_groups.create",

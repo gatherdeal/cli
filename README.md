@@ -307,7 +307,10 @@ gatherdeal crm contact-logs create --input '{"contact_id":"<contact-id>","conten
 
 Contact updates accept `name`, `phone`, `email`, `remark` and
 `preferred_language`. Tag assignment and removal require `crm.contact.write`
-and take both IDs in the order shown above.
+and take both IDs in the order shown above. The deprecated commands
+`crm contact-tags add` and `crm contact-tags assign` are aliases for
+`crm contact-tag-assignments add`. Use `crm contact-tag-assignments remove`
+in place of the deprecated `crm contact-tags remove`.
 
 `crm contact-tags list` requires `crm.contact.read` or `crm.contact_tag.read`.
 `crm contact-tags create` and `crm contact-tags batch-create` require

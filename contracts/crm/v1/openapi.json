@@ -7891,6 +7891,18 @@
         ],
         "x-gd-public-id": "crm.contact_tag_assignments.add",
         "x-gd-resource": "ContactTagAssignment",
+        "x-gd-former-public-ids": [
+          {
+            "id": "crm.contact_tags.add",
+            "since": "2026-11-29",
+            "removal_date": "2027-03-01"
+          },
+          {
+            "id": "crm.contact_tags.assign",
+            "since": "2026-11-26",
+            "removal_date": "2027-03-01"
+          }
+        ],
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
@@ -8300,6 +8312,13 @@
         ],
         "x-gd-public-id": "crm.contact_tag_assignments.remove",
         "x-gd-resource": "ContactTagAssignment",
+        "x-gd-former-public-ids": [
+          {
+            "id": "crm.contact_tags.remove",
+            "since": "2026-11-29",
+            "removal_date": "2027-03-01"
+          }
+        ],
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
