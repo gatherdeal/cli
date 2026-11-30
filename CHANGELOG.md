@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.8.0 (2026-11-30)
+
+- New `crm events subscribe` streams contact and deal changes as NDJSON.
+  Each line has `frame`, `cursor`, and `event`. Checkpoint frames have
+  `event: null`. Pass `--types` as a comma-separated list or repeat the flag,
+  selecting the created, updated, and deleted types for each entity.
+  The CLI reconnects automatically after a transient disconnect. To resume
+  in a new invocation, pass the last processed cursor with `--cursor` and
+  use the same event types, credential, and outlet selection. `--max-events`
+  stops the stream after that many data frames. Omit it or set it to zero
+  to keep streaming. Ctrl-C exits successfully.
+- New `crm contact-snapshots list` and `crm deal-snapshots list` return
+  paginated contact and deal state with record revisions. Use them with the
+  stream's opening checkpoint to load initial state or recover from
+  `FEED_RESYNC_REQUIRED`.
+- `--fields` now accepts `group_id` and `group_selection` on
+  `crm contact-tags list`, and `currency` on `crm deals list` and
+  `crm deals get`.
+- Restored `crm contact-tags add`, `crm contact-tags assign`, and
+  `crm contact-tags remove` as deprecated aliases, with their former
+  operation IDs retained in the contract. Use
+  `crm contact-tag-assignments add` or `crm contact-tag-assignments remove`.
+
 ## 0.7.0 (2026-11-29)
 
 - **Breaking.** The `add`, `remove`, `batch-add`, and `batch-remove`
