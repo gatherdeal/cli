@@ -52,7 +52,7 @@ func generatedCommands(existing []*Command) []*Command {
 		case "crm.contact_external_events.create", "crm.contact_external_events.list",
 			"crm.contact_tag_groups.create", "crm.contact_tag_groups.delete", "crm.contact_tag_groups.get",
 			"crm.contact_tag_groups.list", "crm.contact_tag_groups.update", "crm.contact_outlet_shares.grant_access",
-			"crm.contacts.find_or_create", "crm.contacts.resolve", "crm.contacts.share_to_outlet":
+			"crm.contacts.find_or_create":
 			// These operations are available through the API.
 			continue
 		}
@@ -62,7 +62,7 @@ func generatedCommands(existing []*Command) []*Command {
 		}
 		op := contracts.MustOperation(b.PublicID)
 		dispatch := b
-		if op.Deprecation != nil {
+		if op.Deprecation != nil && op.Deprecation.Successor != "" {
 			// A deprecated command keeps its flags and input and sends
 			// them through its successor.
 			dispatch = crmSuccessor(b, op.Deprecation.Successor)

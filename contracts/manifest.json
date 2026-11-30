@@ -8,11 +8,340 @@
       "service_path": "/crm",
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
-      "digest": "sha256:2a6e59c95c8079e0213d56b3db03a164111c90436ec3438ee767f8c39d4d06f2",
-      "generated_go_digest": "sha256:fb057ef89e6a6bc3c53eec156572d5fe61e10237d5b206645d08841c9dc492f5",
-      "source_commit": "729a1942dfa63fb830033b2d538cb60bafb6903f",
-      "utilities_version": "(devel)",
+      "digest": "sha256:ce187b9886611af0fa8994fc25af9c624f2e393e23df25583138b7fa35fb4b28",
+      "generated_go_digest": "sha256:f2b90575c97d0b2b2bcfdafb2c3a1863bb5f18b40968e059d6390c63c6064fa6",
+      "source_commit": "5a4acf8beab174402bc317234ee1b00bc4af7b56",
+      "utilities_version": "v0.0.0-20261130144307-f086ca72c8fd",
       "operations": [
+        {
+          "public_id": "crm.contact_duplicates.dismiss",
+          "command": "crm contact-duplicates dismiss",
+          "tool": "crm_contact_duplicates_dismiss",
+          "method": "POST",
+          "path": "/v1/contact-duplicates/:id/dismiss",
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.contact_merge.write"
+            ]
+          },
+          "outlet_scope": "organization_level",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "DismissContactDuplicate",
+          "input_type": "DismissContactDuplicateInput",
+          "output_type": "KeyedAcknowledgment"
+        },
+        {
+          "public_id": "crm.contact_duplicates.list",
+          "command": "crm contact-duplicates list",
+          "tool": "crm_contact_duplicates_list",
+          "method": "GET",
+          "path": "/v1/contact-duplicates",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.contact_merge.read"
+            ]
+          },
+          "outlet_scope": "organization_level",
+          "idempotency": "safe",
+          "pagination": {
+            "style": "adaptive",
+            "page_param": "page",
+            "page_size_param": "limit",
+            "after_param": "after",
+            "before_param": "before",
+            "total_param": "total",
+            "default_page_size": 20,
+            "max_page_size": 100,
+            "max_offset": 10000,
+            "result_field": "contact_duplicates",
+            "items_field": "data",
+            "page_field": "page",
+            "page_size_field": "page_size",
+            "has_next_page_field": "has_next_page",
+            "has_prev_page_field": "has_prev_page",
+            "next_cursor_field": "next_cursor",
+            "prev_cursor_field": "prev_cursor",
+            "total_items_field": "total_items",
+            "total_pages_field": "total_pages"
+          },
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_CURSOR_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_PARAMS_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "ListContactDuplicates",
+          "input_type": "ListContactDuplicatesInput",
+          "output_type": "ListContactDuplicatesOutput"
+        },
         {
           "public_id": "crm.contact_external_events.create",
           "command": "crm contact-external-events create",
@@ -909,6 +1238,505 @@
           "output_type": "FetchContactLogsOutput"
         },
         {
+          "public_id": "crm.contact_merges.create",
+          "command": "crm contact-merges create",
+          "tool": "crm_contact_merges_create",
+          "method": "POST",
+          "path": "/v1/contact-merges",
+          "elicitation": {
+            "kind": "none"
+          },
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "closed",
+            "risks": [
+              "destructive"
+            ]
+          },
+          "permissions": {
+            "allOf": [
+              "crm.contact.write",
+              "crm.contact_merge.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_MERGE_IN_PROGRESS",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_MERGE_KIND_MISMATCH",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "CreateContactMerge",
+          "input_type": "CreateContactMergeInput",
+          "output_type": "KeyedAcknowledgment"
+        },
+        {
+          "public_id": "crm.contact_merges.get",
+          "command": "crm contact-merges get",
+          "tool": "crm_contact_merges_get",
+          "method": "GET",
+          "path": "/v1/contact-merges/:id",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.contact_merge.read"
+            ]
+          },
+          "outlet_scope": "organization_level",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "GetContactMerge",
+          "input_type": "GetContactMergeInput",
+          "output_type": "GetContactMergeOutput"
+        },
+        {
+          "public_id": "crm.contact_merges.list",
+          "command": "crm contact-merges list",
+          "tool": "crm_contact_merges_list",
+          "method": "GET",
+          "path": "/v1/contact-merges",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.contact_merge.read"
+            ]
+          },
+          "outlet_scope": "organization_level",
+          "idempotency": "safe",
+          "pagination": {
+            "style": "adaptive",
+            "page_param": "page",
+            "page_size_param": "limit",
+            "after_param": "after",
+            "before_param": "before",
+            "total_param": "total",
+            "default_page_size": 20,
+            "max_page_size": 100,
+            "max_offset": 10000,
+            "result_field": "contact_merges",
+            "items_field": "data",
+            "page_field": "page",
+            "page_size_field": "page_size",
+            "has_next_page_field": "has_next_page",
+            "has_prev_page_field": "has_prev_page",
+            "next_cursor_field": "next_cursor",
+            "prev_cursor_field": "prev_cursor",
+            "total_items_field": "total_items",
+            "total_pages_field": "total_pages"
+          },
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_CURSOR_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_PARAMS_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "ListContactMerges",
+          "input_type": "ListContactMergesInput",
+          "output_type": "ListContactMergesOutput"
+        },
+        {
           "public_id": "crm.contact_outlet_shares.grant_access",
           "command": "crm contact-outlet-shares grant-access",
           "tool": "crm_contact_outlet_shares_grant_access",
@@ -1595,6 +2423,13 @@
           "tool": "crm_contact_tag_assignments_batch_remove",
           "method": "POST",
           "path": "/v1/contact-tag-assignments/batch-remove",
+          "elicitation": {
+            "kind": "confirm",
+            "reason": "destructive",
+            "count_fields": [
+              "items"
+            ]
+          },
           "effect": {
             "mutation": "non_additive",
             "interaction": "closed",
@@ -1776,6 +2611,9 @@
           "tool": "crm_contact_tag_assignments_remove",
           "method": "DELETE",
           "path": "/v1/contacts/:contact_id/tags/:tag_id",
+          "elicitation": {
+            "kind": "none"
+          },
           "effect": {
             "mutation": "non_additive",
             "interaction": "closed",
@@ -2104,6 +2942,10 @@
           "tool": "crm_contact_tag_groups_delete",
           "method": "DELETE",
           "path": "/v1/contact-tag-groups/:id",
+          "elicitation": {
+            "kind": "confirm",
+            "reason": "destructive"
+          },
           "effect": {
             "mutation": "non_additive",
             "interaction": "closed",
@@ -3891,6 +4733,11 @@
               "retryable": false
             },
             {
+              "code": "CRM_CONTACT_MERGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
               "code": "CRM_CONTACT_NOT_FOUND",
               "status": 404,
               "retryable": false
@@ -4298,356 +5145,6 @@
           "output_type": "FetchContactsOutput"
         },
         {
-          "public_id": "crm.contacts.resolve",
-          "command": "crm contacts resolve",
-          "tool": "crm_contacts_resolve",
-          "method": "POST",
-          "path": "/v1/contacts/resolve",
-          "effect": {
-            "mutation": "additive",
-            "interaction": "closed",
-            "risks": []
-          },
-          "permissions": {
-            "allOf": [
-              "crm.contact.read",
-              "crm.contact.write"
-            ]
-          },
-          "outlet_scope": "filtered",
-          "idempotency": "keyed",
-          "errors": [
-            {
-              "code": "BAD_REQUEST",
-              "status": 400,
-              "retryable": false
-            },
-            {
-              "code": "CLIENT_UPGRADE_REQUIRED",
-              "status": 426,
-              "retryable": false
-            },
-            {
-              "code": "CONFLICT",
-              "status": 409,
-              "retryable": false
-            },
-            {
-              "code": "CRM_CONTACT_MASTER_OUTLET_MISSING",
-              "status": 422,
-              "retryable": false
-            },
-            {
-              "code": "CRM_CONTACT_NOT_FOUND",
-              "status": 404,
-              "retryable": false
-            },
-            {
-              "code": "CRM_CONTACT_OUTLET_REQUIRED",
-              "status": 422,
-              "retryable": false
-            },
-            {
-              "code": "CRM_CONTACT_PHONE_OCCUPIED",
-              "status": 409,
-              "retryable": false
-            },
-            {
-              "code": "CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE",
-              "status": 409,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_INACTIVE",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_UNSUPPORTED",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "FORBIDDEN",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "IDEMPOTENCY_KEY_CONFLICT",
-              "status": 409,
-              "retryable": false
-            },
-            {
-              "code": "IDEMPOTENCY_KEY_REQUIRED",
-              "status": 400,
-              "retryable": false
-            },
-            {
-              "code": "INTERNAL_ERROR",
-              "status": 500,
-              "retryable": false
-            },
-            {
-              "code": "UNAUTHORIZED",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "VALIDATION_FAILED",
-              "status": 422,
-              "retryable": false
-            }
-          ],
-          "go_method": "ResolveContact",
-          "input_type": "ResolveContactInput",
-          "output_type": "KeyedAcknowledgment",
-          "deprecation": {
-            "since": "2026-11-30"
-          }
-        },
-        {
-          "public_id": "crm.contacts.share_to_outlet",
-          "command": "crm contacts share-to-outlet",
-          "tool": "crm_contacts_share_to_outlet",
-          "method": "POST",
-          "path": "/v1/contacts/share-to-outlet",
-          "effect": {
-            "mutation": "additive",
-            "interaction": "closed",
-            "risks": []
-          },
-          "permissions": {
-            "allOf": [
-              "crm.contact_outlet_share.write"
-            ]
-          },
-          "outlet_scope": "filtered",
-          "idempotency": "keyed",
-          "errors": [
-            {
-              "code": "BAD_REQUEST",
-              "status": 400,
-              "retryable": false
-            },
-            {
-              "code": "CLIENT_UPGRADE_REQUIRED",
-              "status": 426,
-              "retryable": false
-            },
-            {
-              "code": "CONFLICT",
-              "status": 409,
-              "retryable": false
-            },
-            {
-              "code": "CRM_CONTACT_NOT_FOUND",
-              "status": 404,
-              "retryable": false
-            },
-            {
-              "code": "CRM_CONTACT_PHONE_NOT_FOUND",
-              "status": 404,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_INACTIVE",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_UNSUPPORTED",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "FORBIDDEN",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "IDEMPOTENCY_KEY_CONFLICT",
-              "status": 409,
-              "retryable": false
-            },
-            {
-              "code": "IDEMPOTENCY_KEY_REQUIRED",
-              "status": 400,
-              "retryable": false
-            },
-            {
-              "code": "INTERNAL_ERROR",
-              "status": 500,
-              "retryable": false
-            },
-            {
-              "code": "UNAUTHORIZED",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "VALIDATION_FAILED",
-              "status": 422,
-              "retryable": false
-            }
-          ],
-          "go_method": "ShareContactToOutlet",
-          "input_type": "ShareContactToOutletInput",
-          "output_type": "KeyedAcknowledgment",
-          "deprecation": {
-            "since": "2026-11-30"
-          }
-        },
-        {
           "public_id": "crm.contacts.update",
           "command": "crm contacts update",
           "tool": "crm_contacts_update",
@@ -4688,6 +5185,11 @@
             },
             {
               "code": "CRM_CONTACT_EMAIL_OCCUPIED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_MERGED",
               "status": 409,
               "retryable": false
             },
@@ -6410,6 +6912,1154 @@
           "go_method": "ListPipelines",
           "input_type": "ListPipelinesInput",
           "output_type": "ListPipelinesOutput"
+        },
+        {
+          "public_id": "crm.tasks.cancel",
+          "command": "crm tasks cancel",
+          "tool": "crm_tasks_cancel",
+          "method": "POST",
+          "path": "/v1/tasks/:id/cancel",
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.task.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_TASK_INVALID_STATE",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_TASK_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "CancelTask",
+          "input_type": "CancelTaskInput",
+          "output_type": "KeyedAcknowledgment"
+        },
+        {
+          "public_id": "crm.tasks.complete",
+          "command": "crm tasks complete",
+          "tool": "crm_tasks_complete",
+          "method": "POST",
+          "path": "/v1/tasks/:id/complete",
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.task.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_TASK_INVALID_STATE",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_TASK_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "CompleteTask",
+          "input_type": "CompleteTaskInput",
+          "output_type": "KeyedAcknowledgment"
+        },
+        {
+          "public_id": "crm.tasks.create",
+          "command": "crm tasks create",
+          "tool": "crm_tasks_create",
+          "method": "POST",
+          "path": "/v1/tasks",
+          "effect": {
+            "mutation": "additive",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.task.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "CRM_TASK_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "CreateTask",
+          "input_type": "CreateTaskInput",
+          "output_type": "KeyedAcknowledgment"
+        },
+        {
+          "public_id": "crm.tasks.get",
+          "command": "crm tasks get",
+          "tool": "crm_tasks_get",
+          "method": "GET",
+          "path": "/v1/tasks/:id",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.task.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CRM_TASK_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "TaskID",
+          "input_type": "TaskIDInput",
+          "output_type": "GetTaskOutput"
+        },
+        {
+          "public_id": "crm.tasks.list",
+          "command": "crm tasks list",
+          "tool": "crm_tasks_list",
+          "method": "GET",
+          "path": "/v1/tasks",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.task.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "sortable_fields": [
+            "due_at",
+            "create_at"
+          ],
+          "pagination": {
+            "style": "adaptive",
+            "page_param": "page",
+            "page_size_param": "limit",
+            "after_param": "after",
+            "before_param": "before",
+            "total_param": "total",
+            "default_page_size": 20,
+            "max_page_size": 100,
+            "max_offset": 10000,
+            "result_field": "tasks",
+            "items_field": "data",
+            "page_field": "page",
+            "page_size_field": "page_size",
+            "has_next_page_field": "has_next_page",
+            "has_prev_page_field": "has_prev_page",
+            "next_cursor_field": "next_cursor",
+            "prev_cursor_field": "prev_cursor",
+            "total_items_field": "total_items",
+            "total_pages_field": "total_pages"
+          },
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_CURSOR_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_PARAMS_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "FetchTasks",
+          "input_type": "FetchTasksInput",
+          "output_type": "FetchTasksOutput"
+        },
+        {
+          "public_id": "crm.tasks.reopen",
+          "command": "crm tasks reopen",
+          "tool": "crm_tasks_reopen",
+          "method": "POST",
+          "path": "/v1/tasks/:id/reopen",
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.task.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_TASK_INVALID_STATE",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_TASK_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "ReopenTask",
+          "input_type": "ReopenTaskInput",
+          "output_type": "KeyedAcknowledgment"
+        },
+        {
+          "public_id": "crm.tasks.update",
+          "command": "crm tasks update",
+          "tool": "crm_tasks_update",
+          "method": "PATCH",
+          "path": "/v1/tasks/:id",
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.task.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "CRM_TASK_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "UpdateTask",
+          "input_type": "UpdateTaskInput",
+          "output_type": "KeyedAcknowledgment"
         }
       ],
       "errors": [
@@ -6492,6 +8142,46 @@
           "retryable": false,
           "title": "Organization has no master outlet.",
           "schema": "#/components/schemas/CRMContactMasterOutletMissingProblem"
+        },
+        {
+          "code": "CRM_CONTACT_MERGED",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGED",
+          "status": 409,
+          "retryable": false,
+          "title": "This contact has been merged.",
+          "schema": "#/components/schemas/CRMContactMergedProblem"
+        },
+        {
+          "code": "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_ACCOUNT_CONFLICT",
+          "status": 409,
+          "retryable": false,
+          "title": "These contacts link to different accounts.",
+          "schema": "#/components/schemas/CRMContactMergeAccountConflictProblem"
+        },
+        {
+          "code": "CRM_CONTACT_MERGE_IN_PROGRESS",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_IN_PROGRESS",
+          "status": 409,
+          "retryable": false,
+          "title": "A merge involving one of these contacts is pending.",
+          "schema": "#/components/schemas/CRMContactMergeInProgressProblem"
+        },
+        {
+          "code": "CRM_CONTACT_MERGE_KIND_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_KIND_MISMATCH",
+          "status": 409,
+          "retryable": false,
+          "title": "Both contacts must have the same kind.",
+          "schema": "#/components/schemas/CRMContactMergeKindMismatchProblem"
+        },
+        {
+          "code": "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED",
+          "status": 409,
+          "retryable": false,
+          "title": "The linked contact must survive the merge.",
+          "schema": "#/components/schemas/CRMContactMergeSurvivorNotLinkedProblem"
         },
         {
           "code": "CRM_CONTACT_NOT_FOUND",
@@ -6670,6 +8360,22 @@
           "schema": "#/components/schemas/CRMSalesPipelineStageNotFoundProblem"
         },
         {
+          "code": "CRM_TASK_INVALID_STATE",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_TASK_INVALID_STATE",
+          "status": 409,
+          "retryable": false,
+          "title": "Task status does not allow this transition.",
+          "schema": "#/components/schemas/CRMTaskInvalidStateProblem"
+        },
+        {
+          "code": "CRM_TASK_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_TASK_NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "Task not found.",
+          "schema": "#/components/schemas/CRMTaskNotFoundProblem"
+        },
+        {
           "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
           "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_AUDIENCE_MISMATCH",
           "status": 403,
@@ -6846,6 +8552,14 @@
           "schema": "#/components/schemas/InternalErrorProblem"
         },
         {
+          "code": "NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "The requested resource was not found.",
+          "schema": "#/components/schemas/NotFoundProblem"
+        },
+        {
           "code": "PAGINATION_CURSOR_INVALID",
           "type": "https://docs.gatherdeal.ai/errors/PAGINATION_CURSOR_INVALID",
           "status": 400,
@@ -6918,10 +8632,10 @@
       "service_path": "/identity",
       "contract": "contracts/identity/v1/openapi.json",
       "go_package": "internal/generated/identity/v1",
-      "digest": "sha256:d5a5da4c14059147091fc8f8e1c8e2c24216f74b703f8f538f4eb31778d549b1",
-      "generated_go_digest": "sha256:667139df8a2bcfa125274a40890cbe82442efeaf9c6efdfcc0bdd9fac18b04c7",
-      "source_commit": "9ea6f3cf7f2ac073a078f49283289f326d317582",
-      "utilities_version": "(devel)",
+      "digest": "sha256:7e71058f26a58101a79d22512171106a422e81dc920bc83d990a2344b7095248",
+      "generated_go_digest": "sha256:5e5f06cab477db57d84703b04984a41a4e53be80c757de844f2d148546a2f699",
+      "source_commit": "9b72aaf461e1912c7bc26162286198ff59d51b10",
+      "utilities_version": "v0.0.0-20261130034229-1d50c4ca7b4e",
       "operations": [
         {
           "public_id": "identity.outlets.get",
@@ -7671,10 +9385,10 @@
       "service_path": "/whatsapp",
       "contract": "contracts/whatsapp/v1/openapi.json",
       "go_package": "internal/generated/whatsapp/v1",
-      "digest": "sha256:28b137ba401e1a68b18f8bd918894635afba50d420a2b04a0967fd893c04e8eb",
-      "generated_go_digest": "sha256:474f642cf2845c89d77e00744e40ab82346e4af7a7b0ed365bff2523809b6f69",
-      "source_commit": "684ffd8cae4b489bdae187195c5c23503280690b",
-      "utilities_version": "(devel)",
+      "digest": "sha256:bc5c014633d1a37dbe2863ff4086743d6935a173ae0f1989b6251e7cd2aedcf0",
+      "generated_go_digest": "sha256:cfe4bcfd5bc9717e6f717adefd93ad0fa183b87b8ffb9c1eca2f29b000fc4b8c",
+      "source_commit": "617dc96d42527a77a137fd89d2e6629f08e91398",
+      "utilities_version": "v0.0.0-20261130145022-eeacead27685",
       "operations": [
         {
           "public_id": "whatsapp.agents.create",
@@ -7861,6 +9575,10 @@
           "tool": "whatsapp_agents_delete",
           "method": "DELETE",
           "path": "/v1/agents/:agent_id",
+          "elicitation": {
+            "kind": "confirm",
+            "reason": "destructive"
+          },
           "effect": {
             "mutation": "non_additive",
             "interaction": "closed",
@@ -8342,8 +10060,9 @@
             "risks": []
           },
           "permissions": {
-            "allOf": [
-              "whatsapp.agent.create"
+            "anyOf": [
+              "whatsapp.agent.create",
+              "whatsapp.agent_pairing.read"
             ]
           },
           "outlet_scope": "filtered",
@@ -8660,8 +10379,9 @@
             "risks": []
           },
           "permissions": {
-            "allOf": [
-              "whatsapp.broadcast.write"
+            "anyOf": [
+              "whatsapp.broadcast.write",
+              "whatsapp.broadcast_suppression.write"
             ]
           },
           "outlet_scope": "organization_level",
@@ -8800,7 +10520,164 @@
           ],
           "go_method": "AddBroadcastSuppressions",
           "input_type": "AddBroadcastSuppressionsInput",
-          "output_type": "AddBroadcastRecipientsOutput"
+          "output_type": "AddBroadcastRecipientsOutput",
+          "deprecation": {
+            "since": "2026-11-30"
+          }
+        },
+        {
+          "public_id": "whatsapp.broadcast_suppressions.delete",
+          "command": "whatsapp broadcast-suppressions delete",
+          "tool": "whatsapp_broadcast_suppressions_delete",
+          "method": "DELETE",
+          "path": "/v1/broadcast-suppressions/:suppression_id",
+          "elicitation": {
+            "kind": "none"
+          },
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "closed",
+            "risks": [
+              "destructive"
+            ]
+          },
+          "permissions": {
+            "anyOf": [
+              "whatsapp.broadcast.write",
+              "whatsapp.broadcast_suppression.delete"
+            ]
+          },
+          "outlet_scope": "organization_level",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            }
+          ],
+          "go_method": "DeleteBroadcastSuppression",
+          "input_type": "DeleteBroadcastSuppressionInput"
         },
         {
           "public_id": "whatsapp.broadcast_suppressions.list",
@@ -8814,8 +10691,9 @@
             "risks": []
           },
           "permissions": {
-            "allOf": [
-              "whatsapp.broadcast.read"
+            "anyOf": [
+              "whatsapp.broadcast.read",
+              "whatsapp.broadcast_suppression.read"
             ]
           },
           "outlet_scope": "organization_level",
@@ -8976,161 +10854,15 @@
           "output_type": "FetchBroadcastSuppressionsOutput"
         },
         {
-          "public_id": "whatsapp.broadcast_suppressions.remove",
-          "command": "whatsapp broadcast-suppressions remove",
-          "tool": "whatsapp_broadcast_suppressions_remove",
-          "method": "DELETE",
-          "path": "/v1/broadcast-suppressions/:suppression_id",
-          "effect": {
-            "mutation": "non_additive",
-            "interaction": "closed",
-            "risks": [
-              "destructive"
-            ]
-          },
-          "permissions": {
-            "allOf": [
-              "whatsapp.broadcast.write"
-            ]
-          },
-          "outlet_scope": "organization_level",
-          "idempotency": "safe",
-          "errors": [
-            {
-              "code": "BAD_REQUEST",
-              "status": 400,
-              "retryable": false
-            },
-            {
-              "code": "CLIENT_UPGRADE_REQUIRED",
-              "status": 426,
-              "retryable": false
-            },
-            {
-              "code": "CONFLICT",
-              "status": 409,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_INACTIVE",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "DELEGATED_ACCESS_UNSUPPORTED",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "FORBIDDEN",
-              "status": 403,
-              "retryable": false
-            },
-            {
-              "code": "INTERNAL_ERROR",
-              "status": 500,
-              "retryable": false
-            },
-            {
-              "code": "UNAUTHORIZED",
-              "status": 401,
-              "retryable": false
-            },
-            {
-              "code": "VALIDATION_FAILED",
-              "status": 422,
-              "retryable": false
-            },
-            {
-              "code": "WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND",
-              "status": 404,
-              "retryable": false
-            }
-          ],
-          "go_method": "DeleteBroadcastSuppression",
-          "input_type": "DeleteBroadcastSuppressionInput"
-        },
-        {
           "public_id": "whatsapp.broadcasts.cancel",
           "command": "whatsapp broadcasts cancel",
           "tool": "whatsapp_broadcasts_cancel",
           "method": "POST",
           "path": "/v1/broadcasts/:broadcast_id/cancel",
+          "elicitation": {
+            "kind": "confirm",
+            "reason": "destructive"
+          },
           "effect": {
             "mutation": "non_additive",
             "interaction": "closed",
@@ -10281,6 +12013,9 @@
           "tool": "whatsapp_broadcasts_recipients_remove",
           "method": "DELETE",
           "path": "/v1/broadcasts/:broadcast_id/recipients/:recipient_id",
+          "elicitation": {
+            "kind": "none"
+          },
           "effect": {
             "mutation": "non_additive",
             "interaction": "closed",
@@ -10441,6 +12176,10 @@
           "tool": "whatsapp_broadcasts_resume",
           "method": "POST",
           "path": "/v1/broadcasts/:broadcast_id/resume",
+          "elicitation": {
+            "kind": "confirm",
+            "reason": "external_communication"
+          },
           "effect": {
             "mutation": "non_additive",
             "interaction": "external",
@@ -10603,6 +12342,10 @@
           "tool": "whatsapp_broadcasts_start",
           "method": "POST",
           "path": "/v1/broadcasts/:broadcast_id/start",
+          "elicitation": {
+            "kind": "confirm",
+            "reason": "external_communication"
+          },
           "effect": {
             "mutation": "non_additive",
             "interaction": "external",
@@ -10948,6 +12691,7 @@
           "permissions": {
             "anyOf": [
               "whatsapp.chat.read",
+              "whatsapp.chat_message.read",
               "whatsapp.message.read"
             ]
           },
@@ -11093,6 +12837,7 @@
           "permissions": {
             "anyOf": [
               "whatsapp.chat.read",
+              "whatsapp.chat_message.read",
               "whatsapp.message.read"
             ]
           },
@@ -11561,11 +13306,15 @@
           "permissions": {
             "anyOf": [
               "whatsapp.chat.read",
+              "whatsapp.chat_message.read",
               "whatsapp.message.read"
             ]
           },
           "outlet_scope": "filtered",
           "idempotency": "safe",
+          "sortable_fields": [
+            "sent_at"
+          ],
           "pagination": {
             "style": "adaptive",
             "page_param": "page",
@@ -11729,6 +13478,9 @@
           "tool": "whatsapp_message_templates_create",
           "method": "POST",
           "path": "/v1/message-templates",
+          "elicitation": {
+            "kind": "none"
+          },
           "effect": {
             "mutation": "additive",
             "interaction": "external",
@@ -11895,6 +13647,10 @@
           "tool": "whatsapp_message_templates_delete",
           "method": "DELETE",
           "path": "/v1/message-templates/:template_id",
+          "elicitation": {
+            "kind": "confirm",
+            "reason": "destructive"
+          },
           "effect": {
             "mutation": "non_additive",
             "interaction": "external",
@@ -12515,6 +14271,9 @@
           "tool": "whatsapp_message_templates_replace",
           "method": "PUT",
           "path": "/v1/message-templates/:template_id",
+          "elicitation": {
+            "kind": "none"
+          },
           "effect": {
             "mutation": "non_additive",
             "interaction": "external",
@@ -12671,6 +14430,9 @@
           "tool": "whatsapp_messages_create",
           "method": "POST",
           "path": "/v1/messages",
+          "elicitation": {
+            "kind": "none"
+          },
           "effect": {
             "mutation": "additive",
             "interaction": "external",
@@ -12814,6 +14576,11 @@
             {
               "code": "VALIDATION_FAILED",
               "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_AGENT_LOGGED_OUT",
+              "status": 409,
               "retryable": false
             },
             {
@@ -13450,6 +15217,14 @@
           "retryable": true,
           "title": "Agents cannot be started during maintenance. Try again later.",
           "schema": "#/components/schemas/WhatsAppAgentsFencedProblem"
+        },
+        {
+          "code": "WHATSAPP_AGENT_LOGGED_OUT",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_AGENT_LOGGED_OUT",
+          "status": 409,
+          "retryable": false,
+          "title": "The agent is logged out and must be paired again.",
+          "schema": "#/components/schemas/WhatsAppAgentLoggedOutProblem"
         },
         {
           "code": "WHATSAPP_AGENT_NOT_FOUND",

@@ -499,7 +499,8 @@ Use `gatherdeal commands whatsapp` to find broadcast, recipient,
 suppression, chat and message-template commands. For example,
 `gatherdeal whatsapp broadcasts recipients list <broadcast-id> --limit 20`
 lists recipients. Use `whatsapp broadcasts recipients remove` to remove a
-recipient and `whatsapp broadcast-suppressions remove` to remove a suppression.
+recipient and `whatsapp broadcast-suppressions delete <suppression-id>` to remove
+a suppression. `whatsapp broadcast-suppressions add` is deprecated.
 Write commands accept `--dry-run`. Starting or resuming a broadcast requires
 `--send`.
 
@@ -578,6 +579,9 @@ write retries.
 
 Paginated record lists support `--all`, `--limit`, and `--after`. Keep the same
 profile, outlet, and filters when continuing a list.
+
+`whatsapp chats list` and `whatsapp chat-messages list` require
+`--agent-id <uuid>`. Use `gatherdeal whatsapp agents list` to find the agent ID.
 
 `gatherdeal whatsapp chat-messages list --agent-id <uuid> --after-rev 0 --count 100`
 polls the agent's chat messages from the beginning. `--count` sets the maximum
@@ -703,8 +707,8 @@ the command summary and the summary of the resource that holds the command,
 ignoring case; no match is a success with an empty `commands` array. The
 filtered output keeps the same envelope and schema, including the complete
 `exit_codes` and `environment` sections. A deprecated command carries
-`deprecated` with the date it was deprecated (`since`) and the command to use
-instead (`successor`).
+`deprecated` with the date it was deprecated (`since`) and, when available,
+the replacement command (`successor`).
 
 ## Exit codes
 

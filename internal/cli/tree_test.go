@@ -11,7 +11,7 @@ func TestGroupHelp(t *testing.T) {
 		args []string
 		want string
 	}{
-		{nil, "Manage CRM contacts, tags, contact logs and deals, and read sales pipelines."},
+		{nil, "Manage CRM contacts, tasks and deals, and read sales pipelines."},
 		{nil, "Install or print the GatherDeal agent skill."},
 		{[]string{"skills", "--help"}, "install"},
 		{[]string{"skills", "install", "--help"}, "--scope"},
@@ -43,15 +43,15 @@ func TestUnknownGroupChoices(t *testing.T) {
 		{[]string{"pos"}, "unknown app or command"},
 		{[]string{"contacts", "list"}, "crm"}, // Resources live under their app only.
 		{[]string{"crm", "orders"}, "unknown resource"},
-		{[]string{"crm", "orders"}, "valid choices: contact-logs, contact-snapshots, contact-tag-assignments, contact-tags, contacts, deal-fields, deal-snapshots, deals, events, sales-pipelines"},
-		{[]string{"crm", "contact_tags", "list"}, `unknown resource "contact_tags"; valid choices: contact-logs, contact-snapshots, contact-tag-assignments, contact-tags, contacts, deal-fields, deal-snapshots, deals, events, sales-pipelines`},
+		{[]string{"crm", "orders"}, "valid choices: contact-duplicates, contact-logs, contact-merges, contact-snapshots, contact-tag-assignments, contact-tags, contacts, deal-fields, deal-snapshots, deals, events, sales-pipelines, tasks"},
+		{[]string{"crm", "contact_tags", "list"}, `unknown resource "contact_tags"; valid choices: contact-duplicates, contact-logs, contact-merges, contact-snapshots, contact-tag-assignments, contact-tags, contacts, deal-fields, deal-snapshots, deals, events, sales-pipelines, tasks`},
 		{[]string{"whatsapp", "chat_messages", "list"}, `unknown resource "chat_messages"`},
 		{[]string{"whatsapp", "broadcast_suppressions", "list"}, `unknown resource "broadcast_suppressions"`},
 		{[]string{"whatsapp", "message_templates", "list"}, `unknown resource "message_templates"`},
 		{[]string{"crm", "contacts", "delete"}, "valid choices: batch-create, create, get, list, update"},
 		{[]string{"crm", "contact-tags", "delete"}, "valid choices: add, assign, batch-create, create, list, remove"},
 		{[]string{"whatsapp", "broadcasts", "recipients", "delete"}, "valid choices: add, list, remove"},
-		{[]string{"whatsapp", "broadcast-suppressions", "delete"}, "valid choices: add, list, remove"},
+		{[]string{"whatsapp", "broadcast-suppressions", "remove"}, "valid choices: add, delete, list"},
 		{[]string{"auth", "unknown"}, "valid choices: login, logout, profiles, status"},
 	} {
 		res := newTestEnv(t, nil).run(tc.args...)
