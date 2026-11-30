@@ -9,16 +9,12 @@ import (
 	"slices"
 )
 
-// KeyRequirement is an operation's permission requirement: every key (all-of)
-// or at least one of two or more distinct keys (any-of). Keys are kept sorted
-// and deduplicated. The zero value is all-of without keys.
-//
-// The wire form (manifest format_version 2) is a closed object with exactly
-// one member, {"allOf":[...]} or {"anyOf":[...]}. Keys must be valid
-// permission identifiers, and anyOf requires at least two distinct keys.
+// KeyRequirement requires every allOf key and, when anyOf is present, at
+// least one anyOf key. Each group is sorted and deduplicated. The zero value
+// requires no keys and encodes as {"allOf":[]}.
 type KeyRequirement struct {
-	keys  []string
-	anyOf bool
+	all []string
+	any []string
 }
 
 // keyPattern is the permission key grammar
@@ -30,7 +26,7 @@ func AllOf(keys ...string) (KeyRequirement, error) {
 	if err := checkKeys(keys); err != nil {
 		return KeyRequirement{}, err
 	}
-	return KeyRequirement{keys: normalizeKeys(keys)}, nil
+	return KeyRequirement{all: normalizeKeys(keys)}, nil
 }
 
 // AnyOf returns the requirement that at least one of two or more distinct
@@ -43,7 +39,7 @@ func AnyOf(keys ...string) (KeyRequirement, error) {
 	if err := checkKeys(normalized); err != nil {
 		return KeyRequirement{}, err
 	}
-	return KeyRequirement{keys: normalized, anyOf: true}, nil
+	return KeyRequirement{any: normalized}, nil
 }
 
 func checkKeys(keys []string) error {
@@ -64,30 +60,43 @@ func normalizeKeys(keys []string) []string {
 	return slices.Compact(out)
 }
 
-// Keys returns every key the requirement names, sorted; for an any-of
-// requirement these are the alternatives.
-func (r KeyRequirement) Keys() []string { return slices.Clone(r.keys) }
+// All returns the keys that must all be held.
+func (r KeyRequirement) All() []string { return slices.Clone(r.all) }
 
-// IsAnyOf reports whether holding one of the keys suffices.
-func (r KeyRequirement) IsAnyOf() bool { return r.anyOf }
+// Any returns the alternative keys, at least one of which must be held when present.
+func (r KeyRequirement) Any() []string { return slices.Clone(r.any) }
 
-type keyRequirementWire struct {
-	AllOf *[]string `json:"allOf,omitempty"`
-	AnyOf *[]string `json:"anyOf,omitempty"`
+// Keys returns every key the requirement names, sorted.
+func (r KeyRequirement) Keys() []string {
+	keys := append(r.All(), r.any...)
+	slices.Sort(keys)
+	return keys
+}
+
+// SatisfiedBy reports whether has identifies enough held keys.
+func (r KeyRequirement) SatisfiedBy(has func(string) bool) bool {
+	for _, key := range r.all {
+		if !has(key) {
+			return false
+		}
+	}
+	return len(r.any) == 0 || slices.ContainsFunc(r.any, has)
 }
 
 // MarshalJSON encodes the closed object.
 func (r KeyRequirement) MarshalJSON() ([]byte, error) {
-	keys := r.Keys()
-	if keys == nil {
-		keys = []string{}
+	var wire struct {
+		AllOf *[]string `json:"allOf,omitempty"`
+		AnyOf []string  `json:"anyOf,omitempty"`
 	}
-	var wire keyRequirementWire
-	if r.anyOf {
-		wire.AnyOf = &keys
-	} else {
-		wire.AllOf = &keys
+	if len(r.all) > 0 || len(r.any) == 0 {
+		all := r.all
+		if all == nil {
+			all = []string{}
+		}
+		wire.AllOf = &all
 	}
+	wire.AnyOf = r.any
 	return json.Marshal(wire)
 }
 
@@ -98,28 +107,56 @@ func (r *KeyRequirement) UnmarshalJSON(data []byte) error {
 	if err != nil || open != json.Delim('{') {
 		return errors.New("contracts: permission requirement must be an object")
 	}
-	member, err := dec.Token()
-	if err != nil || (member != "anyOf" && member != "allOf") {
-		return errors.New("contracts: permission requirement needs allOf or anyOf")
-	}
-	var keys []string
-	if err := dec.Decode(&keys); err != nil {
-		return fmt.Errorf("contracts: permission requirement: %w", err)
-	}
-	if keys == nil || dec.More() {
-		return errors.New("contracts: permission requirement must contain exactly one key array")
+	var all, any []string
+	for dec.More() {
+		member, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		var keys *[]string
+		switch member {
+		case "allOf":
+			keys = &all
+		case "anyOf":
+			keys = &any
+		default:
+			return fmt.Errorf("contracts: unknown permission requirement member %q", member)
+		}
+		if *keys != nil {
+			return fmt.Errorf("contracts: duplicate permission requirement member %q", member)
+		}
+		if err := dec.Decode(keys); err != nil {
+			return fmt.Errorf("contracts: permission requirement: %w", err)
+		}
+		if *keys == nil {
+			return fmt.Errorf("contracts: permission requirement member %q must be an array", member)
+		}
 	}
 	if _, err := dec.Token(); err != nil {
 		return err
 	}
-	var req KeyRequirement
-	if member == "anyOf" {
-		req, err = AnyOf(keys...)
-	} else {
-		req, err = AllOf(keys...)
+	if all == nil && any == nil {
+		return errors.New("contracts: permission requirement needs allOf or anyOf")
 	}
-	if err == nil {
-		*r = req
+	req, err := AllOf(all...)
+	if err != nil {
+		return err
 	}
-	return err
+	if any != nil {
+		if all != nil && len(req.all) == 0 {
+			return errors.New("contracts: allOf must be nonempty when combined with anyOf")
+		}
+		alternatives, err := AnyOf(any...)
+		if err != nil {
+			return err
+		}
+		for _, key := range alternatives.any {
+			if _, found := slices.BinarySearch(req.all, key); found {
+				return fmt.Errorf("contracts: permission key %q appears in both allOf and anyOf", key)
+			}
+		}
+		req.any = alternatives.any
+	}
+	*r = req
+	return nil
 }

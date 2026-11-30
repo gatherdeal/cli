@@ -13,12 +13,12 @@ func TestMultipleBundlesAndSafety(t *testing.T) {
 		t.Fatal(err)
 	}
 	read, ok := m.Operation("crm.contacts.list")
-	if !ok || !read.ReadOnly() || read.Permissions.IsAnyOf() || !slices.Equal(read.Permissions.Keys(), []string{"crm.contact.read"}) {
+	if !ok || !read.ReadOnly() || len(read.Permissions.Any()) != 0 || !slices.Equal(read.Permissions.All(), []string{"crm.contact.read"}) {
 		t.Fatalf("%+v", read)
 	}
 	write, ok := m.Operation("whatsapp.messages.create")
 	if !ok || write.ReadOnly() || write.Idempotency != IdempotencyKeyed || write.OutletScope != "filtered" ||
-		!write.Permissions.IsAnyOf() || !slices.Equal(write.Permissions.Keys(), []string{"whatsapp.message.send", "whatsapp.message_template.read"}) ||
+		len(write.Permissions.All()) != 0 || !slices.Equal(write.Permissions.Any(), []string{"whatsapp.message.send", "whatsapp.message_template.read"}) ||
 		write.Effect.Risks[0] != "external_communication" {
 		t.Fatalf("%+v", write)
 	}
@@ -33,7 +33,7 @@ func TestMultipleBundlesAndSafety(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := again.Operation("whatsapp.messages.create"); !got.Permissions.IsAnyOf() || !slices.Equal(got.Permissions.Keys(), write.Permissions.Keys()) {
+	if got, _ := again.Operation("whatsapp.messages.create"); len(got.Permissions.All()) != 0 || !slices.Equal(got.Permissions.Any(), write.Permissions.Any()) {
 		t.Fatalf("round trip lost the requirement: %+v", got)
 	}
 	m.Bundles = append(m.Bundles, m.Bundles[0])
@@ -70,6 +70,11 @@ func TestKeyRequirementStrictDecode(t *testing.T) {
 		`{"anyOf":null}`,
 		`{"allOf":[],"anyOf":null}`,
 		`{"allOf":[],"allOf":[]}`,
+		`{"anyOf":["crm.contact.export","crm.contact.read"],"anyOf":["crm.contact.export","crm.contact.read"]}`,
+		`{"allOf":[],"anyOf":["crm.contact.export","crm.contact.read"]}`,
+		`{"allOf":["crm.contact.read"],"anyOf":[]}`,
+		`{"allOf":["crm.contact.read"],"anyOf":["crm.contact.export"]}`,
+		`{"allOf":["crm.contact.read"],"anyOf":["crm.contact.export","crm.contact.export"]}`,
 		`{"AllOf":[]}`,
 		`{"allOf":["crm.contact.read"],"anyOf":["crm.contact.read","crm.contact.export"]}`,
 		`{"allOf":["crm.contact.read"],"keys":[]}`,
@@ -87,14 +92,9 @@ func TestKeyRequirementStrictDecode(t *testing.T) {
 			t.Errorf("accepted %s as %+v", raw, r)
 		}
 	}
-	var r KeyRequirement
-	if err := json.Unmarshal([]byte(`{"allOf":[]}`), &r); err != nil || r.IsAnyOf() || r.Keys() != nil {
-		t.Fatalf("keyless allOf: %v %+v", err, r)
-	}
-	if err := json.Unmarshal([]byte(`{"anyOf":["platform.identity.administer","crm.contact.read"]}`), &r); err != nil ||
-		!r.IsAnyOf() || !slices.Equal(r.Keys(), []string{"crm.contact.read", "platform.identity.administer"}) {
-		t.Fatalf("anyOf: %v %+v", err, r)
-	}
+}
+
+func TestKeyRequirementConstructors(t *testing.T) {
 	for _, c := range []struct {
 		req  func() (KeyRequirement, error)
 		want string
@@ -113,13 +113,77 @@ func TestKeyRequirementStrictDecode(t *testing.T) {
 	}
 }
 
+func TestKeyRequirementRoundTrip(t *testing.T) {
+	for _, tc := range []struct {
+		wire string
+		all  []string
+		any  []string
+	}{
+		{wire: `{"allOf":[]}`},
+		{
+			wire: `{"allOf":["crm.contact.export","crm.contact.read"]}`,
+			all:  []string{"crm.contact.export", "crm.contact.read"},
+		},
+		{
+			wire: `{"anyOf":["crm.contact.export","crm.contact.read"]}`,
+			any:  []string{"crm.contact.export", "crm.contact.read"},
+		},
+		{
+			wire: `{"allOf":["crm.contact.write"],"anyOf":["crm.contact.export","crm.contact.read"]}`,
+			all:  []string{"crm.contact.write"},
+			any:  []string{"crm.contact.export", "crm.contact.read"},
+		},
+	} {
+		var r KeyRequirement
+		if err := json.Unmarshal([]byte(tc.wire), &r); err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(r.All(), tc.all) || !slices.Equal(r.Any(), tc.any) {
+			t.Errorf("decode %s: all %v, any %v", tc.wire, r.All(), r.Any())
+		}
+		if got, err := json.Marshal(r); err != nil || string(got) != tc.wire {
+			t.Errorf("marshal = %s, %v; want %s", got, err, tc.wire)
+		}
+	}
+}
+
+func TestParseMixedPermissionRequirement(t *testing.T) {
+	raw := `{"format_version":2,"bundles":[{"service":"crm","operations":[{"public_id":"crm.contacts.update","permissions":{"anyOf":["crm.contact.read","crm.contact.export","crm.contact.read"],"allOf":["crm.contact.write","crm.contact.write"]}}]}]}`
+	m, err := Parse([]byte(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	op, ok := m.Operation("crm.contacts.update")
+	if !ok || !slices.Equal(op.Permissions.All(), []string{"crm.contact.write"}) ||
+		!slices.Equal(op.Permissions.Any(), []string{"crm.contact.export", "crm.contact.read"}) {
+		t.Fatalf("unexpected mixed operation: %+v", op)
+	}
+	for _, tc := range []struct {
+		held []string
+		want bool
+	}{
+		{nil, false},
+		{[]string{"crm.contact.write"}, false},
+		{[]string{"crm.contact.export", "crm.contact.read"}, false},
+		{[]string{"crm.contact.write", "crm.contact.export"}, true},
+		{[]string{"crm.contact.write", "crm.contact.read"}, true},
+		{[]string{"crm.contact.write", "crm.contact.export", "crm.contact.read"}, true},
+	} {
+		if got := op.Permissions.SatisfiedBy(func(key string) bool {
+			return slices.Contains(tc.held, key)
+		}); got != tc.want {
+			t.Errorf("held %v: satisfied = %t, want %t", tc.held, got, tc.want)
+		}
+	}
+}
+
 func TestEmbeddedManifestLoads(t *testing.T) {
 	m, err := Load()
 	if err != nil {
 		t.Fatal(err)
 	}
 	op, ok := m.Operation("crm.contacts.list")
-	if !ok || !slices.Equal(op.Permissions.Keys(), []string{"crm.contact.read"}) {
+	if !ok || !slices.Equal(op.Permissions.All(), []string{"crm.contact.read"}) {
 		t.Fatalf("%+v", op)
 	}
 }
