@@ -15,9 +15,11 @@ What it does
 - Each invocation operates in one organization; use named profiles (--profile)
   for separate organizations. It reads and manages GatherDeal business data
   on behalf of the person who approved the login, within the approved outlets.
-- Every command (except agent-context, skills show and help) prints exactly one JSON envelope on stdout:
+- Commands with JSON output print one envelope on stdout:
   {"schema_version":1,"status":"success"|"error","data":…,"meta":…,"error":…,
    "exit_code":N,"hint":…}. Read stdout; stderr is for humans.
+- crm events subscribe streams NDJSON on stdout and reports failures on stderr.
+  The commands catalog reports its output format as ndjson.
 - App API commands use gatherdeal <app> <resource> <verb> (for example crm contacts list).
 
 Finding commands
@@ -180,6 +182,9 @@ var appNotes = map[string]string{
   If CRM_SALES_PIPELINE_STAGE_LIMIT occurs, omit --with-stages to list pipelines.
 - gatherdeal crm deals list [--pipeline-id UUID] [--stage-id UUID] [--search TEXT]
   narrows the deal list. Use gatherdeal crm deals get <id> for one deal.
+- gatherdeal crm events subscribe --types crm.contact.created,crm.contact.updated,crm.contact.deleted
+  streams checkpoints and events. Use --max-events to bound the number of data
+  frames and --cursor to resume from the last processed frame.
 - CRM writes require the matching CRM write approval (contacts or deals)
   during auth login and use --dry-run to preview or --yes to execute.
 - contacts create, contact-logs create and deals create use a key from

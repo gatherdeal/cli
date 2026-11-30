@@ -63,8 +63,11 @@ var groupSummaries = map[string]string{
 	"crm contact-tags":                "List and create CRM tags.",
 	"crm contact-logs":                "List and create contact logs.",
 	"crm contacts":                    "List, show, create and update CRM contacts.",
+	"crm contact-snapshots":           "Read contact state for the CRM event feed.",
 	"crm deal-fields":                 "Deprecated: update deal fields with crm deals update.",
 	"crm deals":                       "List, show, create and update CRM deals, including moving them between stages.",
+	"crm deal-snapshots":              "Read deal state for the CRM event feed.",
+	"crm events":                      "Subscribe to CRM contact and deal events.",
 	"crm sales-pipelines":             "List CRM sales pipelines and their stages.",
 	"outlets":                         "List and look up the outlets this access may read.",
 	"skills":                          "Install or print the GatherDeal agent skill.",
@@ -131,7 +134,7 @@ func writeGroupHelp(w io.Writer, n *commandNode) {
 	for _, child := range n.choices() {
 		fmt.Fprintf(&b, "  %-22s %s\n", child, n.children[child].summary())
 	}
-	b.WriteString("\nEvery command (except agent-context, skills show and help) prints one JSON envelope on stdout.\n")
+	b.WriteString("\nCommands usually print one JSON envelope on stdout. The CRM event subscription streams NDJSON.\n")
 	fmt.Fprintf(&b, "Run `%s` for the machine-readable listing and exit codes.\n", strings.Join(append([]string{"gatherdeal", "commands"}, n.path...), " "))
 	fmt.Fprint(w, b.String())
 }

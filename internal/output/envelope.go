@@ -21,7 +21,7 @@ const (
 	StatusError   Status = "error"
 )
 
-// Envelope is the single JSON document every command writes to stdout.
+// Envelope is the single JSON document used by commands with JSON output.
 type Envelope struct {
 	SchemaVersion int        `json:"schema_version"`
 	Status        Status     `json:"status"`
@@ -221,13 +221,30 @@ func Write(w io.Writer, env Envelope, red *Redactor) error {
 	if err != nil {
 		return err
 	}
+	return writeJSONLine(w, clean)
+}
+
+// WriteLine writes one redacted JSON value for a streaming command.
+func WriteLine(w io.Writer, value any, red *Redactor) error {
+	clean, err := red.value(value)
+	if err != nil {
+		return err
+	}
+	return writeJSONLine(w, clean)
+}
+
+func writeJSONLine(w io.Writer, value any) error {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
-	if err := enc.Encode(clean); err != nil {
+	if err := enc.Encode(value); err != nil {
 		return err
 	}
-	_, err = w.Write(EscapeJSONControls(buf.Bytes()))
+	line := EscapeJSONControls(buf.Bytes())
+	n, err := w.Write(line)
+	if err == nil && n != len(line) {
+		return io.ErrShortWrite
+	}
 	return err
 }
 

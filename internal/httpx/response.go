@@ -54,7 +54,9 @@ func (d *ResponseDoer) Do(req *http.Request) (*http.Response, error) {
 	d.CorrelationID = resp.Header.Get(CorrelationHeader)
 	d.RetryAfter = retryAfter(resp.Header.Get("Retry-After"), time.Now())
 	d.Problem = nil
-	if (resp.StatusCode >= 200 && resp.StatusCode < 300) || MediaType(resp.Header.Get("Content-Type")) != ProblemMediaType {
+	// The streaming client reads problem responses under its idle watchdog.
+	if req.Header.Get("Accept") == "text/event-stream" ||
+		(resp.StatusCode >= 200 && resp.StatusCode < 300) || MediaType(resp.Header.Get("Content-Type")) != ProblemMediaType {
 		return resp, nil
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, MaxBodyBytes+1))

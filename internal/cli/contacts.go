@@ -59,19 +59,27 @@ func (inv *Invocation) expansions() crm.Expansions {
 // contactsClient resolves the profile and credential and returns the CRM
 // implementation bound to the profile's server.
 func (inv *Invocation) contactsClient() (crm.Contacts, error) {
-	t, err := inv.resolveTarget(false)
+	deps, err := inv.contactsDeps()
 	if err != nil {
 		return nil, err
+	}
+	return NewContacts(deps)
+}
+
+func (inv *Invocation) contactsDeps() (ContactsDeps, error) {
+	t, err := inv.resolveTarget(false)
+	if err != nil {
+		return ContactsDeps{}, err
 	}
 	cred, err := inv.loadCredential(t)
 	if err != nil {
-		return nil, err
+		return ContactsDeps{}, err
 	}
 	base, ok := t.disc.ServiceURL("crm")
 	if !ok {
-		return nil, output.Errorf(output.ExitUnclassified, output.CodeServiceMissing, "%s does not advertise the CRM API", t.origin)
+		return ContactsDeps{}, output.Errorf(output.ExitUnclassified, output.CodeServiceMissing, "%s does not advertise the CRM API", t.origin)
 	}
-	return NewContacts(ContactsDeps{HTTP: inv.httpClient(t, cred.token), BaseURL: base})
+	return ContactsDeps{HTTP: inv.httpClient(t, cred.token), BaseURL: base}, nil
 }
 
 func validateOutlet(inv *Invocation) error {

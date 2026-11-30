@@ -594,7 +594,7 @@ func TestDeprecatedCRMBodiesFitSuccessor(t *testing.T) {
 	checked := 0
 	for _, b := range crmv1.CLIBindings() {
 		d := contracts.MustOperation(b.PublicID).Deprecation
-		if d == nil {
+		if d == nil || d.Successor == "" {
 			continue
 		}
 		checked++

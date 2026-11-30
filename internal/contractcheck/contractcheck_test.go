@@ -357,7 +357,12 @@ func TestBindingCommandPaths(t *testing.T) {
 				if !commandPattern.MatchString(op.Command) {
 					t.Errorf("invalid CLI path %q", op.Command)
 				}
-				if got, ok := bindings[op.PublicID]; !ok || got != op.Command {
+				if op.PublicID == "crm.events.subscribe" {
+					// The generator exposes SSE through Client.SubscribeEvents.
+					if _, ok := bindings[op.PublicID]; ok {
+						t.Error("streaming operation has a unary binding")
+					}
+				} else if got, ok := bindings[op.PublicID]; !ok || got != op.Command {
 					t.Errorf("generated path = %q, want %q", got, op.Command)
 				}
 				delete(bindings, op.PublicID)
