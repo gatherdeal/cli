@@ -463,7 +463,11 @@ func writeCommandHelp(w io.Writer, c *Command) {
 	}
 	fmt.Fprintf(&b, "\n\n%s\n", c.Summary)
 	if d := c.deprecation(); d != nil {
-		fmt.Fprintf(&b, "\nDeprecated since %s; it will be removed in a later release. Use `gatherdeal %s`.\n", d.Since, d.Successor)
+		fmt.Fprintf(&b, "\nDeprecated since %s; it will be removed in a later release.", d.Since)
+		if d.Successor != "" {
+			fmt.Fprintf(&b, " Use `gatherdeal %s`.", d.Successor)
+		}
+		b.WriteByte('\n')
 	}
 	if len(c.Args) > 0 {
 		b.WriteString("\nArguments:\n")
