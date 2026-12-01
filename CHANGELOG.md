@@ -6,11 +6,12 @@
   `whatsapp broadcast-suppressions create --to <number>` with optional
   `--note` for one number, or `whatsapp broadcast-suppressions batch-create
   --file <items.jsonl>` for multiple numbers.
-- **Breaking.** The deprecated `--since` flag has been removed from the
-  `crm contact-external-events list` command bundle. Pass
-  `'--occurred-at[gte]' <timestamp>` with an RFC 3339 timestamp. The CRM
-  API uses the `occurred_at[gte]` query parameter. The CLI now exposes
-  this list command.
+- **Breaking.** The CRM API removed the deprecated `since` query parameter
+  of `crm.contact_external_events.list`. Use `occurred_at[gte]`.
+- New `crm contact-external-events list` lists a contact's external events.
+  Pass `'--occurred-at[gte]' <timestamp>` with an RFC 3339 timestamp to set
+  the lower bound.
+- `crm contact-duplicates list` and `crm contact-merges list` accept `--sort`.
 - The minimum supported CLI version becomes 0.10.0. Older CLIs receive
   `CLIENT_UPGRADE_REQUIRED` after the server adopts the new minimum.
 
