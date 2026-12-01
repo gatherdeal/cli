@@ -8,9 +8,9 @@
       "service_path": "/agentic",
       "contract": "contracts/agentic/v1/openapi.json",
       "go_package": "internal/generated/agentic/v1",
-      "digest": "sha256:761f20ce516b36876d14c452ab27475bb36b9a3227647c31d6caff385f06384d",
-      "generated_go_digest": "sha256:4eb1baa7a290210977a1623879763de14b905a3eaff6452d09eaa17668234d6a",
-      "source_commit": "ba2a2070ef58bb3cc13847d37e0c277e2d1d18a9",
+      "digest": "sha256:3fac20d6012a4d05a7c0f5a4eade3a43ea71a893230f916afa31931522a924c8",
+      "generated_go_digest": "sha256:b79c466f987272ce6a666c27cc99a6b8e872d822cbbc73706ab904d201c60798",
+      "source_commit": "73e1c044a4242488686a6841a1701f5d26c39c2d",
       "utilities_version": "v0.0.0-20261201171619-409894b2be85",
       "operations": [
         {

@@ -15,7 +15,7 @@
       "get": {
         "operationId": "getAgentActivityMetrics",
         "summary": "Get Agent Activity Metrics",
-        "description": "Counts visible live turns by local day and stored status. Optionally group by AI agent staff ID or outlet ID.",
+        "description": "Counts visible live turns by local day and outcome. Optionally group by AI agent staff ID or outlet ID.",
         "tags": [
           "agent-activity-metrics"
         ],
@@ -57,7 +57,7 @@
             "schema": {
               "type": "string",
               "format": "date",
-              "description": "First local admission date (inclusive)."
+              "description": "First local date to include."
             }
           },
           {
@@ -83,7 +83,7 @@
             "in": "query",
             "schema": {
               "type": "array",
-              "description": "Filter by the AI agent staff IDs pinned when the turns were admitted.",
+              "description": "Filter by the AI staff assigned to the turns.",
               "items": {
                 "type": "string",
                 "format": "uuid"
@@ -502,7 +502,7 @@
             "schema": {
               "type": "string",
               "format": "date",
-              "description": "First local admission date (inclusive)."
+              "description": "First local date to include."
             }
           },
           {
@@ -528,7 +528,7 @@
             "in": "query",
             "schema": {
               "type": "array",
-              "description": "Filter by the AI agent staff IDs pinned when the turns were admitted.",
+              "description": "Filter by the AI staff assigned to the turns.",
               "items": {
                 "type": "string",
                 "format": "uuid"
@@ -624,7 +624,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -1200,7 +1200,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -1539,7 +1539,7 @@
       "get": {
         "operationId": "getAgentBindingEffectiveConfig",
         "summary": "Get Agent Binding Effective Config",
-        "description": "Reads the binding's effective instructions and skills using live heads or a revision-pinned changeset.",
+        "description": "Reads the binding's effective instructions and skills for the live configuration or a specific changeset revision.",
         "tags": [
           "agent-bindings"
         ],
@@ -2106,7 +2106,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -3276,7 +3276,7 @@
       "post": {
         "operationId": "discardPublishedChangeset",
         "summary": "Discard Published Changeset",
-        "description": "Closes an open draft and drops it from simulation admission.",
+        "description": "Closes an open draft so that new simulations can no longer use it.",
         "tags": [
           "agent-changesets"
         ],
@@ -3853,7 +3853,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -4619,7 +4619,7 @@
       "delete": {
         "operationId": "removePublishedChangesetItem",
         "summary": "Remove Published Changeset Item",
-        "description": "Removes an item from the draft overlay.",
+        "description": "Removes an item from the changeset.",
         "tags": [
           "agent-changesets"
         ],
@@ -5994,7 +5994,7 @@
       "put": {
         "operationId": "putPublishedChangesetSkill",
         "summary": "Put Published Changeset Skill",
-        "description": "Stages a skill upsert, disable, or removal.",
+        "description": "Adds a draft change to create, update, disable, or remove a skill.",
         "tags": [
           "agent-changesets"
         ],
@@ -6457,7 +6457,7 @@
       "post": {
         "operationId": "preparePublishedChangeset",
         "summary": "Prepare Published Changeset",
-        "description": "Queues preview indexing for pinned knowledge drafts.",
+        "description": "Prepares draft knowledge for use in simulations.",
         "tags": [
           "agent-changesets"
         ],
@@ -7553,7 +7553,7 @@
       "post": {
         "operationId": "resumePublicChangeset",
         "summary": "Resume Public Changeset",
-        "description": "Replaces settled failed knowledge receipts in the pending publication. Reuse the original Idempotency-Key to retrieve the same result.",
+        "description": "Retries failed knowledge publications for the changeset. Reuse the original Idempotency-Key to retrieve the same result.",
         "tags": [
           "agent-changesets"
         ],
@@ -9308,7 +9308,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -10672,7 +10672,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -11304,7 +11304,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -12472,7 +12472,7 @@
           {
             "name": "contact_id",
             "in": "query",
-            "description": "ContactID selects sessions with a run whose authority names the contact.",
+            "description": "Filter to sessions with a run associated with this contact.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -12481,7 +12481,7 @@
           {
             "name": "binding_id",
             "in": "query",
-            "description": "BindingID selects sessions with a run admitted under the binding.",
+            "description": "Filter to sessions with a run that used this agent binding.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -12555,7 +12555,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -13363,7 +13363,7 @@
       "post": {
         "operationId": "sendPublishedSimulation",
         "summary": "Send Published Simulation",
-        "description": "Send a customer message to an existing simulation. A new turn consumes the organization simulation allowance and normal AI credits. Reuse the original Idempotency-Key to read the current turn without spending a second simulation turn. With wait_seconds=0, retries of completed turns with uncached credits still settle credits synchronously. The accounting lookup has a 2-second timeout.\n\nA retry returns the current state of the same resource.",
+        "description": "Send a customer message to an existing simulation. A new turn consumes the organization simulation allowance and normal AI credits. Reuse the original Idempotency-Key to read the current turn without spending a second simulation turn. Use the owned simulation result to check whether credits have settled.\n\nA retry returns the current state of the same resource.",
         "tags": [
           "agent-simulations"
         ],
@@ -13437,9 +13437,9 @@
           {
             "name": "wait_seconds",
             "in": "query",
+            "description": "Seconds to wait for a result. Use 0 to return without waiting for the turn.",
             "schema": {
-              "type": "integer",
-              "description": "Wait 0–45 seconds after commit."
+              "type": "integer"
             }
           },
           {
@@ -14648,7 +14648,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -14975,7 +14975,7 @@
       "post": {
         "operationId": "startPublishedSimulation",
         "summary": "Start Published Simulation",
-        "description": "Start a simulation against live settings or a changeset revision. A new turn consumes the organization simulation allowance and normal AI credits. Use the owned result or trace to inspect it. Reuse the original Idempotency-Key to read the current turn without spending a second simulation turn. With wait_seconds=0, retries of completed turns with uncached credits still settle credits synchronously. The accounting lookup has a 2-second timeout.\n\nA retry returns the current state of the same resource.",
+        "description": "Start a simulation against live settings or a changeset revision. A new turn consumes the organization simulation allowance and normal AI credits. Use the owned result or trace to inspect it. Reuse the original Idempotency-Key to read the current turn without spending a second simulation turn. Use the owned simulation result to check whether credits have settled.\n\nA retry returns the current state of the same resource.",
         "tags": [
           "agent-simulations"
         ],
@@ -15040,9 +15040,9 @@
           {
             "name": "wait_seconds",
             "in": "query",
+            "description": "Seconds to wait for a result. Use 0 to return without waiting for the turn.",
             "schema": {
-              "type": "integer",
-              "description": "Wait 0–45 seconds after commit."
+              "type": "integer"
             }
           },
           {
@@ -15933,7 +15933,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -16935,7 +16935,7 @@
           {
             "name": "on_duty",
             "in": "query",
-            "description": "OnDuty filters by duty assignment; a staff on a disabled binding is\nstill assigned, so it can match on_duty=true while reporting on_duty\nfalse.",
+            "description": "Filter by whether staff have a duty assignment. An assignment to a\ndisabled binding still matches on_duty=true, but the response reports\nthe staff member as off duty.",
             "schema": {
               "type": [
                 "boolean",
@@ -16992,7 +16992,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -17928,7 +17928,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -17967,7 +17967,7 @@
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/KnowledgeKind",
-              "description": "Match the head revision category."
+              "description": "Match the current draft’s category."
             }
           },
           {
@@ -18003,7 +18003,7 @@
                 "null"
               ],
               "format": "uuid",
-              "description": "Match the topic of the head revision."
+              "description": "Match the topic of the current draft."
             }
           },
           {
@@ -20265,7 +20265,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -21801,7 +21801,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -23003,7 +23003,7 @@
       "post": {
         "operationId": "unpublishKnowledgeEntry",
         "summary": "Unpublish Knowledge Entry",
-        "description": "Withdraw the entry from retrieval and enqueue removal from the index.",
+        "description": "Withdraws the entry from knowledge search.",
         "tags": [
           "knowledge-entries"
         ],
@@ -24689,7 +24689,7 @@
           {
             "name": "total",
             "in": "query",
-            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "description": "Whether to count matching items. Defaults to exact in page mode and none in cursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
             }
@@ -26300,7 +26300,7 @@
       "delete": {
         "operationId": "deleteKnowledgeTopic",
         "summary": "Delete Knowledge Topic",
-        "description": "Remove a topic after its head and live references have been removed.",
+        "description": "Removes a topic when it is unused by both draft and published knowledge.",
         "tags": [
           "knowledge-topics"
         ],
@@ -26747,7 +26747,7 @@
     "schemas": {
       "AIStaffOutput": {
         "type": "object",
-        "description": "AIStaffOutput wraps the single resource: apigen reserves a top-level\n\"status\" key, and a wrapped object keeps room for future siblings.",
+        "description": "The requested AI staff member.",
         "properties": {
           "staff": {
             "$ref": "#/components/schemas/AgentStaff"
@@ -26782,37 +26782,37 @@
           "admitted": {
             "type": "integer",
             "format": "int64",
-            "description": "All visible live turns admitted in the period."
+            "description": "All visible live turns accepted during the period."
           },
           "completed": {
             "type": "integer",
             "format": "int64",
-            "description": "Turns with stored status completed. Includes turns that needed no reply."
+            "description": "Turns with status completed. Includes turns that needed no reply."
           },
           "handoff": {
             "type": "integer",
             "format": "int64",
-            "description": "Turns with stored status handoff."
+            "description": "Turns with status handoff."
           },
           "blocked": {
             "type": "integer",
             "format": "int64",
-            "description": "Turns with stored status blocked. A guardrail block that also hands off is counted once here."
+            "description": "Turns with status blocked. A guardrail block that also hands off is counted once here."
           },
           "failed": {
             "type": "integer",
             "format": "int64",
-            "description": "Turns with stored status failed."
+            "description": "Turns with status failed."
           },
           "cancelled": {
             "type": "integer",
             "format": "int64",
-            "description": "Turns with stored status cancelled."
+            "description": "Turns with status cancelled."
           },
           "superseded": {
             "type": "integer",
             "format": "int64",
-            "description": "Turns with stored status superseded."
+            "description": "Turns with status superseded."
           },
           "in_progress": {
             "type": "integer",
@@ -26859,7 +26859,7 @@
           "create_at": {
             "type": "string",
             "format": "date-time",
-            "description": "Time the turn was admitted."
+            "description": "Time the turn was accepted."
           },
           "outcome": {
             "$ref": "#/components/schemas/AgentActivityOutcome",
@@ -26879,7 +26879,7 @@
           "date": {
             "type": "string",
             "format": "date",
-            "description": "Local admission date."
+            "description": "Local date the turns were accepted."
           },
           "counts": {
             "$ref": "#/components/schemas/AgentActivityCounts",
@@ -26918,7 +26918,7 @@
           },
           "days": {
             "type": "array",
-            "description": "Ascending local admission dates with zero-fill.",
+            "description": "Daily counts in ascending date order. Includes days with zero turns.",
             "items": {
               "$ref": "#/components/schemas/AgentActivityMetricsDay"
             },
@@ -26985,7 +26985,7 @@
       },
       "AgentActivitySource": {
         "type": "object",
-        "description": "AgentActivitySource identifies the producer that opened a session.",
+        "description": "Source of the agent session, such as a chat.",
         "properties": {
           "kind": {
             "$ref": "#/components/schemas/AgentSessionSourceKind",
@@ -27220,7 +27220,7 @@
           },
           "sections": {
             "type": "array",
-            "description": "Winning instruction sections in render order.",
+            "description": "Active instruction sections in the order they apply.",
             "items": {
               "$ref": "#/components/schemas/AgentEffectiveConfigSection"
             },
@@ -27244,7 +27244,7 @@
           },
           "invariants": {
             "$ref": "#/components/schemas/AgentEffectiveConfigInvariants",
-            "description": "Titles of the bundle invariants."
+            "description": "Titles of the agent definition’s fixed rules."
           },
           "config_ref": {
             "$ref": "#/components/schemas/AgentEffectiveConfigRef",
@@ -27340,7 +27340,7 @@
       },
       "AgentBrief": {
         "type": "object",
-        "description": "AgentBrief names an agent version. Name is filled by\nResolveAgentBriefNames from the current catalog version; a retired\nversion uses the current name without fetching its snapshot.",
+        "description": "Identifies an agent definition by key and version. The display name,\nwhen included, is the current name of the agent.",
         "properties": {
           "key": {
             "type": "string",
@@ -27589,11 +27589,11 @@
         "properties": {
           "count": {
             "type": "integer",
-            "description": "Number of bundle invariants."
+            "description": "Number of fixed rules in the agent definition."
           },
           "titles": {
             "type": "array",
-            "description": "Titles of the bundle invariants.",
+            "description": "Titles of the agent definition’s fixed rules.",
             "items": {
               "type": "string"
             },
@@ -27727,7 +27727,7 @@
       },
       "AgentExecution": {
         "type": "object",
-        "description": "AgentExecution omits task_id, task_revision, task_snapshot and attempt,\nrather than sending null, when the execution has no Task. A Task-backed\nexecution keeps them, including a task_revision of 0.",
+        "description": "An agent run. Task information is included for runs associated with a task.\nA task revision of 0 is valid.",
         "properties": {
           "credits": {
             "$ref": "#/components/schemas/AgentCredits",
@@ -27795,7 +27795,7 @@
           },
           "definition_hash": {
             "type": "string",
-            "description": "Digest of the agent definition pinned at admission."
+            "description": "Fingerprint of the agent definition used for this run."
           },
           "kind": {
             "$ref": "#/components/schemas/AgentExecutionKind",
@@ -27847,7 +27847,7 @@
           },
           "context": {
             "$ref": "#/components/schemas/ExecutionContextDocOutput",
-            "description": "Context recorded at run admission."
+            "description": "Context for the run."
           },
           "initiated_by": {
             "$ref": "#/components/schemas/AgentInitiator",
@@ -27919,7 +27919,7 @@
       },
       "AgentExecutionBrief": {
         "type": "object",
-        "description": "AgentExecutionBrief keeps the run's projection rule: the descriptive subject label\nis content, so a staff caller receives the opaque one.",
+        "description": "Summary of an agent run. The subject label may be limited by\nthe caller’s content access.",
         "properties": {
           "outlet_id": {
             "type": "string",
@@ -27965,7 +27965,7 @@
           "running",
           "paused"
         ],
-        "description": "AgentExecutionControl is the operator-controlled execution switch (proposal D3)."
+        "description": "Whether an operator has allowed the run to continue or paused it."
       },
       "AgentExecutionKind": {
         "type": "string",
@@ -27974,7 +27974,7 @@
           "eval",
           "simulation"
         ],
-        "description": "AgentExecutionKind separates live executions from evaluation replays and\nsimulations; every live-only rule filters on kind = live (proposal D11).\nA simulation never holds the live-run uniqueness slot and never publishes\noutput (proposal D4)."
+        "description": "Distinguishes a live run, an evaluation replay, and a simulation.\nA simulation does not deliver output to customers."
       },
       "AgentExecutionOutput": {
         "type": "object",
@@ -28023,7 +28023,7 @@
           "cancelled",
           "failed"
         ],
-        "description": "AgentExecutionStatus is the run lifecycle. The first three are \"open\" and hold the\nlive-run uniqueness slot; the rest are terminal."
+        "description": "Current state of the run. Completed, cancelled, and failed runs\nare terminal."
       },
       "AgentExecutionSubject": {
         "type": "object",
@@ -28096,7 +28096,7 @@
       },
       "AgentHandoff": {
         "type": "object",
-        "description": "AgentHandoff is a handoff output's cause, guardrail check, and finish\nreason: stable codes, visible with turn content. Reason is the staff\nnote. Agentic composes it from those codes for every cause but\nagent_requested, so it is shown with them; the model's own reason\n(agent_requested) is free text and, like output reason, system-only.",
+        "description": "Reason a conversation was handed to staff and any associated safety\ncheck. The reason text may be limited by the caller’s access.",
         "properties": {
           "cause": {
             "$ref": "#/components/schemas/HandoffCause",
@@ -28142,7 +28142,7 @@
           "system",
           "trigger"
         ],
-        "description": "AgentInitiatorKind records who or what created the run."
+        "description": "Who or what started the run."
       },
       "AgentInputKind": {
         "type": "string",
@@ -28152,16 +28152,16 @@
           "event",
           "api"
         ],
-        "description": "AgentInputKind picks the inspection renderer for a turn (proposal D9)."
+        "description": "What started the turn: a message, schedule, event, or API request."
       },
       "AgentInstruction": {
         "type": "object",
-        "description": "AgentInstruction is an organization-written instruction document: the\norganization's house rules, an agent's instructions, or a staff handbook.\nNumber is 0 and Sections empty before the first save. Tenant configuration,\nnot run content, so it needs no Projection.",
+        "description": "Instructions written by the organization for all agents, one agent,\nor one AI staff member. Before the first save, revision number is 0\nand the list of sections is empty.",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "ID, OrganizationID, CreateAt, and CreateByUserID are absent before the\nfirst save."
+            "description": "Instruction document ID. Omitted before the document is first saved."
           },
           "organization_id": {
             "type": "string",
@@ -28221,7 +28221,7 @@
       },
       "AgentInstructionOutput": {
         "type": "object",
-        "description": "AgentInstructionOutput wraps one instruction document.",
+        "description": "The requested instruction document.",
         "properties": {
           "instruction": {
             "$ref": "#/components/schemas/AgentInstruction"
@@ -28252,7 +28252,7 @@
       },
       "AgentInstructionSection": {
         "type": "object",
-        "description": "AgentInstructionSection is one labeled block of organization-written\ninstruction text. Bodies reach the prompt through the code-rendered layered\nblock, XML-escaped, and are never parsed as a template.",
+        "description": "Named section of organization-written instructions.",
         "properties": {
           "key": {
             "type": "string",
@@ -28270,7 +28270,7 @@
       },
       "AgentInstructionSectionOutput": {
         "type": "object",
-        "description": "AgentInstructionSection is one labeled block of organization-written\ninstruction text. Bodies reach the prompt through the code-rendered layered\nblock, XML-escaped, and are never parsed as a template.",
+        "description": "Named section of organization-written instructions.",
         "properties": {
           "key": {
             "type": "string",
@@ -28320,11 +28320,11 @@
           "agent",
           "staff"
         ],
-        "description": "AgentLayerScope is where a tenant instruction document or skill applies:\nevery agent of the organization, one agent key, or one AI staff. Staff\ninherit their agent's layer, which inherits the organization's."
+        "description": "Where instructions or skills apply: the organization, one agent,\nor one AI staff member."
       },
       "AgentLayerSkill": {
         "type": "object",
-        "description": "AgentLayerSkill is one organization-written skill row: a custom skill with\nits text, or a disable of an inherited skill.",
+        "description": "An organization’s custom skill or its setting to disable an inherited skill.",
         "properties": {
           "id": {
             "type": "string",
@@ -28402,7 +28402,7 @@
       },
       "AgentPolicyConflictDetails": {
         "type": "object",
-        "description": "AgentPolicyConflictDetails identify the check for callers authorized to review it.",
+        "description": "Information about the policy check, when the caller can review it.",
         "properties": {
           "policy_check_id": {
             "type": "string",
@@ -28427,7 +28427,7 @@
           "medium",
           "high"
         ],
-        "description": "AgentPolicySeverity is a finding's severity; none is a check's highest\nseverity when it found nothing."
+        "description": "Severity of a policy finding. A check reports none when it found no issues."
       },
       "AgentPolicySubjectKind": {
         "type": "string",
@@ -28438,11 +28438,11 @@
           "skill",
           "knowledge_document"
         ],
-        "description": "AgentPolicySubjectKind is what a policy check reviewed."
+        "description": "Type of content reviewed by the policy check."
       },
       "AgentProblemsDetails": {
         "type": "object",
-        "description": "AgentProblemsDetails lists one \"<field>: <problem>\" line per problem of a\nrejected document (instruction or persona sections, skill, capabilities,\nlocalized names, binding params).",
+        "description": "Validation problems in the submitted configuration. Each entry identifies\nthe affected field and describes the problem.",
         "properties": {
           "problems": {
             "type": "array",
@@ -28462,7 +28462,7 @@
           "customer",
           "operator"
         ],
-        "description": "AgentProfile is the tool-set binding fixed by the trigger for the life of a run."
+        "description": "Profile that determines which tools are available to the run."
       },
       "AgentSession": {
         "type": "object",
@@ -28510,7 +28510,7 @@
           "last_activity_at": {
             "type": "string",
             "format": "date-time",
-            "description": "LastActivityAt is when the latest turn was admitted; absent before\nthe first one."
+            "description": "Time of the most recent turn. Omitted if no turn has started."
           },
           "activity": {
             "$ref": "#/components/schemas/AgentSessionActivity"
@@ -28532,7 +28532,7 @@
       },
       "AgentSessionActivity": {
         "type": "object",
-        "description": "AgentSessionActivity aggregates the session's runs.",
+        "description": "Summary of the runs in the session.",
         "properties": {
           "execution_count": {
             "type": "integer",
@@ -28548,7 +28548,7 @@
           },
           "contact_ids": {
             "type": "array",
-            "description": "ContactIDs are the distinct contacts the runs' authority names.",
+            "description": "Distinct contact IDs associated with the session’s runs.",
             "items": {
               "type": "string",
               "format": "uuid"
@@ -28587,7 +28587,7 @@
           "external",
           "legacy"
         ],
-        "description": "AgentSessionSourceKind is the closed set of Session origins. legacy is\nwritten only by the preserving migration for history that could not be\nverified; admission never creates it."
+        "description": "How the session originated. Legacy indicates an unknown origin\nfor an older session."
       },
       "AgentSideEffect": {
         "type": "string",
@@ -28596,7 +28596,7 @@
           "read",
           "write"
         ],
-        "description": "AgentSideEffect classifies a tool call for interruption and reconciliation."
+        "description": "Whether the tool call reads data, writes data, or has neither effect."
       },
       "AgentSkillKind": {
         "type": "string",
@@ -28604,11 +28604,11 @@
           "custom",
           "disable"
         ],
-        "description": "AgentSkillKind is what a tenant skill row does to the effective skill set.\nOnly custom rows carry text and revisions; system skills can be disabled\nbut never rewritten."
+        "description": "Whether the entry defines a custom skill or disables an inherited skill."
       },
       "AgentSkillNameReservedDetails": {
         "type": "object",
-        "description": "AgentSkillNameReservedDetails name the system skill a custom skill would\nhave shadowed. AgentKey is empty for an organization skill, whose name is\nchecked against every catalog key.",
+        "description": "The reserved system skill name. The agent key is omitted for\norganization-wide skills.",
         "properties": {
           "name": {
             "type": "string",
@@ -28672,7 +28672,7 @@
       },
       "AgentStaff": {
         "type": "object",
-        "description": "AgentStaff is the wire shape of an organization's AI staff. It carries no\nrun content, so it needs no Projection: display name, title, and persona are\nowner-authored configuration, not customer data.",
+        "description": "An AI staff member’s identity and organization-managed profile.",
         "properties": {
           "id": {
             "type": "string",
@@ -28698,7 +28698,7 @@
           },
           "localized_names": {
             "type": "object",
-            "description": "LocalizedNames translates DisplayName under canonical BCP 47 tags. It is\nnil rather than an empty object when unset, so omitzero drops it.",
+            "description": "Localized display names keyed by BCP 47 language tag. Omitted when unset.",
             "additionalProperties": true
           },
           "title": {
@@ -28713,11 +28713,11 @@
           },
           "on_duty": {
             "type": "boolean",
-            "description": "OnDuty is derived: the staff holds a duty binding and that binding is\nenabled. A staff assigned to a disabled binding answers nothing."
+            "description": "Whether the staff member is assigned to an enabled binding."
           },
           "on_duty_not_selected": {
             "type": "boolean",
-            "description": "OnDutyNotSelected is the outlet-shadowed case: the staff holds duty on\nthe organization-wide binding, but an enabled outlet-scoped binding for\nthe same agent exists, and admission for that outlet selects it first.\nIt is independent of OnDuty, so a staff on a disabled binding can carry\nboth false and true."
+            "description": "Whether an outlet-specific assignment takes precedence over this\nstaff member’s organization-wide assignment for the same agent."
           },
           "duty_binding_id": {
             "type": [
@@ -28762,7 +28762,7 @@
       },
       "AgentStaffHandbook": {
         "type": "object",
-        "description": "AgentStaffHandbook is the staff handbook's current revision.",
+        "description": "Current revision of the AI staff member’s handbook.",
         "properties": {
           "revision_id": {
             "type": [
@@ -28792,7 +28792,7 @@
       },
       "AgentStaffPersona": {
         "type": "object",
-        "description": "AgentStaffPersona is the staff handbook's current revision, as its\ninstruction head denormalizes it.",
+        "description": "Current staff handbook revision, returned by older persona endpoints.",
         "properties": {
           "revision_id": {
             "type": [
@@ -28822,7 +28822,7 @@
       },
       "AgentStaffPersonaSectionOutput": {
         "type": "object",
-        "description": "AgentStaffPersonaSection is the deprecated persona name of a handbook\nsection (AgentInstructionSection, same fields). It stays a distinct type so\nthe persona routes keep their generated client type until clients migrate.",
+        "description": "Section of an AI staff handbook, returned by older persona endpoints.",
         "properties": {
           "key": {
             "type": "string"
@@ -28850,7 +28850,7 @@
           "staff_id": {
             "type": "string",
             "format": "uuid",
-            "description": "StaffID is the AI staff the step's turn was pinned to, and Staff its\nbrief; both are absent for a turn without a staff."
+            "description": "Identifier of the AI staff member assigned to this turn, if any."
           },
           "staff": {
             "$ref": "#/components/schemas/AiStaffBrief",
@@ -28898,7 +28898,7 @@
           },
           "intent": {
             "type": "string",
-            "description": "Intent is the redacted text of the call's stated reason (content)."
+            "description": "Redacted explanation of why the tool was called."
           },
           "intent_state": {
             "$ref": "#/components/schemas/IntentState"
@@ -28939,7 +28939,7 @@
           },
           "is_simulated": {
             "type": "boolean",
-            "description": "Whether the tool returned a simulation fixture instead of calling its service."
+            "description": "Whether the result came from a simulated tool call."
           },
           "usage": {
             "$ref": "#/components/schemas/AgentUsage",
@@ -29049,7 +29049,7 @@
         "properties": {
           "stage": {
             "type": "string",
-            "description": "Pipeline stage where the guardrail ran."
+            "description": "Point at which the safety check ran."
           },
           "checker": {
             "type": "string",
@@ -29099,7 +29099,7 @@
           "dispatch",
           "note"
         ],
-        "description": "AgentStepKind is the atomic action a step records (proposal D7). Builtins\nshare their stem with the step they produce: skill_load → skill_load,\ntool_search → tool_load, handoff → handoff."
+        "description": "Type of activity recorded for the step, such as a model call,\ntool call, safety check, or handoff."
       },
       "AgentStepMediaPart": {
         "type": "object",
@@ -29110,16 +29110,16 @@
           },
           "file_ref": {
             "type": "string",
-            "description": "Storage reference of the input file."
+            "description": "Reference to the input file."
           },
           "transcript_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Stored transcript identifier."
+            "description": "Identifier of the available transcript."
           },
           "revision_seq": {
             "type": "integer",
-            "description": "Revision of the stored media reading."
+            "description": "Version of the available media interpretation."
           },
           "inference_request_ids": {
             "type": "array",
@@ -29132,7 +29132,7 @@
           },
           "is_stored": {
             "type": "boolean",
-            "description": "Whether the reading was stored."
+            "description": "Whether the media interpretation is available for later use."
           },
           "failure": {
             "$ref": "#/components/schemas/InputMediaFailure"
@@ -29145,7 +29145,7 @@
       },
       "AgentStepModelCall": {
         "type": "object",
-        "description": "AgentStepModelCall is an allowlisted checkpoint summary. RequestID is decoded\nseparately from the original response so text redaction cannot corrupt it.",
+        "description": "Summary of a model request.",
         "properties": {
           "request_id": {
             "type": "string",
@@ -29167,7 +29167,7 @@
           },
           "tools": {
             "type": "array",
-            "description": "Tools is empty below the system tier because offered tool names are system-only.",
+            "description": "Names of the offered tools, visible only to system operators.",
             "items": {
               "type": "string"
             },
@@ -29184,7 +29184,7 @@
         "properties": {
           "request": {
             "$ref": "#/components/schemas/AgentStepModelRequest",
-            "description": "Display-safe model request manifest."
+            "description": "Model request details available to the caller."
           },
           "response": {
             "$ref": "#/components/schemas/AgentStepModelResponse",
@@ -29217,7 +29217,7 @@
           },
           "tool_call_ref": {
             "type": "string",
-            "description": "Provider-assigned reference joining a tool message to its call."
+            "description": "Reference to the tool call associated with this message."
           },
           "step_id": {
             "type": "string",
@@ -29342,7 +29342,7 @@
           "outcome_unknown",
           "resolved"
         ],
-        "description": "AgentStepStatus is the intent and execution state of a step (proposal D3)."
+        "description": "Current state of the step, including whether it needs approval\nor its outcome is still unknown."
       },
       "AgentStepToolDisplay": {
         "type": "object",
@@ -29601,7 +29601,7 @@
           "write_started_at": {
             "type": "string",
             "format": "date-time",
-            "description": "Time the turn started its first write in UTC."
+            "description": "UTC time of the turn’s first data-changing action."
           },
           "input": {
             "$ref": "#/components/schemas/AgentTurnInput"
@@ -29626,7 +29626,7 @@
           },
           "recoveries": {
             "type": "integer",
-            "description": "Recoveries is the number of times the turn's lease was re-claimed after\nexpiring while running."
+            "description": "Number of times processing resumed after an unexpected interruption."
           },
           "step_count": {
             "type": "integer",
@@ -29634,7 +29634,7 @@
           },
           "definition_hash": {
             "type": "string",
-            "description": "Digest of the agent definition pinned at admission."
+            "description": "Fingerprint of the agent definition used for this run."
           },
           "create_at": {
             "type": "string",
@@ -29665,7 +29665,7 @@
           },
           "instruction_revisions": {
             "type": "array",
-            "description": "Instruction revisions pinned at admission.",
+            "description": "Instruction revisions used for the turn.",
             "items": {
               "$ref": "#/components/schemas/TurnInstructionRevision"
             },
@@ -29673,7 +29673,7 @@
           },
           "skill_revisions": {
             "type": "array",
-            "description": "Tenant skill revisions pinned at admission.",
+            "description": "Organization skill revisions used for the turn.",
             "items": {
               "$ref": "#/components/schemas/TurnSkillRevision"
             },
@@ -29681,7 +29681,7 @@
           },
           "system_skill_names": {
             "type": "array",
-            "description": "System skill names pinned at admission.",
+            "description": "System skills available for the turn.",
             "items": {
               "type": "string"
             },
@@ -29717,7 +29717,7 @@
           "messaging.chat.message.received",
           "schedule.customer.fired"
         ],
-        "description": "AgentTrigger is the admission path a binding activates and a run records."
+        "description": "Event or request that starts a run for this binding."
       },
       "AgentTurn": {
         "type": "object",
@@ -29781,7 +29781,7 @@
           "write_started_at": {
             "type": "string",
             "format": "date-time",
-            "description": "Time the turn started its first write in UTC."
+            "description": "UTC time of the turn’s first data-changing action."
           },
           "input": {
             "$ref": "#/components/schemas/AgentTurnInput"
@@ -29806,7 +29806,7 @@
           },
           "recoveries": {
             "type": "integer",
-            "description": "Recoveries is the number of times the turn's lease was re-claimed after\nexpiring while running."
+            "description": "Number of times processing resumed after an unexpected interruption."
           },
           "step_count": {
             "type": "integer",
@@ -29814,7 +29814,7 @@
           },
           "definition_hash": {
             "type": "string",
-            "description": "Digest of the agent definition pinned at admission."
+            "description": "Fingerprint of the agent definition used for this run."
           },
           "create_at": {
             "type": "string",
@@ -29845,7 +29845,7 @@
           },
           "instruction_revisions": {
             "type": "array",
-            "description": "Instruction revisions pinned at admission.",
+            "description": "Instruction revisions used for the turn.",
             "items": {
               "$ref": "#/components/schemas/TurnInstructionRevision"
             },
@@ -29853,7 +29853,7 @@
           },
           "skill_revisions": {
             "type": "array",
-            "description": "Tenant skill revisions pinned at admission.",
+            "description": "Organization skill revisions used for the turn.",
             "items": {
               "$ref": "#/components/schemas/TurnSkillRevision"
             },
@@ -29861,7 +29861,7 @@
           },
           "system_skill_names": {
             "type": "array",
-            "description": "System skill names pinned at admission.",
+            "description": "System skills available for the turn.",
             "items": {
               "type": "string"
             },
@@ -30036,7 +30036,7 @@
       },
       "AgentTurnSourceMessage": {
         "type": "object",
-        "description": "AgentTurnSourceMessage names one producer message a turn answers and the\nrevision of it that was admitted. MessageContentID is the identity\ndeduplication and the history merge compare; MessageID stays the same across\nrevisions.",
+        "description": "Message that contributed to the turn and the specific revision used.\nThe message ID stays the same across revisions.",
         "properties": {
           "message_id": {
             "type": "string",
@@ -30069,11 +30069,11 @@
           "cancelled",
           "superseded"
         ],
-        "description": "AgentTurnStatus is the turn lifecycle (proposal D7). Exactly one turn per run\nmay hold an execution-slot status (running, suspended, awaiting_approval,\nneeds_reconciliation); any number may be queued."
+        "description": "Current state of the turn. Use it to distinguish queued work,\nwork in progress, work that needs attention, and finished work."
       },
       "AgentUsage": {
         "type": "object",
-        "description": "AgentUsage is the token and tool-call accounting rolled up on turns and runs.",
+        "description": "Token and tool call totals for a turn or run.",
         "properties": {
           "input_tokens": {
             "type": "integer",
@@ -33424,7 +33424,7 @@
       },
       "ChangesetTargetConflict": {
         "type": "object",
-        "description": "ChangesetTargetConflict identifies the affected draft items and target slots.",
+        "description": "Draft items and configuration affected by the changeset conflict.",
         "properties": {
           "items": {
             "type": "array",
@@ -33454,19 +33454,19 @@
       },
       "ClientUpgradeRequiredDetails": {
         "type": "object",
-        "description": "ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.",
+        "description": "Client version information for CLIENT_UPGRADE_REQUIRED.",
         "properties": {
           "client": {
             "type": "string",
-            "description": "Client is the user-agent product name, e.g. \"gatherdeal-cli\"."
+            "description": "The User-Agent product name, such as gatherdeal-cli."
           },
           "min_version": {
             "type": "string",
-            "description": "MinVersion is the minimum accepted version (SemVer)."
+            "description": "Earliest supported client version."
           },
           "current_version": {
             "type": "string",
-            "description": "CurrentVersion is the version the request presented."
+            "description": "Client version supplied in the request."
           }
         },
         "required": [
@@ -33583,7 +33583,7 @@
           "AND",
           "OR"
         ],
-        "description": "Conjunction represents a logical operator used to combine filter Rule values."
+        "description": "Logical operator used to combine filter conditions."
       },
       "CreateKnowledgeEntryInput": {
         "type": "object",
@@ -33807,14 +33807,14 @@
       },
       "DelegatedAccessDeniedDetails": {
         "type": "object",
-        "description": "DelegatedAccessDeniedDetails are the details of a delegated-access refusal.",
+        "description": "Details about why delegated access was refused.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/DelegatedAccessDenyReason"
           },
           "missing_permissions": {
             "type": "array",
-            "description": "MissingPermissions lists the permission keys the access lacks (reason\nmissing_permissions).",
+            "description": "Permission keys required for the request when the reason is missing_permissions.",
             "items": {
               "type": "string",
               "pattern": "^[a-z]+(_[a-z]+)*\\.[a-z]+(_[a-z]+)*\\.[a-z]+(_[a-z]+)*$"
@@ -33844,7 +33844,7 @@
           "principal_inactive",
           "organization_key_not_admitted"
         ],
-        "description": "DelegatedAccessDenyReason names why the delegated-access gate refused a\nrequest. It is the wire reason of every 403 DELEGATED_ACCESS_* code (and of\nthe 401 DELEGATED_ACCESS_CREDENTIAL_LOCATION)."
+        "description": "Reason the request was refused when using delegated access."
       },
       "DelegatedAccessEffectNotAllowedProblem": {
         "type": "object",
@@ -34113,7 +34113,7 @@
       },
       "DelegatedAccessInactiveDetails": {
         "type": "object",
-        "description": "DelegatedAccessInactiveDetails are the details of DELEGATED_ACCESS_INACTIVE.",
+        "description": "Details about a delegated credential that is no longer active.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/DelegatedAccessInactiveReason"
@@ -34183,7 +34183,7 @@
           "idle",
           "revoked"
         ],
-        "description": "DelegatedAccessInactiveReason names why the server reports a delegated\ncredential inactive."
+        "description": "Why the delegated credential is no longer active."
       },
       "DelegatedAccessKindNotAllowedProblem": {
         "type": "object",
@@ -34611,7 +34611,7 @@
       },
       "DelegatedAccessUnsupportedDetails": {
         "type": "object",
-        "description": "DelegatedAccessUnsupportedDetails are the details of\nDELEGATED_ACCESS_UNSUPPORTED: ContractVersion is the minimum\ndelegated_access_contract_version the server requires.",
+        "description": "Minimum delegated access contract version the client must support.",
         "properties": {
           "contract_version": {
             "type": "integer"
@@ -34694,7 +34694,7 @@
           "euclidean",
           "dot"
         ],
-        "description": "DistanceMetric names how similarity is computed. The conformance suite pins\ncosine as 1 - cos θ and euclidean as unsquared L2."
+        "description": "Measure used to compare matches. Cosine uses 1 minus cosine similarity. Euclidean uses straight-line distance."
       },
       "EffectiveFollowUps": {
         "type": "object",
@@ -34742,7 +34742,7 @@
           },
           "organization_name": {
             "type": "string",
-            "description": "Display names come from the passport or identity at admission and may\nremain empty when neither source supplies them."
+            "description": "Display names can be empty when unavailable."
           },
           "organization_code": {
             "type": "string",
@@ -34754,7 +34754,7 @@
           },
           "organization_timezone": {
             "type": "string",
-            "description": "OrganizationTimezone holds the effective run zone (outlet, organization,\nor platform default). The JSON key preserves stored-context compatibility."
+            "description": "Time zone used for the run. The outlet’s time zone takes precedence\nover the organization and platform defaults."
           }
         }
       },
@@ -34768,15 +34768,15 @@
           "knowledge.access",
           "marketing.access"
         ],
-        "description": "FeatureKey names one boolean feature across the whole platform, in the form\n\"<service_code>.<feature_code>\". The service code is the identity\nSystemService code that keys the Authenticate response's\nentitlements.services map. The feature code is the code the owning service\nregisters with identity.\n\nOnly registered keys are valid. The passport drops wire codes it cannot\nmap to a registered key."
+        "description": "Identifies a feature using <service_code>.<feature_code>."
       },
       "FeatureNotEntitledDetails": {
         "type": "object",
-        "description": "FeatureNotEntitledDetails are the details of FEATURE_NOT_ENTITLED.",
+        "description": "Features the organization’s plan must include to use this operation.",
         "properties": {
           "missing_features": {
             "type": "array",
-            "description": "MissingFeatures lists the required feature keys the organization does\nnot hold, sorted.",
+            "description": "Required feature keys missing from the organization’s plan, in sorted order.",
             "items": {
               "$ref": "#/components/schemas/FeatureKey"
             }
@@ -34963,7 +34963,7 @@
       },
       "FollowUpSendWindowOutput": {
         "type": "object",
-        "description": "FollowUpSendWindow is a half-open daily interval of HH:MM wall times in the schedule's timezone.",
+        "description": "Daily interval in the schedule’s local time zone, including the\nstart time and excluding the end time.",
         "properties": {
           "start": {
             "type": "string",
@@ -35253,7 +35253,7 @@
           "history",
           "output"
         ],
-        "description": "GuardrailSurface is the text a guardrail judged."
+        "description": "Which part of the interaction a safety check evaluated."
       },
       "HandoffCause": {
         "type": "string",
@@ -35266,11 +35266,11 @@
           "limit_exceeded",
           "runtime_error"
         ],
-        "description": "HandoffCause is why a turn handed its chat to staff. Each handoff site sets\nit from typed runtime data, never from Reason."
+        "description": "Why the conversation was handed to staff."
       },
       "HandoffDetails": {
         "type": "object",
-        "description": "HandoffDetails is the typed half of a handoff output. Reason is staff-safe:\nagentic composes it for every cause but agent_requested, where it is the\nmodel's own handoff reason.",
+        "description": "Details of a handoff to staff, including its cause and any associated\nsafety check.",
         "properties": {
           "cause": {
             "$ref": "#/components/schemas/HandoffCause",
@@ -35294,7 +35294,7 @@
       },
       "HandoffGuardrail": {
         "type": "object",
-        "description": "HandoffGuardrail names the check behind a guardrail handoff from the guard\ndeclaration and persisted verdict codes only: never the customer's text,\nthe blocked candidate, or checker rationale.",
+        "description": "Safety check and reason codes associated with a handoff.",
         "properties": {
           "surface": {
             "$ref": "#/components/schemas/GuardrailSurface",
@@ -35324,7 +35324,7 @@
         "enum": [
           "template"
         ],
-        "description": "HoldingSource is where a handoff's holding line came from."
+        "description": "Source of the message sent to the customer while waiting for staff."
       },
       "IdempotencyKeyConflictProblem": {
         "type": "object",
@@ -35496,7 +35496,7 @@
           "unsupported",
           "too_many_attachments"
         ],
-        "description": "InputMediaFailure is why the media pre-step left a part without content."
+        "description": "Reason an input attachment could not be read."
       },
       "InstructionRevisionPin": {
         "type": "object",
@@ -35522,7 +35522,7 @@
           "missing",
           "not_required"
         ],
-        "description": "IntentState records whether a tool call supplied its requested statement of intent."
+        "description": "Whether the tool call included a requested explanation of its intent."
       },
       "InternalErrorProblem": {
         "type": "object",
@@ -35575,7 +35575,7 @@
       },
       "KeyedAcknowledgment": {
         "type": "object",
-        "description": "KeyedAcknowledgment confirms a keyed write and names the resource it\naffected. Retrying the write with the same idempotency key returns the same\nacknowledgment.",
+        "description": "Identifies the resource affected by the request. Retry with the same idempotency key to receive the same acknowledgment.",
         "properties": {
           "id": {
             "type": "string",
@@ -35990,7 +35990,7 @@
           "dedupe",
           "top_k"
         ],
-        "description": "KnowledgeCutReason is why a candidate that passed the search filters was cut."
+        "description": "Why a matching knowledge passage was excluded from the results."
       },
       "KnowledgeEntry": {
         "type": "object",
@@ -36050,7 +36050,7 @@
           },
           "has_unpublished_changes": {
             "type": "boolean",
-            "description": "Whether the head differs from the live revision."
+            "description": "Whether the draft differs from published content."
           },
           "live_publication": {
             "$ref": "#/components/schemas/KnowledgePublicationReceipt",
@@ -36166,7 +36166,7 @@
           },
           "has_unpublished_changes": {
             "type": "boolean",
-            "description": "Whether the head differs from the live revision."
+            "description": "Whether the draft differs from published content."
           },
           "live_publication": {
             "$ref": "#/components/schemas/KnowledgePublicationReceipt",
@@ -36332,7 +36332,7 @@
           },
           "content_hash": {
             "type": "string",
-            "description": "Stored hash of revision content and metadata."
+            "description": "Fingerprint of the revision’s content and metadata."
           },
           "content": {
             "$ref": "#/components/schemas/KnowledgeContentOutput",
@@ -36596,7 +36596,7 @@
           "collection_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Knowledge service collection ID when provisioned."
+            "description": "Identifier of the collection when the index is available."
           },
           "embedding_profile": {
             "$ref": "#/components/schemas/KnowledgeIndexProfile",
@@ -36840,7 +36840,7 @@
       },
       "KnowledgePublicationReceipt": {
         "type": "object",
-        "description": "KnowledgePublicationReceipt is also visible with the publish permission alone.",
+        "description": "Status and timing of a request to publish knowledge.\nCallers with publish access can also read the receipt.",
         "properties": {
           "id": {
             "type": "string",
@@ -36979,7 +36979,7 @@
           },
           "content_hash": {
             "type": "string",
-            "description": "Stored hash of revision content and metadata."
+            "description": "Fingerprint of the revision’s content and metadata."
           }
         },
         "required": [
@@ -37167,7 +37167,7 @@
           },
           "is_dedupe_enabled": {
             "type": "boolean",
-            "description": "Whether deduplication was enabled."
+            "description": "Whether the search was set to exclude duplicate matches."
           }
         },
         "required": [
@@ -37196,7 +37196,7 @@
           },
           "cut": {
             "type": "array",
-            "description": "Candidates cut by deduplication or top-k.",
+            "description": "Matching passages omitted from the results.",
             "items": {
               "$ref": "#/components/schemas/KnowledgeSearchCut"
             },
@@ -37311,7 +37311,7 @@
         "properties": {
           "turns": {
             "$ref": "#/components/schemas/ListPageAgentActivityMetricTurn",
-            "description": "Matching turns ordered by newest admission first."
+            "description": "Matching turns in order of acceptance. Newest first."
           }
         },
         "required": [
@@ -37615,7 +37615,7 @@
       },
       "ListPageAgentActivityMetricTurn": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -37657,7 +37657,7 @@
       },
       "ListPageAgentBinding": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -37699,7 +37699,7 @@
       },
       "ListPageAgentExecution": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -37741,7 +37741,7 @@
       },
       "ListPageAgentInstruction": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -37783,7 +37783,7 @@
       },
       "ListPageAgentLayerSkill": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -37825,7 +37825,7 @@
       },
       "ListPageAgentSession": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -37867,7 +37867,7 @@
       },
       "ListPageAgentStaff": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -37909,7 +37909,7 @@
       },
       "ListPageAgentTraceStep": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -37951,7 +37951,7 @@
       },
       "ListPageAgentTraceTurn": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -37993,7 +37993,7 @@
       },
       "ListPageKnowledgeEntryBrief": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -38035,7 +38035,7 @@
       },
       "ListPageKnowledgePublicationReceipt": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -38077,7 +38077,7 @@
       },
       "ListPageKnowledgeRevisionBrief": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -38119,7 +38119,7 @@
       },
       "ListPageKnowledgeTopic": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -38161,7 +38161,7 @@
       },
       "ListPagePublishedChangeset": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -38203,7 +38203,7 @@
       },
       "ListPagePublishedChangesetItem": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -38245,7 +38245,7 @@
       },
       "ListPagePublishedSimulationHistoryItem": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of results, selected by page number or cursor.",
         "properties": {
           "data": {
             "type": "array",
@@ -38450,11 +38450,11 @@
           "IS_NOT_NULL",
           "DWITHIN"
         ],
-        "description": "Operator represents a comparison operator used in a filter Rule."
+        "description": "Comparison operator used in a filter condition."
       },
       "PaginationCursorInvalidDetails": {
         "type": "object",
-        "description": "PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.",
+        "description": "Details about an invalid pagination cursor.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/PaginationCursorReason"
@@ -38525,18 +38525,18 @@
           "sort_mismatch",
           "query_mismatch"
         ],
-        "description": "PaginationCursorReason refines PAGINATION_CURSOR_INVALID."
+        "description": "Reason the pagination cursor is invalid."
       },
       "PaginationParamsInvalidDetails": {
         "type": "object",
-        "description": "PaginationParamsInvalidDetails are the details of PAGINATION_PARAMS_INVALID.",
+        "description": "Details about invalid pagination parameters.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/PaginationParamsReason"
           },
           "max_offset": {
             "type": "integer",
-            "description": "MaxOffset is the offset cap, set with reason offset_too_large."
+            "description": "Largest allowed offset when the reason is offset_too_large. Use cursor pagination to continue."
           }
         },
         "required": [
@@ -38605,7 +38605,7 @@
           "sort_not_seekable",
           "total_invalid"
         ],
-        "description": "PaginationParamsReason refines PAGINATION_PARAMS_INVALID."
+        "description": "Reason the pagination parameters are invalid."
       },
       "PreconditionFailedProblem": {
         "type": "object",
@@ -39451,10 +39451,10 @@
           "chat_read_admission_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Messaging chat-read admission ID."
+            "description": "Chat authorization ID from Messaging."
           },
           "command": {
-            "description": "Exact command returned by Messaging."
+            "description": "Replay request from Messaging. Pass it unchanged."
           },
           "anchor": {
             "$ref": "#/components/schemas/PublishedSimulationAnchor",
@@ -39536,11 +39536,11 @@
           },
           "config_ref": {
             "$ref": "#/components/schemas/PublishedSimulationConfigRefOutput",
-            "description": "Verified configuration pinned for the turn."
+            "description": "Configuration used for the turn."
           },
           "config_fingerprint": {
             "type": "string",
-            "description": "Digest of pinned settings."
+            "description": "Fingerprint of the configuration."
           },
           "has_config_revision_changed": {
             "type": "boolean",
@@ -39548,7 +39548,7 @@
           },
           "output": {
             "$ref": "#/components/schemas/TurnOutput",
-            "description": "Projected committed output."
+            "description": "Messages produced by the turn that the caller can view."
           }
         },
         "required": [
@@ -39767,7 +39767,7 @@
       },
       "Rule": {
         "type": "object",
-        "description": "Rule is a single filter condition. Set `field` to the field name and `op`\nto the comparison operator. Supply a JSON `value` if the operator takes one.",
+        "description": "A single filter condition. Set field to the field name and op to the comparison operator. Supply a JSON value if the operator takes one.",
         "properties": {
           "field": {
             "type": "string"
@@ -40049,7 +40049,7 @@
           "agent",
           "staff"
         ],
-        "description": "SectionSource is where a resolved instruction section comes from."
+        "description": "Where the active instruction section was defined."
       },
       "SendPublishedSimulationInput": {
         "type": "object",
@@ -40106,7 +40106,7 @@
           "agent",
           "staff"
         ],
-        "description": "SkillSource labels where an effective skill came from."
+        "description": "Where an available skill was defined."
       },
       "StartPublishedSimulationInput": {
         "type": "object",
@@ -40147,7 +40147,7 @@
             "description": "Customer text for a synthetic turn."
           },
           "replay": {
-            "description": "Messaging replay admission for a direct member session.",
+            "description": "Replay authorization and request from Messaging.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/PublishedSimulationReplayInput"
@@ -40209,7 +40209,7 @@
           "exact",
           "none"
         ],
-        "description": "TotalMode selects whether a list response counts its rows."
+        "description": "Controls whether the list response includes a count of matching items."
       },
       "TraceInclude": {
         "type": "string",
@@ -40249,7 +40249,7 @@
       },
       "TurnOutput": {
         "type": "object",
-        "description": "TurnOutput is a turn's committed output: an ordered list of produced\nmessages. A reply and a holding-line handoff carry one message; a no-op and\na silent handoff carry none, never an empty message.",
+        "description": "Messages produced by the turn, in order. The list is empty when the\nturn sends no message.",
         "properties": {
           "output_id": {
             "type": "string",
