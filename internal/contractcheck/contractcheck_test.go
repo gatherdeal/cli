@@ -501,8 +501,15 @@ func TestRequestFlagsMatchContracts(t *testing.T) {
 				// A batch body is read from --file and sent in chunks.
 				file, hasFile := flags["file"]
 				batch := route.Batch != nil
-				if hasInput != (route.RequestBody != nil && !batch) || hasFile != batch || batch && (!file.Required || route.RequestBody == nil) {
+				scalarBody := route.ID == "whatsapp.broadcast_suppressions.create"
+				if hasInput != (route.RequestBody != nil && !batch && !scalarBody) || hasFile != batch || batch && (!file.Required || route.RequestBody == nil) {
 					t.Errorf("%s: --input present=%v, --file present=%v, OpenAPI request body present=%v, batch=%v", c.Name(), hasInput, hasFile, route.RequestBody != nil, batch)
+				}
+				if scalarBody {
+					to, note := flags["to"], flags["note"]
+					if route.RequestBody == nil || to.Kind != "string" || !to.Required || note.Kind != "string" || note.Required {
+						t.Errorf("%s: expected a request body supplied by required --to and optional --note", c.Name())
+					}
 				}
 				if hasInput && input.Required != (route.ID != "whatsapp.agents.create") {
 					t.Errorf("%s: unexpected --input required=%v", c.Name(), input.Required)
