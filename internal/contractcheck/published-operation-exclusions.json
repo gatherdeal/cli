@@ -1,5 +1,205 @@
 [
   {
+    "id": "agentic.agent_activity_metrics.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_activity_metrics.turns.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_bindings.effective_config.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_bindings.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_changesets.create",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_changesets.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_changesets.items.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_changesets.items.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_changesets.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_changesets.prepare",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_changesets.put_instruction",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_changesets.put_knowledge_entry",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_changesets.put_skill",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_changesets.remove_item",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_executions.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_executions.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_executions.trace.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_instructions.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_instructions.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_sessions.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_simulations.cancel_turn",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_simulations.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_simulations.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_simulations.send",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_simulations.start",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_skills.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_skills.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.agent_steps.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.ai_staff.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.ai_staff.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entries.create",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entries.delete",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entries.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entries.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entries.publish",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entries.reindex",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entries.search",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entries.unpublish",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entries.update",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entry_revisions.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entry_revisions.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_entry_revisions.restore",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_index.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_publications.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_publications.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_topics.create",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_topics.delete",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_topics.get",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_topics.list",
+    "reason": "Available through the API only."
+  },
+  {
+    "id": "agentic.knowledge_topics.update",
+    "reason": "Available through the API only."
+  },
+  {
     "id": "crm.contact_external_events.create",
     "reason": "Available through the API only."
   },

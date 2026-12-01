@@ -66,6 +66,8 @@ type Operation struct {
 	Deprecation *Deprecation `json:"deprecation"`
 	// FormerIDs are previous public IDs and command paths for this route.
 	FormerIDs []FormerID `json:"former_ids,omitempty"`
+	// ConditionalActions are prerequisites that apply according to the changes being made.
+	ConditionalActions []ConditionalAction `json:"conditional_actions,omitempty"`
 	// Errors are the problem codes the operation declares.
 	Errors     []OperationError `json:"errors"`
 	GoMethod   string           `json:"go_method"`
@@ -91,6 +93,32 @@ func (op *Operation) UnmarshalJSON(data []byte) error {
 	}
 	*op = Operation(wire.fields)
 	return nil
+}
+
+// ConditionalAction is a published action and its prerequisites.
+type ConditionalAction struct {
+	ID          string           `json:"id"`
+	Permissions []string         `json:"permissions"`
+	Features    []string         `json:"features,omitempty"`
+	Reach       ConditionalReach `json:"reach"`
+	StateID     string           `json:"state_id"`
+}
+
+type ConditionalReach string
+
+const (
+	SameOutlet        ConditionalReach = "same_outlet"
+	OrganizationWide  ConditionalReach = "organization_wide"
+	IndependentOutlet ConditionalReach = "independent_outlet"
+)
+
+// ConditionalPermissionKeys returns the distinct permissions named by the actions.
+func (op Operation) ConditionalPermissionKeys() []string {
+	var keys []string
+	for _, action := range op.ConditionalActions {
+		keys = append(keys, action.Permissions...)
+	}
+	return normalizeKeys(keys)
 }
 
 // FormerID describes a previous public ID for an operation.
@@ -160,6 +188,11 @@ func Parse(data []byte) (*Manifest, error) {
 			}
 			if seen[op.PublicID] || !strings.HasPrefix(op.PublicID, b.Service+".") {
 				return nil, fmt.Errorf("contracts: duplicate or misowned operation %s", op.PublicID)
+			}
+			for _, action := range op.ConditionalActions {
+				if err := checkKeys(action.Permissions); err != nil {
+					return nil, fmt.Errorf("contracts: %s action %s: %w", op.PublicID, action.ID, err)
+				}
 			}
 			seen[op.PublicID] = true
 		}

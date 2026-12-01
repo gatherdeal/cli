@@ -196,9 +196,10 @@ type commandInfo struct {
 	Name    string `json:"name"`
 	Summary string `json:"summary"`
 	// Operation is the public id of the API operation the command calls.
-	Operation string     `json:"operation,omitempty"`
-	Args      []ArgSpec  `json:"args"`
-	Flags     []FlagSpec `json:"flags"`
+	Operation              string     `json:"operation,omitempty"`
+	ConditionalPermissions []string   `json:"conditional_permissions,omitempty"`
+	Args                   []ArgSpec  `json:"args"`
+	Flags                  []FlagSpec `json:"flags"`
 	// RecordFields are the names --fields accepts.
 	RecordFields []string            `json:"record_fields,omitempty"`
 	FilterFields map[string][]string `json:"filter_fields,omitzero"`
@@ -248,7 +249,11 @@ func runCommands(_ context.Context, inv *Invocation) (any, error) {
 		if flags == nil {
 			flags = []FlagSpec{}
 		}
-		out = append(out, commandInfo{App: c.App, Name: c.Name(), Summary: c.Summary, Operation: c.Operation, Args: args, Flags: flags, RecordFields: recordFields(c.Record), FilterFields: c.FilterFields, Output: c.Output, Network: c.Network, ReadOnly: c.ReadOnly, Deprecated: c.deprecation()})
+		var conditionalPermissions []string
+		if c.Operation != "" {
+			conditionalPermissions = c.Contract().ConditionalPermissionKeys()
+		}
+		out = append(out, commandInfo{ConditionalPermissions: conditionalPermissions, App: c.App, Name: c.Name(), Summary: c.Summary, Operation: c.Operation, Args: args, Flags: flags, RecordFields: recordFields(c.Record), FilterFields: c.FilterFields, Output: c.Output, Network: c.Network, ReadOnly: c.ReadOnly, Deprecated: c.deprecation()})
 	}
 	return commandsData{
 		EnvelopeSchemaVersion: output.SchemaVersion,

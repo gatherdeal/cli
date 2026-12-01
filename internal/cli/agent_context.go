@@ -172,6 +172,14 @@ Rules
 // appNotes is the guidance specific to one app, keyed by its top-level
 // command group. It heads the app's resource index (appReference).
 var appNotes = map[string]string{
+	"agentic": `- Publish, resume-publish and discard take --input '{"expected_revision":N}'
+  with the changeset's current revision. Rollback takes the changeset ID.
+- Preview with --dry-run and confirm with --yes. Check the command's help for
+  permissions that may apply to the changeset. If access is denied, show the
+  server problem and any permission named in the hint.
+- For a retry of publish, resume-publish or rollback, reuse the original
+  --idempotency-key and input after reconciling the outcome.
+`,
 	"crm": `- gatherdeal crm contacts list [--search TEXT] [--page N | --after CURSOR]
   [--page-size N] [--tag NAME] returns contacts with the general paging rules.
 - gatherdeal crm contact-tags list --search <name> --fields id,name finds tag IDs.
