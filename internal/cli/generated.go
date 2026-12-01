@@ -49,7 +49,7 @@ func generatedCommands(existing []*Command) []*Command {
 	var commands []*Command
 	for _, b := range crmv1.CLIBindings() {
 		switch b.PublicID {
-		case "crm.contact_external_events.create", "crm.contact_external_events.list",
+		case "crm.contact_external_events.create",
 			"crm.contact_tag_groups.create", "crm.contact_tag_groups.delete", "crm.contact_tag_groups.get",
 			"crm.contact_tag_groups.list", "crm.contact_tag_groups.update", "crm.contact_outlet_shares.grant_access",
 			"crm.contacts.find_or_create":

@@ -8,10 +8,10 @@
       "service_path": "/crm",
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
-      "digest": "sha256:ce187b9886611af0fa8994fc25af9c624f2e393e23df25583138b7fa35fb4b28",
-      "generated_go_digest": "sha256:f2b90575c97d0b2b2bcfdafb2c3a1863bb5f18b40968e059d6390c63c6064fa6",
-      "source_commit": "5a4acf8beab174402bc317234ee1b00bc4af7b56",
-      "utilities_version": "v0.0.0-20261130144307-f086ca72c8fd",
+      "digest": "sha256:5a384233e2cd49e957b5439206c1b200fe3aabe10d811ee44a78102e9b5b0053",
+      "generated_go_digest": "sha256:c14631e26a3a2cee32d8442e0e874c8fe23c5576d657ffa93aa49afc827e24e2",
+      "source_commit": "0ce637556af9499149619fb28cd5f1f4588e4ca9",
+      "utilities_version": "v0.0.0-20261130145022-eeacead27685",
       "operations": [
         {
           "public_id": "crm.contact_duplicates.dismiss",
@@ -25,7 +25,8 @@
             "risks": []
           },
           "permissions": {
-            "allOf": [
+            "anyOf": [
+              "crm.contact_duplicate.write",
               "crm.contact_merge.write"
             ]
           },
@@ -184,12 +185,17 @@
             "risks": []
           },
           "permissions": {
-            "allOf": [
+            "anyOf": [
+              "crm.contact_duplicate.read",
               "crm.contact_merge.read"
             ]
           },
           "outlet_scope": "organization_level",
           "idempotency": "safe",
+          "sortable_fields": [
+            "id",
+            "contact_a_id"
+          ],
           "pagination": {
             "style": "adaptive",
             "page_param": "page",
@@ -1244,7 +1250,8 @@
           "method": "POST",
           "path": "/v1/contact-merges",
           "elicitation": {
-            "kind": "none"
+            "kind": "confirm",
+            "reason": "destructive"
           },
           "effect": {
             "mutation": "non_additive",
@@ -1584,6 +1591,10 @@
           },
           "outlet_scope": "organization_level",
           "idempotency": "safe",
+          "sortable_fields": [
+            "id",
+            "loser_id"
+          ],
           "pagination": {
             "style": "adaptive",
             "page_param": "page",
@@ -2085,6 +2096,10 @@
           "permissions": {
             "allOf": [
               "crm.contact.write"
+            ],
+            "anyOf": [
+              "crm.contact.read",
+              "crm.contact_tag.read"
             ]
           },
           "outlet_scope": "filtered",
@@ -2252,6 +2267,10 @@
           "permissions": {
             "allOf": [
               "crm.contact.write"
+            ],
+            "anyOf": [
+              "crm.contact.read",
+              "crm.contact_tag.read"
             ]
           },
           "outlet_scope": "filtered",
@@ -2440,6 +2459,10 @@
           "permissions": {
             "allOf": [
               "crm.contact.write"
+            ],
+            "anyOf": [
+              "crm.contact.read",
+              "crm.contact_tag.read"
             ]
           },
           "outlet_scope": "filtered",
@@ -2624,6 +2647,10 @@
           "permissions": {
             "allOf": [
               "crm.contact.write"
+            ],
+            "anyOf": [
+              "crm.contact.read",
+              "crm.contact_tag.read"
             ]
           },
           "outlet_scope": "filtered",
