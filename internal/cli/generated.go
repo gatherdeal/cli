@@ -119,7 +119,7 @@ func generatedCommands(existing []*Command) []*Command {
 			commands = append(commands, c)
 		}
 	}
-	return commands
+	return append(commands, agenticCommands()...)
 }
 
 // crmSuccessor returns the binding of a deprecated operation's successor.

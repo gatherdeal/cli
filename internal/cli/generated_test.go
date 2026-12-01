@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -623,9 +624,13 @@ func TestDeprecatedCRMBodiesFitSuccessor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := m.Bundles[0].OpenAPI()
-	if err != nil || m.Bundles[0].Service != "crm" {
-		t.Fatal("crm bundle", err)
+	i := slices.IndexFunc(m.Bundles, func(b contracts.Bundle) bool { return b.Service == "crm" })
+	if i < 0 {
+		t.Fatal("missing CRM bundle")
+	}
+	data, err := m.Bundles[i].OpenAPI()
+	if err != nil {
+		t.Fatal(err)
 	}
 	var doc struct {
 		Paths map[string]map[string]struct {

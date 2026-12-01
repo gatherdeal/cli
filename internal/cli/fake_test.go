@@ -72,6 +72,7 @@ type fakeServer struct {
 	orgName            string // overrides the organization name
 	crm                http.HandlerFunc
 	contactTags        http.HandlerFunc
+	agentic            http.HandlerFunc
 	whatsapp           http.HandlerFunc
 	outlets            http.HandlerFunc
 }
@@ -196,6 +197,8 @@ func (f *fakeServer) handle(w http.ResponseWriter, r *http.Request) {
 		f.contactTags(w, r)
 	case (r.URL.Path == "/identity/v1/outlets" || strings.HasPrefix(r.URL.Path, "/identity/v1/outlets/")) && f.outlets != nil:
 		f.outlets(w, r)
+	case strings.HasPrefix(r.URL.Path, "/agentic/") && f.agentic != nil:
+		f.agentic(w, r)
 	case strings.HasPrefix(r.URL.Path, "/whatsapp/") && f.whatsapp != nil:
 		f.whatsapp(w, r)
 	case r.Method == http.MethodGet && r.URL.Path == server.DiscoveryPath:

@@ -602,6 +602,25 @@ the same outlet.
 Custom discovery must advertise identity and WhatsApp; the CLI never guesses
 missing paths.
 
+## AI agent changesets
+
+Use `gatherdeal commands agentic agent-changesets` to list the commands.
+Pass the changeset ID and its current revision to `publish`, `resume-publish`
+or `discard`. Use `rollback` with the ID of the published changeset.
+
+```sh
+gatherdeal agentic agent-changesets publish <id> --input '{"expected_revision":3}' --dry-run
+```
+
+All four commands require `--yes` to execute. If you retry the same publish,
+resume-publish or rollback after reconciling its outcome, reuse the original input
+and `--idempotency-key` from `meta.write.idempotency_key`. Discard uses the
+revision in its input.
+
+Command help lists permissions that may also be required, depending on the
+changeset. If the error names a missing permission, ask your organization
+administrator to approve it for your access.
+
 ## Output
 
 Commands with JSON output print one document on stdout for success or failure.

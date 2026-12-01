@@ -58,7 +58,7 @@ func TestCommandsUnknownPrefix(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"pos"}, `unknown command path "pos"; valid next segments: agent-context, auth, commands, crm, outlets, skills, uninstall, update, version, whatsapp`},
+		{[]string{"pos"}, `unknown command path "pos"; valid next segments: agent-context, agentic, auth, commands, crm, outlets, skills, uninstall, update, version, whatsapp`},
 		{[]string{"crm", "orders"}, `unknown command path "crm orders"; valid next segments: contact-duplicates, contact-external-events, contact-logs, contact-merges, contact-snapshots, contact-tag-assignments, contact-tags, contacts, deal-fields, deal-snapshots, deals, events, sales-pipelines, tasks`},
 		{[]string{"whatsapp", "agents", "send"}, `unknown command path "whatsapp agents send"; valid next segments: create, delete, get, list, pairing, update`},
 		{[]string{"version", "extra"}, `"version" is a command and has no subcommands`},

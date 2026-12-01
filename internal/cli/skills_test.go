@@ -300,7 +300,7 @@ func TestSkillIndexes(t *testing.T) {
 		paths = append(paths, f.Path)
 		content[f.Path] = f.Content
 	}
-	if want := []string{"SKILL.md", "references/crm.md", "references/outlets.md", "references/whatsapp.md"}; !reflect.DeepEqual(paths, want) {
+	if want := []string{"SKILL.md", "references/agentic.md", "references/crm.md", "references/outlets.md", "references/whatsapp.md"}; !reflect.DeepEqual(paths, want) {
 		t.Fatalf("skill files %v, want %v", paths, want)
 	}
 	skill := content["SKILL.md"]
@@ -507,7 +507,7 @@ func TestAgentContextMatchesSkill(t *testing.T) {
 		}
 	}
 	res := newTestEnv(t, nil).run("agent-context", "pos")
-	if want := `unknown app "pos"; valid apps: crm, outlets, whatsapp`; res.env["error"].(map[string]any)["message"] != want {
+	if want := `unknown app "pos"; valid apps: agentic, crm, outlets, whatsapp`; res.env["error"].(map[string]any)["message"] != want {
 		t.Fatal(res.stdout)
 	}
 }

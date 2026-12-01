@@ -462,6 +462,11 @@ func writeCommandHelp(w io.Writer, c *Command) {
 		fmt.Fprintf(&b, " %s", a.argUsage())
 	}
 	fmt.Fprintf(&b, "\n\n%s\n", c.Summary)
+	if c.Operation != "" {
+		if keys := c.Contract().ConditionalPermissionKeys(); len(keys) > 0 {
+			fmt.Fprintf(&b, "\nThis operation may also require %s depending on the changeset.\n", strings.Join(keys, ", "))
+		}
+	}
 	if d := c.deprecation(); d != nil {
 		fmt.Fprintf(&b, "\nDeprecated since %s; it will be removed in a later release.", d.Since)
 		if d.Successor != "" {

@@ -56,6 +56,8 @@ func (n *commandNode) choices() []string {
 // groupSummaries describes each command group, keyed by its path. Every
 // group of the registry needs an entry; TestEveryGroupHasSummary checks it.
 var groupSummaries = map[string]string{
+	"agentic":                         "Manage AI agent configuration changesets.",
+	"agentic agent-changesets":        "Publish, resume, roll back or discard a changeset.",
 	"auth":                            "Log in, check or end the access, and list local profiles.",
 	"auth profiles":                   "Inspect local profiles.",
 	"crm":                             "Manage CRM contacts, tasks and deals, and read sales pipelines.",

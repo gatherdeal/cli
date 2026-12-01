@@ -16,6 +16,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -25,6 +26,7 @@ import (
 	"github.com/gatherdeal/cli/contracts"
 	"github.com/gatherdeal/cli/internal/cli"
 	"github.com/gatherdeal/cli/internal/crm"
+	agenticv1 "github.com/gatherdeal/cli/internal/generated/agentic/v1"
 	crmv1 "github.com/gatherdeal/cli/internal/generated/crm/v1"
 	identityv1 "github.com/gatherdeal/cli/internal/generated/identity/v1"
 	whatsappv1 "github.com/gatherdeal/cli/internal/generated/whatsapp/v1"
@@ -342,6 +344,9 @@ func TestBindingCommandPaths(t *testing.T) {
 		}
 		bindings[id] = path
 	}
+	for _, b := range agenticv1.CLIBindings() {
+		recordBinding(b.PublicID, b.Command)
+	}
 	for _, b := range crmv1.CLIBindings() {
 		recordBinding(b.PublicID, b.Command)
 	}
@@ -382,6 +387,35 @@ func TestBindingCommandPaths(t *testing.T) {
 	}
 	for id := range bindings {
 		t.Errorf("generated binding %s lacks a manifest operation", id)
+	}
+}
+
+func TestConditionalActionsMatchOpenAPI(t *testing.T) {
+	for _, b := range manifest(t).Bundles {
+		data, err := b.OpenAPI()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var doc struct {
+			Paths map[string]map[string]struct {
+				ID      string                        `json:"x-gd-public-id"`
+				Actions []contracts.ConditionalAction `json:"x-gd-conditional-actions"`
+			}
+		}
+		if err := json.Unmarshal(data, &doc); err != nil {
+			t.Fatal(err)
+		}
+		byID := make(map[string][]contracts.ConditionalAction)
+		for _, path := range doc.Paths {
+			for _, op := range path {
+				byID[op.ID] = op.Actions
+			}
+		}
+		for _, op := range b.Operations {
+			if !reflect.DeepEqual(op.ConditionalActions, byID[op.PublicID]) {
+				t.Errorf("%s conditional actions differ from OpenAPI", op.PublicID)
+			}
+		}
 	}
 }
 
