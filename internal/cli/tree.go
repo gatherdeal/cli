@@ -60,6 +60,7 @@ var groupSummaries = map[string]string{
 	"auth profiles":                   "Inspect local profiles.",
 	"crm":                             "Manage CRM contacts, tasks and deals, and read sales pipelines.",
 	"crm contact-duplicates":          "List and dismiss potential duplicate contacts.",
+	"crm contact-external-events":     "List external events for a CRM contact.",
 	"crm contact-merges":              "List, show and create contact merges.",
 	"crm tasks":                       "List, show, create and manage CRM tasks.",
 	"crm contact-tag-assignments":     "Add and remove CRM tags on contacts.",

@@ -232,14 +232,56 @@ func TestWhatsAppChatListsRequireAgent(t *testing.T) {
 	}
 }
 
-func TestWhatsAppDeprecatedSuppressionAdd(t *testing.T) {
-	_, te := loggedIn(t)
-	r := te.run("whatsapp", "broadcast-suppressions", "add", "--input", `{"to":["+60123456789"]}`, "--dry-run")
-	meta, _ := r.env["meta"].(map[string]any)
-	deprecation, _ := meta["deprecation"].(map[string]any)
-	if r.exit != 0 || deprecation["since"] != "2026-11-30" || deprecation["successor"] != nil ||
-		!strings.Contains(r.stderr, "is deprecated since") || strings.Contains(r.stderr, "; use ") {
-		t.Fatalf("exit %d, stderr %s, stdout %s", r.exit, r.stderr, r.stdout)
+func TestWhatsAppSuppressionCreate(t *testing.T) {
+	f, te := loggedIn(t)
+	calls := 0
+	f.whatsapp = func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if r.Method != http.MethodPost || r.URL.Path != "/whatsapp/v1/broadcast-suppressions" ||
+			r.Header.Get("Idempotency-Key") != "suppression-01" {
+			t.Errorf("unexpected suppression request: %s %s", r.Method, r.URL)
+		}
+		var body map[string]string
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || len(body) != 2 ||
+			body["to"] != "+60123456789" || body["note"] != "Opted out" {
+			t.Errorf("body: %v, error: %v", body, err)
+		}
+		writeJSON(w, 201, `{"status":"success","id":"`+waAgentID+`"}`)
+	}
+	args := []string{"whatsapp", "broadcast-suppressions", "create"}
+	if r := te.run(append(args, "--dry-run")...); r.exit != 2 || !strings.Contains(r.stderr, "--to") {
+		t.Fatal(r.stdout, r.stderr)
+	}
+	if r := te.run(append(args, "--to", "+60123456789", "--dry-run")...); r.exit != 0 || calls != 0 {
+		t.Fatal(r.stdout, r.stderr)
+	} else if body, ok := r.data()["body"].(map[string]any); !ok || len(body) != 1 || body["to"] != "+60123456789" {
+		t.Fatal(r.stdout)
+	}
+	if r := te.run(append(args, "--to", "+60123456789", "--note", "Opted out", "--yes", "--idempotency-key", "suppression-01")...); r.exit != 0 || r.data()["id"] != waAgentID || calls != 1 {
+		t.Fatal(r.stdout, r.stderr, calls)
+	}
+}
+
+func TestWhatsAppSuppressionBatchCreate(t *testing.T) {
+	f, te := loggedIn(t)
+	calls := 0
+	f.whatsapp = func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if r.Method != http.MethodPost || r.URL.Path != "/whatsapp/v1/broadcast-suppressions/batch-create" ||
+			r.Header.Get("Idempotency-Key") != "suppression-batch.0" {
+			t.Errorf("unexpected suppression batch request: %s %s", r.Method, r.URL)
+		}
+		var body struct{ Items []map[string]string }
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || len(body.Items) != 1 ||
+			body.Items[0]["to"] != "+60123456789" {
+			t.Errorf("body: %+v, error: %v", body, err)
+		}
+		writeJSON(w, 200, `{"status":"success","results":[{"id":"`+waAgentID+`"}]}`)
+	}
+	te.stdin = `{"to":"+60123456789"}` + "\n"
+	r := te.run("whatsapp", "broadcast-suppressions", "batch-create", "--file", "-", "--yes", "--idempotency-key", "suppression-batch")
+	if r.exit != 0 || calls != 1 || batchRows(t, r)[0]["state"] != "succeeded" {
+		t.Fatal(r.stdout, r.stderr, calls)
 	}
 }
 

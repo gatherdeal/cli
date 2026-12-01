@@ -19,6 +19,10 @@
         "tags": [
           "contact-duplicates"
         ],
+        "x-sortable-fields": [
+          "id",
+          "contact_a_id"
+        ],
         "x-gd-public-id": "crm.contact_duplicates.list",
         "x-gd-resource": "ContactDuplicate",
         "x-gd-effect": {
@@ -27,7 +31,8 @@
           "risks": []
         },
         "x-required-permissions": {
-          "allOf": [
+          "anyOf": [
+            "crm.contact_duplicate.read",
             "crm.contact_merge.read"
           ]
         },
@@ -105,6 +110,15 @@
             "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Comma-separated sort fields, e.g. \"name\" or \"-create_at,name\". Each field\nsorts ascending unless prefixed with \"-\" for descending.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(-?(?:id|contact_a_id))(,-?(?:id|contact_a_id))*$"
             }
           },
           {
@@ -424,7 +438,8 @@
           "risks": []
         },
         "x-required-permissions": {
-          "allOf": [
+          "anyOf": [
+            "crm.contact_duplicate.write",
             "crm.contact_merge.write"
           ]
         },
@@ -964,16 +979,6 @@
             "name": "occurred_at[gte]",
             "in": "query",
             "description": "Include events with occurred_at at or after this RFC 3339 instant.",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "since",
-            "in": "query",
-            "deprecated": true,
-            "description": "Deprecated. Use occurred_at[gte], which takes precedence when both are supplied.",
             "schema": {
               "type": "string",
               "format": "date-time"
@@ -3145,6 +3150,10 @@
         "tags": [
           "contact-merges"
         ],
+        "x-sortable-fields": [
+          "id",
+          "loser_id"
+        ],
         "x-gd-public-id": "crm.contact_merges.list",
         "x-gd-resource": "ContactMerge",
         "x-gd-effect": {
@@ -3231,6 +3240,15 @@
             "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
             "schema": {
               "$ref": "#/components/schemas/TotalMode"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Comma-separated sort fields, e.g. \"name\" or \"-create_at,name\". Each field\nsorts ascending unless prefixed with \"-\" for descending.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(-?(?:id|loser_id))(,-?(?:id|loser_id))*$"
             }
           },
           {
@@ -3543,7 +3561,8 @@
         "x-gd-public-id": "crm.contact_merges.create",
         "x-gd-resource": "ContactMerge",
         "x-gd-elicitation": {
-          "kind": "none"
+          "kind": "confirm",
+          "reason": "destructive"
         },
         "x-gd-effect": {
           "mutation": "non_additive",
@@ -4372,6 +4391,10 @@
         "x-required-permissions": {
           "allOf": [
             "crm.contact.write"
+          ],
+          "anyOf": [
+            "crm.contact.read",
+            "crm.contact_tag.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -4867,6 +4890,10 @@
         "x-required-permissions": {
           "allOf": [
             "crm.contact.write"
+          ],
+          "anyOf": [
+            "crm.contact.read",
+            "crm.contact_tag.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -9966,6 +9993,10 @@
         "x-required-permissions": {
           "allOf": [
             "crm.contact.write"
+          ],
+          "anyOf": [
+            "crm.contact.read",
+            "crm.contact_tag.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -10387,6 +10418,10 @@
         "x-required-permissions": {
           "allOf": [
             "crm.contact.write"
+          ],
+          "anyOf": [
+            "crm.contact.read",
+            "crm.contact_tag.read"
           ]
         },
         "x-gd-organization-keys-admitted": true,
@@ -23671,10 +23706,6 @@
           "status": {
             "$ref": "#/components/schemas/ContactMergeParticipantStatus"
           },
-          "attempt": {
-            "type": "integer",
-            "description": "Current durable command attempt number."
-          },
           "moved": {
             "type": "integer",
             "description": "Number of references moved by the participant."
@@ -23683,16 +23714,11 @@
             "type": "string",
             "format": "date-time",
             "description": "Instant when the participant applied the merge."
-          },
-          "rejection_code": {
-            "type": "string",
-            "description": "Durable error code reported by the participant."
           }
         },
         "required": [
           "service",
           "status",
-          "attempt",
           "moved"
         ]
       },
@@ -23726,12 +23752,17 @@
       },
       "ContactMergedDetails": {
         "type": "object",
-        "description": "KnowledgeRebuildRunningDetails are the public details of\nErrKnowledgeRebuildRunning: when the running rebuild started, and when it\nbecomes restartable if it makes no further progress.",
+        "description": "ContactMergedDetails identifies the surviving contact for CRM_CONTACT_MERGED.",
         "properties": {
           "merged_into": {
             "type": "string",
             "format": "uuid",
             "description": "Identifier of the surviving contact."
+          },
+          "merged_into_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Equivalent alias for merged_into. The server always supplies it."
           }
         },
         "required": [
