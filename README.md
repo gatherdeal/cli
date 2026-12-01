@@ -500,7 +500,10 @@ suppression, chat and message-template commands. For example,
 `gatherdeal whatsapp broadcasts recipients list <broadcast-id> --limit 20`
 lists recipients. Use `whatsapp broadcasts recipients remove` to remove a
 recipient and `whatsapp broadcast-suppressions delete <suppression-id>` to remove
-a suppression. `whatsapp broadcast-suppressions add` is deprecated.
+a suppression. Use `whatsapp broadcast-suppressions create --to <number>`
+with an optional `--note` to add one number and return its suppression ID.
+For several numbers, use `whatsapp broadcast-suppressions batch-create --file
+<items.jsonl>` with `to` and optional `note` in each item.
 Write commands accept `--dry-run`. Starting or resuming a broadcast requires
 `--send`.
 

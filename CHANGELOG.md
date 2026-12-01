@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.10.0 (2026-12-01)
+
+- **Breaking.** `whatsapp broadcast-suppressions add` was removed. Use
+  `whatsapp broadcast-suppressions create --to <number>` with optional
+  `--note` for one number, or `whatsapp broadcast-suppressions batch-create
+  --file <items.jsonl>` for multiple numbers.
+- **Breaking.** The CRM API operation `crm.contact_external_events.list`
+  removed the deprecated `since` query parameter. Use `occurred_at[gte]`
+  with an RFC 3339 timestamp.
+- The minimum supported CLI version becomes 0.10.0. Older CLIs receive
+  `CLIENT_UPGRADE_REQUIRED` after the server adopts the new minimum.
+
 ## 0.9.0 (2026-11-30)
 
 - **Breaking.** `whatsapp chats list` and `whatsapp chat-messages list`
