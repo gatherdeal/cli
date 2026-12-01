@@ -8634,8 +8634,8 @@
       "go_package": "internal/generated/identity/v1",
       "digest": "sha256:7e71058f26a58101a79d22512171106a422e81dc920bc83d990a2344b7095248",
       "generated_go_digest": "sha256:5e5f06cab477db57d84703b04984a41a4e53be80c757de844f2d148546a2f699",
-      "source_commit": "9b72aaf461e1912c7bc26162286198ff59d51b10",
-      "utilities_version": "v0.0.0-20261130034229-1d50c4ca7b4e",
+      "source_commit": "e80caeafe0999b128dca5795d61c5554bb277a10",
+      "utilities_version": "v0.0.0-20261201013407-f0e2d2299b59",
       "operations": [
         {
           "public_id": "identity.outlets.get",
@@ -9385,10 +9385,10 @@
       "service_path": "/whatsapp",
       "contract": "contracts/whatsapp/v1/openapi.json",
       "go_package": "internal/generated/whatsapp/v1",
-      "digest": "sha256:bc5c014633d1a37dbe2863ff4086743d6935a173ae0f1989b6251e7cd2aedcf0",
-      "generated_go_digest": "sha256:cfe4bcfd5bc9717e6f717adefd93ad0fa183b87b8ffb9c1eca2f29b000fc4b8c",
-      "source_commit": "617dc96d42527a77a137fd89d2e6629f08e91398",
-      "utilities_version": "v0.0.0-20261130145022-eeacead27685",
+      "digest": "sha256:276e1df13ecfa7cdad8dd996765ec750f482cd908ce7e5c59bbc5a7c724087bb",
+      "generated_go_digest": "sha256:260511820ded9a4a998b98801d38042914828d49261eadc103f2c153fb95e449",
+      "source_commit": "dbbdb650f87d6f475122e5cbadcbe9f9d6cbcd1d",
+      "utilities_version": "v0.0.0-20261201004237-1fdfeeaa6583",
       "operations": [
         {
           "public_id": "whatsapp.agents.create",
@@ -10368,9 +10368,177 @@
           "output_type": "UpdateAgentOutput"
         },
         {
-          "public_id": "whatsapp.broadcast_suppressions.add",
-          "command": "whatsapp broadcast-suppressions add",
-          "tool": "whatsapp_broadcast_suppressions_add",
+          "public_id": "whatsapp.broadcast_suppressions.batch_create",
+          "command": "whatsapp broadcast-suppressions batch-create",
+          "tool": "whatsapp_broadcast_suppressions_batch_create",
+          "method": "POST",
+          "path": "/v1/broadcast-suppressions/batch-create",
+          "effect": {
+            "mutation": "additive",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "whatsapp.broadcast.write",
+              "whatsapp.broadcast_suppression.write"
+            ]
+          },
+          "outlet_scope": "organization_level",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "BATCH_REJECTED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "item_errors": [
+            "FORBIDDEN",
+            "VALIDATION_FAILED"
+          ],
+          "batch": {
+            "verb": "create",
+            "max_items": 100
+          },
+          "go_method": "BatchCreateBroadcastSuppressions",
+          "input_type": "BatchInputBatchCreateBroadcastSuppressionItem",
+          "output_type": "BatchOutputBatchCreateBroadcastSuppressionResult"
+        },
+        {
+          "public_id": "whatsapp.broadcast_suppressions.create",
+          "command": "whatsapp broadcast-suppressions create",
+          "tool": "whatsapp_broadcast_suppressions_create",
           "method": "POST",
           "path": "/v1/broadcast-suppressions",
           "effect": {
@@ -10518,12 +10686,9 @@
               "retryable": false
             }
           ],
-          "go_method": "AddBroadcastSuppressions",
-          "input_type": "AddBroadcastSuppressionsInput",
-          "output_type": "AddBroadcastRecipientsOutput",
-          "deprecation": {
-            "since": "2026-11-30"
-          }
+          "go_method": "CreateBroadcastSuppression",
+          "input_type": "CreateBroadcastSuppressionInput",
+          "output_type": "KeyedAcknowledgment"
         },
         {
           "public_id": "whatsapp.broadcast_suppressions.delete",
@@ -14969,6 +15134,14 @@
           "retryable": false,
           "title": "The request is invalid.",
           "schema": "#/components/schemas/BadRequestProblem"
+        },
+        {
+          "code": "BATCH_REJECTED",
+          "type": "https://docs.gatherdeal.ai/errors/BATCH_REJECTED",
+          "status": 422,
+          "retryable": false,
+          "title": "The batch was rejected.",
+          "schema": "#/components/schemas/BatchRejectedProblem"
         },
         {
           "code": "CLIENT_UPGRADE_REQUIRED",

@@ -51,7 +51,7 @@ func TestUnknownGroupChoices(t *testing.T) {
 		{[]string{"crm", "contacts", "delete"}, "valid choices: batch-create, create, get, list, update"},
 		{[]string{"crm", "contact-tags", "delete"}, "valid choices: add, assign, batch-create, create, list, remove"},
 		{[]string{"whatsapp", "broadcasts", "recipients", "delete"}, "valid choices: add, list, remove"},
-		{[]string{"whatsapp", "broadcast-suppressions", "remove"}, "valid choices: add, delete, list"},
+		{[]string{"whatsapp", "broadcast-suppressions", "add"}, "valid choices: batch-create, create, delete, list"},
 		{[]string{"auth", "unknown"}, "valid choices: login, logout, profiles, status"},
 	} {
 		res := newTestEnv(t, nil).run(tc.args...)

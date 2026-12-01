@@ -96,7 +96,11 @@ func generatedCommands(existing []*Command) []*Command {
 			continue
 		}
 		op := contracts.MustOperation(b.PublicID)
-		c := generatedCommand(op, b.Summary, b.HasBody, b.Arguments, nil, b.Bind, (*wa.Client)(nil),
+		var batch *batchSpec
+		if b.Batch != nil {
+			batch = &batchSpec{MaxItems: b.Batch.MaxItems}
+		}
+		c := generatedCommand(op, b.Summary, b.HasBody, b.Arguments, batch, b.Bind, (*wa.Client)(nil),
 			func(inv *Invocation) (invokeInput, error) {
 				client, err := inv.whatsappClient()
 				if err != nil {
@@ -187,6 +191,7 @@ func generatedCommand[A ~struct {
 	if batch != nil {
 		return batchCommand(c, op, *batch, params, bind, connect)
 	}
+	suppressionCreate := op.PublicID == "whatsapp.broadcast_suppressions.create"
 	result := generatedResult(op, client, c)
 	run := func(ctx context.Context, inv *Invocation) (any, error) {
 		values, err := inv.bindingArguments(params)
@@ -208,7 +213,14 @@ func generatedCommand[A ~struct {
 			}
 		}
 		var body jsontext.Value
-		if hasBody {
+		var input any
+		if suppressionCreate {
+			to := inv.str("to")
+			if strings.TrimSpace(to) == "" {
+				return nil, usageError("flag --to is required")
+			}
+			input = &wa.CreateBroadcastSuppressionInput{To: to, Note: inv.str("note")}
+		} else if hasBody {
 			v, err := ReadBody[json.RawMessage](inv.str("input"), inv.Env.Stdin)
 			if err != nil {
 				return nil, err
@@ -220,11 +232,12 @@ func generatedCommand[A ~struct {
 				}
 			}
 		}
-		var input any
 		if inv.Meta.Write != nil {
-			input, err = bind(values, body)
-			if err != nil {
-				return nil, usageError("%v", err)
+			if input == nil {
+				input, err = bind(values, body)
+				if err != nil {
+					return nil, usageError("%v", err)
+				}
 			}
 			if hasBody {
 				body, err = json.Marshal(input)
@@ -232,6 +245,9 @@ func generatedCommand[A ~struct {
 					return nil, usageError("cannot encode --input: %v", err)
 				}
 				if err := validateJSON(body, writeContracts()[op.PublicID].request); err != nil {
+					if suppressionCreate {
+						return nil, usageError("invalid suppression: %v", err)
+					}
 					return nil, usageError("invalid encoded --input: %v", err)
 				}
 			}
@@ -301,7 +317,12 @@ func generatedCommand[A ~struct {
 		c.Write = &WritePolicy{Confirmation: confirmation, Preview: run}
 		c.Flags = append(c.Flags, c.Write.flags(op)...)
 	}
-	if hasBody {
+	if suppressionCreate {
+		c.Flags = append(c.Flags,
+			FlagSpec{Name: "to", Kind: kindString, Required: true, Usage: "Phone number to exclude from broadcast delivery."},
+			FlagSpec{Name: "note", Kind: kindString, Usage: "Note recorded when the number is first added."},
+		)
+	} else if hasBody {
 		input := flagInput
 		input.Required = true
 		c.Flags = append(c.Flags, input)

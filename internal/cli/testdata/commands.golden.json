@@ -4190,9 +4190,6 @@
       {
         "app": "whatsapp",
         "args": [],
-        "deprecated": {
-          "since": "2026-11-30"
-        },
         "flags": [
           {
             "name": "profile",
@@ -4230,10 +4227,15 @@
             "usage": "Stable replay key; preserve it when reconciling an uncertain result."
           },
           {
-            "name": "input",
+            "name": "file",
             "required": true,
             "type": "string",
-            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+            "usage": "Items to write: a JSON Lines file (one item per line) or a file holding one JSON array of items; - reads standard input. Each item is one request item of the operation; the items are sent in input order, 100 per request."
+          },
+          {
+            "name": "stop-on-error",
+            "type": "bool",
+            "usage": "Stop after the first chunk that does not commit and report the items of the chunks not sent as uncommitted. By default every chunk is sent."
           },
           {
             "name": "jq",
@@ -4241,12 +4243,75 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
-        "name": "whatsapp broadcast-suppressions add",
+        "name": "whatsapp broadcast-suppressions batch-create",
         "network": true,
-        "operation": "whatsapp.broadcast_suppressions.add",
+        "operation": "whatsapp.broadcast_suppressions.batch_create",
         "output": "json",
         "read_only": false,
-        "summary": "[deprecated] Add Broadcast Suppressions."
+        "summary": "Batch Create Broadcast Suppressions from --file in chunks of up to 100 items; each chunk is atomic, the chunks are independent."
+      },
+      {
+        "app": "whatsapp",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Preview the typed request without submitting the write."
+          },
+          {
+            "name": "yes",
+            "type": "bool",
+            "usage": "Explicitly confirm execution of this write."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "to",
+            "required": true,
+            "type": "string",
+            "usage": "Phone number to exclude from broadcast delivery."
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "usage": "Note recorded when the number is first added."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "whatsapp broadcast-suppressions create",
+        "network": true,
+        "operation": "whatsapp.broadcast_suppressions.create",
+        "output": "json",
+        "read_only": false,
+        "summary": "Create Broadcast Suppression."
       },
       {
         "app": "whatsapp",

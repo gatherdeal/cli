@@ -3036,14 +3036,13 @@
         }
       },
       "post": {
-        "operationId": "addBroadcastSuppressions",
-        "summary": "Add Broadcast Suppressions",
-        "description": "Adds phone numbers to the organization's broadcast suppression list and suppresses their pending or queued broadcast deliveries. Use when excluding numbers from broadcast delivery, including in broadcasts already under way.\n\nDeprecated: since 2026-11-30.",
+        "operationId": "createBroadcastSuppression",
+        "summary": "Create Broadcast Suppression",
+        "description": "Adds a phone number to the organization's broadcast suppression list. Suppresses pending recipients and queued recipients whose sends are still pending.",
         "tags": [
           "broadcast-suppressions"
         ],
-        "deprecated": true,
-        "x-gd-public-id": "whatsapp.broadcast_suppressions.add",
+        "x-gd-public-id": "whatsapp.broadcast_suppressions.create",
         "x-gd-resource": "BroadcastSuppression",
         "x-gd-effect": {
           "mutation": "additive",
@@ -3086,18 +3085,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddBroadcastSuppressionsInput"
+                "$ref": "#/components/schemas/CreateBroadcastSuppressionInput"
               }
             }
           }
         },
         "responses": {
-          "200": {
-            "description": "Success envelope (`status: \"success\"`)",
+          "201": {
+            "description": "Created. Success envelope (`status: \"success\"`)",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AddBroadcastRecipientsOutputEnvelope"
+                  "$ref": "#/components/schemas/KeyedAcknowledgmentEnvelope"
                 }
               }
             }
@@ -3740,6 +3739,451 @@
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/broadcast-suppressions/batch-create": {
+      "post": {
+        "operationId": "batchCreateBroadcastSuppressions",
+        "summary": "Batch Create Broadcast Suppressions",
+        "description": "Adds up to 100 distinct, previously unsuppressed phone numbers to the organization’s broadcast suppression list atomically. Use when excluding numbers from current and future broadcasts. MCP requests are limited to 256 KiB.",
+        "tags": [
+          "broadcast-suppressions"
+        ],
+        "x-gd-public-id": "whatsapp.broadcast_suppressions.batch_create",
+        "x-gd-resource": "BroadcastSuppression",
+        "x-gd-effect": {
+          "mutation": "additive",
+          "interaction": "closed",
+          "risks": []
+        },
+        "x-required-permissions": {
+          "anyOf": [
+            "whatsapp.broadcast.write",
+            "whatsapp.broadcast_suppression.write"
+          ]
+        },
+        "x-gd-organization-keys-admitted": true,
+        "x-gd-idempotency": "keyed",
+        "x-gd-batch": {
+          "verb": "create",
+          "max_items": 100
+        },
+        "x-gd-outlet-scope": "organization_level",
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Required from every principal. Resend the exact same items with the same key after an unknown outcome (network error, timeout, 5xx); a 4xx on a fresh key committed and stored nothing.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "description": "The items to write; all commit or none does. Results and item errors use their index.",
+                    "items": {
+                      "$ref": "#/components/schemas/BatchCreateBroadcastSuppressionItem"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "results": {
+                          "type": "array",
+                          "description": "One result per submitted item in input order.",
+                          "items": {
+                            "$ref": "#/components/schemas/BatchCreateBroadcastSuppressionResult"
+                          },
+                          "maxItems": 1000
+                        }
+                      },
+                      "required": [
+                        "results"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "success"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ConflictProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large: the body exceeds the transport limit and nothing was committed. The body may be plain text rather than a problem document; branch on the status."
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (BATCH_REJECTED, VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BatchCreateBroadcastSuppressionsBatchRejectedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BATCH_REJECTED": "#/components/schemas/BatchCreateBroadcastSuppressionsBatchRejectedProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -14396,43 +14840,6 @@
           }
         ]
       },
-      "AddBroadcastSuppressionsInput": {
-        "type": "object",
-        "properties": {
-          "to": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "description": "Up to 1000 numbers; a number already on the list is a duplicate.",
-            "items": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "format": "phone",
-              "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
-              "examples": [
-                "+60 123456789",
-                "+60 12-345 6789",
-                "(60)123456789"
-              ],
-              "description": "Phone with an explicit country code: \"+<country code> <number>\" or \"(<country code>)<number>\", e.g. \"+60 123456789\". A space or hyphen may separate a plus-prefixed country code from the number. The number accepts spaces, hyphens, periods, and simple balanced parentheses around area codes. Compact E.164 strings such as \"+60123456789\" use assigned ITU calling codes, validated at runtime. Output is canonical \"(60)123456789\"."
-            },
-            "minItems": 1,
-            "maxItems": 1000
-          },
-          "note": {
-            "type": "string",
-            "maxLength": 200,
-            "description": "Free-text note stored with every added number."
-          }
-        },
-        "required": [
-          "to"
-        ],
-        "additionalProperties": false
-      },
       "Agent": {
         "type": "object",
         "description": "A WhatsApp connection used to send messages.",
@@ -14812,6 +15219,168 @@
           "status",
           "code",
           "retryable"
+        ]
+      },
+      "BatchCreateBroadcastSuppressionItem": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "phone",
+            "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+            "examples": [
+              "+60 123456789",
+              "+60 12-345 6789",
+              "(60)123456789"
+            ],
+            "description": "Phone number to exclude from broadcast delivery."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Note recorded when the number is first added."
+          }
+        },
+        "required": [
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "BatchCreateBroadcastSuppressionResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the suppression created for the corresponding input item."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "BatchCreateBroadcastSuppressionsBatchRejectedProblem": {
+        "type": "object",
+        "description": "BATCH_REJECTED as answered by batchCreateBroadcastSuppressions: its errors entries are the operation's item problems (BatchCreateBroadcastSuppressionsItemProblem).",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchCreateBroadcastSuppressionsItemProblem"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BatchRejectedProblem"
+          }
+        ]
+      },
+      "BatchCreateBroadcastSuppressionsItemProblem": {
+        "type": "object",
+        "description": "An item problem of batchCreateBroadcastSuppressions, discriminated by code: one of FORBIDDEN, VALIDATION_FAILED.",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Position of the rejected element in the submitted array."
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ForbiddenProblem"
+          },
+          {
+            "$ref": "#/components/schemas/ValidationItemProblem"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "code",
+          "mapping": {
+            "FORBIDDEN": "#/components/schemas/ForbiddenProblem",
+            "VALIDATION_FAILED": "#/components/schemas/ValidationItemProblem"
+          }
+        }
+      },
+      "BatchRejectedDetails": {
+        "type": "object",
+        "description": "BatchRejectedDetails are the details of BATCH_REJECTED.",
+        "properties": {
+          "complete": {
+            "type": "boolean",
+            "description": "Complete is true when errors lists every item the owner found failing,\nfalse when the list is partial (a write-time failure or the size\nbudget). Every index not listed is uncommitted with validity unknown."
+          }
+        },
+        "required": [
+          "complete"
+        ]
+      },
+      "BatchRejectedProblem": {
+        "type": "object",
+        "description": "BATCH_REJECTED (422): The batch was rejected.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/BATCH_REJECTED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The batch was rejected.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 422
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "BATCH_REJECTED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/BatchRejectedDetails"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProblemItem"
+            },
+            "minItems": 1,
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable",
+          "details",
+          "errors"
         ]
       },
       "Broadcast": {
@@ -17633,6 +18202,25 @@
         ],
         "additionalProperties": false
       },
+      "CreateBroadcastSuppressionInput": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "format": "phone",
+            "description": "Phone number to exclude from broadcast delivery."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Note recorded when the number is first added."
+          }
+        },
+        "required": [
+          "to"
+        ],
+        "additionalProperties": false
+      },
       "CreateMessageInput": {
         "type": "object",
         "properties": {
@@ -19943,6 +20531,39 @@
           "retryable"
         ]
       },
+      "KeyedAcknowledgment": {
+        "type": "object",
+        "description": "KeyedAcknowledgment confirms a keyed write and names the resource it\naffected. Retrying the write with the same idempotency key returns the same\nacknowledgment.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifier of the affected resource."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "KeyedAcknowledgmentEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/KeyedAcknowledgment"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "success"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        ]
+      },
       "ListPageAgent": {
         "type": "object",
         "description": "ListPage is one page of a list in either mode.",
@@ -21207,6 +21828,55 @@
           }
         ]
       },
+      "ProblemItem": {
+        "type": "object",
+        "description": "One rejected element of a batch: index plus a problem without instance or correlation_id whose errors, if any, are violations. Operations narrow it to their <OperationName>ItemProblem union.",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Position of the rejected element in the submitted array."
+          },
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "details": {
+            "description": "The item code's typed details."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProblemViolation"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "index",
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
       "ProblemParameter": {
         "type": "object",
         "properties": {
@@ -22224,6 +22894,25 @@
           "code",
           "retryable",
           "errors"
+        ]
+      },
+      "ValidationItemProblem": {
+        "type": "object",
+        "description": "An item problem with code VALIDATION_FAILED: the element at index failed validation, listed as violations in its own errors member. Pointers are relative to the element.",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Position of the rejected element in the submitted array."
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ValidationFailedProblem"
+          }
         ]
       },
       "Weekday": {
@@ -24318,6 +25007,19 @@
       "details": null,
       "problem": {
         "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+      }
+    },
+    {
+      "code": "BATCH_REJECTED",
+      "type": "https://docs.gatherdeal.ai/errors/BATCH_REJECTED",
+      "status": 422,
+      "retryable": false,
+      "title": "The batch was rejected.",
+      "details": {
+        "$ref": "#/components/schemas/BatchRejectedDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/BatchRejectedProblem"
       }
     },
     {
