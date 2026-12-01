@@ -187,6 +187,8 @@ func ProblemError(p *Problem, raw []byte) *output.Error {
 	}
 	if p.Code == CodeClientUpgradeRequired {
 		e.Hint = upgradeHint
+	} else {
+		e.Hint = conditionalDenialHint(p.Status, raw)
 	}
 	return e
 }
