@@ -6,9 +6,11 @@
   `whatsapp broadcast-suppressions create --to <number>` with optional
   `--note` for one number, or `whatsapp broadcast-suppressions batch-create
   --file <items.jsonl>` for multiple numbers.
-- **Breaking.** The CRM API operation `crm.contact_external_events.list`
-  removed the deprecated `since` query parameter. Use `occurred_at[gte]`
-  with an RFC 3339 timestamp.
+- **Breaking.** The deprecated `--since` flag has been removed from the
+  `crm contact-external-events list` command bundle. Pass
+  `'--occurred-at[gte]' <timestamp>` with an RFC 3339 timestamp. The CRM
+  API uses the `occurred_at[gte]` query parameter. The CLI now exposes
+  this list command.
 - The minimum supported CLI version becomes 0.10.0. Older CLIs receive
   `CLIENT_UPGRADE_REQUIRED` after the server adopts the new minimum.
 
