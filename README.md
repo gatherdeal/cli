@@ -68,7 +68,7 @@ npm install -g @gatherdeal/cli@<version> --ignore-scripts
   your `PATH`);
 - Windows: `%LOCALAPPDATA%\Programs\gatherdeal\gatherdeal.exe`.
 
-**From source** (Go 1.27.3 or newer):
+**From source** (Go 1.27.4 or newer):
 
 ```sh
 go install github.com/gatherdeal/cli/cmd/gatherdeal@<version>
