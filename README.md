@@ -604,6 +604,10 @@ missing paths.
 
 ## AI agent changesets
 
+Create drafts through the Agentic API. The server must advertise the Agentic
+API for these commands to run. GatherDeal servers advertise it starting with
+0.11.0.
+
 Use `gatherdeal commands agentic agent-changesets` to list the commands.
 Pass the changeset ID and its current revision to `publish`, `resume-publish`
 or `discard`. Use `rollback` with the ID of the published changeset.
@@ -617,9 +621,11 @@ resume-publish or rollback after reconciling its outcome, reuse the original inp
 and `--idempotency-key` from `meta.write.idempotency_key`. Discard uses the
 revision in its input.
 
-Command help lists permissions that may also be required, depending on the
-changeset. If the error names a missing permission, ask your organization
-administrator to approve it for your access.
+Command help lists individual permissions that may be required, for example
+to delete AI agent configuration or to publish a changeset. If the CLI names
+a missing permission, run `gatherdeal auth login` again and grant it on the
+approval page. If the permission is unavailable there, ask your organization
+administrator to grant it.
 
 ## Output
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0 (2026-12-02)
+
+- New `agentic agent-changesets` commands `publish`, `resume-publish`,
+  `rollback`, and `discard` manage AI agent configuration changesets. Create
+  drafts through the Agentic API. Use `--idempotency-key` when retrying
+  `publish`, `resume-publish`, or `rollback`.
+- When an action such as deleting AI agent configuration or publishing a
+  changeset needs an individual approval, the CLI names the missing
+  permission so you can sign in again and grant it.
+- These commands require the server to advertise the Agentic API. GatherDeal
+  servers advertise it starting with this release.
+
 ## 0.10.0 (2026-12-01)
 
 - **Breaking.** `whatsapp broadcast-suppressions add` was removed. Use
