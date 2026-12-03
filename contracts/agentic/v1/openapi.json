@@ -29017,6 +29017,9 @@
             "format": "date-time",
             "description": "Time the approval decision was recorded in UTC."
           },
+          "decision": {
+            "$ref": "#/components/schemas/ApprovalDecision"
+          },
           "note": {
             "type": "string",
             "description": "Note."
@@ -33323,6 +33326,16 @@
           "id",
           "display_name"
         ]
+      },
+      "ApprovalDecision": {
+        "type": "string",
+        "enum": [
+          "approved",
+          "rejected",
+          "expired",
+          "superseded"
+        ],
+        "description": "Recorded outcome of an approval."
       },
       "BadRequestProblem": {
         "type": "object",
