@@ -958,5 +958,5 @@ instructions.
 
 ## License
 
-Copyright 2026 Enlliance Management Sdn Bhd. Licensed under the
+Copyright 2026 Enlliance Business Solution Sdn Bhd. Licensed under the
 [Apache License, Version 2.0](LICENSE); see [NOTICE](NOTICE).
