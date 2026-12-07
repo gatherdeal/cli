@@ -18,13 +18,13 @@
 - **Breaking.** `whatsapp broadcast-suppressions delete` now requires
   `whatsapp.broadcast_suppression.delete`.
 - **Breaking.** `whatsapp broadcasts create` and `whatsapp broadcasts update`
-  now require `--send`. Both commands require `whatsapp.broadcast.write`
+  take `--send` in place of `--yes`, which is no longer accepted. Both commands require `whatsapp.broadcast.write`
   and `whatsapp.message.send` and declare an external interaction with the
   `external_communication` risk. Create declares an additive mutation.
   Update declares a non-additive mutation.
 - `whatsapp broadcasts cancel` and `whatsapp broadcasts recipients remove`
-  require `whatsapp.broadcast.write` and declare a non-additive mutation,
-  a closed interaction and an empty risk list.
+  now declare a non-additive mutation, a closed interaction and an empty risk
+  list. Their permission, `whatsapp.broadcast.write`, is unchanged.
 
 ## 0.11.0 (2026-12-02)
 
