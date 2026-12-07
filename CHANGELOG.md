@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+- Refreshed the published CRM, Agentic and WhatsApp API contracts. New
+  `whatsapp messages preview-sender` previews which sender would handle a
+  message.
+- **Breaking.** `crm deals move-stage` and `crm deal-fields update` were
+  removed. Use `crm deals update` for stage and field changes.
+- **Breaking.** `crm contact-tags add`, `crm contact-tags assign` and
+  `crm contact-tags remove` were removed. Use `crm contact-tag-assignments add`
+  or `crm contact-tag-assignments remove`.
+- **Breaking.** Knowledge entry responses removed `purge_after`. Use
+  `purge_at`. WhatsApp agent responses removed `stop_detail`, and message
+  responses removed `redacted`. Use `is_redacted` for messages.
+- WhatsApp broadcast responses can now return `authority_lost` or
+  `sender_outlet_changed` as the pause reason.
+- **Breaking.** `whatsapp broadcast-suppressions delete` now requires
+  `whatsapp.broadcast_suppression.delete`.
+- **Breaking.** `whatsapp broadcasts create` and `whatsapp broadcasts update`
+  now require `--send`. Both commands require `whatsapp.broadcast.write`
+  and `whatsapp.message.send` and declare an external interaction with the
+  `external_communication` risk. Create declares an additive mutation.
+  Update declares a non-additive mutation.
+- `whatsapp broadcasts cancel` and `whatsapp broadcasts recipients remove`
+  require `whatsapp.broadcast.write` and declare a non-additive mutation,
+  a closed interaction and an empty risk list.
+
 ## 0.11.0 (2026-12-02)
 
 - New `agentic agent-changesets` commands `publish`, `resume-publish`,
