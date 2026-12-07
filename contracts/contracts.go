@@ -61,11 +61,6 @@ type Operation struct {
 	SortableFields []string `json:"sortable_fields"`
 	// Pagination is set on list operations that return a ListPage.
 	Pagination *Pagination `json:"pagination"`
-	// Deprecation is set on an operation that remains available for now
-	// and has a successor.
-	Deprecation *Deprecation `json:"deprecation"`
-	// FormerIDs are previous public IDs and command paths for this route.
-	FormerIDs []FormerID `json:"former_ids,omitempty"`
 	// ConditionalActions are prerequisites that apply according to the changes being made.
 	ConditionalActions []ConditionalAction `json:"conditional_actions,omitempty"`
 	// Errors are the problem codes the operation declares.
@@ -119,21 +114,6 @@ func (op Operation) ConditionalPermissionKeys() []string {
 		keys = append(keys, action.Permissions...)
 	}
 	return normalizeKeys(keys)
-}
-
-// FormerID describes a previous public ID for an operation.
-type FormerID struct {
-	PublicID string `json:"public_id"`
-	Command  string `json:"command"`
-	Since    string `json:"since"`
-}
-
-// Deprecation describes a deprecated operation.
-type Deprecation struct {
-	// Since is the date (YYYY-MM-DD) the operation was deprecated.
-	Since string `json:"since"`
-	// Successor is the public ID of the operation that replaces it.
-	Successor string `json:"successor"`
 }
 
 // PaginationAdaptive is the only list style this CLI speaks: page numbers

@@ -2,7 +2,6 @@ package cli
 
 import (
 	"context"
-	"fmt"
 	"runtime"
 	"slices"
 	"strings"
@@ -136,59 +135,7 @@ func commands() ([]*Command, error) {
 	for _, c := range cmds {
 		addShapingFlags(c)
 	}
-	return registerFormerCommands(cmds, m)
-}
-
-func registerFormerCommands(cmds []*Command, m *contracts.Manifest) ([]*Command, error) {
-	occupied := []string{"help"}
-	for _, c := range cmds {
-		occupied = append(occupied, c.Name())
-		if c.Presentation != nil {
-			occupied = append(occupied, strings.Join(strings.Fields(c.Contract().Command), " "))
-		}
-	}
-	var aliases []*Command
-	for _, c := range cmds {
-		op, _ := m.Operation(c.Operation)
-		for _, former := range op.FormerIDs {
-			path := strings.Fields(former.Command)
-			name := strings.Join(path, " ")
-			if name == "" {
-				return nil, fmt.Errorf("former operation %s has an empty command path", former.PublicID)
-			}
-			for _, other := range occupied {
-				if name == other || strings.HasPrefix(name, other+" ") || strings.HasPrefix(other, name+" ") {
-					return nil, fmt.Errorf("former command %q (%s) conflicts with command %q", name, former.PublicID, other)
-				}
-			}
-			alias := *c
-			alias.Path = path
-			alias.Presentation = nil
-			alias.aliasDeprecation = &output.Deprecation{Since: former.Since, Successor: c.Name()}
-			aliases = append(aliases, &alias)
-			occupied = append(occupied, name)
-		}
-	}
-	return append(cmds, aliases...), nil
-}
-
-// deprecation reports the command's deprecation, or nil.
-func (c *Command) deprecation() *output.Deprecation {
-	if c.aliasDeprecation != nil {
-		return c.aliasDeprecation
-	}
-	if c.Operation == "" {
-		return nil
-	}
-	d := c.Contract().Deprecation
-	if d == nil {
-		return nil
-	}
-	deprecation := &output.Deprecation{Since: d.Since}
-	if d.Successor != "" {
-		deprecation.Successor = contracts.MustOperation(d.Successor).Command
-	}
-	return deprecation
+	return cmds, nil
 }
 
 type commandInfo struct {
@@ -206,9 +153,6 @@ type commandInfo struct {
 	Output       string              `json:"output"`
 	Network      bool                `json:"network"`
 	ReadOnly     bool                `json:"read_only"`
-	// Deprecated is set on a command that will be removed in a later
-	// release.
-	Deprecated *output.Deprecation `json:"deprecated,omitempty"`
 }
 
 type envVarInfo struct {
@@ -253,7 +197,7 @@ func runCommands(_ context.Context, inv *Invocation) (any, error) {
 		if c.Operation != "" {
 			conditionalPermissions = c.Contract().ConditionalPermissionKeys()
 		}
-		out = append(out, commandInfo{ConditionalPermissions: conditionalPermissions, App: c.App, Name: c.Name(), Summary: c.Summary, Operation: c.Operation, Args: args, Flags: flags, RecordFields: recordFields(c.Record), FilterFields: c.FilterFields, Output: c.Output, Network: c.Network, ReadOnly: c.ReadOnly, Deprecated: c.deprecation()})
+		out = append(out, commandInfo{ConditionalPermissions: conditionalPermissions, App: c.App, Name: c.Name(), Summary: c.Summary, Operation: c.Operation, Args: args, Flags: flags, RecordFields: recordFields(c.Record), FilterFields: c.FilterFields, Output: c.Output, Network: c.Network, ReadOnly: c.ReadOnly})
 	}
 	return commandsData{
 		EnvelopeSchemaVersion: output.SchemaVersion,

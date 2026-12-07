@@ -6,13 +6,11 @@ import (
 	"io"
 	"net/http"
 	"reflect"
-	"slices"
 	"strings"
 	"testing"
 
 	"github.com/gatherdeal/cli/contracts"
 	"github.com/gatherdeal/cli/internal/crm"
-	crmv1 "github.com/gatherdeal/cli/internal/generated/crm/v1"
 )
 
 func TestGeneratedCommandSkipsNewExternalWrite(t *testing.T) {
@@ -147,7 +145,7 @@ func TestWhatsAppDeleteRoutes(t *testing.T) {
 
 			args := append(strings.Fields("whatsapp "+tc.command), tc.ids...)
 			r := te.run(append(args, "--yes")...)
-			if r.exit != 0 || r.env["meta"].(map[string]any)["deprecation"] != nil || r.stderr != "" {
+			if r.exit != 0 || r.stderr != "" {
 				t.Fatalf("%s: %s %s", tc.command, r.stderr, r.stdout)
 			}
 			if calls != 1 {
@@ -169,13 +167,16 @@ func TestGeneratedWriteBodyAndReceipt(t *testing.T) {
 		}
 		writeJSON(w, 200, receipt)
 	}
-	for _, mode := range []string{"--dry-run", "--yes"} {
-		for _, args := range [][]string{
-			{"create", "--input", "{}"},
-			{"update", waAgentID, "--input", `{"priority_offset":null}`},
-			{"recipients", "add", waAgentID, "--input", `{"recipients":[{}]}`},
-		} {
-			r := te.run(append(append([]string{"whatsapp", "broadcasts"}, args...), mode)...)
+	for _, tc := range []struct {
+		args    []string
+		confirm string
+	}{
+		{[]string{"create", "--input", "{}"}, "--send"},
+		{[]string{"update", waAgentID, "--input", `{"priority_offset":null}`}, "--send"},
+		{[]string{"recipients", "add", waAgentID, "--input", `{"recipients":[{}]}`}, "--yes"},
+	} {
+		for _, mode := range []string{"--dry-run", tc.confirm} {
+			r := te.run(append(append([]string{"whatsapp", "broadcasts"}, tc.args...), mode)...)
 			if r.exit != 2 || calls != 0 {
 				t.Fatal(r.stdout, calls)
 			}
@@ -218,7 +219,7 @@ func TestGeneratedPreviewUsesWireBody(t *testing.T) {
 		}
 		w.WriteHeader(http.StatusBadGateway)
 	}
-	if r := te.run(append(args, "--yes")...); r.exit != 8 {
+	if r := te.run(append(args, "--send")...); r.exit != 8 {
 		t.Fatal(r.stdout)
 	}
 }
@@ -309,7 +310,7 @@ func TestChatMessagesRevisionPoll(t *testing.T) {
 
 func TestGeneratedCRMHelp(t *testing.T) {
 	te := newTestEnv(t, nil)
-	for _, name := range []string{"contacts update", "contact-tag-assignments add", "contact-tag-assignments remove", "contact-logs list", "sales-pipelines list", "deals list", "deals get", "deals create", "deals move-stage", "deals update"} {
+	for _, name := range []string{"contacts update", "contact-tag-assignments add", "contact-tag-assignments remove", "contact-logs list", "sales-pipelines list", "deals list", "deals get", "deals create", "deals update"} {
 		t.Run(name, func(t *testing.T) {
 			args := append([]string{"crm"}, strings.Fields(name)...)
 			res := te.run(append(args, "--help")...)
@@ -507,16 +508,12 @@ func TestGeneratedCRMDealPreconditions(t *testing.T) {
 	const deal = "44444444-4444-4444-8444-444444444444"
 	const stage = "55555555-5555-4555-8555-555555555555"
 	const revision = `"r1:AbC-9"`
-	// The deprecated commands send their input through deals update.
 	for _, tc := range []struct {
 		name, body string
 		args       []string
-		deprecated bool
 	}{
-		{"update stage", `{"stage_id":"` + stage + `"}`, []string{"deals", "update", deal}, false},
-		{"update fields", `{"priority":"high","remark":null}`, []string{"deals", "update", deal}, false},
-		{"move stage", `{"stage_id":"` + stage + `"}`, []string{"deals", "move-stage", deal}, true},
-		{"deal fields", `{"priority":"high","remark":null}`, []string{"deal-fields", "update", deal}, true},
+		{"update stage", `{"stage_id":"` + stage + `"}`, []string{"deals", "update", deal}},
+		{"update fields", `{"priority":"high","remark":null}`, []string{"deals", "update", deal}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f, te := loggedIn(t)
@@ -559,12 +556,6 @@ func TestGeneratedCRMDealPreconditions(t *testing.T) {
 			r := te.run(append(args, "--yes")...)
 			if r.exit != 0 || r.data()["revision"] != `"r2"` || !reflect.DeepEqual(tags, []string{revision}) {
 				t.Fatal(r.stdout, tags)
-			}
-			deprecation, _ := r.env["meta"].(map[string]any)["deprecation"].(map[string]any)
-			warned := strings.Contains(r.stderr, "is deprecated since 2026-11-25") && strings.Contains(r.stderr, "use `gatherdeal crm deals update`")
-			if tc.deprecated != (deprecation != nil) || tc.deprecated != warned ||
-				(tc.deprecated && (deprecation["successor"] != "crm deals update" || deprecation["since"] != "2026-11-25")) {
-				t.Fatal(r.stdout, r.stderr)
 			}
 			status = http.StatusPreconditionFailed
 			r = te.run(append(args, "--yes")...)
@@ -613,70 +604,5 @@ func TestGeneratedCRMDealCreate(t *testing.T) {
 	meta = r.env["meta"].(map[string]any)["write"].(map[string]any)
 	if r.exit != 6 || r.errorCode() != "IDEMPOTENCY_KEY_CONFLICT" || len(keys) != 2 || keys[1] != keys[0] || meta["idempotency_key"] != keys[0] || meta["idempotency_key_generated"] != nil {
 		t.Fatal(r.stdout, keys)
-	}
-}
-
-// A deprecated CRM command sends its body through the successor, so every
-// body member of the deprecated operation must be a successor member with
-// the same schema.
-func TestDeprecatedCRMBodiesFitSuccessor(t *testing.T) {
-	m, err := contracts.Load()
-	if err != nil {
-		t.Fatal(err)
-	}
-	i := slices.IndexFunc(m.Bundles, func(b contracts.Bundle) bool { return b.Service == "crm" })
-	if i < 0 {
-		t.Fatal("missing CRM bundle")
-	}
-	data, err := m.Bundles[i].OpenAPI()
-	if err != nil {
-		t.Fatal(err)
-	}
-	var doc struct {
-		Paths map[string]map[string]struct {
-			ID          string `json:"x-gd-public-id"`
-			RequestBody struct {
-				Content map[string]struct {
-					Schema struct {
-						Ref string `json:"$ref"`
-					}
-				}
-			}
-		}
-		Components struct {
-			Schemas map[string]struct {
-				Properties map[string]json.RawMessage
-			}
-		}
-	}
-	if err := json.Unmarshal(data, &doc); err != nil {
-		t.Fatal(err)
-	}
-	body := map[string]map[string]json.RawMessage{}
-	for _, path := range doc.Paths {
-		for _, op := range path {
-			ref := strings.TrimPrefix(op.RequestBody.Content["application/json"].Schema.Ref, "#/components/schemas/")
-			body[op.ID] = doc.Components.Schemas[ref].Properties
-		}
-	}
-	checked := 0
-	for _, b := range crmv1.CLIBindings() {
-		d := contracts.MustOperation(b.PublicID).Deprecation
-		if d == nil || d.Successor == "" {
-			continue
-		}
-		checked++
-		crmSuccessor(b, d.Successor) // panics on different arguments
-		if len(body[b.PublicID]) == 0 {
-			t.Errorf("%s has no body members", b.PublicID)
-		}
-		for name, schema := range body[b.PublicID] {
-			if got, ok := body[d.Successor][name]; !ok || string(got) != string(schema) {
-				t.Errorf("%s member %s is not a %s member with the same schema", b.PublicID, name, d.Successor)
-			}
-		}
-	}
-	if checked == 0 {
-		t.Fatal("no deprecated CRM operation checked")
 	}
 }

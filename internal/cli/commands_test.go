@@ -25,11 +25,11 @@ func TestCommandsPrefix(t *testing.T) {
 		args []string
 		want []string
 	}{
-		{[]string{"crm"}, []string{"crm contacts list", "crm contacts get", "crm events subscribe", "crm contact-duplicates dismiss", "crm contact-duplicates list", "crm contact-external-events list", "crm contact-logs batch-create", "crm contact-logs create", "crm contact-logs list", "crm contact-merges create", "crm contact-merges get", "crm contact-merges list", "crm contact-snapshots list", "crm contact-tag-assignments add", "crm contact-tag-assignments batch-add", "crm contact-tag-assignments batch-remove", "crm contact-tag-assignments remove", "crm contact-tags batch-create", "crm contact-tags create", "crm contact-tags list", "crm contacts batch-create", "crm contacts create", "crm contacts update", "crm deal-fields update", "crm deal-snapshots list", "crm deals create", "crm deals get", "crm deals list", "crm deals move-stage", "crm deals update", "crm sales-pipelines list", "crm tasks cancel", "crm tasks complete", "crm tasks create", "crm tasks get", "crm tasks list", "crm tasks reopen", "crm tasks update", "crm contact-tags add", "crm contact-tags assign", "crm contact-tags remove"}},
+		{[]string{"crm"}, []string{"crm contacts list", "crm contacts get", "crm events subscribe", "crm contact-duplicates dismiss", "crm contact-duplicates list", "crm contact-external-events list", "crm contact-logs batch-create", "crm contact-logs create", "crm contact-logs list", "crm contact-merges create", "crm contact-merges get", "crm contact-merges list", "crm contact-snapshots list", "crm contact-tag-assignments add", "crm contact-tag-assignments batch-add", "crm contact-tag-assignments batch-remove", "crm contact-tag-assignments remove", "crm contact-tags batch-create", "crm contact-tags create", "crm contact-tags list", "crm contacts batch-create", "crm contacts create", "crm contacts update", "crm deal-snapshots list", "crm deals create", "crm deals get", "crm deals list", "crm deals update", "crm sales-pipelines list", "crm tasks cancel", "crm tasks complete", "crm tasks create", "crm tasks get", "crm tasks list", "crm tasks reopen", "crm tasks update"}},
 		{[]string{"crm", "contacts"}, []string{"crm contacts list", "crm contacts get", "crm contacts batch-create", "crm contacts create", "crm contacts update"}},
-		{[]string{"crm", "contact-tags"}, []string{"crm contact-tags batch-create", "crm contact-tags create", "crm contact-tags list", "crm contact-tags add", "crm contact-tags assign", "crm contact-tags remove"}},
+		{[]string{"crm", "contact-tags"}, []string{"crm contact-tags batch-create", "crm contact-tags create", "crm contact-tags list"}},
 		{[]string{"crm", "contact-tag-assignments"}, []string{"crm contact-tag-assignments add", "crm contact-tag-assignments batch-add", "crm contact-tag-assignments batch-remove", "crm contact-tag-assignments remove"}},
-		{[]string{"whatsapp", "messages"}, []string{"whatsapp messages list", "whatsapp messages get", "whatsapp messages create"}},
+		{[]string{"whatsapp", "messages"}, []string{"whatsapp messages list", "whatsapp messages get", "whatsapp messages create", "whatsapp messages preview-sender"}},
 		{[]string{"whatsapp", "agents", "create"}, []string{"whatsapp agents create"}},
 		{[]string{"auth"}, []string{"auth profiles list", "auth login", "auth status", "auth logout"}},
 		{[]string{"version"}, []string{"version"}},
@@ -59,7 +59,7 @@ func TestCommandsUnknownPrefix(t *testing.T) {
 		want string
 	}{
 		{[]string{"pos"}, `unknown command path "pos"; valid next segments: agent-context, agentic, auth, commands, crm, outlets, skills, uninstall, update, version, whatsapp`},
-		{[]string{"crm", "orders"}, `unknown command path "crm orders"; valid next segments: contact-duplicates, contact-external-events, contact-logs, contact-merges, contact-snapshots, contact-tag-assignments, contact-tags, contacts, deal-fields, deal-snapshots, deals, events, sales-pipelines, tasks`},
+		{[]string{"crm", "orders"}, `unknown command path "crm orders"; valid next segments: contact-duplicates, contact-external-events, contact-logs, contact-merges, contact-snapshots, contact-tag-assignments, contact-tags, contacts, deal-snapshots, deals, events, sales-pipelines, tasks`},
 		{[]string{"whatsapp", "agents", "send"}, `unknown command path "whatsapp agents send"; valid next segments: create, delete, get, list, pairing, update`},
 		{[]string{"version", "extra"}, `"version" is a command and has no subcommands`},
 	} {
@@ -81,7 +81,7 @@ func TestCommandsSearch(t *testing.T) {
 		// Command summary.
 		{[]string{"--search", "unlink its device"}, []string{"whatsapp agents delete"}},
 		// Resource summary: "List, show and send WhatsApp messages."
-		{[]string{"--search", "show and send"}, []string{"whatsapp messages list", "whatsapp messages get", "whatsapp messages create"}},
+		{[]string{"--search", "show and send"}, []string{"whatsapp messages list", "whatsapp messages get", "whatsapp messages create", "whatsapp messages preview-sender"}},
 		// Combined with a prefix.
 		{[]string{"whatsapp", "--search", "recipient"}, []string{"whatsapp messages create", "whatsapp broadcasts recipients add", "whatsapp broadcasts recipients list", "whatsapp broadcasts recipients remove"}},
 		{[]string{"crm", "--search", "outlet"}, []string{"crm contacts list"}},

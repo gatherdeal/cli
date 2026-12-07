@@ -307,10 +307,7 @@ gatherdeal crm contact-logs create --input '{"contact_id":"<contact-id>","conten
 
 Contact updates accept `name`, `phone`, `email`, `remark` and
 `preferred_language`. Tag assignment and removal require `crm.contact.write`
-and take both IDs in the order shown above. The deprecated commands
-`crm contact-tags add` and `crm contact-tags assign` are aliases for
-`crm contact-tag-assignments add`. Use `crm contact-tag-assignments remove`
-in place of the deprecated `crm contact-tags remove`.
+and take both IDs in the order shown above.
 
 `crm contact-tags list` requires `crm.contact.read` or `crm.contact_tag.read`.
 `crm contact-tags create` and `crm contact-tags batch-create` require
@@ -431,11 +428,6 @@ fails with `PRECONDITION_FAILED` (HTTP 412, exit 6); read the deal again
 before deciding whether to repeat the change. Updates accept `stage_id`,
 `priority`, `type` and `remark`; an omitted member stays unchanged and `null`
 clears it. `stage_id` moves the deal to another stage of its own pipeline.
-
-`crm deals move-stage` and `crm deal-fields update` are deprecated and will be
-removed in a later release. They still accept their earlier input and send it
-as a `crm deals update`, print a warning on stderr and report
-`meta.deprecation`. Use `crm deals update` instead.
 
 ## Stream CRM events
 
@@ -734,9 +726,7 @@ and lists the valid next segments. `--search` matches the command path,
 the command summary and the summary of the resource that holds the command,
 ignoring case; no match is a success with an empty `commands` array. The
 filtered output keeps the same envelope and schema, including the complete
-`exit_codes` and `environment` sections. A deprecated command carries
-`deprecated` with the date it was deprecated (`since`) and, when available,
-the replacement command (`successor`).
+`exit_codes` and `environment` sections.
 
 ## Exit codes
 

@@ -220,7 +220,6 @@ var appNotes = map[string]string{
 - deals update --input takes stage_id, priority, type and remark: omit a member
   to keep it, null clears it. stage_id moves the deal to a stage of its own
   pipeline, for example {"stage_id":"…"}.
-- deals move-stage and deal-fields update are deprecated; use deals update.
 `,
 	"outlets": `- gatherdeal outlets list [--code CODE] [--id UUID] [--search TEXT] --limit N
   reads only authorized outlets, with the general paging rules.
@@ -320,10 +319,8 @@ filter_fields (allowed root filter operators) and read_only with `+"`gatherdeal 
 func writeResourceIndex(b *strings.Builder, n *commandNode) {
 	var verbs, groups []string
 	for _, name := range n.choices() {
-		if command := n.children[name].command; command != nil {
-			if command.aliasDeprecation == nil {
-				verbs = append(verbs, name)
-			}
+		if n.children[name].command != nil {
+			verbs = append(verbs, name)
 		} else {
 			groups = append(groups, name)
 		}

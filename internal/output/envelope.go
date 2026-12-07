@@ -50,16 +50,6 @@ type Meta struct {
 	CredentialExpiresAt OptionalTime `json:"credential_expires_at,omitzero"`
 	// CredentialExpiryWarning is true within 7 days of expiry.
 	CredentialExpiryWarning bool `json:"credential_expiry_warning,omitempty"`
-	// Deprecation is set when the command is deprecated.
-	Deprecation *Deprecation `json:"deprecation,omitempty"`
-}
-
-// Deprecation describes a deprecated command and its optional replacement.
-type Deprecation struct {
-	// Since is the date (YYYY-MM-DD) the command was deprecated.
-	Since string `json:"since"`
-	// Successor names the replacement command when one is available.
-	Successor string `json:"successor,omitempty"`
 }
 
 // PageInfo mirrors the API's ListPage keys. Absent members were not in the
