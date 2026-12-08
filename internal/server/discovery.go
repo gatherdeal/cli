@@ -39,7 +39,7 @@ type Service struct {
 }
 
 // Production returns the compiled discovery document of the built-in
-// production profile.
+// production profile. It carries no min_cli_version: the server publishes it.
 func Production() Discovery {
 	return Discovery{
 		SchemaVersion:               DiscoverySchemaVersion,
@@ -52,7 +52,6 @@ func Production() Discovery {
 		StatusEndpoint:              ProductionOrigin + "/identity/v1/access-context",
 		VerificationURI:             "https://" + ProductionVerificationHost + "/device",
 		Services:                    compiledServices(),
-		MinCLIVersion:               "0.1.0",
 	}
 }
 
@@ -119,10 +118,14 @@ func (d Discovery) Validate(origin string, production bool) error {
 			return fmt.Errorf("discovery services.%s.base_path %q must match %s", name, d.Services[name].BasePath, basePathRE)
 		}
 	}
-	if d.MinCLIVersion != "" {
-		if !semver.Valid(d.MinCLIVersion) {
-			return fmt.Errorf("discovery min_cli_version %q is not a version", d.MinCLIVersion)
-		}
+	return d.ValidateMinCLIVersion()
+}
+
+// ValidateMinCLIVersion checks that min_cli_version, when present, is a
+// version.
+func (d Discovery) ValidateMinCLIVersion() error {
+	if d.MinCLIVersion != "" && !semver.Valid(d.MinCLIVersion) {
+		return fmt.Errorf("discovery min_cli_version %q is not a version", d.MinCLIVersion)
 	}
 	return nil
 }

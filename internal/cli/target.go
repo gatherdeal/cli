@@ -418,8 +418,9 @@ func (inv *Invocation) language() string {
 	return loc
 }
 
-// fetchDiscovery downloads and validates a non-default server's discovery
-// document.
+// fetchDiscovery downloads and validates a server's discovery document. For
+// the built-in production server only min_cli_version is taken from it; every
+// other value stays compiled in.
 func (inv *Invocation) fetchDiscovery(ctx context.Context, t *target) (server.Discovery, error) {
 	var d server.Discovery
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, t.origin+server.DiscoveryPath, nil)
@@ -447,8 +448,12 @@ func (inv *Invocation) fetchDiscovery(ctx context.Context, t *target) (server.Di
 	if err := json.Unmarshal(body, &d); err != nil {
 		return d, output.Errorf(output.ExitUnclassified, output.CodeDiscoveryInvalid, "the discovery document is not valid: %v", err)
 	}
-	if err := d.Validate(t.origin, false); err != nil {
-		return d, output.Errorf(output.ExitUnclassified, output.CodeDiscoveryInvalid, "the discovery document was rejected: %v", err)
+	check := d.Validate(t.origin, false)
+	if t.production {
+		check = d.ValidateMinCLIVersion()
+	}
+	if check != nil {
+		return d, output.Errorf(output.ExitUnclassified, output.CodeDiscoveryInvalid, "the discovery document was rejected: %v", check)
 	}
 	return d, nil
 }
