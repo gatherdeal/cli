@@ -111,7 +111,13 @@ func runLogin(ctx context.Context, inv *Invocation) (any, error) {
 		return inv.continueLogin(ctx, t)
 	}
 
-	if !t.production {
+	if t.production {
+		disc, err := inv.fetchDiscovery(ctx, t)
+		if err != nil {
+			return nil, err
+		}
+		t.disc.MinCLIVersion = disc.MinCLIVersion
+	} else {
 		if err := inv.confirmServerRisk(t); err != nil {
 			return nil, err
 		}

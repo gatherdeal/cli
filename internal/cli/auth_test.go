@@ -745,3 +745,21 @@ func TestProfileBoundToServer(t *testing.T) {
 		t.Fatalf("default profile on a custom server: exit %d", res.exit)
 	}
 }
+
+// The production profile reads min_cli_version from the served discovery
+// document, so a malformed value stops login before the device flow.
+func TestLoginProductionReadsServedDiscovery(t *testing.T) {
+	fake := newFake(t, server.ProductionOrigin)
+	d := fake.discovery()
+	d.MinCLIVersion = "latest"
+	b, _ := json.Marshal(d)
+	fake.discoveryJSON = string(b)
+	te := newTestEnv(t, fake)
+	res := te.run("auth", "login")
+	if res.exit != 1 || res.errorCode() != "CLI_DISCOVERY_INVALID" {
+		t.Fatalf("exit %d code %s", res.exit, res.errorCode())
+	}
+	if fake.authorizeCalls != 0 {
+		t.Fatal("device flow started on a rejected discovery document")
+	}
+}

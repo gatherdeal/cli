@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `auth login` on the default server now checks the server's minimum CLI
+  version, so an outdated CLI stops with `gatherdeal update` guidance instead
+  of logging in.
+
 ## 0.12.0 (2026-12-08)
 
 - Refreshed the published CRM, Agentic and WhatsApp API contracts. New
