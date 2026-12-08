@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.12.1 (2026-12-08)
 
 - `auth login` on the default server now checks the server's minimum CLI
   version, so an outdated CLI stops with `gatherdeal update` guidance instead
   of logging in.
+- `auth login` on the default server now fails if the server's discovery
+  document cannot be fetched.
 
 ## 0.12.0 (2026-12-08)
 
