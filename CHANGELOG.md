@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 (2026-12-08)
 
 - Refreshed the published CRM, Agentic and WhatsApp API contracts. New
   `whatsapp messages preview-sender` previews which sender would handle a
