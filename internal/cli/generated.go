@@ -6,7 +6,6 @@ import (
 	"encoding/json/jsontext"
 	"net/http"
 	"reflect"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -27,8 +26,10 @@ func RequiresPublishedOperationExclusion(op contracts.Operation) bool {
 		return false
 	}
 	switch op.PublicID {
-	case "whatsapp.broadcasts.resume",
+	case "whatsapp.broadcasts.create",
+		"whatsapp.broadcasts.resume",
 		"whatsapp.broadcasts.start",
+		"whatsapp.broadcasts.update",
 		"whatsapp.message_templates.create",
 		"whatsapp.message_templates.delete",
 		"whatsapp.message_templates.replace",
@@ -61,17 +62,11 @@ func generatedCommands(existing []*Command) []*Command {
 			continue
 		}
 		op := contracts.MustOperation(b.PublicID)
-		dispatch := b
-		if op.Deprecation != nil && op.Deprecation.Successor != "" {
-			// A deprecated command keeps its flags and input and sends
-			// them through its successor.
-			dispatch = crmSuccessor(b, op.Deprecation.Successor)
-		}
 		var batch *batchSpec
 		if b.Batch != nil {
 			batch = &batchSpec{MaxItems: b.Batch.MaxItems}
 		}
-		c := generatedCommand(op, b.Summary, b.HasBody, b.Arguments, batch, dispatch.Bind, (*crmv1.Client)(nil),
+		c := generatedCommand(op, b.Summary, b.HasBody, b.Arguments, batch, b.Bind, (*crmv1.Client)(nil),
 			func(inv *Invocation) (invokeInput, error) {
 				client, err := inv.contactsClient()
 				if err != nil {
@@ -83,7 +78,7 @@ func generatedCommands(existing []*Command) []*Command {
 					opts = append(opts, crmv1.WithIfMatch(inv.str("if-match")))
 				}
 				return func(ctx context.Context, input any, key string) (jsontext.Value, string, error) {
-					return client.Invoke(ctx, dispatch, input, outlet, key, !op.ReadOnly(), opts...)
+					return client.Invoke(ctx, b, input, outlet, key, !op.ReadOnly(), opts...)
 				}, nil
 			})
 		if c != nil {
@@ -120,23 +115,6 @@ func generatedCommands(existing []*Command) []*Command {
 		}
 	}
 	return append(commands, agenticCommands()...)
-}
-
-// crmSuccessor returns the binding of a deprecated operation's successor.
-// The successor must take the same arguments, the same preconditions and a
-// body that accepts every body of the deprecated operation.
-func crmSuccessor(deprecated crmv1.CLIBinding, successor string) crmv1.CLIBinding {
-	for _, b := range crmv1.CLIBindings() {
-		if b.PublicID != successor {
-			continue
-		}
-		if !slices.Equal(b.Arguments, deprecated.Arguments) || b.HasBody != deprecated.HasBody || b.Keyed != deprecated.Keyed ||
-			requiresIfMatch(b.PublicID) != requiresIfMatch(deprecated.PublicID) {
-			panic(deprecated.PublicID + ": successor " + successor + " takes different arguments")
-		}
-		return b
-	}
-	panic(deprecated.PublicID + ": missing successor binding " + successor)
 }
 
 func (inv *Invocation) generatedWriteKey(op contracts.Operation) (string, error) {

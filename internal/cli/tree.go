@@ -70,7 +70,6 @@ var groupSummaries = map[string]string{
 	"crm contact-logs":                "List and create contact logs.",
 	"crm contacts":                    "List, show, create and update CRM contacts.",
 	"crm contact-snapshots":           "Read contact state for the CRM event feed.",
-	"crm deal-fields":                 "Deprecated: update deal fields with crm deals update.",
 	"crm deals":                       "List, show, create and update CRM deals, including moving them between stages.",
 	"crm deal-snapshots":              "Read deal state for the CRM event feed.",
 	"crm events":                      "Subscribe to CRM contact and deal events.",

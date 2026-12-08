@@ -9973,18 +9973,6 @@
         ],
         "x-gd-public-id": "crm.contact_tag_assignments.add",
         "x-gd-resource": "ContactTagAssignment",
-        "x-gd-former-public-ids": [
-          {
-            "id": "crm.contact_tags.add",
-            "since": "2026-11-29",
-            "removal_date": "2027-03-01"
-          },
-          {
-            "id": "crm.contact_tags.assign",
-            "since": "2026-11-26",
-            "removal_date": "2027-03-01"
-          }
-        ],
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
@@ -10398,13 +10386,6 @@
         ],
         "x-gd-public-id": "crm.contact_tag_assignments.remove",
         "x-gd-resource": "ContactTagAssignment",
-        "x-gd-former-public-ids": [
-          {
-            "id": "crm.contact_tags.remove",
-            "since": "2026-11-29",
-            "removal_date": "2027-03-01"
-          }
-        ],
         "x-gd-elicitation": {
           "kind": "none"
         },
@@ -12939,7 +12920,7 @@
             }
           },
           "404": {
-            "description": "Not Found: problem document (CRM_SALES_PIPELINE_DEAL_NOT_FOUND, CRM_SALES_PIPELINE_NOT_FOUND, CRM_SALES_PIPELINE_STAGE_NOT_FOUND)",
+            "description": "Not Found: problem document (CRM_DEAL_CONTACT_NOT_FOUND, CRM_FILE_NOT_FOUND, CRM_SALES_PIPELINE_DEAL_NOT_FOUND, CRM_SALES_PIPELINE_NOT_FOUND, CRM_SALES_PIPELINE_STAGE_NOT_FOUND)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -12959,6 +12940,12 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/CRMDealContactNotFoundProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CRMFileNotFoundProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/CRMSalesPipelineDealNotFoundProblem"
                     },
                     {
@@ -12971,6 +12958,8 @@
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "CRM_DEAL_CONTACT_NOT_FOUND": "#/components/schemas/CRMDealContactNotFoundProblem",
+                      "CRM_FILE_NOT_FOUND": "#/components/schemas/CRMFileNotFoundProblem",
                       "CRM_SALES_PIPELINE_DEAL_NOT_FOUND": "#/components/schemas/CRMSalesPipelineDealNotFoundProblem",
                       "CRM_SALES_PIPELINE_NOT_FOUND": "#/components/schemas/CRMSalesPipelineNotFoundProblem",
                       "CRM_SALES_PIPELINE_STAGE_NOT_FOUND": "#/components/schemas/CRMSalesPipelineStageNotFoundProblem"
@@ -12981,7 +12970,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS, IDEMPOTENCY_KEY_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -13004,6 +12993,9 @@
                       "$ref": "#/components/schemas/ConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/CRMSalesPipelineDealContactAlreadyExistsProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
                     }
                   ],
@@ -13011,6 +13003,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS": "#/components/schemas/CRMSalesPipelineDealContactAlreadyExistsProblem",
                       "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem"
                     }
                   }
@@ -13755,7 +13748,7 @@
             }
           },
           "404": {
-            "description": "Not Found: problem document (CRM_SALES_PIPELINE_DEAL_NOT_FOUND, CRM_SALES_PIPELINE_NOT_FOUND, CRM_SALES_PIPELINE_STAGE_NOT_FOUND)",
+            "description": "Not Found: problem document (CRM_DEAL_CONTACT_NOT_FOUND, CRM_FILE_NOT_FOUND, CRM_SALES_PIPELINE_DEAL_NOT_FOUND, CRM_SALES_PIPELINE_NOT_FOUND, CRM_SALES_PIPELINE_STAGE_NOT_FOUND)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -13775,6 +13768,12 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/CRMDealContactNotFoundProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CRMFileNotFoundProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/CRMSalesPipelineDealNotFoundProblem"
                     },
                     {
@@ -13787,6 +13786,8 @@
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "CRM_DEAL_CONTACT_NOT_FOUND": "#/components/schemas/CRMDealContactNotFoundProblem",
+                      "CRM_FILE_NOT_FOUND": "#/components/schemas/CRMFileNotFoundProblem",
                       "CRM_SALES_PIPELINE_DEAL_NOT_FOUND": "#/components/schemas/CRMSalesPipelineDealNotFoundProblem",
                       "CRM_SALES_PIPELINE_NOT_FOUND": "#/components/schemas/CRMSalesPipelineNotFoundProblem",
                       "CRM_SALES_PIPELINE_STAGE_NOT_FOUND": "#/components/schemas/CRMSalesPipelineStageNotFoundProblem"
@@ -13895,1007 +13896,6 @@
                     "propertyName": "code",
                     "mapping": {
                       "CRM_DEAL_CURRENCY_IMMUTABLE": "#/components/schemas/CRMDealCurrencyImmutableProblem",
-                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Upgrade": {
-                "$ref": "#/components/headers/Upgrade"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Precondition Required: problem document (PRECONDITION_REQUIRED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/PreconditionRequiredProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "PRECONDITION_REQUIRED": "#/components/schemas/PreconditionRequiredProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/InternalErrorProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/deals/{id}/fields": {
-      "patch": {
-        "operationId": "updateDealFields",
-        "summary": "Update Deal Fields",
-        "description": "Changes a deal's priority, type and remark. If-Match must carry the revision from the deal's latest read; a stale revision fails with 412 and the caller rereads the deal before retrying. Values equal to the stored ones change nothing.\n\nDeprecated: since 2026-11-25; use `crm.deals.update` instead.",
-        "tags": [
-          "deals"
-        ],
-        "deprecated": true,
-        "x-gd-public-id": "crm.deal_fields.update",
-        "x-gd-effect": {
-          "mutation": "non_additive",
-          "interaction": "closed",
-          "risks": []
-        },
-        "x-required-permissions": {
-          "allOf": [
-            "crm.deal.read",
-            "crm.deal.write"
-          ]
-        },
-        "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
-        "x-gd-outlet-scope": "filtered",
-        "x-gd-outlet-selector": {
-          "name": "outlet_id",
-          "in": "query"
-        },
-        "x-gd-if-match": {
-          "operation": "crm.deals.get",
-          "pointer": "/deal/revision"
-        },
-        "security": [
-          {
-            "gatherdealBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "If-Match",
-            "in": "header",
-            "required": true,
-            "description": "Send the `revision` field returned by `crm_deals_get` unchanged as the strong ETag. A stale value returns 412 Precondition Failed, so re-fetch, re-apply the change, and retry.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Deal identifier.",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/AcceptLanguage"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateDealFieldsInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success envelope (`status: \"success\"`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DealRevisionOutputEnvelope"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request: problem document (BAD_REQUEST)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/BadRequestProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/UnauthorizedProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
-                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
-                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
-                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
-                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
-                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
-                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
-                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
-                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
-                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
-                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
-                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
-                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
-                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
-                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
-                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
-                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
-                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found: problem document (CRM_SALES_PIPELINE_DEAL_NOT_FOUND)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/CRMSalesPipelineDealNotFoundProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CRM_SALES_PIPELINE_DEAL_NOT_FOUND": "#/components/schemas/CRMSalesPipelineDealNotFoundProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict: problem document (CONFLICT)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ConflictProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CONFLICT": "#/components/schemas/ConflictProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "412": {
-            "description": "Precondition Failed: problem document (PRECONDITION_FAILED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/PreconditionFailedProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "PRECONDITION_FAILED": "#/components/schemas/PreconditionFailedProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ValidationFailedProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Upgrade": {
-                "$ref": "#/components/headers/Upgrade"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Precondition Required: problem document (PRECONDITION_REQUIRED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/PreconditionRequiredProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "PRECONDITION_REQUIRED": "#/components/schemas/PreconditionRequiredProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/InternalErrorProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/deals/{id}/stage": {
-      "put": {
-        "operationId": "moveDealStage",
-        "summary": "Move Deal Stage",
-        "description": "Moves a deal to another stage of its current pipeline. If-Match must carry the revision from the deal's latest read; a stale revision fails with 412 and the caller rereads the deal before retrying. Moving to the current stage changes nothing.\n\nDeprecated: since 2026-11-25; use `crm.deals.update` instead.",
-        "tags": [
-          "deals"
-        ],
-        "deprecated": true,
-        "x-gd-public-id": "crm.deals.move_stage",
-        "x-gd-resource": "Deal",
-        "x-gd-effect": {
-          "mutation": "non_additive",
-          "interaction": "closed",
-          "risks": []
-        },
-        "x-required-permissions": {
-          "allOf": [
-            "crm.deal.read",
-            "crm.deal.write"
-          ]
-        },
-        "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
-        "x-gd-outlet-scope": "filtered",
-        "x-gd-outlet-selector": {
-          "name": "outlet_id",
-          "in": "query"
-        },
-        "x-gd-if-match": {
-          "operation": "crm.deals.get",
-          "pointer": "/deal/revision"
-        },
-        "security": [
-          {
-            "gatherdealBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "If-Match",
-            "in": "header",
-            "required": true,
-            "description": "Send the `revision` field returned by `crm_deals_get` unchanged as the strong ETag. A stale value returns 412 Precondition Failed, so re-fetch, re-apply the change, and retry.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Deal identifier.",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/AcceptLanguage"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MoveDealStageInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success envelope (`status: \"success\"`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DealRevisionOutputEnvelope"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request: problem document (BAD_REQUEST)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/BadRequestProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/UnauthorizedProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
-                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
-                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
-                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ForbiddenProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
-                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
-                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
-                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
-                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
-                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
-                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
-                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
-                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
-                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
-                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
-                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
-                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
-                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
-                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found: problem document (CRM_SALES_PIPELINE_DEAL_NOT_FOUND, CRM_SALES_PIPELINE_NOT_FOUND, CRM_SALES_PIPELINE_STAGE_NOT_FOUND)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/CRMSalesPipelineDealNotFoundProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/CRMSalesPipelineNotFoundProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/CRMSalesPipelineStageNotFoundProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CRM_SALES_PIPELINE_DEAL_NOT_FOUND": "#/components/schemas/CRMSalesPipelineDealNotFoundProblem",
-                      "CRM_SALES_PIPELINE_NOT_FOUND": "#/components/schemas/CRMSalesPipelineNotFoundProblem",
-                      "CRM_SALES_PIPELINE_STAGE_NOT_FOUND": "#/components/schemas/CRMSalesPipelineStageNotFoundProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict: problem document (CONFLICT)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ConflictProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "CONFLICT": "#/components/schemas/ConflictProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "412": {
-            "description": "Precondition Failed: problem document (PRECONDITION_FAILED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/PreconditionFailedProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
-                      "PRECONDITION_FAILED": "#/components/schemas/PreconditionFailedProblem"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/ProblemCacheControl"
-              },
-              "Content-Language": {
-                "$ref": "#/components/headers/ProblemContentLanguage"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/ProblemVary"
-              },
-              "X-Correlation-Id": {
-                "$ref": "#/components/headers/CorrelationId"
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/ValidationFailedProblem"
-                    }
-                  ],
-                  "discriminator": {
-                    "propertyName": "code",
-                    "mapping": {
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -22493,6 +21493,58 @@
           "retryable"
         ]
       },
+      "CRMDealContactNotFoundProblem": {
+        "type": "object",
+        "description": "CRM_DEAL_CONTACT_NOT_FOUND (404): Contact not found.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/CRM_DEAL_CONTACT_NOT_FOUND",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"Contact not found.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 404
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "CRM_DEAL_CONTACT_NOT_FOUND"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ReferenceNotFoundDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
       "CRMDealCurrencyImmutableProblem": {
         "type": "object",
         "description": "CRM_DEAL_CURRENCY_IMMUTABLE (422): A deal's currency cannot be changed.",
@@ -22712,6 +21764,9 @@
           },
           "record": {
             "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ReferenceNotFoundDetails"
           }
         },
         "required": [
@@ -22751,6 +21806,55 @@
           "code": {
             "type": "string",
             "const": "CRM_RELATED_CONTACT_NOT_ALLOWED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "CRMSalesPipelineDealContactAlreadyExistsProblem": {
+        "type": "object",
+        "description": "CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS (409): The contact is already associated with this deal.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The contact is already associated with this deal.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS"
           },
           "retryable": {
             "type": "boolean",
@@ -27556,20 +26660,6 @@
           }
         ]
       },
-      "MoveDealStageInput": {
-        "type": "object",
-        "properties": {
-          "stage_id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Target stage; it must belong to the deal's current pipeline."
-          }
-        },
-        "required": [
-          "stage_id"
-        ],
-        "additionalProperties": false
-      },
       "NotFoundProblem": {
         "type": "object",
         "description": "NOT_FOUND (404): The requested resource was not found.",
@@ -28187,7 +27277,7 @@
             "enum": [
               "inference_request"
             ],
-            "description": "The record kind: the owning table or operation, which names the read that resolves id. Clients keep or ignore a kind they do not know."
+            "description": "The kind of record the problem refers to. It names the read operation that resolves id. Clients keep or ignore a kind they do not know."
           },
           "id": {
             "type": "string",
@@ -28424,6 +27514,16 @@
         ],
         "additionalProperties": false
       },
+      "ReferenceNotFoundDetails": {
+        "type": "object",
+        "description": "ReferenceNotFoundDetails locates a failed reference supplied in the request.",
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "description": "JSON pointer fragment locating the unavailable reference in the request body."
+          }
+        }
+      },
       "ResolveOutletContactInput": {
         "type": "object",
         "properties": {
@@ -28621,6 +27721,9 @@
             "type": "string",
             "format": "date-time",
             "description": "Last modification time."
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/TaskCapabilities"
           }
         },
         "required": [
@@ -28630,7 +27733,8 @@
           "status",
           "created_by",
           "create_at",
-          "update_at"
+          "update_at",
+          "capabilities"
         ]
       },
       "TaskActor": {
@@ -28642,6 +27746,25 @@
         },
         "required": [
           "kind"
+        ]
+      },
+      "TaskCapabilities": {
+        "type": "object",
+        "description": "TaskCapabilities exposes the update authorization shared by editing and\nstatus transitions. Lifecycle checks still apply.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifier of the task this decision applies to."
+          },
+          "can_update": {
+            "type": "boolean",
+            "description": "Whether the caller is authorized to edit or change the status of this task."
+          }
+        },
+        "required": [
+          "id",
+          "can_update"
         ]
       },
       "TaskStatus": {
@@ -28778,41 +27901,6 @@
           "sort": {
             "type": "integer",
             "description": "New sort order."
-          }
-        },
-        "additionalProperties": false
-      },
-      "UpdateDealFieldsInput": {
-        "type": "object",
-        "description": "An omitted field keeps its value and null clears it. A remark keeps 1 to 500\ncharacters after trimming each line.",
-        "properties": {
-          "priority": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/SalesPipelineDealPriority"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "type": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/SalesPipelineDealType"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "remark": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 500,
-            "description": "Deal remark; null clears it."
           }
         },
         "additionalProperties": false
@@ -29510,12 +28598,27 @@
       }
     },
     {
+      "code": "CRM_DEAL_CONTACT_NOT_FOUND",
+      "type": "https://docs.gatherdeal.ai/errors/CRM_DEAL_CONTACT_NOT_FOUND",
+      "status": 404,
+      "retryable": false,
+      "title": "Contact not found.",
+      "details": {
+        "$ref": "#/components/schemas/ReferenceNotFoundDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/CRMDealContactNotFoundProblem"
+      }
+    },
+    {
       "code": "CRM_FILE_NOT_FOUND",
       "type": "https://docs.gatherdeal.ai/errors/CRM_FILE_NOT_FOUND",
       "status": 404,
       "retryable": false,
       "title": "File not found.",
-      "details": null,
+      "details": {
+        "$ref": "#/components/schemas/ReferenceNotFoundDetails"
+      },
       "problem": {
         "$ref": "#/components/schemas/CRMFileNotFoundProblem"
       }
@@ -29542,6 +28645,17 @@
       },
       "problem": {
         "$ref": "#/components/schemas/CRMContactExpansionLimitProblem"
+      }
+    },
+    {
+      "code": "CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS",
+      "type": "https://docs.gatherdeal.ai/errors/CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS",
+      "status": 409,
+      "retryable": false,
+      "title": "The contact is already associated with this deal.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/CRMSalesPipelineDealContactAlreadyExistsProblem"
       }
     },
     {

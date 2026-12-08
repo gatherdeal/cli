@@ -180,12 +180,7 @@ type Command struct {
 	Presentation *CommandPresentation
 	Write        *WritePolicy
 	Run          func(ctx context.Context, inv *Invocation) (any, error)
-
-	aliasDeprecation *output.Deprecation
 }
-
-// IsAlias reports whether the command serves a former public command path.
-func (c *Command) IsAlias() bool { return c.aliasDeprecation != nil }
 
 // Name is the space-joined path.
 func (c *Command) Name() string { return strings.Join(c.Path, " ") }
@@ -466,13 +461,6 @@ func writeCommandHelp(w io.Writer, c *Command) {
 		if keys := c.Contract().ConditionalPermissionKeys(); len(keys) > 0 {
 			fmt.Fprintf(&b, "\nThis operation may also require %s depending on the changeset.\n", strings.Join(keys, ", "))
 		}
-	}
-	if d := c.deprecation(); d != nil {
-		fmt.Fprintf(&b, "\nDeprecated since %s; it will be removed in a later release.", d.Since)
-		if d.Successor != "" {
-			fmt.Fprintf(&b, " Use `gatherdeal %s`.", d.Successor)
-		}
-		b.WriteByte('\n')
 	}
 	if len(c.Args) > 0 {
 		b.WriteString("\nArguments:\n")

@@ -230,5 +230,9 @@
   {
     "id": "crm.contacts.find_or_create",
     "reason": "Available through the API only."
+  },
+  {
+    "id": "whatsapp.messages.send_text",
+    "reason": "Available through the API only. Use whatsapp messages create to send a message from the CLI."
   }
 ]

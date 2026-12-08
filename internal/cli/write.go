@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"io"
 	"os"
 	"regexp"
@@ -189,14 +188,6 @@ func ReadBody[T any](path string, stdin io.Reader) (*T, error) {
 }
 
 func (inv *Invocation) run(ctx context.Context) (any, error) {
-	if d := inv.Command.deprecation(); d != nil {
-		inv.Meta.Deprecation = d
-		warning := fmt.Sprintf("warning: `gatherdeal %s` is deprecated since %s and will be removed in a later release", inv.Command.Name(), d.Since)
-		if d.Successor != "" {
-			warning += fmt.Sprintf("; use `gatherdeal %s`", d.Successor)
-		}
-		inv.Env.stderrf("%s.\n", warning)
-	}
 	policy := inv.Command.Write
 	if policy == nil {
 		return inv.Command.Run(ctx, inv)
