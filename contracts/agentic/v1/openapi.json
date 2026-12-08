@@ -11532,7 +11532,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_PERSONA_STALE, AGENTIC_STAFF_TUNER_DISABLED)",
+            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_TUNER_DISABLED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -11570,9 +11570,6 @@
                       "$ref": "#/components/schemas/AgenticStaffNameOccupiedProblem"
                     },
                     {
-                      "$ref": "#/components/schemas/AgenticStaffPersonaStaleProblem"
-                    },
-                    {
                       "$ref": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   ],
@@ -11585,7 +11582,6 @@
                       "AGENTIC_SKILL_STALE": "#/components/schemas/AgenticSkillStaleProblem",
                       "AGENTIC_STAFF_DUTY_OCCUPIED": "#/components/schemas/AgenticStaffDutyOccupiedProblem",
                       "AGENTIC_STAFF_NAME_OCCUPIED": "#/components/schemas/AgenticStaffNameOccupiedProblem",
-                      "AGENTIC_STAFF_PERSONA_STALE": "#/components/schemas/AgenticStaffPersonaStaleProblem",
                       "AGENTIC_STAFF_TUNER_DISABLED": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   }
@@ -11969,7 +11965,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_PERSONA_STALE, AGENTIC_STAFF_TUNER_DISABLED)",
+            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_TUNER_DISABLED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -12007,9 +12003,6 @@
                       "$ref": "#/components/schemas/AgenticStaffNameOccupiedProblem"
                     },
                     {
-                      "$ref": "#/components/schemas/AgenticStaffPersonaStaleProblem"
-                    },
-                    {
                       "$ref": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   ],
@@ -12022,7 +12015,6 @@
                       "AGENTIC_SKILL_STALE": "#/components/schemas/AgenticSkillStaleProblem",
                       "AGENTIC_STAFF_DUTY_OCCUPIED": "#/components/schemas/AgenticStaffDutyOccupiedProblem",
                       "AGENTIC_STAFF_NAME_OCCUPIED": "#/components/schemas/AgenticStaffNameOccupiedProblem",
-                      "AGENTIC_STAFF_PERSONA_STALE": "#/components/schemas/AgenticStaffPersonaStaleProblem",
                       "AGENTIC_STAFF_TUNER_DISABLED": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   }
@@ -16161,7 +16153,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_PERSONA_STALE, AGENTIC_STAFF_TUNER_DISABLED)",
+            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_TUNER_DISABLED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -16199,9 +16191,6 @@
                       "$ref": "#/components/schemas/AgenticStaffNameOccupiedProblem"
                     },
                     {
-                      "$ref": "#/components/schemas/AgenticStaffPersonaStaleProblem"
-                    },
-                    {
                       "$ref": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   ],
@@ -16214,7 +16203,6 @@
                       "AGENTIC_SKILL_STALE": "#/components/schemas/AgenticSkillStaleProblem",
                       "AGENTIC_STAFF_DUTY_OCCUPIED": "#/components/schemas/AgenticStaffDutyOccupiedProblem",
                       "AGENTIC_STAFF_NAME_OCCUPIED": "#/components/schemas/AgenticStaffNameOccupiedProblem",
-                      "AGENTIC_STAFF_PERSONA_STALE": "#/components/schemas/AgenticStaffPersonaStaleProblem",
                       "AGENTIC_STAFF_TUNER_DISABLED": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   }
@@ -16602,7 +16590,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_PERSONA_STALE, AGENTIC_STAFF_TUNER_DISABLED)",
+            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_TUNER_DISABLED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -16640,9 +16628,6 @@
                       "$ref": "#/components/schemas/AgenticStaffNameOccupiedProblem"
                     },
                     {
-                      "$ref": "#/components/schemas/AgenticStaffPersonaStaleProblem"
-                    },
-                    {
                       "$ref": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   ],
@@ -16655,7 +16640,6 @@
                       "AGENTIC_SKILL_STALE": "#/components/schemas/AgenticSkillStaleProblem",
                       "AGENTIC_STAFF_DUTY_OCCUPIED": "#/components/schemas/AgenticStaffDutyOccupiedProblem",
                       "AGENTIC_STAFF_NAME_OCCUPIED": "#/components/schemas/AgenticStaffNameOccupiedProblem",
-                      "AGENTIC_STAFF_PERSONA_STALE": "#/components/schemas/AgenticStaffPersonaStaleProblem",
                       "AGENTIC_STAFF_TUNER_DISABLED": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   }
@@ -17220,7 +17204,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_PERSONA_STALE, AGENTIC_STAFF_TUNER_DISABLED)",
+            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_TUNER_DISABLED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -17258,9 +17242,6 @@
                       "$ref": "#/components/schemas/AgenticStaffNameOccupiedProblem"
                     },
                     {
-                      "$ref": "#/components/schemas/AgenticStaffPersonaStaleProblem"
-                    },
-                    {
                       "$ref": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   ],
@@ -17273,7 +17254,6 @@
                       "AGENTIC_SKILL_STALE": "#/components/schemas/AgenticSkillStaleProblem",
                       "AGENTIC_STAFF_DUTY_OCCUPIED": "#/components/schemas/AgenticStaffDutyOccupiedProblem",
                       "AGENTIC_STAFF_NAME_OCCUPIED": "#/components/schemas/AgenticStaffNameOccupiedProblem",
-                      "AGENTIC_STAFF_PERSONA_STALE": "#/components/schemas/AgenticStaffPersonaStaleProblem",
                       "AGENTIC_STAFF_TUNER_DISABLED": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   }
@@ -17657,7 +17637,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_PERSONA_STALE, AGENTIC_STAFF_TUNER_DISABLED)",
+            "description": "Conflict: problem document (AGENTIC_INSTRUCTION_STALE, AGENTIC_KNOWLEDGE_CURATOR_DISABLED, AGENTIC_SKILL_NAME_OCCUPIED, AGENTIC_SKILL_STALE, AGENTIC_STAFF_DUTY_OCCUPIED, AGENTIC_STAFF_NAME_OCCUPIED, AGENTIC_STAFF_TUNER_DISABLED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -17695,9 +17675,6 @@
                       "$ref": "#/components/schemas/AgenticStaffNameOccupiedProblem"
                     },
                     {
-                      "$ref": "#/components/schemas/AgenticStaffPersonaStaleProblem"
-                    },
-                    {
                       "$ref": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   ],
@@ -17710,7 +17687,6 @@
                       "AGENTIC_SKILL_STALE": "#/components/schemas/AgenticSkillStaleProblem",
                       "AGENTIC_STAFF_DUTY_OCCUPIED": "#/components/schemas/AgenticStaffDutyOccupiedProblem",
                       "AGENTIC_STAFF_NAME_OCCUPIED": "#/components/schemas/AgenticStaffNameOccupiedProblem",
-                      "AGENTIC_STAFF_PERSONA_STALE": "#/components/schemas/AgenticStaffPersonaStaleProblem",
                       "AGENTIC_STAFF_TUNER_DISABLED": "#/components/schemas/AgenticStaffTunerDisabledProblem"
                     }
                   }
@@ -28264,7 +28240,11 @@
           },
           "body": {
             "type": "string",
-            "description": "Tenant-authored text."
+            "description": "Tenant-authored text. Empty when disabled."
+          },
+          "is_disabled": {
+            "type": "boolean",
+            "description": "Switches off the inherited section with this key. The body must be empty."
           }
         }
       },
@@ -28282,7 +28262,11 @@
           },
           "body": {
             "type": "string",
-            "description": "Tenant-authored text."
+            "description": "Tenant-authored text. Empty when disabled."
+          },
+          "is_disabled": {
+            "type": "boolean",
+            "description": "Switches off the inherited section with this key. The body must be empty."
           }
         },
         "required": [
@@ -32917,55 +32901,6 @@
           "retryable"
         ]
       },
-      "AgenticStaffPersonaStaleProblem": {
-        "type": "object",
-        "description": "AGENTIC_STAFF_PERSONA_STALE (409): The persona changed; refresh and retry.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "format": "uri",
-            "const": "https://docs.gatherdeal.ai/errors/AGENTIC_STAFF_PERSONA_STALE",
-            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
-          },
-          "title": {
-            "type": "string",
-            "description": "Localized by Accept-Language; English: \"The persona changed; refresh and retry.\""
-          },
-          "status": {
-            "type": "integer",
-            "const": 409
-          },
-          "detail": {
-            "type": "string",
-            "description": "Localized instance-specific text."
-          },
-          "instance": {
-            "type": "string",
-            "description": "urn:gatherdeal:request:<correlation_id>"
-          },
-          "code": {
-            "type": "string",
-            "const": "AGENTIC_STAFF_PERSONA_STALE"
-          },
-          "retryable": {
-            "type": "boolean",
-            "const": false
-          },
-          "correlation_id": {
-            "type": "string"
-          },
-          "record": {
-            "$ref": "#/components/schemas/ProblemRecord"
-          }
-        },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code",
-          "retryable"
-        ]
-      },
       "AgenticStaffTunerDisabledProblem": {
         "type": "object",
         "description": "AGENTIC_STAFF_TUNER_DISABLED (409): The ai_staff_tuner api binding is disabled in this organization.",
@@ -36093,12 +36028,6 @@
             "format": "date-time",
             "description": "End of the restore window for a soft-deleted entry."
           },
-          "purge_after": {
-            "type": "string",
-            "format": "date-time",
-            "deprecated": true,
-            "description": "Alias for purge_at."
-          },
           "content": {
             "$ref": "#/components/schemas/KnowledgeContentOutput",
             "description": "Typed content of the revision."
@@ -36208,12 +36137,6 @@
             "type": "string",
             "format": "date-time",
             "description": "End of the restore window for a soft-deleted entry."
-          },
-          "purge_after": {
-            "type": "string",
-            "format": "date-time",
-            "deprecated": true,
-            "description": "Alias for purge_at."
           }
         },
         "required": [
@@ -38795,7 +38718,7 @@
             "enum": [
               "inference_request"
             ],
-            "description": "The record kind: the owning table or operation, which names the read that resolves id. Clients keep or ignore a kind they do not know."
+            "description": "The kind of record the problem refers to. It names the read operation that resolves id. Clients keep or ignore a kind they do not know."
           },
           "id": {
             "type": "string",
@@ -39219,7 +39142,11 @@
           },
           "body": {
             "type": "string",
-            "description": "Tenant-authored instructions."
+            "description": "Tenant-authored instructions. Empty when disabled."
+          },
+          "is_disabled": {
+            "type": "boolean",
+            "description": "Switches off the inherited section with this key from this layer down."
           }
         },
         "required": [
@@ -41037,17 +40964,6 @@
       "details": null,
       "problem": {
         "$ref": "#/components/schemas/AgenticStaffNameOccupiedProblem"
-      }
-    },
-    {
-      "code": "AGENTIC_STAFF_PERSONA_STALE",
-      "type": "https://docs.gatherdeal.ai/errors/AGENTIC_STAFF_PERSONA_STALE",
-      "status": 409,
-      "retryable": false,
-      "title": "The persona changed; refresh and retry.",
-      "details": null,
-      "problem": {
-        "$ref": "#/components/schemas/AgenticStaffPersonaStaleProblem"
       }
     },
     {

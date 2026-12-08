@@ -2607,6 +2607,909 @@
         }
       }
     },
+    "/v1/agents/{agent_id}/preview-sender": {
+      "post": {
+        "operationId": "previewSender",
+        "summary": "Preview Sender",
+        "description": "Returns the eligible sender and selected outlet for a send confirmation.",
+        "tags": [
+          "messages"
+        ],
+        "x-gd-public-id": "whatsapp.messages.preview_sender",
+        "x-gd-resource": "Message",
+        "x-gd-effect": {
+          "mutation": "none",
+          "interaction": "closed",
+          "risks": []
+        },
+        "x-required-permissions": {
+          "allOf": [
+            "whatsapp.message.send"
+          ]
+        },
+        "x-gd-idempotency": "safe",
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "description": "The sender agent in the selected outlet.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewSenderOutputEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: problem document (WHATSAPP_SENDER_AGENT_NOT_FOUND)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppSenderAgentNotFoundProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "WHATSAPP_SENDER_AGENT_NOT_FOUND": "#/components/schemas/WhatsAppSenderAgentNotFoundProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: problem document (WHATSAPP_AGENT_LOGGED_OUT, WHATSAPP_AGENT_NOT_READY, WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentLoggedOutProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentNotReadyProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "WHATSAPP_AGENT_LOGGED_OUT": "#/components/schemas/WhatsAppAgentLoggedOutProblem",
+                      "WHATSAPP_AGENT_NOT_READY": "#/components/schemas/WhatsAppAgentNotReadyProblem",
+                      "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{agent_id}/send-text": {
+      "post": {
+        "operationId": "sendAgentText",
+        "summary": "Send Agent Text",
+        "description": "Queues one WhatsApp text message from the selected agent. Confirm the sender, recipient and exact message before sending.",
+        "tags": [
+          "messages"
+        ],
+        "x-gd-public-id": "whatsapp.messages.send_text",
+        "x-gd-resource": "Message",
+        "x-gd-elicitation": {
+          "kind": "confirm",
+          "reason": "external_communication"
+        },
+        "x-gd-effect": {
+          "mutation": "additive",
+          "interaction": "external",
+          "risks": [
+            "external_communication"
+          ]
+        },
+        "x-required-permissions": {
+          "allOf": [
+            "whatsapp.message.send"
+          ]
+        },
+        "x-gd-idempotency": "keyed",
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Reuse the key when retrying the same logical operation.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "description": "The sender agent in the selected outlet.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAgentTextInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted; the work completes asynchronously. Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyedAcknowledgmentEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: problem document (WHATSAPP_SENDER_AGENT_NOT_FOUND)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppSenderAgentNotFoundProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "WHATSAPP_SENDER_AGENT_NOT_FOUND": "#/components/schemas/WhatsAppSenderAgentNotFoundProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_AGENT_LOGGED_OUT, WHATSAPP_AGENT_NOT_READY, WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED, WHATSAPP_RECIPIENT_SUPPRESSED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ConflictProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentLoggedOutProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentNotReadyProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppRecipientSuppressedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
+                      "WHATSAPP_AGENT_LOGGED_OUT": "#/components/schemas/WhatsAppAgentLoggedOutProblem",
+                      "WHATSAPP_AGENT_NOT_READY": "#/components/schemas/WhatsAppAgentNotReadyProblem",
+                      "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem",
+                      "WHATSAPP_RECIPIENT_SUPPRESSED": "#/components/schemas/WhatsAppRecipientSuppressedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentPendingMessagesLimitReachedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED": "#/components/schemas/WhatsAppAgentPendingMessagesLimitReachedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/broadcast-suppressions": {
       "get": {
         "operationId": "fetchBroadcastSuppressions",
@@ -3442,8 +4345,7 @@
           ]
         },
         "x-required-permissions": {
-          "anyOf": [
-            "whatsapp.broadcast.write",
+          "allOf": [
             "whatsapp.broadcast_suppression.delete"
           ]
         },
@@ -4690,10 +5592,15 @@
         ],
         "x-gd-public-id": "whatsapp.broadcasts.create",
         "x-gd-resource": "Broadcast",
+        "x-gd-elicitation": {
+          "kind": "none"
+        },
         "x-gd-effect": {
           "mutation": "additive",
-          "interaction": "closed",
-          "risks": []
+          "interaction": "external",
+          "risks": [
+            "external_communication"
+          ]
         },
         "x-required-permissions": {
           "allOf": [
@@ -5493,10 +6400,15 @@
         ],
         "x-gd-public-id": "whatsapp.broadcasts.update",
         "x-gd-resource": "Broadcast",
+        "x-gd-elicitation": {
+          "kind": "none"
+        },
         "x-gd-effect": {
           "mutation": "non_additive",
-          "interaction": "closed",
-          "risks": []
+          "interaction": "external",
+          "risks": [
+            "external_communication"
+          ]
         },
         "x-required-permissions": {
           "allOf": [
@@ -5553,7 +6465,7 @@
             }
           },
           "400": {
-            "description": "Bad Request: problem document (BAD_REQUEST)",
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -5574,12 +6486,16 @@
                   "oneOf": [
                     {
                       "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
-                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
                     }
                   }
                 }
@@ -5761,7 +6677,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, WHATSAPP_BROADCAST_STATE_CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_BROADCAST_STATE_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -5784,6 +6700,9 @@
                       "$ref": "#/components/schemas/ConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppBroadcastStateConflictProblem"
                     }
                   ],
@@ -5791,6 +6710,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
                       "WHATSAPP_BROADCAST_STATE_CONFLICT": "#/components/schemas/WhatsAppBroadcastStateConflictProblem"
                     }
                   }
@@ -5920,16 +6840,10 @@
         ],
         "x-gd-public-id": "whatsapp.broadcasts.cancel",
         "x-gd-resource": "Broadcast",
-        "x-gd-elicitation": {
-          "kind": "confirm",
-          "reason": "destructive"
-        },
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
-          "risks": [
-            "destructive"
-          ]
+          "risks": []
         },
         "x-required-permissions": {
           "allOf": [
@@ -5971,7 +6885,7 @@
             }
           },
           "400": {
-            "description": "Bad Request: problem document (BAD_REQUEST)",
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -5992,12 +6906,16 @@
                   "oneOf": [
                     {
                       "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
-                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
                     }
                   }
                 }
@@ -6175,7 +7093,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, WHATSAPP_BROADCAST_STATE_CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_BROADCAST_STATE_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -6198,6 +7116,9 @@
                       "$ref": "#/components/schemas/ConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppBroadcastStateConflictProblem"
                     }
                   ],
@@ -6205,6 +7126,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
                       "WHATSAPP_BROADCAST_STATE_CONFLICT": "#/components/schemas/WhatsAppBroadcastStateConflictProblem"
                     }
                   }
@@ -6375,7 +7297,7 @@
             }
           },
           "400": {
-            "description": "Bad Request: problem document (BAD_REQUEST)",
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -6396,12 +7318,16 @@
                   "oneOf": [
                     {
                       "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
-                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
                     }
                   }
                 }
@@ -6579,7 +7505,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, WHATSAPP_BROADCAST_STATE_CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_BROADCAST_STATE_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -6602,6 +7528,9 @@
                       "$ref": "#/components/schemas/ConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppBroadcastStateConflictProblem"
                     }
                   ],
@@ -6609,6 +7538,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
                       "WHATSAPP_BROADCAST_STATE_CONFLICT": "#/components/schemas/WhatsAppBroadcastStateConflictProblem"
                     }
                   }
@@ -7668,15 +8598,10 @@
         ],
         "x-gd-public-id": "whatsapp.broadcasts.recipients.remove",
         "x-gd-resource": "BroadcastRecipient",
-        "x-gd-elicitation": {
-          "kind": "none"
-        },
         "x-gd-effect": {
           "mutation": "non_additive",
           "interaction": "closed",
-          "risks": [
-            "destructive"
-          ]
+          "risks": []
         },
         "x-required-permissions": {
           "allOf": [
@@ -8140,7 +9065,7 @@
             }
           },
           "400": {
-            "description": "Bad Request: problem document (BAD_REQUEST)",
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -8161,12 +9086,16 @@
                   "oneOf": [
                     {
                       "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
-                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
                     }
                   }
                 }
@@ -8344,7 +9273,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, WHATSAPP_BROADCAST_STATE_CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_BROADCAST_STATE_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -8367,6 +9296,9 @@
                       "$ref": "#/components/schemas/ConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppBroadcastStateConflictProblem"
                     }
                   ],
@@ -8374,6 +9306,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
                       "WHATSAPP_BROADCAST_STATE_CONFLICT": "#/components/schemas/WhatsAppBroadcastStateConflictProblem"
                     }
                   }
@@ -8559,7 +9492,7 @@
             }
           },
           "400": {
-            "description": "Bad Request: problem document (BAD_REQUEST)",
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -8580,12 +9513,16 @@
                   "oneOf": [
                     {
                       "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
-                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
                     }
                   }
                 }
@@ -8767,7 +9704,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, WHATSAPP_BROADCAST_ACTIVE_LIMIT_REACHED, WHATSAPP_BROADCAST_STATE_CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_BROADCAST_ACTIVE_LIMIT_REACHED, WHATSAPP_BROADCAST_STATE_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -8790,6 +9727,9 @@
                       "$ref": "#/components/schemas/ConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppBroadcastActiveLimitReachedProblem"
                     },
                     {
@@ -8800,6 +9740,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
                       "WHATSAPP_BROADCAST_ACTIVE_LIMIT_REACHED": "#/components/schemas/WhatsAppBroadcastActiveLimitReachedProblem",
                       "WHATSAPP_BROADCAST_STATE_CONFLICT": "#/components/schemas/WhatsAppBroadcastStateConflictProblem"
                     }
@@ -14922,9 +15863,12 @@
             "type": "string",
             "description": "Free-text description; empty when none was set."
           },
+          "error_reason": {
+            "$ref": "#/components/schemas/AgentFailureReason"
+          },
           "error_message": {
             "type": "string",
-            "description": "Error from the agent's last failure; absent when there is none."
+            "description": "Safe explanation of the agent's last failure; absent when there is none."
           },
           "wa_version": {
             "type": "string",
@@ -14955,10 +15899,6 @@
           },
           "stop_reason": {
             "$ref": "#/components/schemas/AgentStopReason"
-          },
-          "stop_detail": {
-            "type": "string",
-            "description": "Error text from the last stop; visible only to platform operators."
           },
           "send_pacing": {
             "$ref": "#/components/schemas/SendPacingOutput"
@@ -15062,6 +16002,16 @@
         },
         "required": [
           "egress_group_id"
+        ]
+      },
+      "AgentFailureReason": {
+        "type": "string",
+        "enum": [
+          "LOCAL_LAUNCH_FAILED",
+          "LOCAL_RESTART_FAILED",
+          "PAIRING_TIMEOUT",
+          "LOGGED_OUT",
+          "UNKNOWN_FAILURE"
         ]
       },
       "AgentNotFoundDetails": {
@@ -15679,7 +16629,9 @@
           "requested",
           "sender_lost",
           "no_senders",
-          "failure_rate"
+          "failure_rate",
+          "sender_outlet_changed",
+          "authority_lost"
         ],
         "description": "BroadcastPauseReason says why a broadcast is paused; set iff paused."
       },
@@ -21003,11 +21955,6 @@
             "type": "boolean",
             "description": "Whether the message text is withheld from this response."
           },
-          "redacted": {
-            "type": "boolean",
-            "deprecated": true,
-            "description": "Whether the message text is withheld from this response; equals is_redacted.\n\nDeprecated: use `is_redacted` instead."
-          },
           "status": {
             "$ref": "#/components/schemas/MessageStatus"
           },
@@ -21101,6 +22048,9 @@
           "detail": {
             "type": "string",
             "description": "Human-readable failure description."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SendFailureReason"
           }
         },
         "required": [
@@ -21828,6 +22778,36 @@
           }
         ]
       },
+      "PreviewSenderOutput": {
+        "type": "object",
+        "properties": {
+          "sender": {
+            "$ref": "#/components/schemas/SenderBrief"
+          }
+        },
+        "required": [
+          "sender"
+        ]
+      },
+      "PreviewSenderOutputEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PreviewSenderOutput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "success"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        ]
+      },
       "ProblemItem": {
         "type": "object",
         "description": "One rejected element of a batch: index plus a problem without instance or correlation_id whose errors, if any, are violations. Operations narrow it to their <OperationName>ItemProblem union.",
@@ -21906,7 +22886,7 @@
             "enum": [
               "inference_request"
             ],
-            "description": "The record kind: the owning table or operation, which names the read that resolves id. Clients keep or ignore a kind they do not know."
+            "description": "The kind of record the problem refers to. It names the read operation that resolves id. Clients keep or ignore a kind they do not know."
           },
           "id": {
             "type": "string",
@@ -22153,6 +23133,36 @@
           "released"
         ]
       },
+      "SendAgentTextInput": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "pattern": "^[+][1-9][0-9]+$",
+            "minLength": 3,
+            "maxLength": 16,
+            "description": "One phone number in compact international E.164 form, such as +60123456789."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 262144,
+            "description": "The exact text to send. It must be nonempty and at most 262144 UTF-8 bytes."
+          }
+        },
+        "required": [
+          "to",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "SendFailureReason": {
+        "type": "string",
+        "enum": [
+          "sender_outlet_changed",
+          "authority_lost"
+        ]
+      },
       "SendMessageStrategy": {
         "type": "string",
         "enum": [
@@ -22315,6 +23325,35 @@
           "from",
           "to",
           "timezone"
+        ]
+      },
+      "SenderBrief": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The sender agent's identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "The sender agent's display name."
+          },
+          "outlet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The sender agent's current outlet."
+          },
+          "outlet_name": {
+            "type": "string",
+            "description": "The selected outlet name resolved by Identity for this request."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "outlet_id",
+          "outlet_name"
         ]
       },
       "TemplateDateValue": {
@@ -24011,6 +25050,55 @@
           "details"
         ]
       },
+      "WhatsAppRecipientSuppressedProblem": {
+        "type": "object",
+        "description": "WHATSAPP_RECIPIENT_SUPPRESSED (409): The recipient is suppressed for this organization.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_RECIPIENT_SUPPRESSED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The recipient is suppressed for this organization.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_RECIPIENT_SUPPRESSED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
       "WhatsAppRegistrationQueueFullProblem": {
         "type": "object",
         "description": "WHATSAPP_REGISTRATION_QUEUE_FULL (503): Too many registrations are waiting for capacity. Try again later. Retryable.",
@@ -24847,6 +25935,17 @@
       "details": null,
       "problem": {
         "$ref": "#/components/schemas/WhatsAppBroadcastSuppressionNotFoundProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_RECIPIENT_SUPPRESSED",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_RECIPIENT_SUPPRESSED",
+      "status": 409,
+      "retryable": false,
+      "title": "The recipient is suppressed for this organization.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppRecipientSuppressedProblem"
       }
     },
     {

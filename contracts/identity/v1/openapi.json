@@ -3423,7 +3423,7 @@
             "enum": [
               "inference_request"
             ],
-            "description": "The record kind: the owning table or operation, which names the read that resolves id. Clients keep or ignore a kind they do not know."
+            "description": "The kind of record the problem refers to. It names the read operation that resolves id. Clients keep or ignore a kind they do not know."
           },
           "id": {
             "type": "string",
