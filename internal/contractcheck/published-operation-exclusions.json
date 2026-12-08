@@ -200,6 +200,10 @@
     "reason": "Available through the API only."
   },
   {
+    "id": "crm.contact_tag_groups.delete",
+    "reason": "Requires a permission that cannot be granted to the CLI."
+  },
+  {
     "id": "whatsapp.messages.send_text",
     "reason": "Available through the API only. Use whatsapp messages create to send a message from the CLI."
   }

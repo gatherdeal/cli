@@ -49,6 +49,9 @@ func generatedCommands(existing []*Command) []*Command {
 	}
 	var commands []*Command
 	for _, b := range crmv1.CLIBindings() {
+		if b.PublicID == "crm.contact_tag_groups.delete" {
+			continue
+		}
 		if c := bound[b.PublicID]; c != nil {
 			c.FilterFields = b.FilterFields
 			continue

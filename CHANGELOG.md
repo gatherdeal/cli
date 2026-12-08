@@ -4,7 +4,7 @@
 
 - New `crm contacts find-or-create`, `crm contact-outlet-shares grant-access`
   and `crm contact-external-events create`.
-- New `crm contact-tag-groups create`, `get`, `list`, `update` and `delete`.
+- New `crm contact-tag-groups create`, `get`, `list` and `update`.
 
 ## 0.12.1 (2026-12-08)
 

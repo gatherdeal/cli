@@ -67,7 +67,7 @@ var groupSummaries = map[string]string{
 	"crm tasks":                       "List, show, create and manage CRM tasks.",
 	"crm contact-tag-assignments":     "Add and remove CRM tags on contacts.",
 	"crm contact-tags":                "List and create CRM tags.",
-	"crm contact-tag-groups":          "List, create, update and delete CRM tag groups.",
+	"crm contact-tag-groups":          "List, create and update CRM tag groups.",
 	"crm contact-outlet-shares":       "Share contacts with another outlet.",
 	"crm contact-logs":                "List and create contact logs.",
 	"crm contacts":                    "List, show, create and update CRM contacts.",
