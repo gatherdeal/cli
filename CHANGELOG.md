@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New `crm contacts find-or-create`, `crm contact-outlet-shares grant-access`
+  and `crm contact-external-events create`.
+- New `crm contact-tag-groups create`, `get`, `list`, `update` and `delete`.
+
 ## 0.12.1 (2026-12-08)
 
 - `auth login` on the default server now checks the server's minimum CLI

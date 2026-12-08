@@ -200,38 +200,6 @@
     "reason": "Available through the API only."
   },
   {
-    "id": "crm.contact_external_events.create",
-    "reason": "Available through the API only."
-  },
-  {
-    "id": "crm.contact_outlet_shares.grant_access",
-    "reason": "Available through the API only."
-  },
-  {
-    "id": "crm.contact_tag_groups.create",
-    "reason": "Available through the API only."
-  },
-  {
-    "id": "crm.contact_tag_groups.delete",
-    "reason": "Available through the API only."
-  },
-  {
-    "id": "crm.contact_tag_groups.get",
-    "reason": "Available through the API only."
-  },
-  {
-    "id": "crm.contact_tag_groups.list",
-    "reason": "Available through the API only."
-  },
-  {
-    "id": "crm.contact_tag_groups.update",
-    "reason": "Available through the API only."
-  },
-  {
-    "id": "crm.contacts.find_or_create",
-    "reason": "Available through the API only."
-  },
-  {
     "id": "whatsapp.messages.send_text",
     "reason": "Available through the API only. Use whatsapp messages create to send a message from the CLI."
   }
