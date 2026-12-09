@@ -9,6 +9,19 @@
 - `crm segment-snapshots create` returns `CRM_SEGMENT_INVALID` (409) when the
   dynamic segment's criteria are no longer valid, and no longer returns
   `CRM_SEGMENT_KIND_MISMATCH`.
+- **Breaking.** Contact responses no longer include `customer_code`.
+- Contacts gain `lhdn_msic` (company contacts) on create and update, in
+  responses and as a filter field. `crm contacts create` and
+  `crm contacts update` accept an `identifiers` object in `--input`
+  (`my_nric`, `my_passport`, `my_brn`, `my_lhdn_tin`); this needs
+  `crm.sensitive_field.write`.
+- New error codes `CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE` (422) and
+  `CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT` (409).
+- The identity contract's filter operator list now includes `HAS_ANY` and
+  `HAS_ALL`.
+- The CRM contract now documents the outbound webhook events
+  `crm.contact.created`, `updated` and `deleted`, and `crm.deal.created`,
+  `updated` and `deleted`.
 
 ## 0.13.0 (2026-12-09)
 
