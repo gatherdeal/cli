@@ -14,7 +14,7 @@ import (
 func crmEventsCommand() *Command {
 	return &Command{
 		Operation: "crm.events.subscribe",
-		Summary:   "Stream CRM contact and deal events as newline-delimited JSON.",
+		Summary:   "Stream CRM events as newline-delimited JSON.",
 		Output:    "ndjson",
 		Network:   true,
 		Flags: append(append([]FlagSpec{}, targetFlags...),
