@@ -1563,7 +1563,7 @@
         "operation": "crm.events.subscribe",
         "output": "ndjson",
         "read_only": true,
-        "summary": "Stream CRM contact and deal events as newline-delimited JSON."
+        "summary": "Stream CRM events as newline-delimited JSON."
       },
       {
         "app": "crm",
