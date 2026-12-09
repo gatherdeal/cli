@@ -5,6 +5,12 @@
 - New `crm contacts find-or-create`, `crm contact-outlet-shares grant-access`
   and `crm contact-external-events create`.
 - New `crm contact-tag-groups create`, `get`, `list` and `update`.
+- New `crm segments`, `crm segment-memberships`, `crm segment-snapshots` and
+  `crm segment-snapshot-members` commands, and `crm field-definitions` and
+  `crm field-schemas` commands.
+- **Breaking.** `crm events subscribe` can now stream segment membership events
+  (`crm.segment_membership.created`, `updated` and `deleted`), which need
+  the `crm.segment.read` permission. Handle or ignore the new event types.
 
 ## 0.12.1 (2026-12-08)
 
