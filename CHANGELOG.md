@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.14.0 (2026-12-09)
 
 - `crm segments create` and `crm segments update` now accept dynamic segments
   with filter criteria and consent. `CRM_SEGMENT_LIMIT_REACHED` is returned
