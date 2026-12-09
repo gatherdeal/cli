@@ -12551,10 +12551,10 @@
       "service_path": "/crm",
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
-      "digest": "sha256:7ccd221cf1d19d4122eb169c37687fc5fdf5f3def71ad584045b65d6db98c106",
-      "generated_go_digest": "sha256:4dcf7b48fef01af9a41ca71be95a63b026eb6ad63c0d74de9686cb694bf01aeb",
-      "source_commit": "8dd78f268217453cf2b53f9b31bcea98dee94545",
-      "utilities_version": "v0.0.0-20261209025139-eb1acc8e7f5d",
+      "digest": "sha256:16272651837a3901f290614ee83a0e5f068eaa650d2ac5e498bedd22f433adda",
+      "generated_go_digest": "sha256:344b69486d14c6cecf649292c286751b73069fb573d18c05b721f24eb30a0a90",
+      "source_commit": "f22d072e5d1fe5beb9af5b485f681a8b12184dbc",
+      "utilities_version": "v0.0.0-20261209080254-96a9a62c440f",
       "operations": [
         {
           "public_id": "crm.contact_duplicates.dismiss",
@@ -17550,6 +17550,19 @@
           "filter_dynamic_roots": [
             "fields."
           ],
+          "filter_dynamic_root_kinds": [
+            {
+              "prefix": "fields.",
+              "kinds": {
+                "string": [
+                  "EQ",
+                  "IN",
+                  "STARTS_WITH",
+                  "IS_NULL"
+                ]
+              }
+            }
+          ],
           "sortable_fields": [
             "create_at",
             "name"
@@ -20732,7 +20745,7 @@
               "retryable": false
             },
             {
-              "code": "CRM_SEGMENT_KIND_MISMATCH",
+              "code": "CRM_SEGMENT_INVALID",
               "status": 409,
               "retryable": false
             },
@@ -21213,6 +21226,113 @@
           },
           "outlet_scope": "organization_level",
           "idempotency": "keyed",
+          "delegated_edge_filters": [
+            "tags"
+          ],
+          "filter_limits": {
+            "max_depth": 5,
+            "max_rules": 50,
+            "max_in_size": 100
+          },
+          "filter_fields": [
+            {
+              "name": "is_verified",
+              "kind": "bool",
+              "ops": [
+                "EQ"
+              ]
+            },
+            {
+              "name": "kind",
+              "kind": "enum",
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN"
+              ],
+              "enumValues": [
+                "personal",
+                "company"
+              ]
+            },
+            {
+              "name": "name",
+              "kind": "string",
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "STARTS_WITH",
+                "ENDS_WITH",
+                "EQ_FOLD",
+                "CONTAINS_FOLD",
+                "STARTS_WITH_FOLD",
+                "ENDS_WITH_FOLD"
+              ]
+            },
+            {
+              "name": "remark",
+              "kind": "string",
+              "optional": true,
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "STARTS_WITH",
+                "ENDS_WITH",
+                "EQ_FOLD",
+                "CONTAINS_FOLD",
+                "STARTS_WITH_FOLD",
+                "ENDS_WITH_FOLD",
+                "IS_NULL",
+                "IS_NOT_NULL"
+              ]
+            }
+          ],
+          "filter_edges": [
+            {
+              "name": "tags",
+              "quantifiers": [
+                "SOME",
+                "EVERY",
+                "NONE"
+              ],
+              "fields": [
+                {
+                  "name": "id",
+                  "kind": "uuid",
+                  "ops": [
+                    "EQ",
+                    "NEQ",
+                    "IN",
+                    "NOT_IN"
+                  ]
+                },
+                {
+                  "name": "name",
+                  "kind": "string",
+                  "ops": [
+                    "EQ",
+                    "NEQ",
+                    "IN",
+                    "NOT_IN",
+                    "CONTAINS",
+                    "STARTS_WITH",
+                    "ENDS_WITH",
+                    "EQ_FOLD",
+                    "CONTAINS_FOLD",
+                    "STARTS_WITH_FOLD",
+                    "ENDS_WITH_FOLD"
+                  ]
+                }
+              ]
+            }
+          ],
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -21226,6 +21346,11 @@
             },
             {
               "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_SEGMENT_LIMIT_REACHED",
               "status": 409,
               "retryable": false
             },
@@ -21845,6 +21970,113 @@
           },
           "outlet_scope": "organization_level",
           "idempotency": "safe",
+          "delegated_edge_filters": [
+            "tags"
+          ],
+          "filter_limits": {
+            "max_depth": 5,
+            "max_rules": 50,
+            "max_in_size": 100
+          },
+          "filter_fields": [
+            {
+              "name": "is_verified",
+              "kind": "bool",
+              "ops": [
+                "EQ"
+              ]
+            },
+            {
+              "name": "kind",
+              "kind": "enum",
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN"
+              ],
+              "enumValues": [
+                "personal",
+                "company"
+              ]
+            },
+            {
+              "name": "name",
+              "kind": "string",
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "STARTS_WITH",
+                "ENDS_WITH",
+                "EQ_FOLD",
+                "CONTAINS_FOLD",
+                "STARTS_WITH_FOLD",
+                "ENDS_WITH_FOLD"
+              ]
+            },
+            {
+              "name": "remark",
+              "kind": "string",
+              "optional": true,
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "STARTS_WITH",
+                "ENDS_WITH",
+                "EQ_FOLD",
+                "CONTAINS_FOLD",
+                "STARTS_WITH_FOLD",
+                "ENDS_WITH_FOLD",
+                "IS_NULL",
+                "IS_NOT_NULL"
+              ]
+            }
+          ],
+          "filter_edges": [
+            {
+              "name": "tags",
+              "quantifiers": [
+                "SOME",
+                "EVERY",
+                "NONE"
+              ],
+              "fields": [
+                {
+                  "name": "id",
+                  "kind": "uuid",
+                  "ops": [
+                    "EQ",
+                    "NEQ",
+                    "IN",
+                    "NOT_IN"
+                  ]
+                },
+                {
+                  "name": "name",
+                  "kind": "string",
+                  "ops": [
+                    "EQ",
+                    "NEQ",
+                    "IN",
+                    "NOT_IN",
+                    "CONTAINS",
+                    "STARTS_WITH",
+                    "ENDS_WITH",
+                    "EQ_FOLD",
+                    "CONTAINS_FOLD",
+                    "STARTS_WITH_FOLD",
+                    "ENDS_WITH_FOLD"
+                  ]
+                }
+              ]
+            }
+          ],
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -21858,6 +22090,11 @@
             },
             {
               "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_SEGMENT_KIND_MISMATCH",
               "status": 409,
               "retryable": false
             },
@@ -23478,12 +23715,28 @@
           "schema": "#/components/schemas/CRMSegmentCriteriaNotAuthorizedProblem"
         },
         {
+          "code": "CRM_SEGMENT_INVALID",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_SEGMENT_INVALID",
+          "status": 409,
+          "retryable": false,
+          "title": "This segment's criteria no longer apply. Update it with new criteria.",
+          "schema": "#/components/schemas/CRMSegmentInvalidProblem"
+        },
+        {
           "code": "CRM_SEGMENT_KIND_MISMATCH",
           "type": "https://docs.gatherdeal.ai/errors/CRM_SEGMENT_KIND_MISMATCH",
           "status": 409,
           "retryable": false,
           "title": "This operation does not apply to this kind of segment.",
           "schema": "#/components/schemas/CRMSegmentKindMismatchProblem"
+        },
+        {
+          "code": "CRM_SEGMENT_LIMIT_REACHED",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_SEGMENT_LIMIT_REACHED",
+          "status": 409,
+          "retryable": false,
+          "title": "The organization has reached its dynamic segment limit.",
+          "schema": "#/components/schemas/CRMSegmentLimitReachedProblem"
         },
         {
           "code": "CRM_SEGMENT_NOT_FOUND",

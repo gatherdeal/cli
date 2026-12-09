@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `crm segments create` and `crm segments update` now accept dynamic segments
+  with filter criteria and consent. `CRM_SEGMENT_LIMIT_REACHED` is returned
+  when the organization reaches its dynamic segment limit; `details.limit`
+  carries the limit. Filters gain the `HAS_ANY` and `HAS_ALL` operators.
+- `crm segment-snapshots create` returns `CRM_SEGMENT_INVALID` (409) when the
+  dynamic segment's criteria are no longer valid, and no longer returns
+  `CRM_SEGMENT_KIND_MISMATCH`.
+
 ## 0.13.0 (2026-12-09)
 
 - New `crm contacts find-or-create`, `crm contact-outlet-shares grant-access`
