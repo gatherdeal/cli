@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.13.0 (2026-12-09)
 
 - New `crm contacts find-or-create`, `crm contact-outlet-shares grant-access`
   and `crm contact-external-events create`.
