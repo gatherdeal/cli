@@ -8875,6 +8875,19 @@
         "x-filter-dynamic-roots": [
           "fields."
         ],
+        "x-filter-dynamic-root-kinds": [
+          {
+            "prefix": "fields.",
+            "kinds": {
+              "string": [
+                "EQ",
+                "IN",
+                "STARTS_WITH",
+                "IS_NULL"
+              ]
+            }
+          }
+        ],
         "x-sortable-fields": [
           "create_at",
           "name"
@@ -20611,7 +20624,7 @@
       "post": {
         "operationId": "createSegmentSnapshot",
         "summary": "Create Segment Snapshot",
-        "description": "Freezes the current members of a static segment and returns the snapshot ID. The snapshot builds in the background; read its members once its state is ready.",
+        "description": "Freezes the current members of a segment and returns the snapshot ID. A dynamic segment is frozen from its criteria and consent as they match now, and one whose criteria no longer apply answers CRM_SEGMENT_INVALID. The snapshot builds in the background; read its members once its state is ready.",
         "tags": [
           "segment-snapshots"
         ],
@@ -20896,7 +20909,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, CRM_SEGMENT_KIND_MISMATCH, IDEMPOTENCY_KEY_CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, CRM_SEGMENT_INVALID, IDEMPOTENCY_KEY_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -20919,7 +20932,7 @@
                       "$ref": "#/components/schemas/ConflictProblem"
                     },
                     {
-                      "$ref": "#/components/schemas/CRMSegmentKindMismatchProblem"
+                      "$ref": "#/components/schemas/CRMSegmentInvalidProblem"
                     },
                     {
                       "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
@@ -20929,7 +20942,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
-                      "CRM_SEGMENT_KIND_MISMATCH": "#/components/schemas/CRMSegmentKindMismatchProblem",
+                      "CRM_SEGMENT_INVALID": "#/components/schemas/CRMSegmentInvalidProblem",
                       "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem"
                     }
                   }
@@ -22298,9 +22311,113 @@
       "post": {
         "operationId": "createSegment",
         "summary": "Create Segment",
-        "description": "Creates a static contact segment and returns its ID. Add members with segment membership batch add.",
+        "description": "Creates a contact segment and returns its ID. A static segment (the default) takes members from segment membership batch add. A dynamic segment (kind dynamic) takes criteria and an optional consent clause, and its members are evaluated in the background: its evaluation_state is pending until the first full evaluation completes.",
         "tags": [
           "segments"
+        ],
+        "x-filter-limits": {
+          "max_depth": 5,
+          "max_rules": 50,
+          "max_in_size": 100
+        },
+        "x-filter-fields": [
+          {
+            "name": "is_verified",
+            "kind": "bool",
+            "ops": [
+              "EQ"
+            ]
+          },
+          {
+            "name": "kind",
+            "kind": "enum",
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN"
+            ],
+            "enumValues": [
+              "personal",
+              "company"
+            ]
+          },
+          {
+            "name": "name",
+            "kind": "string",
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "CONTAINS",
+              "STARTS_WITH",
+              "ENDS_WITH",
+              "EQ_FOLD",
+              "CONTAINS_FOLD",
+              "STARTS_WITH_FOLD",
+              "ENDS_WITH_FOLD"
+            ]
+          },
+          {
+            "name": "remark",
+            "kind": "string",
+            "optional": true,
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "CONTAINS",
+              "STARTS_WITH",
+              "ENDS_WITH",
+              "EQ_FOLD",
+              "CONTAINS_FOLD",
+              "STARTS_WITH_FOLD",
+              "ENDS_WITH_FOLD",
+              "IS_NULL",
+              "IS_NOT_NULL"
+            ]
+          }
+        ],
+        "x-filter-edges": [
+          {
+            "name": "tags",
+            "quantifiers": [
+              "SOME",
+              "EVERY",
+              "NONE"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "kind": "uuid",
+                "ops": [
+                  "EQ",
+                  "NEQ",
+                  "IN",
+                  "NOT_IN"
+                ]
+              },
+              {
+                "name": "name",
+                "kind": "string",
+                "ops": [
+                  "EQ",
+                  "NEQ",
+                  "IN",
+                  "NOT_IN",
+                  "CONTAINS",
+                  "STARTS_WITH",
+                  "ENDS_WITH",
+                  "EQ_FOLD",
+                  "CONTAINS_FOLD",
+                  "STARTS_WITH_FOLD",
+                  "ENDS_WITH_FOLD"
+                ]
+              }
+            ]
+          }
         ],
         "x-gd-public-id": "crm.segments.create",
         "x-gd-resource": "Segment",
@@ -22317,6 +22434,9 @@
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "keyed",
         "x-gd-outlet-scope": "organization_level",
+        "x-gd-delegated-edge-filters": [
+          "tags"
+        ],
         "security": [
           {
             "gatherdealBearer": []
@@ -22579,7 +22699,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, CRM_SEGMENT_LIMIT_REACHED, IDEMPOTENCY_KEY_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -22602,6 +22722,9 @@
                       "$ref": "#/components/schemas/ConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/CRMSegmentLimitReachedProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
                     }
                   ],
@@ -22609,6 +22732,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "CRM_SEGMENT_LIMIT_REACHED": "#/components/schemas/CRMSegmentLimitReachedProblem",
                       "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem"
                     }
                   }
@@ -23096,9 +23220,113 @@
       "patch": {
         "operationId": "updateSegment",
         "summary": "Update Segment",
-        "description": "Renames or redescribes a segment of either kind.",
+        "description": "Renames or redescribes a segment of either kind; criteria and consent apply to dynamic segments.",
         "tags": [
           "segments"
+        ],
+        "x-filter-limits": {
+          "max_depth": 5,
+          "max_rules": 50,
+          "max_in_size": 100
+        },
+        "x-filter-fields": [
+          {
+            "name": "is_verified",
+            "kind": "bool",
+            "ops": [
+              "EQ"
+            ]
+          },
+          {
+            "name": "kind",
+            "kind": "enum",
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN"
+            ],
+            "enumValues": [
+              "personal",
+              "company"
+            ]
+          },
+          {
+            "name": "name",
+            "kind": "string",
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "CONTAINS",
+              "STARTS_WITH",
+              "ENDS_WITH",
+              "EQ_FOLD",
+              "CONTAINS_FOLD",
+              "STARTS_WITH_FOLD",
+              "ENDS_WITH_FOLD"
+            ]
+          },
+          {
+            "name": "remark",
+            "kind": "string",
+            "optional": true,
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "CONTAINS",
+              "STARTS_WITH",
+              "ENDS_WITH",
+              "EQ_FOLD",
+              "CONTAINS_FOLD",
+              "STARTS_WITH_FOLD",
+              "ENDS_WITH_FOLD",
+              "IS_NULL",
+              "IS_NOT_NULL"
+            ]
+          }
+        ],
+        "x-filter-edges": [
+          {
+            "name": "tags",
+            "quantifiers": [
+              "SOME",
+              "EVERY",
+              "NONE"
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "kind": "uuid",
+                "ops": [
+                  "EQ",
+                  "NEQ",
+                  "IN",
+                  "NOT_IN"
+                ]
+              },
+              {
+                "name": "name",
+                "kind": "string",
+                "ops": [
+                  "EQ",
+                  "NEQ",
+                  "IN",
+                  "NOT_IN",
+                  "CONTAINS",
+                  "STARTS_WITH",
+                  "ENDS_WITH",
+                  "EQ_FOLD",
+                  "CONTAINS_FOLD",
+                  "STARTS_WITH_FOLD",
+                  "ENDS_WITH_FOLD"
+                ]
+              }
+            ]
+          }
         ],
         "x-gd-public-id": "crm.segments.update",
         "x-gd-resource": "Segment",
@@ -23115,6 +23343,9 @@
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
         "x-gd-outlet-scope": "organization_level",
+        "x-gd-delegated-edge-filters": [
+          "tags"
+        ],
         "security": [
           {
             "gatherdealBearer": []
@@ -23354,7 +23585,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, CRM_SEGMENT_KIND_MISMATCH)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -23375,12 +23606,16 @@
                   "oneOf": [
                     {
                       "$ref": "#/components/schemas/ConflictProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CRMSegmentKindMismatchProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
-                      "CONFLICT": "#/components/schemas/ConflictProblem"
+                      "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "CRM_SEGMENT_KIND_MISMATCH": "#/components/schemas/CRMSegmentKindMismatchProblem"
                     }
                   }
                 }
@@ -29665,6 +29900,55 @@
           "retryable"
         ]
       },
+      "CRMSegmentInvalidProblem": {
+        "type": "object",
+        "description": "CRM_SEGMENT_INVALID (409): This segment's criteria no longer apply. Update it with new criteria.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/CRM_SEGMENT_INVALID",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"This segment's criteria no longer apply. Update it with new criteria.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "CRM_SEGMENT_INVALID"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
       "CRMSegmentKindMismatchProblem": {
         "type": "object",
         "description": "CRM_SEGMENT_KIND_MISMATCH (409): This operation does not apply to this kind of segment.",
@@ -29712,6 +29996,59 @@
           "status",
           "code",
           "retryable"
+        ]
+      },
+      "CRMSegmentLimitReachedProblem": {
+        "type": "object",
+        "description": "CRM_SEGMENT_LIMIT_REACHED (409): The organization has reached its dynamic segment limit.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/CRM_SEGMENT_LIMIT_REACHED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The organization has reached its dynamic segment limit.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "CRM_SEGMENT_LIMIT_REACHED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/SegmentLimitDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable",
+          "details"
         ]
       },
       "CRMSegmentNotFoundProblem": {
@@ -30091,6 +30428,19 @@
           "OR"
         ],
         "description": "Conjunction represents a logical operator used to combine filter Rule values."
+      },
+      "ConsentChannel": {
+        "type": "string",
+        "enum": [
+          "whatsapp"
+        ]
+      },
+      "ConsentPurpose": {
+        "type": "string",
+        "enum": [
+          "marketing",
+          "utility"
+        ]
       },
       "ContactAttributeBrief": {
         "type": "object",
@@ -31563,6 +31913,29 @@
             "type": "string",
             "maxLength": 2000,
             "description": "Optional description."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SegmentKind"
+          },
+          "criteria": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Group"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "consent": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SegmentConsent"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -31576,7 +31949,7 @@
           "segment_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Static segment to freeze."
+            "description": "Segment to freeze."
           }
         },
         "required": [
@@ -35167,7 +35540,9 @@
           "ENDS_WITH_FOLD",
           "IS_NULL",
           "IS_NOT_NULL",
-          "DWITHIN"
+          "DWITHIN",
+          "HAS_ANY",
+          "HAS_ALL"
         ],
         "description": "Operator represents a comparison operator used in a filter Rule."
       },
@@ -36125,6 +36500,25 @@
             "type": "integer",
             "description": "Live members the caller may read now; never a stored total."
           },
+          "consent": {
+            "$ref": "#/components/schemas/SegmentConsentOutput"
+          },
+          "criteria_revision": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Advances on every criteria or consent change."
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/Group"
+          },
+          "evaluation_state": {
+            "$ref": "#/components/schemas/SegmentEvaluationState"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Dynamic segments only: when the last full evaluation completed."
+          },
           "create_at": {
             "type": "string",
             "format": "date-time",
@@ -36143,9 +36537,59 @@
           "name",
           "description",
           "criteria_access",
+          "criteria_revision",
           "create_at",
           "update_at"
         ]
+      },
+      "SegmentConsent": {
+        "type": "object",
+        "description": "SegmentConsent is the optional consent clause of a dynamic segment. It is a\nmembership filter, not proof of consent: senders re-check consent at send\ntime.",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ConsentChannel"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/ConsentPurpose"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/SegmentConsentRule"
+          }
+        },
+        "required": [
+          "channel",
+          "purpose",
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "SegmentConsentOutput": {
+        "type": "object",
+        "description": "SegmentConsent is the optional consent clause of a dynamic segment. It is a\nmembership filter, not proof of consent: senders re-check consent at send\ntime.",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ConsentChannel"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/ConsentPurpose"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/SegmentConsentRule"
+          }
+        },
+        "required": [
+          "channel",
+          "purpose",
+          "rule"
+        ]
+      },
+      "SegmentConsentRule": {
+        "type": "string",
+        "enum": [
+          "exclude_denied",
+          "require_granted"
+        ],
+        "description": "SegmentConsentRule: exclude_denied means \"not denied\": it keeps every\ncontact that is not withdrawn or objected, consent unknown included, and\nnever means consented. require_granted keeps contacts whose status is\ngranted."
       },
       "SegmentCriteriaAccess": {
         "type": "string",
@@ -36155,11 +36599,32 @@
         ],
         "description": "SegmentCriteriaAccess says whether the reader may see a segment's criteria."
       },
+      "SegmentEvaluationState": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "current",
+          "invalid"
+        ],
+        "description": "SegmentEvaluationState is set on dynamic segments only."
+      },
       "SegmentKind": {
         "type": "string",
         "enum": [
           "static",
           "dynamic"
+        ]
+      },
+      "SegmentLimitDetails": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "Dynamic segments allowed per organization."
+          }
+        },
+        "required": [
+          "limit"
         ]
       },
       "SegmentMembershipAddOutcome": {
@@ -36394,6 +36859,9 @@
             "type": "integer",
             "format": "int64",
             "description": "Segment criteria revision the snapshot copies."
+          },
+          "consent": {
+            "$ref": "#/components/schemas/SegmentConsentOutput"
           },
           "criteria_access": {
             "$ref": "#/components/schemas/SegmentCriteriaAccess"
@@ -36915,6 +37383,19 @@
             "type": "string",
             "maxLength": 2000,
             "description": "New description; an empty string clears it."
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/Group"
+          },
+          "consent": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SegmentConsent"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -37277,6 +37758,30 @@
       "details": null,
       "problem": {
         "$ref": "#/components/schemas/CRMSegmentKindMismatchProblem"
+      }
+    },
+    {
+      "code": "CRM_SEGMENT_INVALID",
+      "type": "https://docs.gatherdeal.ai/errors/CRM_SEGMENT_INVALID",
+      "status": 409,
+      "retryable": false,
+      "title": "This segment's criteria no longer apply. Update it with new criteria.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/CRMSegmentInvalidProblem"
+      }
+    },
+    {
+      "code": "CRM_SEGMENT_LIMIT_REACHED",
+      "type": "https://docs.gatherdeal.ai/errors/CRM_SEGMENT_LIMIT_REACHED",
+      "status": 409,
+      "retryable": false,
+      "title": "The organization has reached its dynamic segment limit.",
+      "details": {
+        "$ref": "#/components/schemas/SegmentLimitDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/CRMSegmentLimitReachedProblem"
       }
     },
     {
