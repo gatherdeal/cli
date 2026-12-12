@@ -2963,7 +2963,9 @@
           "ENDS_WITH_FOLD",
           "IS_NULL",
           "IS_NOT_NULL",
-          "DWITHIN"
+          "DWITHIN",
+          "HAS_ANY",
+          "HAS_ALL"
         ],
         "description": "Operator represents a comparison operator used in a filter Rule."
       },

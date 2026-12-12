@@ -3846,7 +3846,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, CRM_CONTACT_MERGE_ACCOUNT_CONFLICT, CRM_CONTACT_MERGE_IN_PROGRESS, CRM_CONTACT_MERGE_KIND_MISMATCH, CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED, IDEMPOTENCY_KEY_CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, CRM_CONTACT_MERGE_ACCOUNT_CONFLICT, CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT, CRM_CONTACT_MERGE_IN_PROGRESS, CRM_CONTACT_MERGE_KIND_MISMATCH, CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED, IDEMPOTENCY_KEY_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -3872,6 +3872,9 @@
                       "$ref": "#/components/schemas/CRMContactMergeAccountConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/CRMContactMergeIdentifierConflictProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/CRMContactMergeInProgressProblem"
                     },
                     {
@@ -3889,6 +3892,7 @@
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
                       "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT": "#/components/schemas/CRMContactMergeAccountConflictProblem",
+                      "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT": "#/components/schemas/CRMContactMergeIdentifierConflictProblem",
                       "CRM_CONTACT_MERGE_IN_PROGRESS": "#/components/schemas/CRMContactMergeInProgressProblem",
                       "CRM_CONTACT_MERGE_KIND_MISMATCH": "#/components/schemas/CRMContactMergeKindMismatchProblem",
                       "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED": "#/components/schemas/CRMContactMergeSurvivorNotLinkedProblem",
@@ -3900,7 +3904,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -3920,12 +3924,16 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/CRMContactIdentifierNotApplicableProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE": "#/components/schemas/CRMContactIdentifierNotApplicableProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -8796,6 +8804,26 @@
             ]
           },
           {
+            "name": "lhdn_msic",
+            "kind": "string",
+            "optional": true,
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "CONTAINS",
+              "STARTS_WITH",
+              "ENDS_WITH",
+              "EQ_FOLD",
+              "CONTAINS_FOLD",
+              "STARTS_WITH_FOLD",
+              "ENDS_WITH_FOLD",
+              "IS_NULL",
+              "IS_NOT_NULL"
+            ]
+          },
+          {
             "name": "name",
             "kind": "string",
             "ops": [
@@ -9864,7 +9892,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (CRM_CONTACT_CHILD_KIND_MISMATCH, CRM_CONTACT_FIELD_ARCHIVED, CRM_CONTACT_MASTER_OUTLET_MISSING, CRM_CONTACT_OUTLET_REQUIRED, VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (CRM_CONTACT_CHILD_KIND_MISMATCH, CRM_CONTACT_FIELD_ARCHIVED, CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE, CRM_CONTACT_MASTER_OUTLET_MISSING, CRM_CONTACT_OUTLET_REQUIRED, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -9890,6 +9918,9 @@
                       "$ref": "#/components/schemas/CRMContactFieldArchivedProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/CRMContactIdentifierNotApplicableProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/CRMContactMasterOutletMissingProblem"
                     },
                     {
@@ -9904,6 +9935,7 @@
                     "mapping": {
                       "CRM_CONTACT_CHILD_KIND_MISMATCH": "#/components/schemas/CRMContactChildKindMismatchProblem",
                       "CRM_CONTACT_FIELD_ARCHIVED": "#/components/schemas/CRMContactFieldArchivedProblem",
+                      "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE": "#/components/schemas/CRMContactIdentifierNotApplicableProblem",
                       "CRM_CONTACT_MASTER_OUTLET_MISSING": "#/components/schemas/CRMContactMasterOutletMissingProblem",
                       "CRM_CONTACT_OUTLET_REQUIRED": "#/components/schemas/CRMContactOutletRequiredProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
@@ -11588,7 +11620,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (CRM_CONTACT_CHILD_KIND_MISMATCH, CRM_CONTACT_FIELD_ARCHIVED, CRM_CONTACT_REFERRAL_CIRCULAR, CRM_CONTACT_REFERRER_NOT_ALLOWED, CRM_CONTACT_VERIFIED_IMMUTABLE, VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (CRM_CONTACT_CHILD_KIND_MISMATCH, CRM_CONTACT_FIELD_ARCHIVED, CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE, CRM_CONTACT_REFERRAL_CIRCULAR, CRM_CONTACT_REFERRER_NOT_ALLOWED, CRM_CONTACT_VERIFIED_IMMUTABLE, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -11614,6 +11646,9 @@
                       "$ref": "#/components/schemas/CRMContactFieldArchivedProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/CRMContactIdentifierNotApplicableProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/CRMContactReferralCircularProblem"
                     },
                     {
@@ -11631,6 +11666,7 @@
                     "mapping": {
                       "CRM_CONTACT_CHILD_KIND_MISMATCH": "#/components/schemas/CRMContactChildKindMismatchProblem",
                       "CRM_CONTACT_FIELD_ARCHIVED": "#/components/schemas/CRMContactFieldArchivedProblem",
+                      "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE": "#/components/schemas/CRMContactIdentifierNotApplicableProblem",
                       "CRM_CONTACT_REFERRAL_CIRCULAR": "#/components/schemas/CRMContactReferralCircularProblem",
                       "CRM_CONTACT_REFERRER_NOT_ALLOWED": "#/components/schemas/CRMContactReferrerNotAllowedProblem",
                       "CRM_CONTACT_VERIFIED_IMMUTABLE": "#/components/schemas/CRMContactVerifiedImmutableProblem",
@@ -22343,6 +22379,26 @@
             ]
           },
           {
+            "name": "lhdn_msic",
+            "kind": "string",
+            "optional": true,
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "CONTAINS",
+              "STARTS_WITH",
+              "ENDS_WITH",
+              "EQ_FOLD",
+              "CONTAINS_FOLD",
+              "STARTS_WITH_FOLD",
+              "ENDS_WITH_FOLD",
+              "IS_NULL",
+              "IS_NOT_NULL"
+            ]
+          },
+          {
             "name": "name",
             "kind": "string",
             "ops": [
@@ -23249,6 +23305,26 @@
             "enumValues": [
               "personal",
               "company"
+            ]
+          },
+          {
+            "name": "lhdn_msic",
+            "kind": "string",
+            "optional": true,
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "CONTAINS",
+              "STARTS_WITH",
+              "ENDS_WITH",
+              "EQ_FOLD",
+              "CONTAINS_FOLD",
+              "STARTS_WITH_FOLD",
+              "ENDS_WITH_FOLD",
+              "IS_NULL",
+              "IS_NOT_NULL"
             ]
           },
           {
@@ -27137,6 +27213,302 @@
       }
     }
   },
+  "webhooks": {
+    "crm.contact.created": {
+      "post": {
+        "operationId": "crm.contact.created",
+        "parameters": [
+          {
+            "name": "webhook-id",
+            "in": "header",
+            "required": true,
+            "description": "The event id, the same on every attempt. Deduplicate deliveries by it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Unix time in seconds at which this attempt was signed.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-signature",
+            "in": "header",
+            "required": true,
+            "description": "Space-separated `v1,<base64>` HMAC-SHA256 signatures of `{webhook-id}.{webhook-timestamp}.{body}`, one per active endpoint secret.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactCreated"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any 2xx status acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "crm.contact.deleted": {
+      "post": {
+        "operationId": "crm.contact.deleted",
+        "parameters": [
+          {
+            "name": "webhook-id",
+            "in": "header",
+            "required": true,
+            "description": "The event id, the same on every attempt. Deduplicate deliveries by it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Unix time in seconds at which this attempt was signed.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-signature",
+            "in": "header",
+            "required": true,
+            "description": "Space-separated `v1,<base64>` HMAC-SHA256 signatures of `{webhook-id}.{webhook-timestamp}.{body}`, one per active endpoint secret.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactDeleted"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any 2xx status acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "crm.contact.updated": {
+      "post": {
+        "operationId": "crm.contact.updated",
+        "parameters": [
+          {
+            "name": "webhook-id",
+            "in": "header",
+            "required": true,
+            "description": "The event id, the same on every attempt. Deduplicate deliveries by it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Unix time in seconds at which this attempt was signed.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-signature",
+            "in": "header",
+            "required": true,
+            "description": "Space-separated `v1,<base64>` HMAC-SHA256 signatures of `{webhook-id}.{webhook-timestamp}.{body}`, one per active endpoint secret.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedWebhook"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any 2xx status acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "crm.deal.created": {
+      "post": {
+        "operationId": "crm.deal.created",
+        "parameters": [
+          {
+            "name": "webhook-id",
+            "in": "header",
+            "required": true,
+            "description": "The event id, the same on every attempt. Deduplicate deliveries by it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Unix time in seconds at which this attempt was signed.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-signature",
+            "in": "header",
+            "required": true,
+            "description": "Space-separated `v1,<base64>` HMAC-SHA256 signatures of `{webhook-id}.{webhook-timestamp}.{body}`, one per active endpoint secret.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DealCreated"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any 2xx status acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "crm.deal.deleted": {
+      "post": {
+        "operationId": "crm.deal.deleted",
+        "parameters": [
+          {
+            "name": "webhook-id",
+            "in": "header",
+            "required": true,
+            "description": "The event id, the same on every attempt. Deduplicate deliveries by it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Unix time in seconds at which this attempt was signed.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-signature",
+            "in": "header",
+            "required": true,
+            "description": "Space-separated `v1,<base64>` HMAC-SHA256 signatures of `{webhook-id}.{webhook-timestamp}.{body}`, one per active endpoint secret.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DealDeleted"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any 2xx status acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "crm.deal.updated": {
+      "post": {
+        "operationId": "crm.deal.updated",
+        "parameters": [
+          {
+            "name": "webhook-id",
+            "in": "header",
+            "required": true,
+            "description": "The event id, the same on every attempt. Deduplicate deliveries by it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-timestamp",
+            "in": "header",
+            "required": true,
+            "description": "Unix time in seconds at which this attempt was signed.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "webhook-signature",
+            "in": "header",
+            "required": true,
+            "description": "Space-separated `v1,<base64>` HMAC-SHA256 signatures of `{webhook-id}.{webhook-timestamp}.{body}`, one per active endpoint secret.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DealUpdatedWebhook"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Any 2xx status acknowledges the delivery."
+          }
+        }
+      }
+    }
+  },
   "components": {
     "schemas": {
       "BadRequestProblem": {
@@ -27354,6 +27726,10 @@
           "remark": {
             "type": "string",
             "description": "Contact remark."
+          },
+          "lhdn_msic": {
+            "type": "string",
+            "description": "Five-digit MSIC code; company contacts only."
           },
           "preferred_language": {
             "type": "string",
@@ -28163,6 +28539,59 @@
           "details"
         ]
       },
+      "CRMContactIdentifierNotApplicableProblem": {
+        "type": "object",
+        "description": "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE (422): An identifier does not apply to this contact.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"An identifier does not apply to this contact.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 422
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ContactIdentifierNotApplicableDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable",
+          "details"
+        ]
+      },
       "CRMContactLogNotFoundProblem": {
         "type": "object",
         "description": "CRM_CONTACT_LOG_NOT_FOUND (404): Contact log not found.",
@@ -28290,6 +28719,55 @@
           "code": {
             "type": "string",
             "const": "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "CRMContactMergeIdentifierConflictProblem": {
+        "type": "object",
+        "description": "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT (409): Both contacts hold the same identifier type.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"Both contacts hold the same identifier type.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT"
           },
           "retryable": {
             "type": "boolean",
@@ -30861,6 +31339,31 @@
           "field_key"
         ]
       },
+      "ContactIdentifierNotApplicableDetails": {
+        "type": "object",
+        "properties": {
+          "identifier_type": {
+            "$ref": "#/components/schemas/ContactIdentifierType"
+          },
+          "state": {
+            "$ref": "#/components/schemas/IdentifierState"
+          }
+        },
+        "required": [
+          "identifier_type",
+          "state"
+        ]
+      },
+      "ContactIdentifierType": {
+        "type": "string",
+        "enum": [
+          "my_nric",
+          "my_passport",
+          "my_brn",
+          "my_lhdn_tin"
+        ],
+        "description": "ContactIdentifierType names a sealed platform-defined identifier."
+      },
       "ContactKind": {
         "type": "string",
         "enum": [
@@ -31405,6 +31908,24 @@
           "data"
         ]
       },
+      "ContactUpdatedWebhook": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ContactUpdated"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "object"
+                ]
+              }
+            }
+          }
+        ]
+      },
       "ContactView": {
         "type": "object",
         "description": "Contact details returned by the contact list and detail endpoints.",
@@ -31468,13 +31989,13 @@
             "type": "string",
             "description": "Contact remark."
           },
+          "lhdn_msic": {
+            "type": "string",
+            "description": "Five-digit MSIC code; company contacts only, absent when unset."
+          },
           "preferred_language": {
             "type": "string",
             "description": "Preferred language code, or empty when unset."
-          },
-          "customer_code": {
-            "type": "string",
-            "description": "Business customer code, absent until assigned."
           },
           "is_verified": {
             "type": "boolean",
@@ -31643,6 +32164,10 @@
             "type": "string",
             "description": "Contact remark."
           },
+          "lhdn_msic": {
+            "type": "string",
+            "description": "Five-digit MSIC code; company contacts only."
+          },
           "preferred_language": {
             "type": "string",
             "description": "Preferred language code."
@@ -31685,6 +32210,16 @@
                 }
               }
             }
+          },
+          "identifiers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IdentifierInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -32557,6 +33092,24 @@
           "timestamp",
           "organization_id",
           "data"
+        ]
+      },
+      "DealUpdatedWebhook": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DealUpdated"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "object"
+                ]
+              }
+            }
+          }
         ]
       },
       "DelegatedAccessAudienceMismatchProblem": {
@@ -34566,6 +35119,85 @@
           "retryable"
         ]
       },
+      "IdentifierInput": {
+        "type": "object",
+        "description": "IdentifierInput holds the sensitive identifiers to set on create. Needs\ncrm.sensitive_field.write; responses never carry the values.",
+        "properties": {
+          "my_nric": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Malaysian NRIC number."
+          },
+          "my_passport": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Passport number, as COUNTRY:NUMBER."
+          },
+          "my_brn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Malaysian business registration number."
+          },
+          "my_lhdn_tin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "LHDN tax identification number."
+          }
+        },
+        "additionalProperties": false
+      },
+      "IdentifierPatchInput": {
+        "type": "object",
+        "description": "IdentifierPatchInput is the merge patch of the identifiers: a value sets its\ntype and a member null clears it.",
+        "properties": {
+          "my_nric": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Malaysian NRIC number."
+          },
+          "my_passport": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Passport number, as COUNTRY:NUMBER."
+          },
+          "my_brn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Malaysian business registration number."
+          },
+          "my_lhdn_tin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "LHDN tax identification number."
+          }
+        },
+        "additionalProperties": false
+      },
+      "IdentifierState": {
+        "type": "string",
+        "enum": [
+          "applicable",
+          "insufficient_data",
+          "not_applicable"
+        ],
+        "description": "IdentifierState is a type's applicability to one contact: applicable,\ninsufficient_data or not_applicable."
+      },
       "InternalErrorProblem": {
         "type": "object",
         "description": "INTERNAL_ERROR (500): Internal server error.",
@@ -35716,6 +36348,13 @@
             ],
             "description": "Contact remark. Pass null to clear."
           },
+          "lhdn_msic": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Company MSIC code. Pass null to clear."
+          },
           "preferred_language": {
             "type": [
               "string",
@@ -35775,6 +36414,16 @@
               "type": "string"
             },
             "maxItems": 100
+          },
+          "identifiers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IdentifierPatchInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -37916,6 +38565,30 @@
       "details": null,
       "problem": {
         "$ref": "#/components/schemas/CRMContactMergeInProgressProblem"
+      }
+    },
+    {
+      "code": "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
+      "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
+      "status": 409,
+      "retryable": false,
+      "title": "Both contacts hold the same identifier type.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/CRMContactMergeIdentifierConflictProblem"
+      }
+    },
+    {
+      "code": "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE",
+      "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE",
+      "status": 422,
+      "retryable": false,
+      "title": "An identifier does not apply to this contact.",
+      "details": {
+        "$ref": "#/components/schemas/ContactIdentifierNotApplicableDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/CRMContactIdentifierNotApplicableProblem"
       }
     },
     {

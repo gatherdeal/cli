@@ -12551,10 +12551,10 @@
       "service_path": "/crm",
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
-      "digest": "sha256:16272651837a3901f290614ee83a0e5f068eaa650d2ac5e498bedd22f433adda",
-      "generated_go_digest": "sha256:344b69486d14c6cecf649292c286751b73069fb573d18c05b721f24eb30a0a90",
-      "source_commit": "f22d072e5d1fe5beb9af5b485f681a8b12184dbc",
-      "utilities_version": "v0.0.0-20261209080254-96a9a62c440f",
+      "digest": "sha256:7ab0cc5c13007268f1ef97960d3b2310d2651f6ebac8688e2e66e7af81047e7b",
+      "generated_go_digest": "sha256:1c2d803c8fd8b539aad889b77f2942d02c1e5ec757f968e6340310db42cb2eb2",
+      "source_commit": "f40c2ddccbac4a6974a09ac45662474d12c38eac",
+      "utilities_version": "v0.0.0-20261209122241-d31cf59c0edf",
       "operations": [
         {
           "public_id": "crm.contact_duplicates.dismiss",
@@ -13828,7 +13828,17 @@
               "retryable": false
             },
             {
+              "code": "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
               "code": "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
               "status": 409,
               "retryable": false
             },
@@ -16928,6 +16938,11 @@
               "retryable": false
             },
             {
+              "code": "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
               "code": "CRM_CONTACT_MASTER_OUTLET_MISSING",
               "status": 422,
               "retryable": false
@@ -17471,6 +17486,26 @@
               ]
             },
             {
+              "name": "lhdn_msic",
+              "kind": "string",
+              "optional": true,
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "STARTS_WITH",
+                "ENDS_WITH",
+                "EQ_FOLD",
+                "CONTAINS_FOLD",
+                "STARTS_WITH_FOLD",
+                "ENDS_WITH_FOLD",
+                "IS_NULL",
+                "IS_NOT_NULL"
+              ]
+            },
+            {
               "name": "name",
               "kind": "string",
               "ops": [
@@ -17782,6 +17817,11 @@
             {
               "code": "CRM_CONTACT_FIELD_VALUE_OCCUPIED",
               "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE",
+              "status": 422,
               "retryable": false
             },
             {
@@ -21257,6 +21297,26 @@
               ]
             },
             {
+              "name": "lhdn_msic",
+              "kind": "string",
+              "optional": true,
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "STARTS_WITH",
+                "ENDS_WITH",
+                "EQ_FOLD",
+                "CONTAINS_FOLD",
+                "STARTS_WITH_FOLD",
+                "ENDS_WITH_FOLD",
+                "IS_NULL",
+                "IS_NOT_NULL"
+              ]
+            },
+            {
               "name": "name",
               "kind": "string",
               "ops": [
@@ -21998,6 +22058,26 @@
               "enumValues": [
                 "personal",
                 "company"
+              ]
+            },
+            {
+              "name": "lhdn_msic",
+              "kind": "string",
+              "optional": true,
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "STARTS_WITH",
+                "ENDS_WITH",
+                "EQ_FOLD",
+                "CONTAINS_FOLD",
+                "STARTS_WITH_FOLD",
+                "ENDS_WITH_FOLD",
+                "IS_NULL",
+                "IS_NOT_NULL"
               ]
             },
             {
@@ -23443,6 +23523,14 @@
           "schema": "#/components/schemas/CRMContactFieldValueOccupiedProblem"
         },
         {
+          "code": "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE",
+          "status": 422,
+          "retryable": false,
+          "title": "An identifier does not apply to this contact.",
+          "schema": "#/components/schemas/CRMContactIdentifierNotApplicableProblem"
+        },
+        {
           "code": "CRM_CONTACT_LOG_NOT_FOUND",
           "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_LOG_NOT_FOUND",
           "status": 404,
@@ -23473,6 +23561,14 @@
           "retryable": false,
           "title": "These contacts link to different accounts.",
           "schema": "#/components/schemas/CRMContactMergeAccountConflictProblem"
+        },
+        {
+          "code": "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
+          "status": 409,
+          "retryable": false,
+          "title": "Both contacts hold the same identifier type.",
+          "schema": "#/components/schemas/CRMContactMergeIdentifierConflictProblem"
         },
         {
           "code": "CRM_CONTACT_MERGE_IN_PROGRESS",
@@ -24035,10 +24131,10 @@
       "service_path": "/identity",
       "contract": "contracts/identity/v1/openapi.json",
       "go_package": "internal/generated/identity/v1",
-      "digest": "sha256:463a656997bbf0aac907632ea9c9850d35cd8f8d413fed97ba50e658718cb279",
-      "generated_go_digest": "sha256:b63d8593fb88d9735a4e154c19d22343c6d2d1cfc8be1b13a2a4ef400e66aecf",
-      "source_commit": "7d44764919a23f09d46b2931d280399c6b94a92b",
-      "utilities_version": "(devel)",
+      "digest": "sha256:8448177a24ec1fa769820e849641c444107170d5ffc193925cdff025ceede579",
+      "generated_go_digest": "sha256:b8443d97051e60d04c66459a79a88da64358dfe604a60ffc032e65bd2327609d",
+      "source_commit": "4cd27fd22faf6d34bf08451250d523fa238aa7ab",
+      "utilities_version": "v0.0.0-20261209135408-84d0cea78e28",
       "operations": [
         {
           "public_id": "identity.outlets.get",
