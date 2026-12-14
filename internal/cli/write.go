@@ -5,6 +5,10 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/json/jsontext"
+	jsonv2 "encoding/json/v2"
+	"errors"
+	"fmt"
 	"io"
 	"os"
 	"regexp"
@@ -176,7 +180,7 @@ func ReadBody[T any](path string, stdin io.Reader) (*T, error) {
 	decoder.DisallowUnknownFields()
 	var value *T
 	if err := decoder.Decode(&value); err != nil {
-		return nil, usageError("invalid --input JSON: %v", err)
+		return nil, decodeError("--input", err)
 	}
 	if value == nil {
 		return nil, usageError("--input must not be null")
@@ -185,6 +189,31 @@ func ReadBody[T any](path string, stdin io.Reader) (*T, error) {
 		return nil, usageError("--input must contain exactly one JSON value")
 	}
 	return value, nil
+}
+
+// decodeError reports a JSON decoding failure of flag without Go type names.
+func decodeError(flag string, err error) *output.Error {
+	var syntax *jsontext.SyntacticError
+	var mistyped *json.UnmarshalTypeError
+	var semantic *jsonv2.SemanticError
+	reason := "malformed JSON"
+	switch {
+	case errors.As(err, &syntax):
+		reason = fmt.Sprintf("malformed JSON at offset %d", syntax.ByteOffset)
+	case errors.As(err, &mistyped):
+		reason = strings.TrimSuffix("invalid value at /"+strings.ReplaceAll(mistyped.Field, ".", "/"), " at /")
+	case errors.As(err, &semantic):
+		reason = strings.TrimSuffix("invalid value at "+string(semantic.JSONPointer), " at ")
+		if errors.Is(semantic.Err, jsonv2.ErrUnknownName) {
+			reason = fmt.Sprintf("unknown member %q", semantic.JSONPointer.LastToken())
+		}
+	default:
+		// DisallowUnknownFields reports an unknown member as plain text.
+		if name, ok := strings.CutPrefix(err.Error(), "json: unknown field "); ok {
+			reason = "unknown member " + name
+		}
+	}
+	return usageError("invalid %s: %s; see --help for the JSON shape", flag, reason)
 }
 
 func (inv *Invocation) run(ctx context.Context) (any, error) {

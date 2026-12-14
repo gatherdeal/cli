@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"encoding/json/jsontext"
+	"fmt"
 	"net/http"
 	"reflect"
 	"strconv"
@@ -209,7 +210,7 @@ func generatedCommand[A ~struct {
 			if input == nil {
 				input, err = bind(values, body)
 				if err != nil {
-					return nil, usageError("%v", err)
+					return nil, bindError(params, err)
 				}
 			}
 			if hasBody {
@@ -242,7 +243,7 @@ func generatedCommand[A ~struct {
 			if bound == nil {
 				bound, err = bind(values, body)
 				if err != nil {
-					return nil, usageError("%v", err)
+					return nil, bindError(params, err)
 				}
 			}
 			if invoke == nil {
@@ -339,6 +340,20 @@ func (inv *Invocation) bindingArguments(params []commandParameter) (map[string]j
 		values[p.Name] = raw
 	}
 	return values, nil
+}
+
+// bindError names the flag whose JSON a generated binder could not decode.
+func bindError(params []commandParameter, err error) error {
+	message := err.Error()
+	for _, p := range params {
+		if p.jsonValue && strings.HasPrefix(message, fmt.Sprintf("argument %q: ", p.Name)) {
+			return decodeError("--"+p.flag.Name, err)
+		}
+	}
+	if strings.HasPrefix(message, "JSON body: ") {
+		return decodeError("--input", err)
+	}
+	return usageError("%v", err)
 }
 
 func selectedOutlet(inv *Invocation) string {

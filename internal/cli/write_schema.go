@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -94,10 +95,28 @@ func successStatus[P any](id string, responses map[string]P) string {
 	return found[0]
 }
 
+// validateJSON reports schema violations on one line, as
+// "<location>: <problem>; <location>: <problem>".
 func validateJSON(raw []byte, schema *jsonschema.Schema) error {
 	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(raw))
 	if err != nil {
 		return err
 	}
-	return schema.Validate(value)
+	err = schema.Validate(value)
+	var invalid *jsonschema.ValidationError
+	if !errors.As(err, &invalid) {
+		return err
+	}
+	var problems []string
+	var collect func(*jsonschema.ValidationError)
+	collect = func(e *jsonschema.ValidationError) {
+		if len(e.Causes) == 0 {
+			problems = append(problems, "/"+strings.Join(e.InstanceLocation, "/")+": "+e.BasicOutput().Error.String())
+		}
+		for _, cause := range e.Causes {
+			collect(cause)
+		}
+	}
+	collect(invalid)
+	return errors.New(strings.Join(problems, "; "))
 }

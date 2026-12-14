@@ -20,7 +20,7 @@ type filterGroup struct {
 func validateFilter(raw string, fields map[string][]string) error {
 	var group *filterGroup
 	if err := jsonv2.Unmarshal([]byte(raw), &group); err != nil {
-		return usageError("invalid --filter JSON: %v", err)
+		return decodeError("--filter", err)
 	}
 	return group.validateOperators(fields)
 }

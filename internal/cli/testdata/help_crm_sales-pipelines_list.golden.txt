@@ -15,7 +15,7 @@ Flags:
   --limit <int>                Return at most this many sales pipelines (1-10000), following cursors across pages as needed (a walk like --all; not with --page or --total). meta.page_info.has_next_page is true if more exist; resume with --after <next_cursor> when present.
   --before <string>            Opaque cursor: the page before this position. Pass a previous response's prev_cursor.
   --sort <string>              Comma-separated fields to sort by, from: create_at, name. A field sorts ascending; prefix it with - to sort descending (for example -create_at).
-  --filter <string>            JSON value for filter.
+  --filter <string>            JSON filter group, for example {"conjunction":"AND","rules":[{"field":"<field>","op":"<OP>","value":<value>}]}. Nest groups under "groups"; "conjunction" is AND or OR.
   --search <string>            Server-side free-text search.
   --with-stages                Include up to 50 stages per pipeline.
   --fields <string>            Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq.

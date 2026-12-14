@@ -2121,7 +2121,7 @@
           {
             "name": "filter",
             "type": "string",
-            "usage": "JSON value for filter."
+            "usage": "JSON filter group, for example {\"conjunction\":\"AND\",\"rules\":[{\"field\":\"\u003cfield\u003e\",\"op\":\"\u003cOP\u003e\",\"value\":\u003cvalue\u003e}]}. Nest groups under \"groups\"; \"conjunction\" is AND or OR."
           },
           {
             "name": "contact-id",
@@ -3254,7 +3254,7 @@
           {
             "name": "filter",
             "type": "string",
-            "usage": "JSON value for filter."
+            "usage": "JSON filter group, for example {\"conjunction\":\"AND\",\"rules\":[{\"field\":\"\u003cfield\u003e\",\"op\":\"\u003cOP\u003e\",\"value\":\u003cvalue\u003e}]}. Nest groups under \"groups\"; \"conjunction\" is AND or OR."
           },
           {
             "name": "fields",
@@ -3858,7 +3858,7 @@
           {
             "name": "filter",
             "type": "string",
-            "usage": "JSON value for filter."
+            "usage": "JSON filter group, for example {\"conjunction\":\"AND\",\"rules\":[{\"field\":\"\u003cfield\u003e\",\"op\":\"\u003cOP\u003e\",\"value\":\u003cvalue\u003e}]}. Nest groups under \"groups\"; \"conjunction\" is AND or OR."
           },
           {
             "name": "pipeline-id",
@@ -4443,7 +4443,7 @@
           {
             "name": "filter",
             "type": "string",
-            "usage": "JSON value for filter."
+            "usage": "JSON filter group, for example {\"conjunction\":\"AND\",\"rules\":[{\"field\":\"\u003cfield\u003e\",\"op\":\"\u003cOP\u003e\",\"value\":\u003cvalue\u003e}]}. Nest groups under \"groups\"; \"conjunction\" is AND or OR."
           },
           {
             "name": "search",

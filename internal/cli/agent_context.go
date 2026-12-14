@@ -72,6 +72,9 @@ Paging (paginated record lists)
   to avoid skipping unseen records; restart instead of guessing a cursor.
   Walks allow N + 8 requests (10008 for --all without --limit), then fail
   with CLI_PROTOCOL_ERROR and no records, even if empty-page cursors advance.
+- --filter takes a JSON filter group, for example
+  {"conjunction":"AND","rules":[{"field":"<field>","op":"<OP>","value":<value>}]}.
+  Nest groups under "groups"; "conjunction" is AND or OR.
 - --sort takes comma-separated fields from the command's --help: a bare
   field sorts ascending, a leading - sorts descending (--sort -create_at,name).
 - --jq output has no meta, so when you must know whether more records exist
