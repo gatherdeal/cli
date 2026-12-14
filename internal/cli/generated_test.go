@@ -24,6 +24,15 @@ func TestGeneratedCommandSkipsNewExternalWrite(t *testing.T) {
 	}
 }
 
+func TestGeneratedPreviewSenderRequiresOutlet(t *testing.T) {
+	f, te := loggedIn(t)
+	before := f.requests.Load()
+	res := te.run("whatsapp", "messages", "preview-sender", waAgentID)
+	if res.exit != 2 || res.errorCode() != "CLI_USAGE" || !strings.Contains(res.stdout, "flag --outlet is required") || f.requests.Load() != before {
+		t.Fatalf("requests %d: %s", f.requests.Load()-before, res.stdout)
+	}
+}
+
 func TestGeneratedInputErrors(t *testing.T) {
 	_, te := loggedIn(t)
 	message := func(args ...string) string {

@@ -7781,8 +7781,9 @@
           },
           {
             "name": "outlet",
+            "required": true,
             "type": "string",
-            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+            "usage": "Outlet id (UUID) of the sending agent."
           },
           {
             "name": "jq",

@@ -141,10 +141,15 @@ func generatedCommand[A ~struct {
 		return nil
 	}
 	c := &Command{Operation: op.PublicID, Summary: strings.TrimSuffix(summary, ".") + ".", Network: true, Output: "json", Flags: append([]FlagSpec{}, targetFlags...)}
+	// The server needs the sending agent's outlet to preview a sender.
+	outletRequired := op.PublicID == "whatsapp.messages.preview_sender"
 	if op.OutletScope == "filtered" {
 		outlet := flagOutlet
 		if !op.ReadOnly() {
 			outlet.Usage = "Outlet id (UUID) within this access's approved write scope."
+		}
+		if outletRequired {
+			outlet.Required, outlet.Usage = true, "Outlet id (UUID) of the sending agent."
 		}
 		c.Flags = append(c.Flags, outlet)
 	}
@@ -171,6 +176,9 @@ func generatedCommand[A ~struct {
 		values, err := inv.bindingArguments(params)
 		if err != nil {
 			return nil, err
+		}
+		if outletRequired && !inv.isSet("outlet") {
+			return nil, usageError("flag --outlet is required")
 		}
 		if inv.isSet("outlet") {
 			if err := validateOutlet(inv); err != nil {
