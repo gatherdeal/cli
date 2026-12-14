@@ -76,6 +76,7 @@ var groupSummaries = map[string]string{
 	"crm deal-snapshots":              "Read deal state for the CRM event feed.",
 	"crm events":                      "Subscribe to CRM events.",
 	"crm sales-pipelines":             "List CRM sales pipelines and their stages.",
+	"crm lead-captures":               "List CRM lead captures.",
 	"crm field-definitions":           "Create, update, archive and unarchive CRM custom field definitions.",
 	"crm field-schemas":               "Read the CRM custom field schema.",
 	"crm segments":                    "List, show, create, update and delete CRM segments.",

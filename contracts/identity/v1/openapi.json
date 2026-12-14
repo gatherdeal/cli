@@ -1178,25 +1178,32 @@
         "description": "Weekly opening hours. A null organization schedule means hours are unset.\nA null outlet schedule inherits the organization's current hours.",
         "properties": {
           "monday": {
-            "$ref": "#/components/schemas/BusinessHoursDay"
+            "$ref": "#/components/schemas/BusinessHoursDay",
+            "description": "Monday opening hours."
           },
           "tuesday": {
-            "$ref": "#/components/schemas/BusinessHoursDay"
+            "$ref": "#/components/schemas/BusinessHoursDay",
+            "description": "Tuesday opening hours."
           },
           "wednesday": {
-            "$ref": "#/components/schemas/BusinessHoursDay"
+            "$ref": "#/components/schemas/BusinessHoursDay",
+            "description": "Wednesday opening hours."
           },
           "thursday": {
-            "$ref": "#/components/schemas/BusinessHoursDay"
+            "$ref": "#/components/schemas/BusinessHoursDay",
+            "description": "Thursday opening hours."
           },
           "friday": {
-            "$ref": "#/components/schemas/BusinessHoursDay"
+            "$ref": "#/components/schemas/BusinessHoursDay",
+            "description": "Friday opening hours."
           },
           "saturday": {
-            "$ref": "#/components/schemas/BusinessHoursDay"
+            "$ref": "#/components/schemas/BusinessHoursDay",
+            "description": "Saturday opening hours."
           },
           "sunday": {
-            "$ref": "#/components/schemas/BusinessHoursDay"
+            "$ref": "#/components/schemas/BusinessHoursDay",
+            "description": "Sunday opening hours."
           }
         },
         "required": [
@@ -2499,7 +2506,8 @@
         "type": "object",
         "properties": {
           "outlet": {
-            "$ref": "#/components/schemas/Outlet"
+            "$ref": "#/components/schemas/Outlet",
+            "description": "TierUser, customer, and anonymous viewers receive only basic outlet fields;\norganization members and system viewers receive their richer projection."
           }
         },
         "required": [
@@ -2529,7 +2537,8 @@
         "type": "object",
         "properties": {
           "outlets": {
-            "$ref": "#/components/schemas/ListPageOutlet"
+            "$ref": "#/components/schemas/ListPageOutlet",
+            "description": "Page of outlets the caller may read."
           }
         },
         "required": [
@@ -3068,9 +3077,11 @@
             "description": "IANA time zone override for this outlet, e.g. \"Asia/Kuala_Lumpur\". Empty\nor absent means the organization's timezone applies (see the organization\nexpansion)."
           },
           "currency": {
-            "$ref": "#/components/schemas/Currency"
+            "$ref": "#/components/schemas/Currency",
+            "description": "ISO 4217 currency override for this outlet. Absent means the\norganization's currency applies (see the organization expansion)."
           },
           "business_hours": {
+            "description": "Weekly opening hours of the outlet. Null inherits the organization's\ncurrent hours.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BusinessHours"
@@ -3095,7 +3106,8 @@
             "description": "UUID of the organization that owns the outlet."
           },
           "organization": {
-            "$ref": "#/components/schemas/OutletOrganization"
+            "$ref": "#/components/schemas/OutletOrganization",
+            "description": "The owning organization; present only when with_organization is true."
           },
           "owner_id": {
             "type": "string",
@@ -3103,7 +3115,8 @@
             "description": "UUID of the outlet's owner. Absent in the basic directory projection."
           },
           "owner": {
-            "$ref": "#/components/schemas/UserBrief"
+            "$ref": "#/components/schemas/UserBrief",
+            "description": "The outlet's owner; present only when with_owner is true outside the\nbasic directory projection."
           }
         },
         "required": [
@@ -3212,9 +3225,11 @@
             "description": "Organization timezone used as the fallback when the outlet's timezone is empty."
           },
           "currency": {
-            "$ref": "#/components/schemas/Currency"
+            "$ref": "#/components/schemas/Currency",
+            "description": "Organization currency used as the fallback when the outlet's currency is zero."
           },
           "business_hours": {
+            "description": "Weekly opening hours of the organization; null when unset. An outlet\nwith null hours inherits these.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BusinessHours"
@@ -3553,7 +3568,12 @@
           "pattern",
           "unique",
           "unknown_field",
-          "invalid"
+          "invalid",
+          "non_canonical_language",
+          "duplicate_language",
+          "null_value",
+          "blank_value",
+          "null_map"
         ],
         "description": "The violated rule; params carries its parameters."
       },
@@ -3723,7 +3743,7 @@
       "AcceptLanguage": {
         "name": "Accept-Language",
         "in": "header",
-        "description": "Language of problem title/detail texts (RFC 9110 section 12.5.4, RFC 4647 lookup). Supported: en, ms, zh-Hans, zh-Hant; zh-CN/zh-SG/zh → zh-Hans, zh-TW/zh-HK/zh-MO → zh-Hant; anything else falls back to en. Success responses never vary by language.",
+        "description": "Language of problem title/detail texts (RFC 9110 section 12.5.4, RFC 4647 lookup). Supported: en, ms, zh-Hans, zh-Hant; zh-CN/zh-SG/zh → zh-Hans, zh-TW/zh-HK/zh-MO → zh-Hant; anything else falls back to en. Success responses never vary by language except on operations declared localized; see their Content-Language.",
         "schema": {
           "anyOf": [
             {

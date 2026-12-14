@@ -8,10 +8,10 @@
       "service_path": "/agentic",
       "contract": "contracts/agentic/v1/openapi.json",
       "go_package": "internal/generated/agentic/v1",
-      "digest": "sha256:b02fde913b51bd601e5ae25ed4420086642c7280d1822fa6dfed0c62edf6c1df",
-      "generated_go_digest": "sha256:3a40483dfa27d584c68df57cfbdc6e969dc94068f6610cb87f65a88c34d21f29",
-      "source_commit": "821938b2b3197c004faed9dc5705a0e30f164877",
-      "utilities_version": "(devel)",
+      "digest": "sha256:ca46ed959d6fcf8755c1b905bb725335b5becf2dd2a44cb04e346167748abd21",
+      "generated_go_digest": "sha256:ea9ba883e8e9fb56466f812156bbdfe404de5f81d6d727eeb18f3fac75d05537",
+      "source_commit": "84afedeeee9fa58978fc7f2b91083bc463582818",
+      "utilities_version": "v0.0.0-20261214135426-835293e683f3",
       "operations": [
         {
           "public_id": "agentic.agent_activity_metrics.get",
@@ -12551,10 +12551,10 @@
       "service_path": "/crm",
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
-      "digest": "sha256:7ab0cc5c13007268f1ef97960d3b2310d2651f6ebac8688e2e66e7af81047e7b",
-      "generated_go_digest": "sha256:1c2d803c8fd8b539aad889b77f2942d02c1e5ec757f968e6340310db42cb2eb2",
-      "source_commit": "f40c2ddccbac4a6974a09ac45662474d12c38eac",
-      "utilities_version": "v0.0.0-20261209122241-d31cf59c0edf",
+      "digest": "sha256:5aab526b0647339988ef745cbfdfdf3bbaaffce71e5c137ab533cb2708a489e9",
+      "generated_go_digest": "sha256:b93322b48b31d2a32e49f8ec50e7ac708225f4fb3ddb74b3065bf95e6a8aa23d",
+      "source_commit": "eabb0302a02112a5aca3c87585cf2adf38e3f21a",
+      "utilities_version": "v0.0.0-20261214135426-835293e683f3",
       "operations": [
         {
           "public_id": "crm.contact_duplicates.dismiss",
@@ -13849,6 +13849,11 @@
             },
             {
               "code": "CRM_CONTACT_MERGE_KIND_MISMATCH",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CRM_CONTACT_MERGE_PREVIEW_STALE",
               "status": 409,
               "retryable": false
             },
@@ -19789,6 +19794,176 @@
           "output_type": "GetFieldSchemaOutput"
         },
         {
+          "public_id": "crm.lead_captures.list",
+          "command": "crm lead-captures list",
+          "tool": "crm_lead_captures_list",
+          "method": "GET",
+          "path": "/v1/lead-captures",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.lead_capture.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "pagination": {
+            "style": "adaptive",
+            "page_param": "page",
+            "page_size_param": "limit",
+            "after_param": "after",
+            "before_param": "before",
+            "total_param": "total",
+            "default_page_size": 20,
+            "max_page_size": 100,
+            "max_offset": 10000,
+            "result_field": "lead_captures",
+            "items_field": "data",
+            "page_field": "page",
+            "page_size_field": "page_size",
+            "has_next_page_field": "has_next_page",
+            "has_prev_page_field": "has_prev_page",
+            "next_cursor_field": "next_cursor",
+            "prev_cursor_field": "prev_cursor",
+            "total_items_field": "total_items",
+            "total_pages_field": "total_pages"
+          },
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_CURSOR_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_PARAMS_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "ListLeadCaptures",
+          "input_type": "ListLeadCapturesInput",
+          "output_type": "ListLeadCapturesOutput"
+        },
+        {
           "public_id": "crm.sales_pipelines.list",
           "command": "crm sales-pipelines list",
           "tool": "crm_sales_pipelines_list",
@@ -23567,7 +23742,7 @@
           "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
           "status": 409,
           "retryable": false,
-          "title": "Both contacts hold the same identifier type.",
+          "title": "Both contacts hold different values of the same identifier type; resolve each with identifier_resolutions.",
           "schema": "#/components/schemas/CRMContactMergeIdentifierConflictProblem"
         },
         {
@@ -23585,6 +23760,14 @@
           "retryable": false,
           "title": "Both contacts must have the same kind.",
           "schema": "#/components/schemas/CRMContactMergeKindMismatchProblem"
+        },
+        {
+          "code": "CRM_CONTACT_MERGE_PREVIEW_STALE",
+          "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_PREVIEW_STALE",
+          "status": 409,
+          "retryable": false,
+          "title": "The contacts changed since the preview; preview the merge again.",
+          "schema": "#/components/schemas/CRMContactMergePreviewStaleProblem"
         },
         {
           "code": "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED",
@@ -24131,10 +24314,10 @@
       "service_path": "/identity",
       "contract": "contracts/identity/v1/openapi.json",
       "go_package": "internal/generated/identity/v1",
-      "digest": "sha256:8448177a24ec1fa769820e849641c444107170d5ffc193925cdff025ceede579",
-      "generated_go_digest": "sha256:b8443d97051e60d04c66459a79a88da64358dfe604a60ffc032e65bd2327609d",
-      "source_commit": "4cd27fd22faf6d34bf08451250d523fa238aa7ab",
-      "utilities_version": "v0.0.0-20261209135408-84d0cea78e28",
+      "digest": "sha256:0de108caa5febf61247848351a707b1d11d3eab8eb3d9f3f56bd81813b4d419a",
+      "generated_go_digest": "sha256:1bf95521ce108322989bc5dd141dd20f730947857104c9297014a8070cd156e0",
+      "source_commit": "09ed00817926600e78e46dfc53fe5c9c442449ef",
+      "utilities_version": "v0.0.0-20261214135426-835293e683f3",
       "operations": [
         {
           "public_id": "identity.outlets.get",
@@ -24884,10 +25067,10 @@
       "service_path": "/whatsapp",
       "contract": "contracts/whatsapp/v1/openapi.json",
       "go_package": "internal/generated/whatsapp/v1",
-      "digest": "sha256:b4b7c924ac6667edcf9d4f20ad94977614cd9540567a0f630cda580fae8012cb",
-      "generated_go_digest": "sha256:7780925e6b686631dad03db3be045c22a0adf82b3d71dcdd40eb4e1cc3a53553",
-      "source_commit": "bd6f04241e011c3604ac047e2da78a7e34fbf022",
-      "utilities_version": "(devel)",
+      "digest": "sha256:374999929ff24d2f026e79872a33b7b5535563449a376391efa0909a192c1854",
+      "generated_go_digest": "sha256:cffe8268d84a1bf7e1ced817e4cafa17c89864cd954527cd8a83dc7be59858b4",
+      "source_commit": "09d39c88a126337d33c08da9f2b2f46b57bf2ac9",
+      "utilities_version": "v0.0.0-20261214135426-835293e683f3",
       "operations": [
         {
           "public_id": "whatsapp.agents.create",

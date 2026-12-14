@@ -15795,10 +15795,12 @@
             "description": "The agent's runtime generation, including zero; visible only to platform operators."
           },
           "current_run": {
-            "$ref": "#/components/schemas/AgentCurrentRun"
+            "$ref": "#/components/schemas/AgentCurrentRun",
+            "description": "The run currently serving the agent, when one exists."
           },
           "egress": {
-            "$ref": "#/components/schemas/AgentEgress"
+            "$ref": "#/components/schemas/AgentEgress",
+            "description": "The agent's egress assignment; visible only to platform operators."
           },
           "id": {
             "type": "string",
@@ -15821,7 +15823,8 @@
             "description": "The WhatsApp phone number the agent is linked to; absent until paired."
           },
           "status": {
-            "$ref": "#/components/schemas/AgentStatus"
+            "$ref": "#/components/schemas/AgentStatus",
+            "description": "Connection status."
           },
           "create_at": {
             "type": "string",
@@ -15864,7 +15867,8 @@
             "description": "Free-text description; empty when none was set."
           },
           "error_reason": {
-            "$ref": "#/components/schemas/AgentFailureReason"
+            "$ref": "#/components/schemas/AgentFailureReason",
+            "description": "Stable reason for the agent's last failure; absent when there is none."
           },
           "error_message": {
             "type": "string",
@@ -15885,7 +15889,8 @@
             "description": "Time of the last attempt to check the primary phone. Visible only to\nplatform operators."
           },
           "phone_activity": {
-            "$ref": "#/components/schemas/AgentPhoneActivity"
+            "$ref": "#/components/schemas/AgentPhoneActivity",
+            "description": "Whether the primary phone was seen recently. Omitted for unpaired or\nlogged-out agents; unknown means no sighting yet."
           },
           "last_heartbeat_at": {
             "type": "string",
@@ -15898,10 +15903,12 @@
             "description": "Time when the connection status last changed."
           },
           "stop_reason": {
-            "$ref": "#/components/schemas/AgentStopReason"
+            "$ref": "#/components/schemas/AgentStopReason",
+            "description": "Cause of the agent's last stop; cleared once the agent is online again."
           },
           "send_pacing": {
-            "$ref": "#/components/schemas/SendPacingOutput"
+            "$ref": "#/components/schemas/SendPacingOutput",
+            "description": "Spacing between outbound sends in milliseconds; defaults to 5000-10000 when absent."
           }
         },
         "required": [
@@ -15929,7 +15936,8 @@
             "description": "Runtime generation the run belongs to."
           },
           "capacity_state": {
-            "$ref": "#/components/schemas/RunCapacityState"
+            "$ref": "#/components/schemas/RunCapacityState",
+            "description": "Whether the run holds runtime capacity or waits for it."
           },
           "started_at": {
             "type": "string",
@@ -15961,7 +15969,8 @@
             "description": "The agent being deleted."
           },
           "status": {
-            "$ref": "#/components/schemas/AgentDeletionStatus"
+            "$ref": "#/components/schemas/AgentDeletionStatus",
+            "description": "Deletion progress: deleted when the agent was removed at once, deleting\nwhile its WhatsApp session is logged out before removal."
           },
           "requested_at": {
             "type": "string",
@@ -16032,7 +16041,8 @@
         "type": "object",
         "properties": {
           "status": {
-            "$ref": "#/components/schemas/AgentPairingStatus"
+            "$ref": "#/components/schemas/AgentPairingStatus",
+            "description": "Pairing progress: pending until the phone links, then connected; expired\nor failed when pairing ended without a link."
           },
           "qr": {
             "type": "string",
@@ -16351,25 +16361,32 @@
             "description": "Broadcast name."
           },
           "status": {
-            "$ref": "#/components/schemas/BroadcastStatus"
+            "$ref": "#/components/schemas/BroadcastStatus",
+            "description": "Lifecycle status."
           },
           "pause_reason": {
-            "$ref": "#/components/schemas/BroadcastPauseReason"
+            "$ref": "#/components/schemas/BroadcastPauseReason",
+            "description": "Why a paused broadcast is paused."
           },
           "content": {
-            "$ref": "#/components/schemas/BroadcastContentOutput"
+            "$ref": "#/components/schemas/BroadcastContentOutput",
+            "description": "The content every recipient receives."
           },
           "purpose": {
-            "$ref": "#/components/schemas/SendPurpose"
+            "$ref": "#/components/schemas/SendPurpose",
+            "description": "The purpose recorded when the broadcast was created."
           },
           "distribution": {
-            "$ref": "#/components/schemas/BroadcastDistribution"
+            "$ref": "#/components/schemas/BroadcastDistribution",
+            "description": "How recipients are spread across the senders."
           },
           "affinity_fallback": {
-            "$ref": "#/components/schemas/BroadcastAffinityFallback"
+            "$ref": "#/components/schemas/BroadcastAffinityFallback",
+            "description": "What happens to an affinity recipient whose sender is gone."
           },
           "interval": {
-            "$ref": "#/components/schemas/BroadcastIntervalOutput"
+            "$ref": "#/components/schemas/BroadcastIntervalOutput",
+            "description": "Cooldown range between a sender's broadcast messages."
           },
           "sender_daily_limit": {
             "type": "integer",
@@ -16380,7 +16397,8 @@
             "description": "Orders the broadcast's messages within the broadcast class."
           },
           "send_window": {
-            "$ref": "#/components/schemas/SendWindowOutput"
+            "$ref": "#/components/schemas/SendWindowOutput",
+            "description": "Messages are sent only while this window is open."
           },
           "not_before": {
             "type": "string",
@@ -16411,7 +16429,8 @@
             "maxItems": 20
           },
           "progress": {
-            "$ref": "#/components/schemas/BroadcastProgress"
+            "$ref": "#/components/schemas/BroadcastProgress",
+            "description": "Recipient counts by status."
           },
           "create_at": {
             "type": "string",
@@ -16455,9 +16474,11 @@
         "description": "BroadcastContent is a broadcast's content: a text body, or a template\nrendered for each recipient with its params.",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/BroadcastContentType"
+            "$ref": "#/components/schemas/BroadcastContentType",
+            "description": "Content kind; selects which of text or template is set."
           },
           "text": {
+            "description": "The text body, for text content.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/MessageText"
@@ -16468,6 +16489,7 @@
             ]
           },
           "template": {
+            "description": "The template rendered for each recipient, for template content.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BroadcastTemplateReference"
@@ -16488,13 +16510,16 @@
         "description": "BroadcastContent is a broadcast's content: a text body, or a template\nrendered for each recipient with its params.",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/BroadcastContentType"
+            "$ref": "#/components/schemas/BroadcastContentType",
+            "description": "Content kind; selects which of text or template is set."
           },
           "text": {
-            "$ref": "#/components/schemas/MessageTextOutput"
+            "$ref": "#/components/schemas/MessageTextOutput",
+            "description": "The text body, for text content."
           },
           "template": {
-            "$ref": "#/components/schemas/BroadcastTemplateReferenceOutput"
+            "$ref": "#/components/schemas/BroadcastTemplateReferenceOutput",
+            "description": "The template rendered for each recipient, for template content."
           }
         },
         "required": [
@@ -16597,7 +16622,8 @@
         "type": "object",
         "properties": {
           "broadcast": {
-            "$ref": "#/components/schemas/Broadcast"
+            "$ref": "#/components/schemas/Broadcast",
+            "description": "The broadcast."
           }
         },
         "required": [
@@ -16739,10 +16765,12 @@
             }
           },
           "status": {
-            "$ref": "#/components/schemas/BroadcastRecipientStatus"
+            "$ref": "#/components/schemas/BroadcastRecipientStatus",
+            "description": "Delivery status."
           },
           "error": {
-            "$ref": "#/components/schemas/BroadcastRecipientError"
+            "$ref": "#/components/schemas/BroadcastRecipientError",
+            "description": "Why a failed recipient failed."
           },
           "preferred_agent_id": {
             "type": "string",
@@ -16878,7 +16906,8 @@
             "description": "The sender's place in the broadcast's sender order."
           },
           "state": {
-            "$ref": "#/components/schemas/BroadcastSenderState"
+            "$ref": "#/components/schemas/BroadcastSenderState",
+            "description": "lost: the sender was logged out, deleted or left the organization;\nit is never fed again."
           },
           "queued": {
             "type": "integer",
@@ -17032,10 +17061,12 @@
             "description": "The agent whose chat this is."
           },
           "type": {
-            "$ref": "#/components/schemas/ChatType"
+            "$ref": "#/components/schemas/ChatType",
+            "description": "Direct or group chat."
           },
           "user": {
-            "$ref": "#/components/schemas/ChatParty"
+            "$ref": "#/components/schemas/ChatParty",
+            "description": "The direct counterpart; absent for a group."
           },
           "group_jid": {
             "type": "string",
@@ -17109,20 +17140,24 @@
             "description": "The chat the message belongs to; absent on a tombstone."
           },
           "sender": {
-            "$ref": "#/components/schemas/ChatParty"
+            "$ref": "#/components/schemas/ChatParty",
+            "description": "The author; absent on a system record without a known actor."
           },
           "origin": {
-            "$ref": "#/components/schemas/ChatMessageOrigin"
+            "$ref": "#/components/schemas/ChatMessageOrigin",
+            "description": "remote: received; device: sent from the account's phone; api: sent\nthrough this API (the message shares its id with the send).\nAbsent on a tombstone."
           },
           "source": {
-            "$ref": "#/components/schemas/ChatMessageSource"
+            "$ref": "#/components/schemas/ChatMessageSource",
+            "description": "How the message entered the ledger; absent on a tombstone."
           },
           "wid": {
             "type": "string",
             "description": "The WhatsApp message ID; absent on a tombstone."
           },
           "content": {
-            "$ref": "#/components/schemas/Content"
+            "$ref": "#/components/schemas/Content",
+            "description": "Absent once the message was deleted for everyone or disappeared."
           },
           "quoted_id": {
             "type": "string",
@@ -17167,7 +17202,8 @@
             "maxItems": 1024
           },
           "receipt": {
-            "$ref": "#/components/schemas/MessageReceipt"
+            "$ref": "#/components/schemas/MessageReceipt",
+            "description": "The receipt state of the account's own messages."
           }
         },
         "required": [
@@ -17274,7 +17310,8 @@
             "description": "The group JID ending in `@g.us`; absent for a direct chat."
           },
           "user": {
-            "$ref": "#/components/schemas/Party"
+            "$ref": "#/components/schemas/Party",
+            "description": "The direct counterpart; absent for a group chat."
           },
           "send_jid": {
             "type": "string",
@@ -17436,58 +17473,76 @@
         "description": "Content is the content of a WhatsApp message. Set `type` and include\nexactly the content member with that name. For example, `type` set to\n`text` requires a `text` member. Any type may include `context`.",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/ContentType"
+            "$ref": "#/components/schemas/ContentType",
+            "description": "The content type; it names the one member that carries the content."
           },
           "text": {
-            "$ref": "#/components/schemas/ContentText"
+            "$ref": "#/components/schemas/ContentText",
+            "description": "The text message; present when `type` is `text`."
           },
           "image": {
-            "$ref": "#/components/schemas/ContentImage"
+            "$ref": "#/components/schemas/ContentImage",
+            "description": "The image; present when `type` is `image`."
           },
           "video": {
-            "$ref": "#/components/schemas/ContentVideo"
+            "$ref": "#/components/schemas/ContentVideo",
+            "description": "The video; present when `type` is `video`."
           },
           "audio": {
-            "$ref": "#/components/schemas/ContentAudio"
+            "$ref": "#/components/schemas/ContentAudio",
+            "description": "The audio file or voice note; present when `type` is `audio`."
           },
           "document": {
-            "$ref": "#/components/schemas/ContentDocument"
+            "$ref": "#/components/schemas/ContentDocument",
+            "description": "The document; present when `type` is `document`."
           },
           "sticker": {
-            "$ref": "#/components/schemas/ContentSticker"
+            "$ref": "#/components/schemas/ContentSticker",
+            "description": "The sticker; present when `type` is `sticker`."
           },
           "location": {
-            "$ref": "#/components/schemas/ContentLocation"
+            "$ref": "#/components/schemas/ContentLocation",
+            "description": "The shared location; present when `type` is `location`."
           },
           "contacts": {
-            "$ref": "#/components/schemas/ContentContacts"
+            "$ref": "#/components/schemas/ContentContacts",
+            "description": "The shared contact cards; present when `type` is `contacts`."
           },
           "poll": {
-            "$ref": "#/components/schemas/ContentPoll"
+            "$ref": "#/components/schemas/ContentPoll",
+            "description": "The poll; present when `type` is `poll`."
           },
           "poll_vote": {
-            "$ref": "#/components/schemas/ContentPollVote"
+            "$ref": "#/components/schemas/ContentPollVote",
+            "description": "The poll vote; present when `type` is `poll_vote`."
           },
           "interactive": {
-            "$ref": "#/components/schemas/ContentInteractive"
+            "$ref": "#/components/schemas/ContentInteractive",
+            "description": "The interactive message; present when `type` is `interactive`."
           },
           "interactive_reply": {
-            "$ref": "#/components/schemas/ContentInteractiveReply"
+            "$ref": "#/components/schemas/ContentInteractiveReply",
+            "description": "The reply to an interactive message; present when `type` is\n`interactive_reply`."
           },
           "system": {
-            "$ref": "#/components/schemas/ContentSystem"
+            "$ref": "#/components/schemas/ContentSystem",
+            "description": "The chat event; present when `type` is `system`."
           },
           "call": {
-            "$ref": "#/components/schemas/ContentCall"
+            "$ref": "#/components/schemas/ContentCall",
+            "description": "The missed call; present when `type` is `call`."
           },
           "unavailable": {
-            "$ref": "#/components/schemas/ContentUnavailable"
+            "$ref": "#/components/schemas/ContentUnavailable",
+            "description": "Why the content is unavailable; present when `type` is `unavailable`."
           },
           "unsupported": {
-            "$ref": "#/components/schemas/ContentUnsupported"
+            "$ref": "#/components/schemas/ContentUnsupported",
+            "description": "Why the content is not represented; present when `type` is\n`unsupported`."
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -17570,7 +17625,8 @@
         "description": "ContentAudio is an audio file. `voice_note` marks a push-to-talk note.",
         "properties": {
           "media": {
-            "$ref": "#/components/schemas/MediaMeta"
+            "$ref": "#/components/schemas/MediaMeta",
+            "description": "The audio file metadata."
           },
           "voice_note": {
             "type": "boolean",
@@ -17637,7 +17693,8 @@
         "description": "ContentContext is the context shared by every content type: the quoted\nmessage, mentions and whether the message was forwarded.",
         "properties": {
           "quoted": {
-            "$ref": "#/components/schemas/MessageKey"
+            "$ref": "#/components/schemas/MessageKey",
+            "description": "The message this one quotes; absent when it quotes none."
           },
           "mentions": {
             "type": "array",
@@ -17670,7 +17727,8 @@
             "description": "The number of pages; absent when unknown."
           },
           "media": {
-            "$ref": "#/components/schemas/MediaMeta"
+            "$ref": "#/components/schemas/MediaMeta",
+            "description": "The document file metadata."
           }
         },
         "required": [
@@ -17686,7 +17744,8 @@
             "description": "The image caption; absent when there is none."
           },
           "media": {
-            "$ref": "#/components/schemas/MediaMeta"
+            "$ref": "#/components/schemas/MediaMeta",
+            "description": "The image file metadata."
           }
         },
         "required": [
@@ -17822,7 +17881,8 @@
         "description": "ContentPollVote records a vote on the poll identified by `target`.\n`option_hashes` contains lowercase hexadecimal SHA-256 hashes of the\nselected option labels. An empty list clears the vote. A vote that could\nnot be decrypted appears as `unavailable`, with the poll in `target`.",
         "properties": {
           "target": {
-            "$ref": "#/components/schemas/MessageKey"
+            "$ref": "#/components/schemas/MessageKey",
+            "description": "The poll this vote is for."
           },
           "option_hashes": {
             "type": "array",
@@ -17842,7 +17902,8 @@
         "description": "ContentSticker is a sticker, including Lottie stickers.",
         "properties": {
           "media": {
-            "$ref": "#/components/schemas/MediaMeta"
+            "$ref": "#/components/schemas/MediaMeta",
+            "description": "The sticker file metadata."
           },
           "animated": {
             "type": "boolean",
@@ -17899,7 +17960,8 @@
             "description": "The message text."
           },
           "preview": {
-            "$ref": "#/components/schemas/ContentLinkPreview"
+            "$ref": "#/components/schemas/ContentLinkPreview",
+            "description": "The link preview WhatsApp attached; absent when there is none."
           }
         },
         "required": [
@@ -17937,10 +17999,12 @@
             "description": "Why the content is unavailable."
           },
           "expected_type": {
-            "$ref": "#/components/schemas/ContentType"
+            "$ref": "#/components/schemas/ContentType",
+            "description": "The content type the message would have had; absent when unknown."
           },
           "target": {
-            "$ref": "#/components/schemas/MessageKey"
+            "$ref": "#/components/schemas/MessageKey",
+            "description": "The poll of a vote that could not be decrypted; absent otherwise."
           }
         },
         "required": [
@@ -18025,7 +18089,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18089,7 +18154,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18153,7 +18219,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18217,7 +18284,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18281,7 +18349,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18345,7 +18414,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18409,7 +18479,8 @@
             "$ref": "#/components/schemas/ContentUnsupported"
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18473,7 +18544,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18537,7 +18609,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18601,7 +18674,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18665,7 +18739,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18729,7 +18804,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18793,7 +18869,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18857,7 +18934,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18921,7 +18999,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -18985,7 +19064,8 @@
             "not": {}
           },
           "context": {
-            "$ref": "#/components/schemas/ContentContext"
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
           }
         },
         "required": [
@@ -19002,7 +19082,8 @@
             "description": "The video caption; absent when there is none."
           },
           "media": {
-            "$ref": "#/components/schemas/MediaMeta"
+            "$ref": "#/components/schemas/MediaMeta",
+            "description": "The video file metadata."
           },
           "gif_playback": {
             "type": "boolean",
@@ -19039,7 +19120,8 @@
         "type": "object",
         "properties": {
           "agent": {
-            "$ref": "#/components/schemas/Agent"
+            "$ref": "#/components/schemas/Agent",
+            "description": "The created agent. Read how to link its WhatsApp account (a QR code, or\na linking code when a phone was given) from agents.pairing.get."
           }
         },
         "required": [
@@ -19080,7 +19162,8 @@
             "description": "Broadcast name."
           },
           "content": {
-            "$ref": "#/components/schemas/BroadcastContent"
+            "$ref": "#/components/schemas/BroadcastContent",
+            "description": "The content every recipient receives."
           },
           "sender_agent_ids": {
             "type": [
@@ -19094,12 +19177,15 @@
             }
           },
           "distribution": {
-            "$ref": "#/components/schemas/BroadcastDistribution"
+            "$ref": "#/components/schemas/BroadcastDistribution",
+            "description": "round_robin (default) takes turns; affinity prefers the sender that\nlast talked to the recipient."
           },
           "affinity_fallback": {
-            "$ref": "#/components/schemas/BroadcastAffinityFallback"
+            "$ref": "#/components/schemas/BroadcastAffinityFallback",
+            "description": "What happens to an affinity recipient whose sender is gone:\nround_robin (default) moves it to the other senders, none fails it."
           },
           "interval": {
+            "description": "Default 30 000 to 90 000 ms.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BroadcastInterval"
@@ -19122,6 +19208,7 @@
             "description": "Orders the broadcast's messages within the broadcast class."
           },
           "send_window": {
+            "description": "Messages are sent only while this recurring window is open.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19196,7 +19283,8 @@
             "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
           },
           "type": {
-            "$ref": "#/components/schemas/CreateMessageType"
+            "$ref": "#/components/schemas/CreateMessageType",
+            "description": "What to send: text, template, reaction, edit or revoke; the member of the same name carries its content."
           },
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
@@ -19204,6 +19292,7 @@
             "description": "will become required; send it explicitly"
           },
           "text": {
+            "description": "The text to send, for a text message.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/MessageText"
@@ -19214,6 +19303,7 @@
             ]
           },
           "template": {
+            "description": "Template sends render server-side; replies may use them too.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendMessageTemplate"
@@ -19224,6 +19314,7 @@
             ]
           },
           "reaction": {
+            "description": "Reaction, edit and revoke change an earlier message in a direct\nchat. Edit and revoke apply to the agent's own messages and require\nwhatsapp.message.write.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/MessageReaction"
@@ -19234,6 +19325,7 @@
             ]
           },
           "edit": {
+            "description": "The edit, for an edit operation.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/MessageEdit"
@@ -19244,6 +19336,7 @@
             ]
           },
           "revoke": {
+            "description": "The message to delete for everyone, for a revoke operation.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/MessageRevoke"
@@ -19259,10 +19352,12 @@
             "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
-            "$ref": "#/components/schemas/SendMessageStrategy"
+            "$ref": "#/components/schemas/SendMessageStrategy",
+            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
-            "$ref": "#/components/schemas/SendPriorityClass"
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19271,6 +19366,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19381,10 +19477,12 @@
             "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
-            "$ref": "#/components/schemas/SendMessageStrategy"
+            "$ref": "#/components/schemas/SendMessageStrategy",
+            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
-            "$ref": "#/components/schemas/SendPriorityClass"
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19393,6 +19491,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19476,10 +19575,12 @@
             "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
-            "$ref": "#/components/schemas/SendMessageStrategy"
+            "$ref": "#/components/schemas/SendMessageStrategy",
+            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
-            "$ref": "#/components/schemas/SendPriorityClass"
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19488,6 +19589,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19571,10 +19673,12 @@
             "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
-            "$ref": "#/components/schemas/SendMessageStrategy"
+            "$ref": "#/components/schemas/SendMessageStrategy",
+            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
-            "$ref": "#/components/schemas/SendPriorityClass"
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19583,6 +19687,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19666,10 +19771,12 @@
             "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
-            "$ref": "#/components/schemas/SendMessageStrategy"
+            "$ref": "#/components/schemas/SendMessageStrategy",
+            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
-            "$ref": "#/components/schemas/SendPriorityClass"
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19678,6 +19785,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19761,10 +19869,12 @@
             "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
-            "$ref": "#/components/schemas/SendMessageStrategy"
+            "$ref": "#/components/schemas/SendMessageStrategy",
+            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
-            "$ref": "#/components/schemas/SendPriorityClass"
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19773,6 +19883,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19808,7 +19919,8 @@
         "type": "object",
         "properties": {
           "message": {
-            "$ref": "#/components/schemas/Message"
+            "$ref": "#/components/schemas/Message",
+            "description": "The accepted message."
           }
         },
         "required": [
@@ -19846,7 +19958,8 @@
             "description": "Free-text description, at most 255 characters."
           },
           "locale": {
-            "$ref": "#/components/schemas/TemplateLocale"
+            "$ref": "#/components/schemas/TemplateLocale",
+            "description": "Locale used to format money, date and datetime values."
           },
           "timezone": {
             "type": "string",
@@ -20871,7 +20984,8 @@
         "type": "object",
         "properties": {
           "deletion": {
-            "$ref": "#/components/schemas/AgentDeletion"
+            "$ref": "#/components/schemas/AgentDeletion",
+            "description": "The accepted deletion: deleted when the agent is already gone, deleting\nwhile its WhatsApp session is logged out in the background."
           }
         },
         "required": [
@@ -20901,7 +21015,8 @@
         "type": "object",
         "properties": {
           "agent": {
-            "$ref": "#/components/schemas/Agent"
+            "$ref": "#/components/schemas/Agent",
+            "description": "The agent."
           }
         },
         "required": [
@@ -20931,7 +21046,8 @@
         "type": "object",
         "properties": {
           "pairing": {
-            "$ref": "#/components/schemas/AgentPairing"
+            "$ref": "#/components/schemas/AgentPairing",
+            "description": "The agent's current pairing state."
           }
         },
         "required": [
@@ -20961,7 +21077,8 @@
         "type": "object",
         "properties": {
           "agents": {
-            "$ref": "#/components/schemas/ListPageAgent"
+            "$ref": "#/components/schemas/ListPageAgent",
+            "description": "Page of visible agents."
           }
         },
         "required": [
@@ -20991,7 +21108,8 @@
         "type": "object",
         "properties": {
           "recipients": {
-            "$ref": "#/components/schemas/ListPageBroadcastRecipient"
+            "$ref": "#/components/schemas/ListPageBroadcastRecipient",
+            "description": "Page of recipients."
           }
         },
         "required": [
@@ -21021,7 +21139,8 @@
         "type": "object",
         "properties": {
           "suppressions": {
-            "$ref": "#/components/schemas/ListPageBroadcastSuppression"
+            "$ref": "#/components/schemas/ListPageBroadcastSuppression",
+            "description": "Page of suppressed numbers."
           }
         },
         "required": [
@@ -21051,7 +21170,8 @@
         "type": "object",
         "properties": {
           "broadcasts": {
-            "$ref": "#/components/schemas/ListPageBroadcast"
+            "$ref": "#/components/schemas/ListPageBroadcast",
+            "description": "Page of broadcasts."
           }
         },
         "required": [
@@ -21081,7 +21201,8 @@
         "type": "object",
         "properties": {
           "message": {
-            "$ref": "#/components/schemas/ChatMessage"
+            "$ref": "#/components/schemas/ChatMessage",
+            "description": "The chat message."
           }
         },
         "required": [
@@ -21111,7 +21232,8 @@
         "type": "object",
         "properties": {
           "messages": {
-            "$ref": "#/components/schemas/ListPageChatMessage"
+            "$ref": "#/components/schemas/ListPageChatMessage",
+            "description": "Page of the chat's messages."
           }
         },
         "required": [
@@ -21141,7 +21263,8 @@
         "type": "object",
         "properties": {
           "chat": {
-            "$ref": "#/components/schemas/Chat"
+            "$ref": "#/components/schemas/Chat",
+            "description": "The chat."
           }
         },
         "required": [
@@ -21171,7 +21294,8 @@
         "type": "object",
         "properties": {
           "chats": {
-            "$ref": "#/components/schemas/ListPageChat"
+            "$ref": "#/components/schemas/ListPageChat",
+            "description": "Page of the agent's chats."
           }
         },
         "required": [
@@ -21201,7 +21325,8 @@
         "type": "object",
         "properties": {
           "message": {
-            "$ref": "#/components/schemas/Message"
+            "$ref": "#/components/schemas/Message",
+            "description": "The message with its receipt state."
           }
         },
         "required": [
@@ -21231,7 +21356,8 @@
         "type": "object",
         "properties": {
           "templates": {
-            "$ref": "#/components/schemas/ListPageMessageTemplate"
+            "$ref": "#/components/schemas/ListPageMessageTemplate",
+            "description": "Page of message templates."
           }
         },
         "required": [
@@ -21261,7 +21387,8 @@
         "type": "object",
         "properties": {
           "messages": {
-            "$ref": "#/components/schemas/ListPageMessage"
+            "$ref": "#/components/schemas/ListPageMessage",
+            "description": "Page of sent messages."
           }
         },
         "required": [
@@ -21890,7 +22017,8 @@
         "type": "object",
         "properties": {
           "template": {
-            "$ref": "#/components/schemas/MessageTemplateReference"
+            "$ref": "#/components/schemas/MessageTemplateReference",
+            "description": "The template a template send rendered."
           },
           "id": {
             "type": "string",
@@ -21930,13 +22058,16 @@
             "description": "The recipient phone; absent for an operation in a chat whose\ncounterpart has no known phone."
           },
           "type": {
-            "$ref": "#/components/schemas/MessageKind"
+            "$ref": "#/components/schemas/MessageKind",
+            "description": "What the message does: a text or template send, or a reaction, edit or revoke."
           },
           "purpose": {
-            "$ref": "#/components/schemas/SendPurpose"
+            "$ref": "#/components/schemas/SendPurpose",
+            "description": "The purpose recorded when the message was accepted."
           },
           "text": {
-            "$ref": "#/components/schemas/MessageTextOutput"
+            "$ref": "#/components/schemas/MessageTextOutput",
+            "description": "The body of a text send, or the new body of an edit."
           },
           "reply_to_id": {
             "type": "string",
@@ -21949,17 +22080,20 @@
             "description": "The chat message a reaction, edit or revoke changes."
           },
           "reaction": {
-            "$ref": "#/components/schemas/MessageReactionEmoji"
+            "$ref": "#/components/schemas/MessageReactionEmoji",
+            "description": "The emoji a reaction send sets."
           },
           "is_redacted": {
             "type": "boolean",
             "description": "Whether the message text is withheld from this response."
           },
           "status": {
-            "$ref": "#/components/schemas/MessageStatus"
+            "$ref": "#/components/schemas/MessageStatus",
+            "description": "Message sending status; delivered does not confirm receipt by the recipient.\nexpired means the service stopped scheduling the message at not_after\nbefore it could confirm a send. It is not proof the message was not sent:\na send already started can still report and turn it delivered, so do not\ntreat expired as safe to resend."
           },
           "send_window": {
-            "$ref": "#/components/schemas/SendWindowOutput"
+            "$ref": "#/components/schemas/SendWindowOutput",
+            "description": "The window the message was accepted with; it is sent only while open."
           },
           "not_before": {
             "type": "string",
@@ -21972,14 +22106,16 @@
             "description": "The service stops trying to send the message after this time."
           },
           "priority": {
-            "$ref": "#/components/schemas/SendPriorityClass"
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class the message was accepted with; absent only for a\nstored priority outside every class."
           },
           "priority_offset": {
             "type": "integer",
             "description": "Priority offset within the class the message was accepted with."
           },
           "error": {
-            "$ref": "#/components/schemas/MessageError"
+            "$ref": "#/components/schemas/MessageError",
+            "description": "Why the send failed; set when status is error."
           },
           "create_at": {
             "type": "string",
@@ -21997,7 +22133,8 @@
             "description": "When the message was sent to WhatsApp (single tick); it does not\nconfirm receipt by the recipient: see receipt. Absent until sent."
           },
           "receipt": {
-            "$ref": "#/components/schemas/MessageReceipt"
+            "$ref": "#/components/schemas/MessageReceipt",
+            "description": "WhatsApp receipt state, read-only; set on GET responses."
           },
           "broadcast_id": {
             "type": "string",
@@ -22050,7 +22187,8 @@
             "description": "Human-readable failure description."
           },
           "reason": {
-            "$ref": "#/components/schemas/SendFailureReason"
+            "$ref": "#/components/schemas/SendFailureReason",
+            "description": "Dispatch authority refusal, when applicable."
           }
         },
         "required": [
@@ -22063,10 +22201,12 @@
         "description": "MessageKey identifies a WhatsApp message by `chat`, the original author\nin `sender`, and the WhatsApp message ID in `wid`. `sender.self` marks\nmessages authored by the receiving account.",
         "properties": {
           "chat": {
-            "$ref": "#/components/schemas/ChatRef"
+            "$ref": "#/components/schemas/ChatRef",
+            "description": "The chat the message belongs to."
           },
           "sender": {
-            "$ref": "#/components/schemas/Party"
+            "$ref": "#/components/schemas/Party",
+            "description": "The original author of the message."
           },
           "wid": {
             "type": "string",
@@ -22106,7 +22246,8 @@
             "description": "The chat message the operation names."
           },
           "reason": {
-            "$ref": "#/components/schemas/MessageOperationRefusal"
+            "$ref": "#/components/schemas/MessageOperationRefusal",
+            "description": "Why the operation is refused."
           }
         },
         "required": [
@@ -22163,7 +22304,8 @@
         "description": "MessageReceipt is the WhatsApp receipt state of a sent message. Receipts\nare best effort: a recipient with read receipts off never reports read.",
         "properties": {
           "status": {
-            "$ref": "#/components/schemas/MessageReceiptStatus"
+            "$ref": "#/components/schemas/MessageReceiptStatus",
+            "description": "The highest receipt level reported."
           },
           "sent_at": {
             "type": "string",
@@ -22263,7 +22405,8 @@
             "description": "Free-text description; empty when none."
           },
           "locale": {
-            "$ref": "#/components/schemas/TemplateLocale"
+            "$ref": "#/components/schemas/TemplateLocale",
+            "description": "Locale used to format money, date and datetime values."
           },
           "timezone": {
             "type": "string",
@@ -22313,7 +22456,8 @@
         "type": "object",
         "properties": {
           "template": {
-            "$ref": "#/components/schemas/MessageTemplate"
+            "$ref": "#/components/schemas/MessageTemplate",
+            "description": "The message template."
           }
         },
         "required": [
@@ -22782,7 +22926,8 @@
         "type": "object",
         "properties": {
           "sender": {
-            "$ref": "#/components/schemas/SenderBrief"
+            "$ref": "#/components/schemas/SenderBrief",
+            "description": "The authorized sender, for the confirmation preview."
           }
         },
         "required": [
@@ -23014,7 +23159,12 @@
           "pattern",
           "unique",
           "unknown_field",
-          "invalid"
+          "invalid",
+          "non_canonical_language",
+          "duplicate_language",
+          "null_value",
+          "blank_value",
+          "null_map"
         ],
         "description": "The violated rule; params carries its parameters."
       },
@@ -23063,7 +23213,8 @@
             "description": "Free-text description, at most 255 characters."
           },
           "locale": {
-            "$ref": "#/components/schemas/TemplateLocale"
+            "$ref": "#/components/schemas/TemplateLocale",
+            "description": "Locale used to format money, date and datetime values."
           },
           "timezone": {
             "type": "string",
@@ -23513,7 +23664,8 @@
             "description": "Parameter name, referenced as {{name}} in variant texts."
           },
           "kind": {
-            "$ref": "#/components/schemas/TemplateParamKind"
+            "$ref": "#/components/schemas/TemplateParamKind",
+            "description": "Value kind each send supplies for the parameter."
           }
         },
         "required": [
@@ -23539,7 +23691,8 @@
             "description": "Parameter name, referenced as {{name}} in variant texts."
           },
           "kind": {
-            "$ref": "#/components/schemas/TemplateParamKind"
+            "$ref": "#/components/schemas/TemplateParamKind",
+            "description": "Value kind each send supplies for the parameter."
           }
         },
         "required": [
@@ -23784,7 +23937,8 @@
         "type": "object",
         "properties": {
           "agent": {
-            "$ref": "#/components/schemas/Agent"
+            "$ref": "#/components/schemas/Agent",
+            "description": "The updated agent."
           }
         },
         "required": [
@@ -23818,7 +23972,8 @@
             "description": "New broadcast name."
           },
           "content": {
-            "$ref": "#/components/schemas/BroadcastContent"
+            "$ref": "#/components/schemas/BroadcastContent",
+            "description": "New content; replaces the content wholesale."
           },
           "sender_agent_ids": {
             "type": [
@@ -23832,13 +23987,16 @@
             }
           },
           "distribution": {
-            "$ref": "#/components/schemas/BroadcastDistribution"
+            "$ref": "#/components/schemas/BroadcastDistribution",
+            "description": "How recipients are spread across the senders."
           },
           "affinity_fallback": {
-            "$ref": "#/components/schemas/BroadcastAffinityFallback"
+            "$ref": "#/components/schemas/BroadcastAffinityFallback",
+            "description": "What happens to an affinity recipient whose sender is gone."
           },
           "interval": {
-            "$ref": "#/components/schemas/BroadcastInterval"
+            "$ref": "#/components/schemas/BroadcastInterval",
+            "description": "New cooldown range between a sender's broadcast messages."
           },
           "sender_daily_limit": {
             "type": "integer",
@@ -23849,6 +24007,7 @@
             "description": "Orders the broadcast's messages within the broadcast class, -2 to 2."
           },
           "send_window": {
+            "description": "Recurring send window; null removes it.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -25518,7 +25677,7 @@
       "AcceptLanguage": {
         "name": "Accept-Language",
         "in": "header",
-        "description": "Language of problem title/detail texts (RFC 9110 section 12.5.4, RFC 4647 lookup). Supported: en, ms, zh-Hans, zh-Hant; zh-CN/zh-SG/zh → zh-Hans, zh-TW/zh-HK/zh-MO → zh-Hant; anything else falls back to en. Success responses never vary by language.",
+        "description": "Language of problem title/detail texts (RFC 9110 section 12.5.4, RFC 4647 lookup). Supported: en, ms, zh-Hans, zh-Hant; zh-CN/zh-SG/zh → zh-Hans, zh-TW/zh-HK/zh-MO → zh-Hant; anything else falls back to en. Success responses never vary by language except on operations declared localized; see their Content-Language.",
         "schema": {
           "anyOf": [
             {
