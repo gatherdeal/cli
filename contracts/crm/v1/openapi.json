@@ -3846,7 +3846,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, CRM_CONTACT_MERGE_ACCOUNT_CONFLICT, CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT, CRM_CONTACT_MERGE_IN_PROGRESS, CRM_CONTACT_MERGE_KIND_MISMATCH, CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED, IDEMPOTENCY_KEY_CONFLICT)",
+            "description": "Conflict: problem document (CONFLICT, CRM_CONTACT_MERGE_ACCOUNT_CONFLICT, CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT, CRM_CONTACT_MERGE_IN_PROGRESS, CRM_CONTACT_MERGE_KIND_MISMATCH, CRM_CONTACT_MERGE_PREVIEW_STALE, CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED, IDEMPOTENCY_KEY_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -3881,6 +3881,9 @@
                       "$ref": "#/components/schemas/CRMContactMergeKindMismatchProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/CRMContactMergePreviewStaleProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/CRMContactMergeSurvivorNotLinkedProblem"
                     },
                     {
@@ -3895,6 +3898,7 @@
                       "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT": "#/components/schemas/CRMContactMergeIdentifierConflictProblem",
                       "CRM_CONTACT_MERGE_IN_PROGRESS": "#/components/schemas/CRMContactMergeInProgressProblem",
                       "CRM_CONTACT_MERGE_KIND_MISMATCH": "#/components/schemas/CRMContactMergeKindMismatchProblem",
+                      "CRM_CONTACT_MERGE_PREVIEW_STALE": "#/components/schemas/CRMContactMergePreviewStaleProblem",
                       "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED": "#/components/schemas/CRMContactMergeSurvivorNotLinkedProblem",
                       "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem"
                     }
@@ -14232,7 +14236,7 @@
             "name": "types",
             "in": "query",
             "required": true,
-            "description": "The event types to receive, by exact name: repeat the parameter or separate names with commas. Select all three lifecycle types of an entity or none of them.",
+            "description": "The event types to receive, by exact name: repeat the parameter or separate names with commas. Select all lifecycle types of an entity, including merged where declared, or none of them.",
             "schema": {
               "type": "array",
               "items": {
@@ -14240,6 +14244,7 @@
                 "enum": [
                   "crm.contact.created",
                   "crm.contact.deleted",
+                  "crm.contact.merged",
                   "crm.contact.updated",
                   "crm.deal.created",
                   "crm.deal.deleted",
@@ -17147,6 +17152,414 @@
                     "propertyName": "code",
                     "mapping": {
                       "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lead-captures": {
+      "get": {
+        "operationId": "listLeadCaptures",
+        "summary": "List Lead Captures",
+        "description": "Lists Form submissions by state in the caller's permitted outlets.",
+        "tags": [
+          "lead-captures"
+        ],
+        "x-gd-public-id": "crm.lead_captures.list",
+        "x-gd-resource": "LeadCapture",
+        "x-gd-effect": {
+          "mutation": "none",
+          "interaction": "closed",
+          "risks": []
+        },
+        "x-required-permissions": {
+          "allOf": [
+            "crm.lead_capture.read"
+          ]
+        },
+        "x-gd-idempotency": "safe",
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "x-gd-pagination": {
+          "style": "adaptive",
+          "page_param": "page",
+          "page_size_param": "limit",
+          "after_param": "after",
+          "before_param": "before",
+          "total_param": "total",
+          "default_page_size": 20,
+          "max_page_size": 100,
+          "max_offset": 10000,
+          "result_field": "lead_captures",
+          "items_field": "data",
+          "page_field": "page",
+          "page_size_field": "page_size",
+          "has_next_page_field": "has_next_page",
+          "has_prev_page_field": "has_prev_page",
+          "next_cursor_field": "next_cursor",
+          "prev_cursor_field": "prev_cursor",
+          "total_items_field": "total_items",
+          "total_pages_field": "total_pages"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number (1-based). Selects page mode; mutually exclusive with after\nand before.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per page. Defaults to 20, max 100 (larger values are clamped and\nechoed as page_size).",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "Opaque cursor: the page after this position. Pass a previous response's\nnext_cursor.",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor.",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "name": "total",
+            "in": "query",
+            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "schema": {
+              "$ref": "#/components/schemas/TotalMode"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Filter by capture state. Defaults to needs_review.",
+            "schema": {
+              "$ref": "#/components/schemas/LeadCaptureState"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListLeadCapturesOutputEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST, PAGINATION_CURSOR_INVALID, PAGINATION_PARAMS_INVALID)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginationCursorInvalidProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginationParamsInvalidProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "PAGINATION_CURSOR_INVALID": "#/components/schemas/PaginationCursorInvalidProblem",
+                      "PAGINATION_PARAMS_INVALID": "#/components/schemas/PaginationParamsInvalidProblem"
                     }
                   }
                 }
@@ -27717,7 +28130,8 @@
         "description": "BatchCreateContactItem is one contact of contacts.batch_create: the single\ncreate's fields without the profile image and attributes.",
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/ContactKind"
+            "$ref": "#/components/schemas/ContactKind",
+            "description": "Person or company profile to create."
           },
           "name": {
             "type": "string",
@@ -27732,8 +28146,8 @@
             "description": "Five-digit MSIC code; company contacts only."
           },
           "preferred_language": {
-            "type": "string",
-            "description": "Preferred language code."
+            "$ref": "#/components/schemas/Language",
+            "description": "Preferred language tag."
           },
           "phone": {
             "type": [
@@ -27763,13 +28177,45 @@
             "additionalProperties": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/TextFieldValue"
+                  "$ref": "#/components/schemas/BooleanValue"
+                },
+                {
+                  "$ref": "#/components/schemas/DateValue"
+                },
+                {
+                  "$ref": "#/components/schemas/DecimalValue"
+                },
+                {
+                  "$ref": "#/components/schemas/EmailValue"
+                },
+                {
+                  "$ref": "#/components/schemas/IntegerValue"
+                },
+                {
+                  "$ref": "#/components/schemas/MultiChoiceValue"
+                },
+                {
+                  "$ref": "#/components/schemas/PhoneValue"
+                },
+                {
+                  "$ref": "#/components/schemas/SingleChoiceValue"
+                },
+                {
+                  "$ref": "#/components/schemas/TextValue"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
-                  "text": "#/components/schemas/TextFieldValue"
+                  "boolean": "#/components/schemas/BooleanValue",
+                  "date": "#/components/schemas/DateValue",
+                  "decimal": "#/components/schemas/DecimalValue",
+                  "email": "#/components/schemas/EmailValue",
+                  "integer": "#/components/schemas/IntegerValue",
+                  "multi_choice": "#/components/schemas/MultiChoiceValue",
+                  "phone": "#/components/schemas/PhoneValue",
+                  "single_choice": "#/components/schemas/SingleChoiceValue",
+                  "text": "#/components/schemas/TextValue"
                 }
               }
             }
@@ -28232,6 +28678,74 @@
             "VALIDATION_FAILED": "#/components/schemas/ValidationItemProblem"
           }
         }
+      },
+      "BooleanFieldSpec": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "boolean"
+          },
+          "is_true_required": {
+            "type": "boolean",
+            "description": "Accept only true. Absent means false."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "BooleanFieldSpecOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "boolean"
+          },
+          "is_true_required": {
+            "type": "boolean",
+            "description": "Accept only true. Absent means false."
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "BooleanValue": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "boolean"
+          },
+          "value": {
+            "type": "boolean",
+            "description": "The answer."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "BooleanValueOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "boolean"
+          },
+          "value": {
+            "type": "boolean",
+            "description": "The answer."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
       },
       "CRMContactChildKindMismatchProblem": {
         "type": "object",
@@ -28741,7 +29255,7 @@
       },
       "CRMContactMergeIdentifierConflictProblem": {
         "type": "object",
-        "description": "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT (409): Both contacts hold the same identifier type.",
+        "description": "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT (409): Both contacts hold different values of the same identifier type; resolve each with identifier_resolutions.",
         "properties": {
           "type": {
             "type": "string",
@@ -28751,7 +29265,7 @@
           },
           "title": {
             "type": "string",
-            "description": "Localized by Accept-Language; English: \"Both contacts hold the same identifier type.\""
+            "description": "Localized by Accept-Language; English: \"Both contacts hold different values of the same identifier type; resolve each with identifier_resolutions.\""
           },
           "status": {
             "type": "integer",
@@ -28778,6 +29292,9 @@
           },
           "record": {
             "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ContactMergeIdentifierConflictDetails"
           }
         },
         "required": [
@@ -28785,7 +29302,8 @@
           "title",
           "status",
           "code",
-          "retryable"
+          "retryable",
+          "details"
         ]
       },
       "CRMContactMergeInProgressProblem": {
@@ -28866,6 +29384,55 @@
           "code": {
             "type": "string",
             "const": "CRM_CONTACT_MERGE_KIND_MISMATCH"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "CRMContactMergePreviewStaleProblem": {
+        "type": "object",
+        "description": "CRM_CONTACT_MERGE_PREVIEW_STALE (409): The contacts changed since the preview; preview the merge again.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_PREVIEW_STALE",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The contacts changed since the preview; preview the merge again.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "CRM_CONTACT_MERGE_PREVIEW_STALE"
           },
           "retryable": {
             "type": "boolean",
@@ -29841,6 +30408,9 @@
             "$ref": "#/components/schemas/ContactDeleted"
           },
           {
+            "$ref": "#/components/schemas/ContactMergedEvent"
+          },
+          {
             "$ref": "#/components/schemas/ContactUpdated"
           },
           {
@@ -29867,6 +30437,7 @@
           "mapping": {
             "crm.contact.created": "#/components/schemas/ContactCreated",
             "crm.contact.deleted": "#/components/schemas/ContactDeleted",
+            "crm.contact.merged": "#/components/schemas/ContactMergedEvent",
             "crm.contact.updated": "#/components/schemas/ContactUpdated",
             "crm.deal.created": "#/components/schemas/DealCreated",
             "crm.deal.deleted": "#/components/schemas/DealDeleted",
@@ -30774,6 +31345,30 @@
           "retryable"
         ]
       },
+      "ChoiceOptionLabel": {
+        "type": "object",
+        "description": "ChoiceOptionLabel is the label of one option of a choice field.",
+        "properties": {
+          "option": {
+            "type": "string",
+            "description": "Option the label names, as listed in the spec."
+          },
+          "label": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Label by locale.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "option",
+          "label"
+        ]
+      },
       "ClientUpgradeRequiredDetails": {
         "type": "object",
         "description": "ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.",
@@ -30949,7 +31544,8 @@
             "description": "Attribute definition identifier."
           },
           "attribute": {
-            "$ref": "#/components/schemas/ContactAttributeDefinition"
+            "$ref": "#/components/schemas/ContactAttributeDefinition",
+            "description": "Definition of the assigned attribute."
           }
         },
         "required": [
@@ -30985,10 +31581,12 @@
             "description": "Organization that owns the definition."
           },
           "namespace": {
-            "$ref": "#/components/schemas/ContactAttributeNamespace"
+            "$ref": "#/components/schemas/ContactAttributeNamespace",
+            "description": "Namespace governing the definition."
           },
           "kind": {
-            "$ref": "#/components/schemas/ContactAttributeKind"
+            "$ref": "#/components/schemas/ContactAttributeKind",
+            "description": "Attribute value kind."
           },
           "name": {
             "type": "string",
@@ -31134,10 +31732,12 @@
             "description": "Second contact in the canonical candidate pair."
           },
           "reason": {
-            "$ref": "#/components/schemas/ContactDuplicateReason"
+            "$ref": "#/components/schemas/ContactDuplicateReason",
+            "description": "Reason this pair was recorded as a duplicate candidate."
           },
           "status": {
-            "$ref": "#/components/schemas/ContactDuplicateStatus"
+            "$ref": "#/components/schemas/ContactDuplicateStatus",
+            "description": "Current processing state."
           },
           "evidence": {
             "type": "string",
@@ -31300,7 +31900,8 @@
             }
           },
           "actor": {
-            "$ref": "#/components/schemas/ExternalEventActor"
+            "$ref": "#/components/schemas/ExternalEventActor",
+            "description": "Credential or staff user that recorded the event."
           }
         },
         "required": [
@@ -31343,10 +31944,12 @@
         "type": "object",
         "properties": {
           "identifier_type": {
-            "$ref": "#/components/schemas/ContactIdentifierType"
+            "$ref": "#/components/schemas/ContactIdentifierType",
+            "description": "Identifier type the request cannot set or keep."
           },
           "state": {
-            "$ref": "#/components/schemas/IdentifierState"
+            "$ref": "#/components/schemas/IdentifierState",
+            "description": "Why: insufficient_data or not_applicable."
           }
         },
         "required": [
@@ -31434,7 +32037,8 @@
             "description": "Identifier of the merged contact."
           },
           "status": {
-            "$ref": "#/components/schemas/ContactMergeStatus"
+            "$ref": "#/components/schemas/ContactMergeStatus",
+            "description": "Current processing state."
           },
           "requested_by_id": {
             "type": "string",
@@ -31464,18 +32068,49 @@
           "participants"
         ]
       },
+      "ContactMergeIdentifierConflictDetails": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "array",
+            "description": "Types both contacts hold with different values; no values.",
+            "items": {
+              "$ref": "#/components/schemas/ContactIdentifierType"
+            },
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "types"
+        ]
+      },
       "ContactMergeParticipant": {
         "type": "object",
         "properties": {
           "service": {
-            "$ref": "#/components/schemas/ContactMergeService"
+            "$ref": "#/components/schemas/ContactMergeService",
+            "description": "Bare name of the participant service."
           },
           "status": {
-            "$ref": "#/components/schemas/ContactMergeParticipantStatus"
+            "$ref": "#/components/schemas/ContactMergeParticipantStatus",
+            "description": "Current processing state."
+          },
+          "attempt": {
+            "type": "integer",
+            "description": "Current attempt number; a retry increments it."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ContactMergeParticipantReason",
+            "description": "Why the participant failed or was rejected."
           },
           "moved": {
             "type": "integer",
             "description": "Number of references moved by the participant."
+          },
+          "held": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Messages placed under review by this transfer."
           },
           "applied_at": {
             "type": "string",
@@ -31486,14 +32121,26 @@
         "required": [
           "service",
           "status",
+          "attempt",
           "moved"
         ]
+      },
+      "ContactMergeParticipantReason": {
+        "type": "string",
+        "enum": [
+          "pending_exhausted",
+          "job_exhausted",
+          "fenced"
+        ],
+        "description": "ContactMergeParticipantReason is why a participant is failed or rejected."
       },
       "ContactMergeParticipantStatus": {
         "type": "string",
         "enum": [
           "pending",
+          "accepted",
           "applied",
+          "failed",
           "rejected"
         ]
       },
@@ -31514,6 +32161,7 @@
         "type": "string",
         "enum": [
           "pending",
+          "blocked",
           "completed"
         ]
       },
@@ -31536,6 +32184,37 @@
           "merged_into"
         ]
       },
+      "ContactMergedEvent": {
+        "type": "object",
+        "description": "ContactMergedEvent replaces a deletion for a merged loser. Only readers of both\nends receive merged_into_id; loser-only readers invalidate by ID and revision.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "const": "crm.contact.merged"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FeedMerged"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "timestamp",
+          "organization_id",
+          "data"
+        ]
+      },
       "ContactOutletShareReason": {
         "type": "string",
         "enum": [
@@ -31553,7 +32232,8 @@
             "description": "Date of birth, when available."
           },
           "gender": {
-            "$ref": "#/components/schemas/PersonGender"
+            "$ref": "#/components/schemas/PersonGender",
+            "description": "Recorded gender, when specified."
           },
           "nationality": {
             "type": "string",
@@ -31677,7 +32357,8 @@
             "description": "Monotonic feed revision."
           },
           "kind": {
-            "$ref": "#/components/schemas/ContactKind"
+            "$ref": "#/components/schemas/ContactKind",
+            "description": "Personal or company contact."
           },
           "is_archived": {
             "type": "boolean",
@@ -31709,7 +32390,8 @@
         "description": "ContactTagAddResult reports one pair of contact_tag_assignments.batch_add.",
         "properties": {
           "outcome": {
-            "$ref": "#/components/schemas/ContactTagAddOutcome"
+            "$ref": "#/components/schemas/ContactTagAddOutcome",
+            "description": "added: the contact now has the tag; unchanged: it already had it."
           }
         },
         "required": [
@@ -31758,7 +32440,8 @@
             "description": "Name of the group."
           },
           "selection": {
-            "$ref": "#/components/schemas/ContactTagGroupSelection"
+            "$ref": "#/components/schemas/ContactTagGroupSelection",
+            "description": "How many tags from the group each contact may hold."
           },
           "is_archive": {
             "type": "boolean",
@@ -31845,7 +32528,8 @@
             "description": "Group identifier, when the tag belongs to a group."
           },
           "group_selection": {
-            "$ref": "#/components/schemas/ContactTagGroupSelection"
+            "$ref": "#/components/schemas/ContactTagGroupSelection",
+            "description": "Selection mode of the tag's group."
           }
         },
         "required": [
@@ -31871,7 +32555,8 @@
         "description": "ContactTagRemoveResult reports one pair of contact_tag_assignments.batch_remove.",
         "properties": {
           "outcome": {
-            "$ref": "#/components/schemas/ContactTagRemoveOutcome"
+            "$ref": "#/components/schemas/ContactTagRemoveOutcome",
+            "description": "removed: the contact no longer has the tag; unchanged: it did not have it."
           }
         },
         "required": [
@@ -31966,7 +32651,8 @@
             "description": "User who created the contact, when recorded."
           },
           "kind": {
-            "$ref": "#/components/schemas/ContactKind"
+            "$ref": "#/components/schemas/ContactKind",
+            "description": "Class of contact, which determines its profile."
           },
           "name": {
             "type": "string",
@@ -32044,10 +32730,12 @@
             "maxItems": 100
           },
           "person": {
-            "$ref": "#/components/schemas/ContactPersonProfile"
+            "$ref": "#/components/schemas/ContactPersonProfile",
+            "description": "Profile of a personal contact."
           },
           "company": {
-            "$ref": "#/components/schemas/ContactCompanyProfile"
+            "$ref": "#/components/schemas/ContactCompanyProfile",
+            "description": "Profile of a company contact."
           },
           "fields": {
             "type": "object",
@@ -32056,19 +32744,52 @@
             "additionalProperties": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/TextFieldValueOutput"
+                  "$ref": "#/components/schemas/BooleanValueOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/DateValueOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/DecimalValueOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/EmailValueOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/IntegerValueOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/MultiChoiceValueOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/PhoneValueOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/SingleChoiceValueOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/TextValueOutput"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
-                  "text": "#/components/schemas/TextFieldValueOutput"
+                  "boolean": "#/components/schemas/BooleanValueOutput",
+                  "date": "#/components/schemas/DateValueOutput",
+                  "decimal": "#/components/schemas/DecimalValueOutput",
+                  "email": "#/components/schemas/EmailValueOutput",
+                  "integer": "#/components/schemas/IntegerValueOutput",
+                  "multi_choice": "#/components/schemas/MultiChoiceValueOutput",
+                  "phone": "#/components/schemas/PhoneValueOutput",
+                  "single_choice": "#/components/schemas/SingleChoiceValueOutput",
+                  "text": "#/components/schemas/TextValueOutput"
                 }
               }
             }
           },
           "capabilities": {
-            "$ref": "#/components/schemas/ContactViewCapabilities"
+            "$ref": "#/components/schemas/ContactViewCapabilities",
+            "description": "Row actions authorized for this caller."
           }
         },
         "required": [
@@ -32154,7 +32875,8 @@
         "description": "Supply `person` or `company` to set profile details for the matching\n`kind`. Omitting profile details creates an empty profile.",
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/ContactKind"
+            "$ref": "#/components/schemas/ContactKind",
+            "description": "Person or company profile to create."
           },
           "name": {
             "type": "string",
@@ -32169,8 +32891,8 @@
             "description": "Five-digit MSIC code; company contacts only."
           },
           "preferred_language": {
-            "type": "string",
-            "description": "Preferred language code."
+            "$ref": "#/components/schemas/Language",
+            "description": "Preferred language tag."
           },
           "phone": {
             "type": [
@@ -32200,18 +32922,51 @@
             "additionalProperties": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/TextFieldValue"
+                  "$ref": "#/components/schemas/BooleanValue"
+                },
+                {
+                  "$ref": "#/components/schemas/DateValue"
+                },
+                {
+                  "$ref": "#/components/schemas/DecimalValue"
+                },
+                {
+                  "$ref": "#/components/schemas/EmailValue"
+                },
+                {
+                  "$ref": "#/components/schemas/IntegerValue"
+                },
+                {
+                  "$ref": "#/components/schemas/MultiChoiceValue"
+                },
+                {
+                  "$ref": "#/components/schemas/PhoneValue"
+                },
+                {
+                  "$ref": "#/components/schemas/SingleChoiceValue"
+                },
+                {
+                  "$ref": "#/components/schemas/TextValue"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
-                  "text": "#/components/schemas/TextFieldValue"
+                  "boolean": "#/components/schemas/BooleanValue",
+                  "date": "#/components/schemas/DateValue",
+                  "decimal": "#/components/schemas/DecimalValue",
+                  "email": "#/components/schemas/EmailValue",
+                  "integer": "#/components/schemas/IntegerValue",
+                  "multi_choice": "#/components/schemas/MultiChoiceValue",
+                  "phone": "#/components/schemas/PhoneValue",
+                  "single_choice": "#/components/schemas/SingleChoiceValue",
+                  "text": "#/components/schemas/TextValue"
                 }
               }
             }
           },
           "identifiers": {
+            "description": "Sensitive identifiers by type. Needs crm.sensitive_field.write.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/IdentifierInput"
@@ -32272,6 +33027,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "candidate_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "CandidateID is the open duplicate candidate under review. Staff send it with PreviewVersion."
+          },
+          "preview_version": {
+            "type": "string",
+            "description": "PreviewVersion is the version a merge preview of this pair returned; a local change since then answers 409."
+          },
+          "identifier_resolutions": {
+            "description": "IdentifierResolutions picks the side whose value is kept for each identifier\ntype both contacts hold with different values. It names exactly those types:\na missing one answers 409, an extra one 422.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IdentifierResolutions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -32290,7 +33065,8 @@
             "description": "Group name, unique in the organization."
           },
           "selection": {
-            "$ref": "#/components/schemas/ContactTagGroupSelection"
+            "$ref": "#/components/schemas/ContactTagGroupSelection",
+            "description": "Selection mode."
           },
           "sort": {
             "type": "integer",
@@ -32335,7 +33111,8 @@
         "type": "object",
         "properties": {
           "object_type": {
-            "$ref": "#/components/schemas/FieldObjectType"
+            "$ref": "#/components/schemas/FieldObjectType",
+            "description": "Object type the field belongs to. Immutable."
           },
           "key": {
             "type": "string",
@@ -32353,7 +33130,32 @@
             }
           },
           "spec": {
+            "description": "Value constraints.",
             "oneOf": [
+              {
+                "$ref": "#/components/schemas/BooleanFieldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/DateFieldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/DecimalFieldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/EmailFieldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerFieldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/MultiChoiceFieldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/PhoneFieldSpec"
+              },
+              {
+                "$ref": "#/components/schemas/SingleChoiceFieldSpec"
+              },
               {
                 "$ref": "#/components/schemas/TextFieldSpec"
               }
@@ -32361,6 +33163,14 @@
             "discriminator": {
               "propertyName": "kind",
               "mapping": {
+                "boolean": "#/components/schemas/BooleanFieldSpec",
+                "date": "#/components/schemas/DateFieldSpec",
+                "decimal": "#/components/schemas/DecimalFieldSpec",
+                "email": "#/components/schemas/EmailFieldSpec",
+                "integer": "#/components/schemas/IntegerFieldSpec",
+                "multi_choice": "#/components/schemas/MultiChoiceFieldSpec",
+                "phone": "#/components/schemas/PhoneFieldSpec",
+                "single_choice": "#/components/schemas/SingleChoiceFieldSpec",
                 "text": "#/components/schemas/TextFieldSpec"
               }
             }
@@ -32378,7 +33188,8 @@
             "description": "Allow list filters on the field. Fixed at creation."
           },
           "sensitivity": {
-            "$ref": "#/components/schemas/Sensitivity"
+            "$ref": "#/components/schemas/Sensitivity",
+            "description": "Sensitive fields need the sensitive field keys and cannot be required or filterable. Fixed at creation."
           }
         },
         "required": [
@@ -32408,6 +33219,7 @@
             "description": "Initial stage; it must belong to the pipeline."
           },
           "currency": {
+            "description": "ISO 4217 code. Defaults to the organization currency or MYR.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Currency"
@@ -32418,10 +33230,12 @@
             ]
           },
           "type": {
-            "$ref": "#/components/schemas/SalesPipelineDealType"
+            "$ref": "#/components/schemas/SalesPipelineDealType",
+            "description": "New or existing business."
           },
           "priority": {
-            "$ref": "#/components/schemas/SalesPipelineDealPriority"
+            "$ref": "#/components/schemas/SalesPipelineDealPriority",
+            "description": "Deal priority."
           },
           "remark": {
             "type": "string",
@@ -32450,9 +33264,11 @@
             "description": "Optional description."
           },
           "kind": {
-            "$ref": "#/components/schemas/SegmentKind"
+            "$ref": "#/components/schemas/SegmentKind",
+            "description": "static (default) or dynamic. A dynamic segment needs criteria."
           },
           "criteria": {
+            "description": "Dynamic only: the criteria, over contact profile columns and tags, with at least one rule.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Group"
@@ -32463,6 +33279,7 @@
             ]
           },
           "consent": {
+            "description": "Dynamic only: optional consent clause with an explicit rule.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SegmentConsent"
@@ -32749,6 +33566,88 @@
         ],
         "description": "Currency represents an ISO 4217 currency code."
       },
+      "DateFieldSpec": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "date"
+          },
+          "min": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Earliest date allowed, inclusive."
+          },
+          "max": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Latest date allowed, inclusive."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "DateFieldSpecOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "date"
+          },
+          "min": {
+            "type": "string",
+            "description": "Earliest date allowed, inclusive."
+          },
+          "max": {
+            "type": "string",
+            "description": "Latest date allowed, inclusive."
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "DateValue": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "date"
+          },
+          "value": {
+            "type": "string",
+            "description": "The calendar date."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "DateValueOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "date"
+          },
+          "value": {
+            "type": "string",
+            "description": "The calendar date."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
       "Deal": {
         "type": "object",
         "properties": {
@@ -32774,19 +33673,24 @@
             "description": "ID of the deal's current stage."
           },
           "pipeline": {
-            "$ref": "#/components/schemas/DealPipeline"
+            "$ref": "#/components/schemas/DealPipeline",
+            "description": "Current pipeline reference."
           },
           "stage": {
-            "$ref": "#/components/schemas/DealStage"
+            "$ref": "#/components/schemas/DealStage",
+            "description": "Current stage reference within the pipeline."
           },
           "type": {
-            "$ref": "#/components/schemas/SalesPipelineDealType"
+            "$ref": "#/components/schemas/SalesPipelineDealType",
+            "description": "New or existing business, when specified."
           },
           "priority": {
-            "$ref": "#/components/schemas/SalesPipelineDealPriority"
+            "$ref": "#/components/schemas/SalesPipelineDealPriority",
+            "description": "Deal priority, when specified."
           },
           "currency": {
-            "$ref": "#/components/schemas/Currency"
+            "$ref": "#/components/schemas/Currency",
+            "description": "ISO 4217 currency of the deal."
           },
           "create_at": {
             "type": "string",
@@ -32850,19 +33754,24 @@
             "description": "ID of the deal's current stage."
           },
           "pipeline": {
-            "$ref": "#/components/schemas/DealPipeline"
+            "$ref": "#/components/schemas/DealPipeline",
+            "description": "Current pipeline reference."
           },
           "stage": {
-            "$ref": "#/components/schemas/DealStage"
+            "$ref": "#/components/schemas/DealStage",
+            "description": "Current stage reference within the pipeline."
           },
           "type": {
-            "$ref": "#/components/schemas/SalesPipelineDealType"
+            "$ref": "#/components/schemas/SalesPipelineDealType",
+            "description": "New or existing business, when specified."
           },
           "priority": {
-            "$ref": "#/components/schemas/SalesPipelineDealPriority"
+            "$ref": "#/components/schemas/SalesPipelineDealPriority",
+            "description": "Deal priority, when specified."
           },
           "currency": {
-            "$ref": "#/components/schemas/Currency"
+            "$ref": "#/components/schemas/Currency",
+            "description": "ISO 4217 currency of the deal."
           },
           "create_at": {
             "type": "string",
@@ -33110,6 +34019,104 @@
               }
             }
           }
+        ]
+      },
+      "DecimalFieldSpec": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "decimal"
+          },
+          "max_scale": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16383,
+            "description": "Most fraction digits allowed. Values are never rounded."
+          },
+          "min": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Smallest value allowed, inclusive."
+          },
+          "max": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Largest value allowed, inclusive."
+          }
+        },
+        "required": [
+          "kind",
+          "max_scale"
+        ],
+        "additionalProperties": false
+      },
+      "DecimalFieldSpecOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "decimal"
+          },
+          "max_scale": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16383,
+            "description": "Most fraction digits allowed. Values are never rounded."
+          },
+          "min": {
+            "type": "string",
+            "description": "Smallest value allowed, inclusive."
+          },
+          "max": {
+            "type": "string",
+            "description": "Largest value allowed, inclusive."
+          }
+        },
+        "required": [
+          "kind",
+          "max_scale"
+        ]
+      },
+      "DecimalValue": {
+        "type": "object",
+        "description": "DecimalValue holds a decimal in its submitted scale.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "decimal"
+          },
+          "value": {
+            "type": "string",
+            "description": "The decimal in its submitted scale."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "DecimalValueOutput": {
+        "type": "object",
+        "description": "DecimalValue holds a decimal in its submitted scale.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "decimal"
+          },
+          "value": {
+            "type": "string",
+            "description": "The decimal in its submitted scale."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
         ]
       },
       "DelegatedAccessAudienceMismatchProblem": {
@@ -34101,11 +35108,72 @@
         ],
         "additionalProperties": false
       },
+      "EmailFieldSpec": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "email"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "EmailFieldSpecOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "email"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "EmailValue": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "email"
+          },
+          "value": {
+            "type": "string",
+            "description": "The email address."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "EmailValueOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "email"
+          },
+          "value": {
+            "type": "string",
+            "description": "The email address."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
       "ExternalEventActor": {
         "type": "object",
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/ExternalEventActorKind"
+            "$ref": "#/components/schemas/ExternalEventActorKind",
+            "description": "Kind of principal that recorded the event."
           }
         },
         "required": [
@@ -34188,6 +35256,28 @@
           "revision"
         ]
       },
+      "FeedMerged": {
+        "type": "object",
+        "description": "Merged invalidates the loser. The target is omitted, never null, unless the\nreader can see both ends of the redirect.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "merged_into_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ]
+      },
       "FeedResyncRequiredProblem": {
         "type": "object",
         "description": "FEED_RESYNC_REQUIRED (410): The event feed cannot resume. Reload the current state and reopen the feed.",
@@ -34241,7 +35331,8 @@
         "type": "object",
         "properties": {
           "contact": {
-            "$ref": "#/components/schemas/ContactView"
+            "$ref": "#/components/schemas/ContactView",
+            "description": "Visible contact."
           }
         },
         "required": [
@@ -34271,7 +35362,8 @@
         "type": "object",
         "properties": {
           "contact_logs": {
-            "$ref": "#/components/schemas/ListPageContactLogBrief"
+            "$ref": "#/components/schemas/ListPageContactLogBrief",
+            "description": "Page of notes belonging to the contact."
           }
         },
         "required": [
@@ -34301,7 +35393,8 @@
         "type": "object",
         "properties": {
           "contacts": {
-            "$ref": "#/components/schemas/ListPageContactSnapshot"
+            "$ref": "#/components/schemas/ListPageContactSnapshot",
+            "description": "Visible contact snapshots in ID order."
           }
         },
         "required": [
@@ -34331,7 +35424,8 @@
         "type": "object",
         "properties": {
           "groups": {
-            "$ref": "#/components/schemas/ListPageContactTagGroup"
+            "$ref": "#/components/schemas/ListPageContactTagGroup",
+            "description": "Groups ordered by sort, then by ID."
           }
         },
         "required": [
@@ -34361,7 +35455,8 @@
         "type": "object",
         "properties": {
           "tags": {
-            "$ref": "#/components/schemas/ListPageContactTagListBrief"
+            "$ref": "#/components/schemas/ListPageContactTagListBrief",
+            "description": "Page of contact tag definitions."
           }
         },
         "required": [
@@ -34391,7 +35486,8 @@
         "type": "object",
         "properties": {
           "contacts": {
-            "$ref": "#/components/schemas/ListPageContactView"
+            "$ref": "#/components/schemas/ListPageContactView",
+            "description": "Page of visible contacts."
           }
         },
         "required": [
@@ -34421,7 +35517,8 @@
         "type": "object",
         "properties": {
           "deals": {
-            "$ref": "#/components/schemas/ListPageDealSnapshot"
+            "$ref": "#/components/schemas/ListPageDealSnapshot",
+            "description": "Visible deal snapshots in ID order."
           }
         },
         "required": [
@@ -34451,7 +35548,8 @@
         "type": "object",
         "properties": {
           "memberships": {
-            "$ref": "#/components/schemas/ListPageSegmentMembershipSnapshot"
+            "$ref": "#/components/schemas/ListPageSegmentMembershipSnapshot",
+            "description": "Memberships in (segment_id, contact_id) order."
           }
         },
         "required": [
@@ -34481,7 +35579,8 @@
         "type": "object",
         "properties": {
           "members": {
-            "$ref": "#/components/schemas/ListPageSegmentSnapshotMember"
+            "$ref": "#/components/schemas/ListPageSegmentSnapshotMember",
+            "description": "Live members the caller may read."
           }
         },
         "required": [
@@ -34511,7 +35610,8 @@
         "type": "object",
         "properties": {
           "snapshots": {
-            "$ref": "#/components/schemas/ListPageSegmentSnapshot"
+            "$ref": "#/components/schemas/ListPageSegmentSnapshot",
+            "description": "Snapshots in ID order."
           }
         },
         "required": [
@@ -34541,7 +35641,8 @@
         "type": "object",
         "properties": {
           "segments": {
-            "$ref": "#/components/schemas/ListPageSegment"
+            "$ref": "#/components/schemas/ListPageSegment",
+            "description": "Segments in ID order."
           }
         },
         "required": [
@@ -34571,7 +35672,8 @@
         "type": "object",
         "properties": {
           "tasks": {
-            "$ref": "#/components/schemas/ListPageTask"
+            "$ref": "#/components/schemas/ListPageTask",
+            "description": "Tasks default to descending creation time and ID."
           }
         },
         "required": [
@@ -34621,7 +35723,32 @@
             }
           },
           "spec": {
+            "description": "Value constraints.",
             "oneOf": [
+              {
+                "$ref": "#/components/schemas/BooleanFieldSpecOutput"
+              },
+              {
+                "$ref": "#/components/schemas/DateFieldSpecOutput"
+              },
+              {
+                "$ref": "#/components/schemas/DecimalFieldSpecOutput"
+              },
+              {
+                "$ref": "#/components/schemas/EmailFieldSpecOutput"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerFieldSpecOutput"
+              },
+              {
+                "$ref": "#/components/schemas/MultiChoiceFieldSpecOutput"
+              },
+              {
+                "$ref": "#/components/schemas/PhoneFieldSpecOutput"
+              },
+              {
+                "$ref": "#/components/schemas/SingleChoiceFieldSpecOutput"
+              },
               {
                 "$ref": "#/components/schemas/TextFieldSpecOutput"
               }
@@ -34629,9 +35756,25 @@
             "discriminator": {
               "propertyName": "kind",
               "mapping": {
+                "boolean": "#/components/schemas/BooleanFieldSpecOutput",
+                "date": "#/components/schemas/DateFieldSpecOutput",
+                "decimal": "#/components/schemas/DecimalFieldSpecOutput",
+                "email": "#/components/schemas/EmailFieldSpecOutput",
+                "integer": "#/components/schemas/IntegerFieldSpecOutput",
+                "multi_choice": "#/components/schemas/MultiChoiceFieldSpecOutput",
+                "phone": "#/components/schemas/PhoneFieldSpecOutput",
+                "single_choice": "#/components/schemas/SingleChoiceFieldSpecOutput",
                 "text": "#/components/schemas/TextFieldSpecOutput"
               }
             }
+          },
+          "option_labels": {
+            "type": "array",
+            "description": "Option labels in the spec's option order. Present for choice fields.",
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOptionLabel"
+            },
+            "maxItems": 200
           },
           "is_required": {
             "type": "boolean",
@@ -34646,7 +35789,8 @@
             "description": "Records can be filtered on the field."
           },
           "sensitivity": {
-            "$ref": "#/components/schemas/Sensitivity"
+            "$ref": "#/components/schemas/Sensitivity",
+            "description": "Sensitive values need separate read and write permission."
           },
           "is_archive": {
             "type": "boolean",
@@ -34689,7 +35833,8 @@
         "description": "FieldSchema is the consistent set of an object type's definitions at one\nschema revision.",
         "properties": {
           "object_type": {
-            "$ref": "#/components/schemas/FieldObjectType"
+            "$ref": "#/components/schemas/FieldObjectType",
+            "description": "Object type the definitions belong to."
           },
           "schema_revision": {
             "type": "integer",
@@ -34764,7 +35909,8 @@
         "type": "object",
         "properties": {
           "contact_merge": {
-            "$ref": "#/components/schemas/ContactMerge"
+            "$ref": "#/components/schemas/ContactMerge",
+            "description": "Merge progress and acknowledgements."
           }
         },
         "required": [
@@ -34794,7 +35940,8 @@
         "type": "object",
         "properties": {
           "group": {
-            "$ref": "#/components/schemas/ContactTagGroup"
+            "$ref": "#/components/schemas/ContactTagGroup",
+            "description": "Contact tag group."
           }
         },
         "required": [
@@ -34824,7 +35971,8 @@
         "type": "object",
         "properties": {
           "deal": {
-            "$ref": "#/components/schemas/Deal"
+            "$ref": "#/components/schemas/Deal",
+            "description": "Deal with its current pipeline and stage."
           }
         },
         "required": [
@@ -34854,7 +36002,8 @@
         "type": "object",
         "properties": {
           "schema": {
-            "$ref": "#/components/schemas/FieldSchema"
+            "$ref": "#/components/schemas/FieldSchema",
+            "description": "Field schema at its current revision."
           }
         },
         "required": [
@@ -34884,7 +36033,8 @@
         "type": "object",
         "properties": {
           "segment": {
-            "$ref": "#/components/schemas/Segment"
+            "$ref": "#/components/schemas/Segment",
+            "description": "The segment with the caller's visible member count."
           }
         },
         "required": [
@@ -34914,7 +36064,8 @@
         "type": "object",
         "properties": {
           "snapshot": {
-            "$ref": "#/components/schemas/SegmentSnapshot"
+            "$ref": "#/components/schemas/SegmentSnapshot",
+            "description": "The snapshot with the caller's visible member count."
           }
         },
         "required": [
@@ -34944,7 +36095,8 @@
         "type": "object",
         "properties": {
           "task": {
-            "$ref": "#/components/schemas/Task"
+            "$ref": "#/components/schemas/Task",
+            "description": "The requested task."
           }
         },
         "required": [
@@ -35189,6 +36341,37 @@
         },
         "additionalProperties": false
       },
+      "IdentifierResolution": {
+        "type": "string",
+        "enum": [
+          "survivor",
+          "loser"
+        ],
+        "description": "IdentifierResolution names the contact whose identifier value survives the merge."
+      },
+      "IdentifierResolutions": {
+        "type": "object",
+        "description": "IdentifierResolutions is the client's choice per identifier type.",
+        "properties": {
+          "my_nric": {
+            "$ref": "#/components/schemas/IdentifierResolution",
+            "description": "Side kept for a conflicting NRIC."
+          },
+          "my_passport": {
+            "$ref": "#/components/schemas/IdentifierResolution",
+            "description": "Side kept for a conflicting passport."
+          },
+          "my_brn": {
+            "$ref": "#/components/schemas/IdentifierResolution",
+            "description": "Side kept for a conflicting BRN."
+          },
+          "my_lhdn_tin": {
+            "$ref": "#/components/schemas/IdentifierResolution",
+            "description": "Side kept for a conflicting LHDN TIN."
+          }
+        },
+        "additionalProperties": false
+      },
       "IdentifierState": {
         "type": "string",
         "enum": [
@@ -35197,6 +36380,106 @@
           "not_applicable"
         ],
         "description": "IdentifierState is a type's applicability to one contact: applicable,\ninsufficient_data or not_applicable."
+      },
+      "IntegerFieldSpec": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "integer"
+          },
+          "min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Smallest value allowed, inclusive."
+          },
+          "max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Largest value allowed, inclusive."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "IntegerFieldSpecOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "integer"
+          },
+          "min": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Smallest value allowed, inclusive."
+          },
+          "max": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Largest value allowed, inclusive."
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "IntegerValue": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "integer"
+          },
+          "value": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The whole number."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "IntegerValueOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "integer"
+          },
+          "value": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The whole number."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
       },
       "InternalErrorProblem": {
         "type": "object",
@@ -35280,11 +36563,94 @@
           }
         ]
       },
+      "Language": {
+        "x-gd-brand": "Language",
+        "type": "string",
+        "pattern": "^([a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?(-([a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*(-[0-9a-wy-z](-[a-z0-9]{2,8})+)*(-x(-[a-z0-9]{1,8})+)?|x(-[a-z0-9]{1,8})+|i-(default|enochian|mingo)|zh-min)$"
+      },
+      "LeadCapture": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Capture identifier for manual linking."
+          },
+          "outlet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Outlet that owns this capture."
+          },
+          "response_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Form response identifier."
+          },
+          "mapping_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Mapping approved for the submitted revision."
+          },
+          "mapping_version": {
+            "type": "integer",
+            "description": "Mapping version used at submission."
+          },
+          "state": {
+            "$ref": "#/components/schemas/LeadCaptureState",
+            "description": "Current capture state."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/LeadCaptureReviewReason",
+            "description": "Why this submission needs review."
+          },
+          "masked_phone": {
+            "type": "string",
+            "description": "Masked phone while review data is retained."
+          },
+          "masked_email": {
+            "type": "string",
+            "description": "Masked email while review data is retained."
+          },
+          "create_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time CRM recorded the submission."
+          }
+        },
+        "required": [
+          "id",
+          "outlet_id",
+          "response_id",
+          "mapping_id",
+          "mapping_version",
+          "state",
+          "create_at"
+        ]
+      },
+      "LeadCaptureReviewReason": {
+        "type": "string",
+        "enum": [
+          "no_phone",
+          "email_only",
+          "cross_outlet_holder",
+          "task_invalid"
+        ]
+      },
+      "LeadCaptureState": {
+        "type": "string",
+        "enum": [
+          "linked",
+          "created",
+          "needs_review",
+          "resolved"
+        ]
+      },
       "ListContactDuplicatesOutput": {
         "type": "object",
         "properties": {
           "contact_duplicates": {
-            "$ref": "#/components/schemas/ListPageContactDuplicate"
+            "$ref": "#/components/schemas/ListPageContactDuplicate",
+            "description": "Page of open contact duplicate candidates for review."
           }
         },
         "required": [
@@ -35314,7 +36680,8 @@
         "type": "object",
         "properties": {
           "external_events": {
-            "$ref": "#/components/schemas/ListPageContactExternalEvent"
+            "$ref": "#/components/schemas/ListPageContactExternalEvent",
+            "description": "Page of events recorded for the selected contact."
           }
         },
         "required": [
@@ -35344,7 +36711,8 @@
         "type": "object",
         "properties": {
           "contact_merges": {
-            "$ref": "#/components/schemas/ListPageContactMerge"
+            "$ref": "#/components/schemas/ListPageContactMerge",
+            "description": "Page of contact merges and their participant acknowledgements."
           }
         },
         "required": [
@@ -35374,7 +36742,8 @@
         "type": "object",
         "properties": {
           "deals": {
-            "$ref": "#/components/schemas/ListPageDealBrief"
+            "$ref": "#/components/schemas/ListPageDealBrief",
+            "description": "Page of deals in the caller's scope."
           }
         },
         "required": [
@@ -35385,6 +36754,37 @@
         "allOf": [
           {
             "$ref": "#/components/schemas/ListDealsOutput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "success"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        ]
+      },
+      "ListLeadCapturesOutput": {
+        "type": "object",
+        "properties": {
+          "lead_captures": {
+            "$ref": "#/components/schemas/ListPageLeadCapture",
+            "description": "Captures in ascending ID order."
+          }
+        },
+        "required": [
+          "lead_captures"
+        ]
+      },
+      "ListLeadCapturesOutputEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ListLeadCapturesOutput"
           },
           {
             "type": "object",
@@ -35820,6 +37220,48 @@
           "has_prev_page"
         ]
       },
+      "ListPageLeadCapture": {
+        "type": "object",
+        "description": "ListPage is one page of a list in either mode.",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadCapture"
+            }
+          },
+          "page_size": {
+            "type": "integer"
+          },
+          "has_next_page": {
+            "type": "boolean"
+          },
+          "has_prev_page": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string"
+          },
+          "prev_cursor": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "total_items": {
+            "type": "integer"
+          },
+          "total_pages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data",
+          "page_size",
+          "has_next_page",
+          "has_prev_page"
+        ]
+      },
       "ListPagePipelineBrief": {
         "type": "object",
         "description": "ListPage is one page of a list in either mode.",
@@ -36076,7 +37518,8 @@
         "type": "object",
         "properties": {
           "sales_pipelines": {
-            "$ref": "#/components/schemas/ListPagePipelineBrief"
+            "$ref": "#/components/schemas/ListPagePipelineBrief",
+            "description": "Page of organization-shared pipelines."
           }
         },
         "required": [
@@ -36100,6 +37543,116 @@
               "status"
             ]
           }
+        ]
+      },
+      "MultiChoiceFieldSpec": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "multi_choice"
+          },
+          "options": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Selectable option IDs in display order.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200
+          },
+          "min_selections": {
+            "type": "integer",
+            "description": "Fewest options to select. Absent means zero."
+          },
+          "max_selections": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Most options to select. Absent means every option."
+          }
+        },
+        "required": [
+          "kind",
+          "options"
+        ],
+        "additionalProperties": false
+      },
+      "MultiChoiceFieldSpecOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "multi_choice"
+          },
+          "options": {
+            "type": "array",
+            "description": "Selectable option IDs in display order.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200
+          },
+          "min_selections": {
+            "type": "integer",
+            "description": "Fewest options to select. Absent means zero."
+          },
+          "max_selections": {
+            "type": "integer",
+            "description": "Most options to select. Absent means every option."
+          }
+        },
+        "required": [
+          "kind",
+          "options"
+        ]
+      },
+      "MultiChoiceValue": {
+        "type": "object",
+        "description": "MultiChoiceValue is an unordered selection. An explicit empty selection uses\na non-nil empty slice, which encodes as [].",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "multi_choice"
+          },
+          "value": {
+            "type": "array",
+            "description": "The selected option IDs, unordered.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "MultiChoiceValueOutput": {
+        "type": "object",
+        "description": "MultiChoiceValue is an unordered selection. An explicit empty selection uses\na non-nil empty slice, which encodes as [].",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "multi_choice"
+          },
+          "value": {
+            "type": "array",
+            "description": "The selected option IDs, unordered.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "kind",
+          "value"
         ]
       },
       "NotFoundProblem": {
@@ -36356,11 +37909,15 @@
             "description": "Company MSIC code. Pass null to clear."
           },
           "preferred_language": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Language code, or null to clear."
+            "description": "Language tag, or null to clear.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "phone": {
             "type": [
@@ -36393,13 +37950,45 @@
             "additionalProperties": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/TextFieldValue"
+                  "$ref": "#/components/schemas/BooleanValue"
+                },
+                {
+                  "$ref": "#/components/schemas/DateValue"
+                },
+                {
+                  "$ref": "#/components/schemas/DecimalValue"
+                },
+                {
+                  "$ref": "#/components/schemas/EmailValue"
+                },
+                {
+                  "$ref": "#/components/schemas/IntegerValue"
+                },
+                {
+                  "$ref": "#/components/schemas/MultiChoiceValue"
+                },
+                {
+                  "$ref": "#/components/schemas/PhoneValue"
+                },
+                {
+                  "$ref": "#/components/schemas/SingleChoiceValue"
+                },
+                {
+                  "$ref": "#/components/schemas/TextValue"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
-                  "text": "#/components/schemas/TextFieldValue"
+                  "boolean": "#/components/schemas/BooleanValue",
+                  "date": "#/components/schemas/DateValue",
+                  "decimal": "#/components/schemas/DecimalValue",
+                  "email": "#/components/schemas/EmailValue",
+                  "integer": "#/components/schemas/IntegerValue",
+                  "multi_choice": "#/components/schemas/MultiChoiceValue",
+                  "phone": "#/components/schemas/PhoneValue",
+                  "single_choice": "#/components/schemas/SingleChoiceValue",
+                  "text": "#/components/schemas/TextValue"
                 }
               }
             }
@@ -36416,6 +38005,7 @@
             "maxItems": 100
           },
           "identifiers": {
+            "description": "Sensitive identifiers as a JSON Merge Patch: a value sets its type, a\nmember null clears that type, and null clears every type. Needs\ncrm.sensitive_field.write.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/IdentifierPatchInput"
@@ -36525,6 +38115,66 @@
           "prefer_not_to_say"
         ],
         "description": "PersonGender records the contact's reported gender."
+      },
+      "PhoneFieldSpec": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "phone"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "PhoneFieldSpecOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "phone"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "PhoneValue": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "phone"
+          },
+          "value": {
+            "type": "string",
+            "description": "The phone number with its calling code."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "PhoneValueOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "phone"
+          },
+          "value": {
+            "type": "string",
+            "description": "The phone number with its calling code."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
       },
       "PipelineBrief": {
         "type": "object",
@@ -36898,7 +38548,12 @@
           "pattern",
           "unique",
           "unknown_field",
-          "invalid"
+          "invalid",
+          "non_canonical_language",
+          "duplicate_language",
+          "null_value",
+          "blank_value",
+          "null_map"
         ],
         "description": "The violated rule; params carries its parameters."
       },
@@ -37021,6 +38676,7 @@
         "type": "object",
         "properties": {
           "match": {
+            "description": "Identity to match.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ContactResolvePhoneMatch"
@@ -37042,8 +38698,8 @@
             "description": "Primary email for a new contact."
           },
           "preferred_language": {
-            "type": "string",
-            "description": "Preferred language code for a new contact."
+            "$ref": "#/components/schemas/Language",
+            "description": "Preferred language tag for a new contact."
           },
           "fields": {
             "type": [
@@ -37055,13 +38711,45 @@
             "additionalProperties": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/TextFieldValue"
+                  "$ref": "#/components/schemas/BooleanValue"
+                },
+                {
+                  "$ref": "#/components/schemas/DateValue"
+                },
+                {
+                  "$ref": "#/components/schemas/DecimalValue"
+                },
+                {
+                  "$ref": "#/components/schemas/EmailValue"
+                },
+                {
+                  "$ref": "#/components/schemas/IntegerValue"
+                },
+                {
+                  "$ref": "#/components/schemas/MultiChoiceValue"
+                },
+                {
+                  "$ref": "#/components/schemas/PhoneValue"
+                },
+                {
+                  "$ref": "#/components/schemas/SingleChoiceValue"
+                },
+                {
+                  "$ref": "#/components/schemas/TextValue"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
-                  "text": "#/components/schemas/TextFieldValue"
+                  "boolean": "#/components/schemas/BooleanValue",
+                  "date": "#/components/schemas/DateValue",
+                  "decimal": "#/components/schemas/DecimalValue",
+                  "email": "#/components/schemas/EmailValue",
+                  "integer": "#/components/schemas/IntegerValue",
+                  "multi_choice": "#/components/schemas/MultiChoiceValue",
+                  "phone": "#/components/schemas/PhoneValue",
+                  "single_choice": "#/components/schemas/SingleChoiceValue",
+                  "text": "#/components/schemas/TextValue"
                 }
               }
             }
@@ -37129,10 +38817,12 @@
             "description": "Segment identifier."
           },
           "object_type": {
-            "$ref": "#/components/schemas/SegmentObjectType"
+            "$ref": "#/components/schemas/SegmentObjectType",
+            "description": "Kind of record the segment holds."
           },
           "kind": {
-            "$ref": "#/components/schemas/SegmentKind"
+            "$ref": "#/components/schemas/SegmentKind",
+            "description": "Static (edited by hand) or dynamic (evaluated)."
           },
           "name": {
             "type": "string",
@@ -37143,14 +38833,16 @@
             "description": "Description; empty when none."
           },
           "criteria_access": {
-            "$ref": "#/components/schemas/SegmentCriteriaAccess"
+            "$ref": "#/components/schemas/SegmentCriteriaAccess",
+            "description": "restricted: criteria hidden from the caller; no counts."
           },
           "visible_member_count": {
             "type": "integer",
             "description": "Live members the caller may read now; never a stored total."
           },
           "consent": {
-            "$ref": "#/components/schemas/SegmentConsentOutput"
+            "$ref": "#/components/schemas/SegmentConsentOutput",
+            "description": "Dynamic segments only: the consent clause, when set."
           },
           "criteria_revision": {
             "type": "integer",
@@ -37158,10 +38850,12 @@
             "description": "Advances on every criteria or consent change."
           },
           "criteria": {
-            "$ref": "#/components/schemas/Group"
+            "$ref": "#/components/schemas/Group",
+            "description": "Dynamic segments the caller may read: the criteria as sent."
           },
           "evaluation_state": {
-            "$ref": "#/components/schemas/SegmentEvaluationState"
+            "$ref": "#/components/schemas/SegmentEvaluationState",
+            "description": "Dynamic only: pending, current, or invalid when criteria no longer apply."
           },
           "evaluated_at": {
             "type": "string",
@@ -37196,13 +38890,16 @@
         "description": "SegmentConsent is the optional consent clause of a dynamic segment. It is a\nmembership filter, not proof of consent: senders re-check consent at send\ntime.",
         "properties": {
           "channel": {
-            "$ref": "#/components/schemas/ConsentChannel"
+            "$ref": "#/components/schemas/ConsentChannel",
+            "description": "Channel whose consent state is read."
           },
           "purpose": {
-            "$ref": "#/components/schemas/ConsentPurpose"
+            "$ref": "#/components/schemas/ConsentPurpose",
+            "description": "Purpose whose consent state is read."
           },
           "rule": {
-            "$ref": "#/components/schemas/SegmentConsentRule"
+            "$ref": "#/components/schemas/SegmentConsentRule",
+            "description": "exclude_denied: not denied; keeps all but withdrawn or objected. require_granted: status granted only."
           }
         },
         "required": [
@@ -37217,13 +38914,16 @@
         "description": "SegmentConsent is the optional consent clause of a dynamic segment. It is a\nmembership filter, not proof of consent: senders re-check consent at send\ntime.",
         "properties": {
           "channel": {
-            "$ref": "#/components/schemas/ConsentChannel"
+            "$ref": "#/components/schemas/ConsentChannel",
+            "description": "Channel whose consent state is read."
           },
           "purpose": {
-            "$ref": "#/components/schemas/ConsentPurpose"
+            "$ref": "#/components/schemas/ConsentPurpose",
+            "description": "Purpose whose consent state is read."
           },
           "rule": {
-            "$ref": "#/components/schemas/SegmentConsentRule"
+            "$ref": "#/components/schemas/SegmentConsentRule",
+            "description": "exclude_denied: not denied; keeps all but withdrawn or objected. require_granted: status granted only."
           }
         },
         "required": [
@@ -37289,7 +38989,8 @@
         "description": "SegmentMembershipAddResult reports one pair of segment_memberships.batch_add.",
         "properties": {
           "outcome": {
-            "$ref": "#/components/schemas/SegmentMembershipAddOutcome"
+            "$ref": "#/components/schemas/SegmentMembershipAddOutcome",
+            "description": "added: the contact entered the segment; unchanged: it was already a member."
           }
         },
         "required": [
@@ -37379,7 +39080,8 @@
         "description": "SegmentMembershipRemoveResult reports one pair of segment_memberships.batch_remove.",
         "properties": {
           "outcome": {
-            "$ref": "#/components/schemas/SegmentMembershipRemoveOutcome"
+            "$ref": "#/components/schemas/SegmentMembershipRemoveOutcome",
+            "description": "removed: the contact left the segment; unchanged: it was not a member."
           }
         },
         "required": [
@@ -37405,10 +39107,12 @@
             "description": "Member contact."
           },
           "source": {
-            "$ref": "#/components/schemas/SegmentMembershipSource"
+            "$ref": "#/components/schemas/SegmentMembershipSource",
+            "description": "Manual edit or evaluation."
           },
           "cause": {
-            "$ref": "#/components/schemas/SegmentMembershipCause"
+            "$ref": "#/components/schemas/SegmentMembershipCause",
+            "description": "Why the member entered; never why a frame was delivered."
           },
           "criteria_revision": {
             "type": "integer",
@@ -37494,10 +39198,12 @@
             "description": "Segment the snapshot was built from."
           },
           "kind": {
-            "$ref": "#/components/schemas/SegmentKind"
+            "$ref": "#/components/schemas/SegmentKind",
+            "description": "Segment kind at build time."
           },
           "state": {
-            "$ref": "#/components/schemas/SegmentSnapshotState"
+            "$ref": "#/components/schemas/SegmentSnapshotState",
+            "description": "building, ready or failed; members are readable once ready."
           },
           "evaluated_at": {
             "type": "string",
@@ -37510,10 +39216,12 @@
             "description": "Segment criteria revision the snapshot copies."
           },
           "consent": {
-            "$ref": "#/components/schemas/SegmentConsentOutput"
+            "$ref": "#/components/schemas/SegmentConsentOutput",
+            "description": "Consent clause the snapshot copies, when set."
           },
           "criteria_access": {
-            "$ref": "#/components/schemas/SegmentCriteriaAccess"
+            "$ref": "#/components/schemas/SegmentCriteriaAccess",
+            "description": "restricted: criteria hidden from the caller; no counts."
           },
           "visible_member_count": {
             "type": "integer",
@@ -37582,7 +39290,8 @@
             "description": "Phone number of the existing contact."
           },
           "reason": {
-            "$ref": "#/components/schemas/ContactOutletShareReason"
+            "$ref": "#/components/schemas/ContactOutletShareReason",
+            "description": "Reason for sharing this contact."
           },
           "note": {
             "type": "string",
@@ -37594,6 +39303,87 @@
           "reason"
         ],
         "additionalProperties": false
+      },
+      "SingleChoiceFieldSpec": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "single_choice"
+          },
+          "options": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Selectable option IDs in display order.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "kind",
+          "options"
+        ],
+        "additionalProperties": false
+      },
+      "SingleChoiceFieldSpecOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "single_choice"
+          },
+          "options": {
+            "type": "array",
+            "description": "Selectable option IDs in display order.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "kind",
+          "options"
+        ]
+      },
+      "SingleChoiceValue": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "single_choice"
+          },
+          "value": {
+            "type": "string",
+            "description": "The selected option ID."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "SingleChoiceValueOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "single_choice"
+          },
+          "value": {
+            "type": "string",
+            "description": "The selected option ID."
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
       },
       "Task": {
         "type": "object",
@@ -37647,7 +39437,8 @@
             "description": "Linked deal."
           },
           "status": {
-            "$ref": "#/components/schemas/TaskStatus"
+            "$ref": "#/components/schemas/TaskStatus",
+            "description": "Current lifecycle state."
           },
           "completed_at": {
             "type": "string",
@@ -37655,10 +39446,12 @@
             "description": "When the task was completed."
           },
           "completed_by": {
-            "$ref": "#/components/schemas/TaskActor"
+            "$ref": "#/components/schemas/TaskActor",
+            "description": "Actor that completed the task."
           },
           "created_by": {
-            "$ref": "#/components/schemas/TaskActor"
+            "$ref": "#/components/schemas/TaskActor",
+            "description": "Actor that opened the task."
           },
           "agent_run_id": {
             "type": "string",
@@ -37681,7 +39474,8 @@
             "description": "Last modification time."
           },
           "capabilities": {
-            "$ref": "#/components/schemas/TaskCapabilities"
+            "$ref": "#/components/schemas/TaskCapabilities",
+            "description": "The caller's authorization for this task."
           }
         },
         "required": [
@@ -37699,7 +39493,8 @@
         "type": "object",
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/ContactAuditActorKind"
+            "$ref": "#/components/schemas/ContactAuditActorKind",
+            "description": "Kind of principal responsible for the action."
           }
         },
         "required": [
@@ -37735,7 +39530,6 @@
       },
       "TextFieldSpec": {
         "type": "object",
-        "description": "TextFieldSpec bounds a text value by code points.",
         "properties": {
           "kind": {
             "type": "string",
@@ -37758,7 +39552,6 @@
       },
       "TextFieldSpecOutput": {
         "type": "object",
-        "description": "TextFieldSpec bounds a text value by code points.",
         "properties": {
           "kind": {
             "type": "string",
@@ -37778,9 +39571,8 @@
           "max_length"
         ]
       },
-      "TextFieldValue": {
+      "TextValue": {
         "type": "object",
-        "description": "TextFieldValue is a text value, kept verbatim.",
         "properties": {
           "kind": {
             "type": "string",
@@ -37788,7 +39580,7 @@
           },
           "value": {
             "type": "string",
-            "description": "Text as submitted."
+            "description": "The text."
           }
         },
         "required": [
@@ -37797,9 +39589,8 @@
         ],
         "additionalProperties": false
       },
-      "TextFieldValueOutput": {
+      "TextValueOutput": {
         "type": "object",
-        "description": "TextFieldValue is a text value, kept verbatim.",
         "properties": {
           "kind": {
             "type": "string",
@@ -37807,7 +39598,7 @@
           },
           "value": {
             "type": "string",
-            "description": "Text as submitted."
+            "description": "The text."
           }
         },
         "required": [
@@ -37936,7 +39727,8 @@
             "description": "New group name."
           },
           "selection": {
-            "$ref": "#/components/schemas/ContactTagGroupSelection"
+            "$ref": "#/components/schemas/ContactTagGroupSelection",
+            "description": "New selection mode."
           },
           "sort": {
             "type": "integer",
@@ -37955,6 +39747,7 @@
             "description": "Target stage; it must belong to the deal's current pipeline."
           },
           "priority": {
+            "description": "Deal priority; null clears it.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SalesPipelineDealPriority"
@@ -37965,6 +39758,7 @@
             ]
           },
           "type": {
+            "description": "New or existing business; null clears it.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SalesPipelineDealType"
@@ -37983,6 +39777,7 @@
             "description": "Deal remark; null clears it."
           },
           "currency": {
+            "description": "Supplying a different currency or null fails validation.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/Currency"
@@ -38034,9 +39829,11 @@
             "description": "New description; an empty string clears it."
           },
           "criteria": {
-            "$ref": "#/components/schemas/Group"
+            "$ref": "#/components/schemas/Group",
+            "description": "Dynamic only: new criteria; restarts evaluation and recovers an invalid segment."
           },
           "consent": {
+            "description": "Dynamic only: new consent clause, or null to remove it. Restarts evaluation.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SegmentConsent"
@@ -38293,7 +40090,7 @@
       "AcceptLanguage": {
         "name": "Accept-Language",
         "in": "header",
-        "description": "Language of problem title/detail texts (RFC 9110 section 12.5.4, RFC 4647 lookup). Supported: en, ms, zh-Hans, zh-Hant; zh-CN/zh-SG/zh → zh-Hans, zh-TW/zh-HK/zh-MO → zh-Hant; anything else falls back to en. Success responses never vary by language.",
+        "description": "Language of problem title/detail texts (RFC 9110 section 12.5.4, RFC 4647 lookup). Supported: en, ms, zh-Hans, zh-Hant; zh-CN/zh-SG/zh → zh-Hans, zh-TW/zh-HK/zh-MO → zh-Hant; anything else falls back to en. Success responses never vary by language except on operations declared localized; see their Content-Language.",
         "schema": {
           "anyOf": [
             {
@@ -38568,12 +40365,25 @@
       }
     },
     {
+      "code": "CRM_CONTACT_MERGE_PREVIEW_STALE",
+      "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_PREVIEW_STALE",
+      "status": 409,
+      "retryable": false,
+      "title": "The contacts changed since the preview; preview the merge again.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/CRMContactMergePreviewStaleProblem"
+      }
+    },
+    {
       "code": "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
       "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
       "status": 409,
       "retryable": false,
-      "title": "Both contacts hold the same identifier type.",
-      "details": null,
+      "title": "Both contacts hold different values of the same identifier type; resolve each with identifier_resolutions.",
+      "details": {
+        "$ref": "#/components/schemas/ContactMergeIdentifierConflictDetails"
+      },
       "problem": {
         "$ref": "#/components/schemas/CRMContactMergeIdentifierConflictProblem"
       }
