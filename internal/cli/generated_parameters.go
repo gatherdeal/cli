@@ -9,6 +9,8 @@ import (
 	"github.com/gatherdeal/cli/contracts"
 )
 
+const filterUsage = `JSON filter group, for example {"conjunction":"AND","rules":[{"field":"<field>","op":"<OP>","value":<value>}]}. Nest groups under "groups"; "conjunction" is AND or OR.`
+
 type commandParameter struct {
 	bindingArgument
 	flag                    FlagSpec
@@ -21,6 +23,7 @@ type parameterSchema struct {
 	Format string            `json:"format"`
 	Enum   []string          `json:"enum"`
 	OneOf  []parameterSchema `json:"oneOf"`
+	Items  *parameterSchema  `json:"items"`
 }
 
 type wireParameter struct {
@@ -97,6 +100,9 @@ func parameterFor(op contracts.Operation, a bindingArgument) commandParameter {
 	case `"object"`, `"array"`:
 		p.jsonValue = true
 		p.flag.Usage = "JSON value for " + a.WireName + "."
+		if a.WireName == "filter" {
+			p.flag.Usage = filterUsage
+		}
 	}
 	if a.In != "query" {
 		return p

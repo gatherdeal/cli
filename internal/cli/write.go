@@ -5,6 +5,9 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	jsonv2 "encoding/json/v2"
+	"errors"
+	"fmt"
 	"io"
 	"os"
 	"regexp"
@@ -176,7 +179,7 @@ func ReadBody[T any](path string, stdin io.Reader) (*T, error) {
 	decoder.DisallowUnknownFields()
 	var value *T
 	if err := decoder.Decode(&value); err != nil {
-		return nil, usageError("invalid --input JSON: %v", err)
+		return nil, decodeError("--input", err)
 	}
 	if value == nil {
 		return nil, usageError("--input must not be null")
@@ -185,6 +188,44 @@ func ReadBody[T any](path string, stdin io.Reader) (*T, error) {
 		return nil, usageError("--input must contain exactly one JSON value")
 	}
 	return value, nil
+}
+
+// decodeError reports a JSON decoding failure of flag without Go type names.
+func decodeError(flag string, err error) *output.Error {
+	reason := decodeReason(err)
+	if flag == "--filter" {
+		reason += "; see --help for the JSON shape"
+	}
+	return usageError("invalid %s: %s", flag, reason)
+}
+
+func decodeReason(err error) string {
+	var mistyped *json.UnmarshalTypeError
+	var semantic *jsonv2.SemanticError
+	var pointer, value string
+	var cause error
+	switch {
+	case errors.As(err, &mistyped):
+		if mistyped.Field != "" {
+			pointer = "/" + strings.ReplaceAll(mistyped.Field, ".", "/")
+		}
+		value, cause = mistyped.Value, mistyped.Err
+	case errors.As(err, &semantic):
+		if errors.Is(semantic.Err, jsonv2.ErrUnknownName) {
+			return fmt.Sprintf("unknown member %q", semantic.JSONPointer.LastToken())
+		}
+		pointer, cause = string(semantic.JSONPointer), semantic.Err
+		value = strings.NewReplacer("{", "object", "[", "array").Replace(semantic.JSONKind.String())
+	default:
+		return strings.TrimPrefix(strings.ReplaceAll(err.Error(), "jsontext: ", ""), "json: ")
+	}
+	if pointer != "" {
+		pointer = " at " + pointer
+	}
+	if cause != nil {
+		return "invalid value" + pointer + ": " + decodeReason(cause)
+	}
+	return "unexpected " + value + pointer
 }
 
 func (inv *Invocation) run(ctx context.Context) (any, error) {

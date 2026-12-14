@@ -24,6 +24,38 @@ func TestGeneratedCommandSkipsNewExternalWrite(t *testing.T) {
 	}
 }
 
+func TestGeneratedPreviewSenderRequiresOutlet(t *testing.T) {
+	f, te := loggedIn(t)
+	before := f.requests.Load()
+	res := te.run("whatsapp", "messages", "preview-sender", waAgentID)
+	if res.exit != 2 || res.errorCode() != "CLI_USAGE" || !strings.Contains(res.stdout, "flag --outlet is required") || f.requests.Load() != before {
+		t.Fatalf("requests %d: %s", f.requests.Load()-before, res.stdout)
+	}
+}
+
+func TestGeneratedInputErrors(t *testing.T) {
+	_, te := loggedIn(t)
+	message := func(args ...string) string {
+		res := te.run(args...)
+		body, _ := res.env["error"].(map[string]any)
+		text, _ := body["message"].(string)
+		if res.exit != 2 || res.errorCode() != "CLI_USAGE" {
+			t.Fatalf("%v: %s", args, res.stdout)
+		}
+		return text
+	}
+	if got := message("crm", "deals", "list", "--filter", `{"name":{"EQ":"x"}}`); got != `invalid --filter: unknown member "name"; see --help for the JSON shape` {
+		t.Errorf("filter: %s", got)
+	}
+	got := message("crm", "contact-merges", "create", "--dry-run", "--input", `{"winner_id":"x","extra":1}`)
+	if strings.Contains(got, "file:///") || strings.Contains(got, "\n") || !strings.Contains(got, "missing propert") || !strings.Contains(got, "'extra'") {
+		t.Errorf("schema: %s", got)
+	}
+	if got := message("crm", "contact-merges", "create", "--dry-run", "--input", `{"winner_id" "x"}`); !strings.HasPrefix(got, "invalid --input: invalid character") {
+		t.Errorf("syntax: %s", got)
+	}
+}
+
 func TestGeneratedTagList(t *testing.T) {
 	f, te := loggedIn(t)
 	token := f.lastToken()

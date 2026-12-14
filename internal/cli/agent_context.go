@@ -72,6 +72,9 @@ Paging (paginated record lists)
   to avoid skipping unseen records; restart instead of guessing a cursor.
   Walks allow N + 8 requests (10008 for --all without --limit), then fail
   with CLI_PROTOCOL_ERROR and no records, even if empty-page cursors advance.
+- --filter takes a JSON filter group, for example
+  {"conjunction":"AND","rules":[{"field":"<field>","op":"<OP>","value":<value>}]}.
+  Nest groups under "groups"; "conjunction" is AND or OR.
 - --sort takes comma-separated fields from the command's --help: a bare
   field sorts ascending, a leading - sorts descending (--sort -create_at,name).
 - --jq output has no meta, so when you must know whether more records exist
@@ -190,7 +193,7 @@ var appNotes = map[string]string{
   If CRM_SALES_PIPELINE_STAGE_LIMIT occurs, omit --with-stages to list pipelines.
 - gatherdeal crm deals list [--pipeline-id UUID] [--stage-id UUID] [--search TEXT]
   narrows the deal list. Use gatherdeal crm deals get <id> for one deal.
-- gatherdeal crm events subscribe --types crm.contact.created,crm.contact.updated,crm.contact.deleted
+- gatherdeal crm events subscribe --types crm.contact.created,crm.contact.updated,crm.contact.deleted,crm.contact.merged
   streams checkpoints and events. Use --max-events to bound the number of data
   frames and --cursor to resume from the last processed frame.
 - CRM writes require the matching CRM write approval (contacts or deals)

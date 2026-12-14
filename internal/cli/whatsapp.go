@@ -221,7 +221,7 @@ func whatsappInput(inv *Invocation) (any, error) {
 		}
 		var in wa.CreateMessageInput
 		if err := jsonv2.Unmarshal(*raw, &in, jsonv2.RejectUnknownMembers(true)); err != nil {
-			return nil, usageError("invalid --input: %v", err)
+			return nil, decodeError("--input", err)
 		}
 		const zeroUUID = "00000000-0000-0000-0000-000000000000"
 		if in.ReplyToID == zeroUUID {

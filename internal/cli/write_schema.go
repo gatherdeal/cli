@@ -3,12 +3,14 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
 
 	"github.com/gatherdeal/cli/contracts"
 	"github.com/santhosh-tekuri/jsonschema/v6"
+	"github.com/santhosh-tekuri/jsonschema/v6/kind"
 )
 
 // Use the route's request and success schemas, including envelope allOf
@@ -94,10 +96,41 @@ func successStatus[P any](id string, responses map[string]P) string {
 	return found[0]
 }
 
+// validateJSON reports schema violations on one line, as
+// "<location>: <problem>; <location>: <problem>". Alternatives follow their
+// "oneOf" or "anyOf" problem in parentheses, separated by "|".
 func validateJSON(raw []byte, schema *jsonschema.Schema) error {
 	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(raw))
 	if err != nil {
 		return err
 	}
-	return schema.Validate(value)
+	err = schema.Validate(value)
+	var invalid *jsonschema.ValidationError
+	if !errors.As(err, &invalid) {
+		return err
+	}
+	return errors.New(describeViolation(invalid))
+}
+
+func describeViolation(e *jsonschema.ValidationError) string {
+	causes := make([]string, len(e.Causes))
+	for i, cause := range e.Causes {
+		causes[i] = describeViolation(cause)
+	}
+	alternatives := false
+	switch e.ErrorKind.(type) {
+	case *kind.OneOf, *kind.AnyOf:
+		alternatives = true
+	}
+	if len(causes) > 0 && !alternatives {
+		return strings.Join(causes, "; ")
+	}
+	// The library words a problem only for a node without causes.
+	alone := *e
+	alone.Causes = nil
+	problem := "/" + strings.Join(e.InstanceLocation, "/") + ": " + alone.BasicOutput().Error.String()
+	if len(causes) > 0 {
+		problem += " (" + strings.Join(causes, " | ") + ")"
+	}
+	return problem
 }

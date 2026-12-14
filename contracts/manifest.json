@@ -9,9 +9,7 @@
       "contract": "contracts/agentic/v1/openapi.json",
       "go_package": "internal/generated/agentic/v1",
       "digest": "sha256:ca46ed959d6fcf8755c1b905bb725335b5becf2dd2a44cb04e346167748abd21",
-      "generated_go_digest": "sha256:ea9ba883e8e9fb56466f812156bbdfe404de5f81d6d727eeb18f3fac75d05537",
-      "source_commit": "84afedeeee9fa58978fc7f2b91083bc463582818",
-      "utilities_version": "v0.0.0-20261214135426-835293e683f3",
+      "generated_go_digest": "sha256:c37e828c89168421623b634f15d5c1e2b0f01dfec2f7eaf48556036a69d3b0f1",
       "operations": [
         {
           "public_id": "agentic.agent_activity_metrics.get",
@@ -12552,9 +12550,7 @@
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
       "digest": "sha256:5aab526b0647339988ef745cbfdfdf3bbaaffce71e5c137ab533cb2708a489e9",
-      "generated_go_digest": "sha256:b93322b48b31d2a32e49f8ec50e7ac708225f4fb3ddb74b3065bf95e6a8aa23d",
-      "source_commit": "eabb0302a02112a5aca3c87585cf2adf38e3f21a",
-      "utilities_version": "v0.0.0-20261214135426-835293e683f3",
+      "generated_go_digest": "sha256:17d061468a9125aa701ead3778fe7a7f2b95ff374ead0a09af9d15b01d2bc9e1",
       "operations": [
         {
           "public_id": "crm.contact_duplicates.dismiss",
@@ -24315,9 +24311,7 @@
       "contract": "contracts/identity/v1/openapi.json",
       "go_package": "internal/generated/identity/v1",
       "digest": "sha256:0de108caa5febf61247848351a707b1d11d3eab8eb3d9f3f56bd81813b4d419a",
-      "generated_go_digest": "sha256:1bf95521ce108322989bc5dd141dd20f730947857104c9297014a8070cd156e0",
-      "source_commit": "09ed00817926600e78e46dfc53fe5c9c442449ef",
-      "utilities_version": "v0.0.0-20261214135426-835293e683f3",
+      "generated_go_digest": "sha256:91a276356b5becc2151c0e173a6ae1f8d820da35a3cdaa0d97c3bd2db71e25bb",
       "operations": [
         {
           "public_id": "identity.outlets.get",
@@ -25068,9 +25062,7 @@
       "contract": "contracts/whatsapp/v1/openapi.json",
       "go_package": "internal/generated/whatsapp/v1",
       "digest": "sha256:374999929ff24d2f026e79872a33b7b5535563449a376391efa0909a192c1854",
-      "generated_go_digest": "sha256:cffe8268d84a1bf7e1ced817e4cafa17c89864cd954527cd8a83dc7be59858b4",
-      "source_commit": "09d39c88a126337d33c08da9f2b2f46b57bf2ac9",
-      "utilities_version": "v0.0.0-20261214135426-835293e683f3",
+      "generated_go_digest": "sha256:a7668010fd8215f757750863ca341da2bfbc6e86950c24dffa875fcfe634d461",
       "operations": [
         {
           "public_id": "whatsapp.agents.create",

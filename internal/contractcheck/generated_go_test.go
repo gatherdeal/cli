@@ -28,7 +28,7 @@ func TestGeneratedGoDigest(t *testing.T) {
 
 func verifyGeneratedGoDigest(b contracts.Bundle, sources fs.FS) error {
 	if b.GeneratedGoDigest == "" {
-		return fmt.Errorf("contracts/manifest.json: bundle %s/%s is missing generated_go_digest; re-export with utilities apigen --public-dist that writes this field", b.Service, b.Version)
+		return fmt.Errorf("contracts/manifest.json: bundle %s/%s is missing generated_go_digest", b.Service, b.Version)
 	}
 	got, err := generatedGoDigest(sources)
 	if err != nil {
