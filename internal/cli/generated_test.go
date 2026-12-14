@@ -51,6 +51,9 @@ func TestGeneratedInputErrors(t *testing.T) {
 	if strings.Contains(got, "file:///") || strings.Contains(got, "\n") || !strings.Contains(got, "missing propert") || !strings.Contains(got, "'extra'") {
 		t.Errorf("schema: %s", got)
 	}
+	if got := message("crm", "contact-merges", "create", "--dry-run", "--input", `{"winner_id" "x"}`); !strings.HasPrefix(got, "invalid --input: invalid character") {
+		t.Errorf("syntax: %s", got)
+	}
 }
 
 func TestGeneratedTagList(t *testing.T) {

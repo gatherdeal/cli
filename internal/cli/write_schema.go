@@ -10,6 +10,7 @@ import (
 
 	"github.com/gatherdeal/cli/contracts"
 	"github.com/santhosh-tekuri/jsonschema/v6"
+	"github.com/santhosh-tekuri/jsonschema/v6/kind"
 )
 
 // Use the route's request and success schemas, including envelope allOf
@@ -96,7 +97,8 @@ func successStatus[P any](id string, responses map[string]P) string {
 }
 
 // validateJSON reports schema violations on one line, as
-// "<location>: <problem>; <location>: <problem>".
+// "<location>: <problem>; <location>: <problem>". Alternatives follow their
+// "oneOf" or "anyOf" problem in parentheses, separated by "|".
 func validateJSON(raw []byte, schema *jsonschema.Schema) error {
 	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(raw))
 	if err != nil {
@@ -107,16 +109,28 @@ func validateJSON(raw []byte, schema *jsonschema.Schema) error {
 	if !errors.As(err, &invalid) {
 		return err
 	}
-	var problems []string
-	var collect func(*jsonschema.ValidationError)
-	collect = func(e *jsonschema.ValidationError) {
-		if len(e.Causes) == 0 {
-			problems = append(problems, "/"+strings.Join(e.InstanceLocation, "/")+": "+e.BasicOutput().Error.String())
-		}
-		for _, cause := range e.Causes {
-			collect(cause)
-		}
+	return errors.New(describeViolation(invalid))
+}
+
+func describeViolation(e *jsonschema.ValidationError) string {
+	causes := make([]string, len(e.Causes))
+	for i, cause := range e.Causes {
+		causes[i] = describeViolation(cause)
 	}
-	collect(invalid)
-	return errors.New(strings.Join(problems, "; "))
+	alternatives := false
+	switch e.ErrorKind.(type) {
+	case *kind.OneOf, *kind.AnyOf:
+		alternatives = true
+	}
+	if len(causes) > 0 && !alternatives {
+		return strings.Join(causes, "; ")
+	}
+	// The library words a problem only for a node without causes.
+	alone := *e
+	alone.Causes = nil
+	problem := "/" + strings.Join(e.InstanceLocation, "/") + ": " + alone.BasicOutput().Error.String()
+	if len(causes) > 0 {
+		problem += " (" + strings.Join(causes, " | ") + ")"
+	}
+	return problem
 }

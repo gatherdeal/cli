@@ -38,7 +38,7 @@ func TestFilterOperatorsFailBeforeRequests(t *testing.T) {
 			name:   "malformed JSON",
 			args:   []string{"deals", "list"},
 			filter: `{"rules":`,
-			want:   "invalid --filter: malformed JSON",
+			want:   "invalid --filter: unexpected EOF",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

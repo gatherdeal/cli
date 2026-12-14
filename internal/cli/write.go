@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
-	"encoding/json/jsontext"
 	jsonv2 "encoding/json/v2"
 	"errors"
 	"fmt"
@@ -193,27 +192,40 @@ func ReadBody[T any](path string, stdin io.Reader) (*T, error) {
 
 // decodeError reports a JSON decoding failure of flag without Go type names.
 func decodeError(flag string, err error) *output.Error {
-	var syntax *jsontext.SyntacticError
+	reason := decodeReason(err)
+	if flag == "--filter" {
+		reason += "; see --help for the JSON shape"
+	}
+	return usageError("invalid %s: %s", flag, reason)
+}
+
+func decodeReason(err error) string {
 	var mistyped *json.UnmarshalTypeError
 	var semantic *jsonv2.SemanticError
-	reason := "malformed JSON"
+	var pointer, value string
+	var cause error
 	switch {
-	case errors.As(err, &syntax):
-		reason = fmt.Sprintf("malformed JSON at offset %d", syntax.ByteOffset)
 	case errors.As(err, &mistyped):
-		reason = strings.TrimSuffix("invalid value at /"+strings.ReplaceAll(mistyped.Field, ".", "/"), " at /")
+		if mistyped.Field != "" {
+			pointer = "/" + strings.ReplaceAll(mistyped.Field, ".", "/")
+		}
+		value, cause = mistyped.Value, mistyped.Err
 	case errors.As(err, &semantic):
-		reason = strings.TrimSuffix("invalid value at "+string(semantic.JSONPointer), " at ")
 		if errors.Is(semantic.Err, jsonv2.ErrUnknownName) {
-			reason = fmt.Sprintf("unknown member %q", semantic.JSONPointer.LastToken())
+			return fmt.Sprintf("unknown member %q", semantic.JSONPointer.LastToken())
 		}
+		pointer, cause = string(semantic.JSONPointer), semantic.Err
+		value = strings.NewReplacer("{", "object", "[", "array").Replace(semantic.JSONKind.String())
 	default:
-		// DisallowUnknownFields reports an unknown member as plain text.
-		if name, ok := strings.CutPrefix(err.Error(), "json: unknown field "); ok {
-			reason = "unknown member " + name
-		}
+		return strings.TrimPrefix(strings.ReplaceAll(err.Error(), "jsontext: ", ""), "json: ")
 	}
-	return usageError("invalid %s: %s; see --help for the JSON shape", flag, reason)
+	if pointer != "" {
+		pointer = " at " + pointer
+	}
+	if cause != nil {
+		return "invalid value" + pointer + ": " + decodeReason(cause)
+	}
+	return "unexpected " + value + pointer
 }
 
 func (inv *Invocation) run(ctx context.Context) (any, error) {
