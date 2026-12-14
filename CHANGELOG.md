@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.15.0 (2026-12-14)
+
+- New `crm lead-captures list` lists form submissions by state in the outlets
+  you can access.
+- **Breaking.** Custom field values in `crm contacts create`, `update`,
+  `find-or-create` and `batch-create` are now typed: each value in `fields`
+  uses one of the `boolean`, `date`, `decimal`, `email`, `integer`,
+  `multi_choice`, `phone`, `single_choice` or `text` value shapes, and the
+  previous untyped text value shape was removed. Field responses use the
+  same typed shapes, and `crm field-schemas get` returns a spec per field
+  kind. Update any `--input` that sets `fields`.
+- **Breaking.** `preferred_language` on contact create and update must be a
+  valid language tag and can no longer be `null`. Validation errors can now
+  report the rules `non_canonical_language`, `duplicate_language`,
+  `null_value`, `blank_value` and `null_map`.
+- Contact merges accept `preview_version` and `identifier_resolutions`, and
+  `CRM_CONTACT_MERGE_PREVIEW_STALE` is returned when a contact changed after
+  the preview. Contact merge participants report `attempt`, `held` and
+  `reason`.
+- Field definitions return `option_labels` for choice fields.
+- `crm events subscribe` can now stream contact merged events.
+- Refreshed the published Agentic, Identity and WhatsApp API contracts.
+
 ## 0.14.0 (2026-12-09)
 
 - `crm segments create` and `crm segments update` now accept dynamic segments
