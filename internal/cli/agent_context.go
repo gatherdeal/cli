@@ -190,7 +190,7 @@ var appNotes = map[string]string{
   If CRM_SALES_PIPELINE_STAGE_LIMIT occurs, omit --with-stages to list pipelines.
 - gatherdeal crm deals list [--pipeline-id UUID] [--stage-id UUID] [--search TEXT]
   narrows the deal list. Use gatherdeal crm deals get <id> for one deal.
-- gatherdeal crm events subscribe --types crm.contact.created,crm.contact.updated,crm.contact.deleted
+- gatherdeal crm events subscribe --types crm.contact.created,crm.contact.updated,crm.contact.deleted,crm.contact.merged
   streams checkpoints and events. Use --max-events to bound the number of data
   frames and --cursor to resume from the last processed frame.
 - CRM writes require the matching CRM write approval (contacts or deals)

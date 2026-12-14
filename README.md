@@ -433,14 +433,19 @@ clears it. `stage_id` moves the deal to another stage of its own pipeline.
 
 ```sh
 gatherdeal crm events subscribe \
-  --types crm.contact.created,crm.contact.updated,crm.contact.deleted \
+  --types crm.contact.created,crm.contact.updated,crm.contact.deleted,crm.contact.merged \
   --max-events 10
 ```
 
-Select all three lifecycle types for each entity you want to follow. Use
-`crm.contact.created`, `crm.contact.updated`, and `crm.contact.deleted` for
-contacts, or `crm.deal.created`, `crm.deal.updated`, and `crm.deal.deleted` for
-deals. Pass a comma-separated list or repeat `--types`. Contact events and
+Select all lifecycle types for each entity you want to follow:
+
+- contacts: `crm.contact.created`, `crm.contact.updated`,
+  `crm.contact.deleted` and `crm.contact.merged`
+- deals: `crm.deal.created`, `crm.deal.updated` and `crm.deal.deleted`
+- segment memberships: `crm.segment_membership.created`,
+  `crm.segment_membership.updated` and `crm.segment_membership.deleted`
+
+Pass a comma-separated list or repeat `--types`. Contact events and
 snapshots require `crm.contact.read` or `crm.contact_snapshot.read`. Deal
 events and snapshots require `crm.deal.read` or `crm.deal_snapshot.read`.
 

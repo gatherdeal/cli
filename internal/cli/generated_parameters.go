@@ -21,6 +21,7 @@ type parameterSchema struct {
 	Format string            `json:"format"`
 	Enum   []string          `json:"enum"`
 	OneOf  []parameterSchema `json:"oneOf"`
+	Items  *parameterSchema  `json:"items"`
 }
 
 type wireParameter struct {

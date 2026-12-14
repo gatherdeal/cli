@@ -110,6 +110,25 @@ func TestCRMEventStreamTerminalProblem(t *testing.T) {
 	}
 }
 
+func TestCRMEventStreamTypeGuidance(t *testing.T) {
+	requests := 0
+	env, _, stderr := crmStreamEnv(t, func(w http.ResponseWriter, _ *http.Request) {
+		requests++
+		w.Header().Set("Content-Type", "application/problem+json")
+		w.WriteHeader(http.StatusBadRequest)
+		fmt.Fprint(w, `{"type":"https://example.org/problem","title":"The request is invalid.","status":400,"code":"BAD_REQUEST","retryable":false}`)
+	})
+	exit := runCRMStreamTest(t.Context(), env, "--types", "contact.created")
+	if exit != int(output.ExitUsage) || requests != 0 || !strings.Contains(stderr.String(), "crm.contact.merged") {
+		t.Fatalf("unknown type: exit %d, requests %d, stderr %q", exit, requests, stderr)
+	}
+	stderr.Reset()
+	exit = runCRMStreamTest(t.Context(), env, "--types", contactEventTypes)
+	if exit != int(output.ExitUsage) || requests != 1 || !strings.Contains(stderr.String(), "hint: Select all lifecycle types of an entity; contacts include crm.contact.merged.") {
+		t.Fatalf("rejected selection: exit %d, requests %d, stderr %q", exit, requests, stderr)
+	}
+}
+
 type streamWriterFunc func([]byte) (int, error)
 
 func (w streamWriterFunc) Write(p []byte) (int, error) { return w(p) }

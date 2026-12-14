@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -11,6 +12,11 @@ import (
 	"github.com/gatherdeal/cli/internal/output"
 )
 
+// crmEventTypes returns the event names the contract declares.
+func crmEventTypes() []string {
+	return parameterIndex()["crm.events.subscribe"]["query/types"].Schema.Items.Enum
+}
+
 func crmEventsCommand() *Command {
 	return &Command{
 		Operation: "crm.events.subscribe",
@@ -18,7 +24,7 @@ func crmEventsCommand() *Command {
 		Output:    "ndjson",
 		Network:   true,
 		Flags: append(append([]FlagSpec{}, targetFlags...),
-			FlagSpec{Name: "types", Kind: kindStrings, Required: true, Usage: "Exact event names, comma-separated or repeated. Select created, updated and deleted together for each entity."},
+			FlagSpec{Name: "types", Kind: kindStrings, Required: true, Usage: "Event names, comma-separated or repeated: " + strings.Join(crmEventTypes(), ", ") + ". Select together: contact = created, updated, deleted, merged; deal = created, updated, deleted; segment_membership = created, updated, deleted."},
 			FlagSpec{Name: "cursor", Kind: kindString, Usage: "Resume after the last processed data or checkpoint frame cursor."},
 			FlagSpec{Name: "max-events", Kind: kindInt, Usage: "Stop after this many data frames (0 streams until interrupted)."},
 			flagOutlet,
@@ -37,9 +43,13 @@ var errEventLimit = errors.New("event limit reached")
 
 func runCRMEvents(ctx context.Context, inv *Invocation) (any, error) {
 	input := &crmv1.FeedParams{}
+	valid := crmEventTypes()
 	for _, arg := range inv.list("types") {
 		for name := range strings.SplitSeq(arg, ",") {
 			if name = strings.TrimSpace(name); name != "" {
+				if !slices.Contains(valid, name) {
+					return nil, usageError("unknown event type %q; valid types: %s", name, strings.Join(valid, ", "))
+				}
 				input.Types = append(input.Types, name)
 			}
 		}
@@ -95,6 +105,10 @@ func runCRMEvents(ctx context.Context, inv *Invocation) (any, error) {
 	}
 	if errors.Is(err, errEventLimit) || errors.Is(err, context.Canceled) {
 		return nil, nil
+	}
+	var apiErr *output.Error
+	if errors.As(err, &apiErr) && apiErr.Code == "BAD_REQUEST" {
+		apiErr.Hint = "Select all lifecycle types of an entity; contacts include crm.contact.merged."
 	}
 	return nil, err
 }

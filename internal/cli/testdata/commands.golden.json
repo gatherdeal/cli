@@ -1540,7 +1540,7 @@
             "name": "types",
             "required": true,
             "type": "string[]",
-            "usage": "Exact event names, comma-separated or repeated. Select created, updated and deleted together for each entity."
+            "usage": "Event names, comma-separated or repeated: crm.contact.created, crm.contact.deleted, crm.contact.merged, crm.contact.updated, crm.deal.created, crm.deal.deleted, crm.deal.updated, crm.segment_membership.created, crm.segment_membership.deleted, crm.segment_membership.updated. Select together: contact = created, updated, deleted, merged; deal = created, updated, deleted; segment_membership = created, updated, deleted."
           },
           {
             "name": "cursor",
