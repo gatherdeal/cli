@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.16.0 (2026-12-15)
+
+- `gatherdeal commands` now includes the JSON Schema of the `--input` body
+  (`input_schema`) for every command that takes `--input`, and `--help` points
+  to it.
+- **Breaking.** A filter group must set `conjunction` (`AND` or `OR`), including
+  nested groups in `--filter` and in the criteria of `crm segments create` and
+  `update`. `--filter` without it now fails with a usage error before any
+  request is sent.
+- Refreshed the published contracts for `agentic`, `crm`, `identity` and
+  `whatsapp`, with clearer field descriptions.
+
 ## 0.15.1 (2026-12-15)
 
 - `crm events subscribe` help and documentation list the accepted event types.
