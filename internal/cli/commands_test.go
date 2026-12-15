@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
 func commandNames(t *testing.T, res result) []string {
@@ -17,6 +19,33 @@ func commandNames(t *testing.T, res result) []string {
 		names = append(names, c.(map[string]any)["name"].(string))
 	}
 	return names
+}
+
+// Each command with --input publishes a schema that compiles on its own.
+func TestCommandsInputSchema(t *testing.T) {
+	res := newTestEnv(t, nil).run("commands")
+	for _, c := range res.data()["commands"].([]any) {
+		command := c.(map[string]any)
+		name := command["name"].(string)
+		takesInput := slices.ContainsFunc(command["flags"].([]any), func(f any) bool { return f.(map[string]any)["name"] == "input" })
+		schema, published := command["input_schema"]
+		if published != takesInput {
+			t.Errorf("%s: takes --input %v, publishes input_schema %v", name, takesInput, published)
+		}
+		if published {
+			compiler := jsonschema.NewCompiler()
+			if err := compiler.AddResource("mem:///input", schema); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := compiler.Compile("mem:///input"); err != nil {
+				t.Errorf("%s: %v", name, err)
+			}
+		}
+	}
+	help := newTestEnv(t, nil).run("crm", "contacts", "create", "--help")
+	if want := "input_schema in `gatherdeal commands crm contacts create`"; !strings.Contains(help.stdout, want) {
+		t.Errorf("help lacks %q:\n%s", want, help.stdout)
+	}
 }
 
 func TestCommandsPrefix(t *testing.T) {

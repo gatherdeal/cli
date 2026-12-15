@@ -725,6 +725,13 @@ gatherdeal commands --search pairing          # by text, across apps
 gatherdeal commands whatsapp --search send    # by text, within an app
 ```
 
+A command that takes `--input` has an `input_schema`: the JSON Schema of the
+body, with shared definitions under `$defs`.
+
+```sh
+gatherdeal commands crm contacts create --jq '.commands[0].input_schema'
+```
+
 Multi-word command segments use hyphens, as in `contact-tags` and
 `chat-messages`. A path prefix matches whole segments. An unknown prefix exits 2
 and lists the valid next segments. `--search` matches the command path,

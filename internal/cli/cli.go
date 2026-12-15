@@ -488,6 +488,9 @@ func writeCommandHelp(w io.Writer, c *Command) {
 			fmt.Fprintf(&b, "  %-28s %s\n", name, usage)
 		}
 	}
+	if c.takesInput() {
+		fmt.Fprintf(&b, "\nSchema of --input: input_schema in `gatherdeal commands %s`.\n", c.Name())
+	}
 	if len(c.FilterFields) > 0 {
 		b.WriteString("\nAllowed --filter operators by root field\n")
 		for _, field := range slices.Sorted(maps.Keys(c.FilterFields)) {

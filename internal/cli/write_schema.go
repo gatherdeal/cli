@@ -13,6 +13,89 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6/kind"
 )
 
+const componentPrefix = "#/components/schemas/"
+
+// requestSchemas holds the JSON request body schema of each operation as one
+// self-contained document. `commands` publishes it and writes are validated
+// against it.
+var requestSchemas = sync.OnceValue(func() map[string]map[string]any {
+	index := map[string]map[string]any{}
+	m, err := contracts.Load()
+	if err != nil {
+		panic(err)
+	}
+	for _, bundle := range m.Bundles {
+		data, err := bundle.OpenAPI()
+		if err != nil {
+			panic(err)
+		}
+		var doc struct {
+			Paths map[string]map[string]struct {
+				ID          string `json:"x-gd-public-id"`
+				RequestBody struct {
+					Content map[string]struct{ Schema map[string]any }
+				}
+			}
+			Components struct{ Schemas map[string]any }
+		}
+		decoder := json.NewDecoder(bytes.NewReader(data))
+		decoder.UseNumber()
+		if err := decoder.Decode(&doc); err != nil {
+			panic(err)
+		}
+		for _, path := range doc.Paths {
+			for _, route := range path {
+				if schema := route.RequestBody.Content["application/json"].Schema; schema != nil {
+					index[route.ID] = standalone(schema, doc.Components.Schemas)
+				}
+			}
+		}
+	}
+	return index
+})
+
+// standalone copies schema with the components it references under $defs, so
+// that it reads and validates without the contract document.
+func standalone(schema, components map[string]any) map[string]any {
+	defs := map[string]any{}
+	var local func(any) any
+	local = func(v any) any {
+		switch v := v.(type) {
+		case map[string]any:
+			out := make(map[string]any, len(v))
+			for key, member := range v {
+				out[key] = local(member)
+			}
+			return out
+		case []any:
+			out := make([]any, len(v))
+			for i, item := range v {
+				out[i] = local(item)
+			}
+			return out
+		case string:
+			// $ref values and discriminator mappings.
+			if name, ok := strings.CutPrefix(v, componentPrefix); ok {
+				if _, seen := defs[name]; !seen {
+					defs[name] = nil // ends recursive schemas
+					defs[name] = local(components[name])
+				}
+				return "#/$defs/" + name
+			}
+		}
+		return v
+	}
+	// A body that is one component is that component, not a reference to it.
+	if ref, ok := schema["$ref"].(string); ok && len(schema) == 1 {
+		schema = components[strings.TrimPrefix(ref, componentPrefix)].(map[string]any)
+	}
+	root := local(schema).(map[string]any)
+	if len(defs) > 0 {
+		root["$defs"] = defs
+	}
+	return root
+}
+
 // Use the route's request and success schemas, including envelope allOf
 // and nested variant refs. The receipt is the schema of the operation's one
 // declared 2xx response (200, 201 or 202); a 204 has no receipt schema.
@@ -37,9 +120,8 @@ var writeContracts = sync.OnceValue(func() map[string]writeSchemas {
 		type payload struct{ Content map[string]media }
 		var routes struct {
 			Paths map[string]map[string]struct {
-				ID          string `json:"x-gd-public-id"`
-				RequestBody payload
-				Responses   map[string]payload
+				ID        string `json:"x-gd-public-id"`
+				Responses map[string]payload
 			}
 		}
 		if err := json.Unmarshal(data, &routes); err != nil {
@@ -73,9 +155,17 @@ var writeContracts = sync.OnceValue(func() map[string]writeSchemas {
 				if contracts.MustOperation(route.ID).ReadOnly() {
 					continue
 				}
+				var request *jsonschema.Schema
+				if schema := requestSchemas()[route.ID]; schema != nil {
+					own := "file:///" + route.ID
+					if err := compiler.AddResource(own, schema); err != nil {
+						panic(err)
+					}
+					request = compiler.MustCompile(own)
+				}
 				at := "/paths/" + strings.NewReplacer("~", "~0", "/", "~1").Replace(name) + "/" + method
 				status := successStatus(route.ID, route.Responses)
-				index[route.ID] = writeSchemas{compile(route.RequestBody, at+"/requestBody"), compile(route.Responses[status], at+"/responses/"+status)}
+				index[route.ID] = writeSchemas{request, compile(route.Responses[status], at+"/responses/"+status)}
 			}
 		}
 	}
