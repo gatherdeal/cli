@@ -1356,7 +1356,7 @@
                 },
                 "priority": {
                   "$ref": "#/$defs/SendPriorityClass",
-                  "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                  "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
                 },
                 "priority_offset": {
                   "description": "Orders messages within the class; higher is sent first.",
@@ -1367,7 +1367,7 @@
                 "purpose": {
                   "$ref": "#/$defs/SendPurpose",
                   "default": "service",
-                  "description": "will become required; send it explicitly"
+                  "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
                 },
                 "reaction": {
                   "not": {}
@@ -1381,7 +1381,7 @@
                   "not": {}
                 },
                 "send_window": {
-                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
                   "oneOf": [
                     {
                       "$ref": "#/$defs/SendWindow"
@@ -1454,7 +1454,7 @@
                 },
                 "priority": {
                   "$ref": "#/$defs/SendPriorityClass",
-                  "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                  "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
                 },
                 "priority_offset": {
                   "description": "Orders messages within the class; higher is sent first.",
@@ -1465,7 +1465,7 @@
                 "purpose": {
                   "$ref": "#/$defs/SendPurpose",
                   "default": "service",
-                  "description": "will become required; send it explicitly"
+                  "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
                 },
                 "reaction": {
                   "$ref": "#/$defs/MessageReaction"
@@ -1479,7 +1479,7 @@
                   "not": {}
                 },
                 "send_window": {
-                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
                   "oneOf": [
                     {
                       "$ref": "#/$defs/SendWindow"
@@ -1552,7 +1552,7 @@
                 },
                 "priority": {
                   "$ref": "#/$defs/SendPriorityClass",
-                  "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                  "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
                 },
                 "priority_offset": {
                   "description": "Orders messages within the class; higher is sent first.",
@@ -1563,7 +1563,7 @@
                 "purpose": {
                   "$ref": "#/$defs/SendPurpose",
                   "default": "service",
-                  "description": "will become required; send it explicitly"
+                  "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
                 },
                 "reaction": {
                   "not": {}
@@ -1577,7 +1577,7 @@
                   "$ref": "#/$defs/MessageRevoke"
                 },
                 "send_window": {
-                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
                   "oneOf": [
                     {
                       "$ref": "#/$defs/SendWindow"
@@ -1650,7 +1650,7 @@
                 },
                 "priority": {
                   "$ref": "#/$defs/SendPriorityClass",
-                  "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                  "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
                 },
                 "priority_offset": {
                   "description": "Orders messages within the class; higher is sent first.",
@@ -1661,7 +1661,7 @@
                 "purpose": {
                   "$ref": "#/$defs/SendPurpose",
                   "default": "service",
-                  "description": "will become required; send it explicitly"
+                  "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
                 },
                 "reaction": {
                   "not": {}
@@ -1675,7 +1675,7 @@
                   "not": {}
                 },
                 "send_window": {
-                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
                   "oneOf": [
                     {
                       "$ref": "#/$defs/SendWindow"
@@ -1748,7 +1748,7 @@
                 },
                 "priority": {
                   "$ref": "#/$defs/SendPriorityClass",
-                  "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                  "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
                 },
                 "priority_offset": {
                   "description": "Orders messages within the class; higher is sent first.",
@@ -1759,7 +1759,7 @@
                 "purpose": {
                   "$ref": "#/$defs/SendPurpose",
                   "default": "service",
-                  "description": "will become required; send it explicitly"
+                  "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
                 },
                 "reaction": {
                   "not": {}
@@ -1773,7 +1773,7 @@
                   "not": {}
                 },
                 "send_window": {
-                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
                   "oneOf": [
                     {
                       "$ref": "#/$defs/SendWindow"
@@ -2164,7 +2164,7 @@
             },
             "priority": {
               "$ref": "#/$defs/SendPriorityClass",
-              "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+              "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
             },
             "priority_offset": {
               "description": "Orders messages within the class; higher is sent first.",
@@ -2175,7 +2175,7 @@
             "purpose": {
               "$ref": "#/$defs/SendPurpose",
               "default": "service",
-              "description": "will become required; send it explicitly"
+              "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
             },
             "reaction": {
               "description": "Reaction, edit and revoke change an earlier message in a direct\nchat. Edit and revoke apply to the agent's own messages and require\nwhatsapp.message.write.",
@@ -2205,7 +2205,7 @@
               ]
             },
             "send_window": {
-              "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+              "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
               "oneOf": [
                 {
                   "$ref": "#/$defs/SendWindow"
@@ -8265,6 +8265,9 @@
                   ]
                 }
               },
+              "required": [
+                "conjunction"
+              ],
               "type": "object"
             },
             "Operator": {
@@ -8744,6 +8747,9 @@
                   ]
                 }
               },
+              "required": [
+                "conjunction"
+              ],
               "type": "object"
             },
             "Operator": {
@@ -10146,7 +10152,7 @@
             "purpose": {
               "$ref": "#/$defs/SendPurpose",
               "default": "marketing",
-              "description": "will become required; send it explicitly"
+              "description": "The purpose of the broadcast and its sends. Set it explicitly; defaults to marketing when omitted."
             },
             "send_window": {
               "description": "Messages are sent only while this recurring window is open.",
