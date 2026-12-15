@@ -19,20 +19,26 @@ func TestFilterOperatorsFailBeforeRequests(t *testing.T) {
 		{
 			name:   "contact logs",
 			args:   []string{"contact-logs", "list", "--contact-id", "01234567-89ab-4cde-8fab-0123456789ab"},
-			filter: `{"rules":[{"field":"create_at","op":"EQ","value":"2026-11-19T00:00:00Z"}]}`,
+			filter: `{"conjunction":"AND","rules":[{"field":"create_at","op":"EQ","value":"2026-11-19T00:00:00Z"}]}`,
 			want:   `--filter operator "EQ" is invalid for field "create_at". Allowed operators are GTE, LTE.`,
 		},
 		{
 			name:   "nested pipeline rule",
 			args:   []string{"sales-pipelines", "list"},
-			filter: `{"groups":[{"rules":[{"field":"name","op":"EQ","value":"Retail"}]}]}`,
+			filter: `{"conjunction":"AND","groups":[{"conjunction":"AND","rules":[{"field":"name","op":"EQ","value":"Retail"}]}]}`,
 			want:   `--filter operator "EQ" is invalid for field "name". Allowed operators are EQ_FOLD, CONTAINS_FOLD.`,
 		},
 		{
 			name:   "deal stage",
 			args:   []string{"deals", "list"},
-			filter: `{"rules":[{"field":"stage_id","op":"NEQ","value":"55555555-5555-4555-8555-555555555555"}]}`,
+			filter: `{"conjunction":"AND","rules":[{"field":"stage_id","op":"NEQ","value":"55555555-5555-4555-8555-555555555555"}]}`,
 			want:   `--filter operator "NEQ" is invalid for field "stage_id". Allowed operators are EQ, IN.`,
+		},
+		{
+			name:   "missing conjunction",
+			args:   []string{"deals", "list"},
+			filter: `{"conjunction":"AND","groups":[{"rules":[]}]}`,
+			want:   `--filter group is missing "conjunction" (AND or OR).`,
 		},
 		{
 			name:   "malformed JSON",
@@ -59,9 +65,9 @@ func TestFilterOperatorsPreserveServerValidation(t *testing.T) {
 		name   string
 		filter string
 	}{
-		{"operand", `{"rules":[{"field":"id","op":"EQ","value":"not-a-uuid"}]}`},
-		{"field outside the map", `{"rules":[{"field":"unknown","op":"EQ","value":"x"}]}`},
-		{"edge field scope", `{"groups":[{"edge":"example","quantifier":"SOME","groups":[{"rules":[{"field":"id","op":"NEQ","value":"x"}]}]}]}`},
+		{"operand", `{"conjunction":"AND","rules":[{"field":"id","op":"EQ","value":"not-a-uuid"}]}`},
+		{"field outside the map", `{"conjunction":"AND","rules":[{"field":"unknown","op":"EQ","value":"x"}]}`},
+		{"edge field scope", `{"conjunction":"AND","groups":[{"conjunction":"AND","edge":"example","quantifier":"SOME","groups":[{"conjunction":"AND","rules":[{"field":"id","op":"NEQ","value":"x"}]}]}]}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f, te := loggedIn(t)

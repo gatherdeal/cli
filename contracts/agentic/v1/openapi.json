@@ -35218,7 +35218,10 @@
           "negated": {
             "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "conjunction"
+        ]
       },
       "GuardrailSurface": {
         "type": "string",

@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:0de108caa5febf61247848351a707b1d11d3eab8eb3d9f3f56bd81813b4d419a.
+// Contract: identity v1, bundle digest sha256:5056e940d958ae30796a67085f12f6910c39f2ebbf18d51fa801c8a635f1e187.
 package identityv1
 
 import (
@@ -245,7 +245,7 @@ func (TotalMode) Values() []string {
 type Group struct {
 	Groups      []*Group    `json:"groups,omitzero"`
 	Rules       []*Rule     `json:"rules,omitzero"`
-	Conjunction Conjunction `json:"conjunction,omitzero"`
+	Conjunction Conjunction `json:"conjunction"`
 	Edge        string      `json:"edge,omitzero"`
 	Quantifier  Quantifier  `json:"quantifier,omitzero"`
 	Negated     bool        `json:"negated,omitzero"`

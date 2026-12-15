@@ -15,9 +15,169 @@
       "get": {
         "operationId": "fetchAgents",
         "summary": "Fetch Agents",
-        "description": "Lists WhatsApp agents visible to the caller with their connection status. Use when finding an agent, or checking which agents are assigned to an outlet and connected.",
+        "description": "Lists WhatsApp agents visible to the caller with their connection status. Search by name, description, partial phone number or exact agent UUID.",
         "tags": [
           "agents"
+        ],
+        "x-filter-limits": {
+          "max_depth": 5,
+          "max_rules": 50,
+          "max_in_size": 100
+        },
+        "x-filter-fields": [
+          {
+            "name": "create_at",
+            "kind": "time",
+            "ops": [
+              "EQ",
+              "NEQ",
+              "GT",
+              "GTE",
+              "LT",
+              "LTE",
+              "IN",
+              "NOT_IN",
+              "BETWEEN"
+            ]
+          },
+          {
+            "name": "id",
+            "kind": "uuid",
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN"
+            ]
+          },
+          {
+            "name": "last_heartbeat_at",
+            "kind": "time",
+            "optional": true,
+            "ops": [
+              "EQ",
+              "NEQ",
+              "GT",
+              "GTE",
+              "LT",
+              "LTE",
+              "IN",
+              "NOT_IN",
+              "BETWEEN",
+              "IS_NULL",
+              "IS_NOT_NULL"
+            ]
+          },
+          {
+            "name": "name",
+            "kind": "string",
+            "optional": true,
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "CONTAINS",
+              "STARTS_WITH",
+              "ENDS_WITH",
+              "EQ_FOLD",
+              "CONTAINS_FOLD",
+              "STARTS_WITH_FOLD",
+              "ENDS_WITH_FOLD",
+              "IS_NULL",
+              "IS_NOT_NULL"
+            ]
+          },
+          {
+            "name": "organization_id",
+            "kind": "uuid",
+            "optional": true,
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "IS_NULL",
+              "IS_NOT_NULL"
+            ]
+          },
+          {
+            "name": "outlet_id",
+            "kind": "uuid",
+            "optional": true,
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "IS_NULL",
+              "IS_NOT_NULL"
+            ]
+          },
+          {
+            "name": "status",
+            "kind": "enum",
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN"
+            ],
+            "enumValues": [
+              "queued",
+              "initializing",
+              "pairing",
+              "starting",
+              "online",
+              "exiting",
+              "restarting",
+              "terminating",
+              "offline",
+              "error",
+              "logged_out"
+            ]
+          },
+          {
+            "name": "stop_reason",
+            "kind": "enum",
+            "optional": true,
+            "ops": [
+              "EQ",
+              "NEQ",
+              "IN",
+              "NOT_IN",
+              "IS_NULL",
+              "IS_NOT_NULL"
+            ],
+            "enumValues": [
+              "capacity_timeout",
+              "SHUTDOWN",
+              "EXIT_COMMAND_RECEIVED",
+              "LOGGED_OUT",
+              "WHATSAPP_TERMINAL_FAILURE",
+              "NATS_CONNECTION_CLOSED",
+              "WHATSAPP_CONNECTION_TIMEOUT",
+              "WHATSAPP_RECONNECTION_TIMEOUT",
+              "PAIRING_FAILED",
+              "PAIRING_TIMEOUT",
+              "UNKNOWN_ERROR"
+            ]
+          },
+          {
+            "name": "update_at",
+            "kind": "time",
+            "ops": [
+              "EQ",
+              "NEQ",
+              "GT",
+              "GTE",
+              "LT",
+              "LTE",
+              "IN",
+              "NOT_IN",
+              "BETWEEN"
+            ]
+          }
         ],
         "x-sortable-fields": [
           "id",
@@ -135,6 +295,30 @@
               "type": "string",
               "pattern": "^(-?(?:id|create_at|update_at))(,-?(?:id|create_at|update_at))*$"
             }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Free-text search query matched against searchable fields.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter is the client-supplied filter group. Query and form parameters\nuse unpadded base64url-encoded JSON; JSON bodies use an object.",
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Group"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "x-gd-encoding": "base64url-json"
           },
           {
             "$ref": "#/components/parameters/AcceptLanguage"
@@ -15787,12 +15971,12 @@
         "properties": {
           "runtime": {
             "type": "string",
-            "description": "The connection runtime: eks for a controller-managed agent; absent at\nruntime generation zero."
+            "description": "The connection runtime, such as eks; absent when the agent has none."
           },
           "runtime_generation": {
             "type": "integer",
             "format": "int64",
-            "description": "The agent's runtime generation, including zero; visible only to platform operators."
+            "description": "The agent's runtime generation; visible only to platform operators."
           },
           "current_run": {
             "$ref": "#/components/schemas/AgentCurrentRun",
@@ -17450,6 +17634,14 @@
           "code",
           "retryable"
         ]
+      },
+      "Conjunction": {
+        "type": "string",
+        "enum": [
+          "AND",
+          "OR"
+        ],
+        "description": "Conjunction represents a logical operator used to combine filter Rule values."
       },
       "ContactCard": {
         "type": "object",
@@ -19153,7 +19345,7 @@
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
             "default": "marketing",
-            "description": "will become required; send it explicitly"
+            "description": "The purpose of the broadcast and its sends. Set it explicitly; defaults to marketing when omitted."
           },
           "name": {
             "type": "string",
@@ -19289,7 +19481,7 @@
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
             "default": "service",
-            "description": "will become required; send it explicitly"
+            "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
           },
           "text": {
             "description": "The text to send, for a text message.",
@@ -19357,7 +19549,7 @@
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
-            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+            "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19366,7 +19558,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
-            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19454,7 +19646,7 @@
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
             "default": "service",
-            "description": "will become required; send it explicitly"
+            "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
           },
           "text": {
             "not": {}
@@ -19482,7 +19674,7 @@
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
-            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+            "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19491,7 +19683,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
-            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19552,7 +19744,7 @@
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
             "default": "service",
-            "description": "will become required; send it explicitly"
+            "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
           },
           "text": {
             "not": {}
@@ -19580,7 +19772,7 @@
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
-            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+            "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19589,7 +19781,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
-            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19650,7 +19842,7 @@
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
             "default": "service",
-            "description": "will become required; send it explicitly"
+            "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
           },
           "text": {
             "not": {}
@@ -19678,7 +19870,7 @@
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
-            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+            "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19687,7 +19879,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
-            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19748,7 +19940,7 @@
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
             "default": "service",
-            "description": "will become required; send it explicitly"
+            "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
           },
           "text": {
             "not": {}
@@ -19776,7 +19968,7 @@
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
-            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+            "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19785,7 +19977,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
-            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -19846,7 +20038,7 @@
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
             "default": "service",
-            "description": "will become required; send it explicitly"
+            "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
           },
           "text": {
             "$ref": "#/components/schemas/MessageText"
@@ -19874,7 +20066,7 @@
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
-            "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+            "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
           },
           "priority_offset": {
             "type": "integer",
@@ -19883,7 +20075,7 @@
             "description": "Orders messages within the class; higher is sent first."
           },
           "send_window": {
-            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendWindow"
@@ -21463,6 +21655,60 @@
           "retryable"
         ]
       },
+      "Group": {
+        "type": "object",
+        "description": "Group combines `rules` and nested `groups` using `conjunction` (`AND` or\n`OR`). Set `negated` to true to reverse the result of the whole group.\n\nTo filter by related resources, set `edge` to the relationship name and\nchoose a supported `quantifier` (`SOME`, `EVERY`, or `NONE`). Use field\nnames from the related resource in that group's rules.",
+        "properties": {
+          "groups": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Group"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "rules": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Rule"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "conjunction": {
+            "$ref": "#/components/schemas/Conjunction"
+          },
+          "edge": {
+            "type": "string"
+          },
+          "quantifier": {
+            "$ref": "#/components/schemas/Quantifier"
+          },
+          "negated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "conjunction"
+        ],
+        "additionalProperties": false
+      },
       "IdempotencyKeyConflictProblem": {
         "type": "object",
         "description": "IDEMPOTENCY_KEY_CONFLICT (409): The idempotency key is already bound to a different request.",
@@ -22529,6 +22775,33 @@
           "body"
         ]
       },
+      "Operator": {
+        "type": "string",
+        "enum": [
+          "EQ",
+          "NEQ",
+          "GT",
+          "GTE",
+          "LT",
+          "LTE",
+          "BETWEEN",
+          "IN",
+          "NOT_IN",
+          "CONTAINS",
+          "STARTS_WITH",
+          "ENDS_WITH",
+          "EQ_FOLD",
+          "CONTAINS_FOLD",
+          "STARTS_WITH_FOLD",
+          "ENDS_WITH_FOLD",
+          "IS_NULL",
+          "IS_NOT_NULL",
+          "DWITHIN",
+          "HAS_ANY",
+          "HAS_ALL"
+        ],
+        "description": "Operator represents a comparison operator used in a filter Rule."
+      },
       "PaginationCursorInvalidDetails": {
         "type": "object",
         "description": "PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.",
@@ -23168,6 +23441,15 @@
         ],
         "description": "The violated rule; params carries its parameters."
       },
+      "Quantifier": {
+        "type": "string",
+        "enum": [
+          "SOME",
+          "EVERY",
+          "NONE"
+        ],
+        "description": "Quantifier controls how a filter group matches related resources when\n`edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`\nfor no matches. Only resources you can read count."
+      },
       "RenderedTemplateVariant": {
         "type": "object",
         "properties": {
@@ -23272,6 +23554,20 @@
           "text",
           "is_enabled"
         ],
+        "additionalProperties": false
+      },
+      "Rule": {
+        "type": "object",
+        "description": "Rule is a single filter condition. Set `field` to the field name and `op`\nto the comparison operator. Supply a JSON `value` if the operator takes one.",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "op": {
+            "$ref": "#/components/schemas/Operator"
+          },
+          "value": {}
+        },
         "additionalProperties": false
       },
       "RunCapacityState": {

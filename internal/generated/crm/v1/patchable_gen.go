@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:5aab526b0647339988ef745cbfdfdf3bbaaffce71e5c137ab533cb2708a489e9.
+// Contract: crm v1, bundle digest sha256:2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b.
 package crmv1
 
 import "encoding/json"

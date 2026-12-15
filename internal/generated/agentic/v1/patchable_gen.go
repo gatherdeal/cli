@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: agentic v1, bundle digest sha256:ca46ed959d6fcf8755c1b905bb725335b5becf2dd2a44cb04e346167748abd21.
+// Contract: agentic v1, bundle digest sha256:57e5093ed725ca5b67b796aa6cb7bc2adf38d774e8290cf1fbdfeb666aeca2c8.
 package agenticv1
 
 import "encoding/json"

@@ -1,9 +1,11 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:374999929ff24d2f026e79872a33b7b5535563449a376391efa0909a192c1854.
+// Contract: whatsapp v1, bundle digest sha256:2bd1425587d878969046b31c1df9ea035ae639a3f8b17daaeabbfe3efe6ccf2a.
 package whatsappv1
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"encoding/json/jsontext"
 	"errors"
 	"fmt"
@@ -16,8 +18,8 @@ import (
 // FetchAgents calls GET /v1/agents (whatsapp.agents.list).
 //
 // FetchAgents lists WhatsApp agents visible to the caller with their connection
-// status. Use when finding an agent, or checking which agents are assigned to
-// an outlet and connected.
+// status. Search by name, description, partial phone number or exact agent
+// UUID.
 func (c *Client) FetchAgents(ctx context.Context, input *FetchAgentsInput, opts ...RequestOption) (*FetchAgentsOutput, error) {
 	var out FetchAgentsOutput
 	if err := c.callFetchAgents(ctx, input, &out, nil, opts); err != nil {
@@ -50,6 +52,16 @@ func (c *Client) callFetchAgents(ctx context.Context, input *FetchAgentsInput, o
 		}
 		if input.SortBy != "" {
 			q.Set("sort", input.SortBy)
+		}
+		if input.SearchTerm != "" {
+			q.Set("q", input.SearchTerm)
+		}
+		if input.Filter != nil {
+			filterJSON, err := json.Marshal(input.Filter)
+			if err != nil {
+				return fmt.Errorf("encode query parameter %q: %w", "filter", err)
+			}
+			q.Set("filter", base64.RawURLEncoding.EncodeToString(filterJSON))
 		}
 	}
 	return c.do(ctx, http.MethodGet, path, q, nil, out, raw, opts)

@@ -44,7 +44,7 @@ func TestGeneratedInputErrors(t *testing.T) {
 		}
 		return text
 	}
-	if got := message("crm", "deals", "list", "--filter", `{"name":{"EQ":"x"}}`); got != `invalid --filter: unknown member "name"; see --help for the JSON shape` {
+	if got := message("crm", "deals", "list", "--filter", `{"conjunction":"AND","name":{"EQ":"x"}}`); got != `invalid --filter: unknown member "name"; see --help for the JSON shape` {
 		t.Errorf("filter: %s", got)
 	}
 	got := message("crm", "contact-merges", "create", "--dry-run", "--input", `{"winner_id":"x","extra":1}`)

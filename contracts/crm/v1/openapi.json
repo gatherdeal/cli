@@ -36171,6 +36171,9 @@
             "type": "boolean"
           }
         },
+        "required": [
+          "conjunction"
+        ],
         "additionalProperties": false
       },
       "IdempotencyKeyConflictProblem": {
