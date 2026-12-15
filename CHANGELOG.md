@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.1 (2026-12-15)
+
+- `crm events subscribe` help and documentation list the accepted event types.
+  A contact subscription must include `crm.contact.merged`.
+- `--help` documents the `--filter` JSON shape.
+- Errors for invalid `--filter` and `--input` values are shorter and clearer.
+- `whatsapp messages preview-sender` now requires `--outlet`.
+- Trimmed generated file headers and contract manifest metadata.
+
 ## 0.15.0 (2026-12-14)
 
 - New `crm lead-captures list` lists form submissions by state in the outlets
