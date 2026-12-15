@@ -1105,6 +1105,24 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "outlet_id": {
+              "description": "Outlet the new agent is assigned to.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "phone": {
+              "description": "A phone number in E.164 format to request a WhatsApp linking code.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "outlet_id"
+          ],
+          "type": "object"
+        },
         "name": "whatsapp agents create",
         "network": true,
         "operation": "whatsapp.agents.create",
@@ -1174,6 +1192,20 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "outlet_id": {
+              "description": "Outlet to assign the agent to; null removes the assignment.",
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
         "name": "whatsapp agents update",
         "network": true,
         "operation": "whatsapp.agents.update",
@@ -1294,6 +1326,945 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "CreateMessageInputVariant1": {
+              "properties": {
+                "agent_id": {
+                  "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "edit": {
+                  "$ref": "#/$defs/MessageEdit"
+                },
+                "not_after": {
+                  "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "not_before": {
+                  "description": "Scheduled send: the message is not sent before this time.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/$defs/SendPriorityClass",
+                  "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                },
+                "priority_offset": {
+                  "description": "Orders messages within the class; higher is sent first.",
+                  "maximum": 2,
+                  "minimum": -2,
+                  "type": "integer"
+                },
+                "purpose": {
+                  "$ref": "#/$defs/SendPurpose",
+                  "default": "service",
+                  "description": "will become required; send it explicitly"
+                },
+                "reaction": {
+                  "not": {}
+                },
+                "reply_to_id": {
+                  "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "revoke": {
+                  "not": {}
+                },
+                "send_window": {
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/SendWindow"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "strategy": {
+                  "$ref": "#/$defs/SendMessageStrategy",
+                  "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+                },
+                "template": {
+                  "not": {}
+                },
+                "text": {
+                  "not": {}
+                },
+                "to": {
+                  "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "edit",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "edit"
+              ],
+              "type": "object"
+            },
+            "CreateMessageInputVariant2": {
+              "properties": {
+                "agent_id": {
+                  "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "edit": {
+                  "not": {}
+                },
+                "not_after": {
+                  "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "not_before": {
+                  "description": "Scheduled send: the message is not sent before this time.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/$defs/SendPriorityClass",
+                  "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                },
+                "priority_offset": {
+                  "description": "Orders messages within the class; higher is sent first.",
+                  "maximum": 2,
+                  "minimum": -2,
+                  "type": "integer"
+                },
+                "purpose": {
+                  "$ref": "#/$defs/SendPurpose",
+                  "default": "service",
+                  "description": "will become required; send it explicitly"
+                },
+                "reaction": {
+                  "$ref": "#/$defs/MessageReaction"
+                },
+                "reply_to_id": {
+                  "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "revoke": {
+                  "not": {}
+                },
+                "send_window": {
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/SendWindow"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "strategy": {
+                  "$ref": "#/$defs/SendMessageStrategy",
+                  "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+                },
+                "template": {
+                  "not": {}
+                },
+                "text": {
+                  "not": {}
+                },
+                "to": {
+                  "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "reaction",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "reaction"
+              ],
+              "type": "object"
+            },
+            "CreateMessageInputVariant3": {
+              "properties": {
+                "agent_id": {
+                  "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "edit": {
+                  "not": {}
+                },
+                "not_after": {
+                  "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "not_before": {
+                  "description": "Scheduled send: the message is not sent before this time.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/$defs/SendPriorityClass",
+                  "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                },
+                "priority_offset": {
+                  "description": "Orders messages within the class; higher is sent first.",
+                  "maximum": 2,
+                  "minimum": -2,
+                  "type": "integer"
+                },
+                "purpose": {
+                  "$ref": "#/$defs/SendPurpose",
+                  "default": "service",
+                  "description": "will become required; send it explicitly"
+                },
+                "reaction": {
+                  "not": {}
+                },
+                "reply_to_id": {
+                  "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "revoke": {
+                  "$ref": "#/$defs/MessageRevoke"
+                },
+                "send_window": {
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/SendWindow"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "strategy": {
+                  "$ref": "#/$defs/SendMessageStrategy",
+                  "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+                },
+                "template": {
+                  "not": {}
+                },
+                "text": {
+                  "not": {}
+                },
+                "to": {
+                  "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "revoke",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "revoke"
+              ],
+              "type": "object"
+            },
+            "CreateMessageInputVariant4": {
+              "properties": {
+                "agent_id": {
+                  "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "edit": {
+                  "not": {}
+                },
+                "not_after": {
+                  "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "not_before": {
+                  "description": "Scheduled send: the message is not sent before this time.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/$defs/SendPriorityClass",
+                  "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                },
+                "priority_offset": {
+                  "description": "Orders messages within the class; higher is sent first.",
+                  "maximum": 2,
+                  "minimum": -2,
+                  "type": "integer"
+                },
+                "purpose": {
+                  "$ref": "#/$defs/SendPurpose",
+                  "default": "service",
+                  "description": "will become required; send it explicitly"
+                },
+                "reaction": {
+                  "not": {}
+                },
+                "reply_to_id": {
+                  "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "revoke": {
+                  "not": {}
+                },
+                "send_window": {
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/SendWindow"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "strategy": {
+                  "$ref": "#/$defs/SendMessageStrategy",
+                  "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+                },
+                "template": {
+                  "$ref": "#/$defs/SendMessageTemplate"
+                },
+                "text": {
+                  "not": {}
+                },
+                "to": {
+                  "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "template",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "template"
+              ],
+              "type": "object"
+            },
+            "CreateMessageInputVariant5": {
+              "properties": {
+                "agent_id": {
+                  "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "edit": {
+                  "not": {}
+                },
+                "not_after": {
+                  "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "not_before": {
+                  "description": "Scheduled send: the message is not sent before this time.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/$defs/SendPriorityClass",
+                  "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                },
+                "priority_offset": {
+                  "description": "Orders messages within the class; higher is sent first.",
+                  "maximum": 2,
+                  "minimum": -2,
+                  "type": "integer"
+                },
+                "purpose": {
+                  "$ref": "#/$defs/SendPurpose",
+                  "default": "service",
+                  "description": "will become required; send it explicitly"
+                },
+                "reaction": {
+                  "not": {}
+                },
+                "reply_to_id": {
+                  "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "revoke": {
+                  "not": {}
+                },
+                "send_window": {
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/SendWindow"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "strategy": {
+                  "$ref": "#/$defs/SendMessageStrategy",
+                  "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+                },
+                "template": {
+                  "not": {}
+                },
+                "text": {
+                  "$ref": "#/$defs/MessageText"
+                },
+                "to": {
+                  "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "text"
+              ],
+              "type": "object"
+            },
+            "CreateMessageType": {
+              "enum": [
+                "text",
+                "template",
+                "reaction",
+                "edit",
+                "revoke"
+              ],
+              "type": "string"
+            },
+            "MessageEdit": {
+              "additionalProperties": false,
+              "description": "MessageEdit replaces the text of one of the agent's own text messages,\nwithin 20 minutes of its send.",
+              "properties": {
+                "body": {
+                  "description": "The new message text.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "target_id": {
+                  "description": "The chat message to edit.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "target_id",
+                "body"
+              ],
+              "type": "object"
+            },
+            "MessageReaction": {
+              "additionalProperties": false,
+              "description": "MessageReaction sets the agent's reaction on a chat message.",
+              "properties": {
+                "emoji": {
+                  "description": "One emoji; an empty string removes the agent's reaction.",
+                  "type": "string"
+                },
+                "target_id": {
+                  "description": "ID of the chat message to react to. A message sent through the API\ncan be identified by its message ID. Reacting to a received message\nrequires `whatsapp.chat.read`.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "target_id"
+              ],
+              "type": "object"
+            },
+            "MessageRevoke": {
+              "additionalProperties": false,
+              "description": "MessageRevoke deletes one of the agent's own messages for everyone,\nwithin 48 hours of its send.",
+              "properties": {
+                "target_id": {
+                  "description": "The chat message to delete for everyone.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "target_id"
+              ],
+              "type": "object"
+            },
+            "MessageText": {
+              "additionalProperties": false,
+              "properties": {
+                "body": {
+                  "description": "The message text.",
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "body"
+              ],
+              "type": "object"
+            },
+            "SendMessageStrategy": {
+              "description": "How the recipient is resolved before sending a message.",
+              "enum": [
+                "only_phone",
+                "prefer_phone",
+                "only_lid",
+                "prefer_lid"
+              ],
+              "type": "string"
+            },
+            "SendMessageTemplate": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "description": "The message template to render.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "params": {
+                  "additionalProperties": {
+                    "discriminator": {
+                      "mapping": {
+                        "date": "#/$defs/TemplateDateValue",
+                        "datetime": "#/$defs/TemplateDatetimeValue",
+                        "money": "#/$defs/TemplateMoneyValue",
+                        "text": "#/$defs/TemplateTextValue"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/TemplateDateValue"
+                      },
+                      {
+                        "$ref": "#/$defs/TemplateDatetimeValue"
+                      },
+                      {
+                        "$ref": "#/$defs/TemplateMoneyValue"
+                      },
+                      {
+                        "$ref": "#/$defs/TemplateTextValue"
+                      }
+                    ]
+                  },
+                  "description": "A value for every template parameter, by parameter name.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "params"
+              ],
+              "type": "object"
+            },
+            "SendPriorityClass": {
+              "description": "A priority band for sending messages. An offset adjusts priority\nwithin the selected class.",
+              "enum": [
+                "critical",
+                "interaction",
+                "normal",
+                "broadcast",
+                "background"
+              ],
+              "type": "string"
+            },
+            "SendPurpose": {
+              "enum": [
+                "service",
+                "utility",
+                "marketing"
+              ],
+              "type": "string"
+            },
+            "SendWindow": {
+              "additionalProperties": false,
+              "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+              "properties": {
+                "days": {
+                  "description": "Weekdays on which the window opens, unique; absent or empty means\nevery day. A window that wraps past midnight belongs to the day it opens.",
+                  "items": {
+                    "$ref": "#/$defs/Weekday"
+                  },
+                  "maxItems": 7,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "from": {
+                  "description": "Opening time, \"HH:MM\" 24-hour, local to timezone.",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                  "type": "string"
+                },
+                "timezone": {
+                  "description": "IANA timezone name, e.g. Asia/Kuala_Lumpur.",
+                  "type": "string"
+                },
+                "to": {
+                  "description": "Closing time, \"HH:MM\", exclusive; earlier than from wraps past midnight. Must differ from from.",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "timezone"
+              ],
+              "type": "object"
+            },
+            "TemplateDateValue": {
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "description": "Calendar date, YYYY-MM-DD.",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "date",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "date"
+              ],
+              "type": "object"
+            },
+            "TemplateDatetimeValue": {
+              "additionalProperties": false,
+              "properties": {
+                "datetime": {
+                  "description": "RFC 3339 instant, rendered in the template's timezone.",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "datetime",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "datetime"
+              ],
+              "type": "object"
+            },
+            "TemplateMoneyValue": {
+              "additionalProperties": false,
+              "properties": {
+                "amount": {
+                  "description": "Decimal amount.",
+                  "type": "string"
+                },
+                "currency": {
+                  "description": "ISO 4217 currency code.",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "money",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "amount",
+                "currency"
+              ],
+              "type": "object"
+            },
+            "TemplateTextValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "text",
+                  "type": "string"
+                },
+                "text": {
+                  "description": "The text to insert.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "text"
+              ],
+              "type": "object"
+            },
+            "Weekday": {
+              "description": "Weekday names the local date on which a send window occurrence opens.",
+              "enum": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri",
+                "sat",
+                "sun"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "discriminator": {
+            "mapping": {
+              "edit": "#/$defs/CreateMessageInputVariant1",
+              "reaction": "#/$defs/CreateMessageInputVariant2",
+              "revoke": "#/$defs/CreateMessageInputVariant3",
+              "template": "#/$defs/CreateMessageInputVariant4",
+              "text": "#/$defs/CreateMessageInputVariant5"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CreateMessageInputVariant1"
+            },
+            {
+              "$ref": "#/$defs/CreateMessageInputVariant2"
+            },
+            {
+              "$ref": "#/$defs/CreateMessageInputVariant3"
+            },
+            {
+              "$ref": "#/$defs/CreateMessageInputVariant4"
+            },
+            {
+              "$ref": "#/$defs/CreateMessageInputVariant5"
+            }
+          ],
+          "properties": {
+            "agent_id": {
+              "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "edit": {
+              "description": "The edit, for an edit operation.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MessageEdit"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "not_after": {
+              "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "not_before": {
+              "description": "Scheduled send: the message is not sent before this time.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "priority": {
+              "$ref": "#/$defs/SendPriorityClass",
+              "description": "Send priority class. Defaults to normal (critical for platform service callers).\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+            },
+            "priority_offset": {
+              "description": "Orders messages within the class; higher is sent first.",
+              "maximum": 2,
+              "minimum": -2,
+              "type": "integer"
+            },
+            "purpose": {
+              "$ref": "#/$defs/SendPurpose",
+              "default": "service",
+              "description": "will become required; send it explicitly"
+            },
+            "reaction": {
+              "description": "Reaction, edit and revoke change an earlier message in a direct\nchat. Edit and revoke apply to the agent's own messages and require\nwhatsapp.message.write.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MessageReaction"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reply_to_id": {
+              "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "revoke": {
+              "description": "The message to delete for everyone, for a revoke operation.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MessageRevoke"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "send_window": {
+              "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening. Not supported by local\ngeneration-0 agents (409).",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SendWindow"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "strategy": {
+              "$ref": "#/$defs/SendMessageStrategy",
+              "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+            },
+            "template": {
+              "description": "Template sends render server-side; replies may use them too.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SendMessageTemplate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "text": {
+              "description": "The text to send, for a text message.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MessageText"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "to": {
+              "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+              "examples": [
+                "+60 123456789",
+                "+60 12-345 6789",
+                "(60)123456789"
+              ],
+              "format": "phone",
+              "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "$ref": "#/$defs/CreateMessageType",
+              "description": "What to send: text, template, reaction, edit or revoke; the member of the same name carries its content."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
         "name": "whatsapp messages create",
         "network": true,
         "operation": "whatsapp.messages.create",
@@ -1621,6 +2592,20 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "evidence": {
+              "description": "Reason for dismissing this candidate.",
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "evidence"
+          ],
+          "type": "object"
+        },
         "name": "crm contact-duplicates dismiss",
         "network": true,
         "operation": "crm.contact_duplicates.dismiss",
@@ -1779,6 +2764,48 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "description": "Live CRM contact that the source event belongs to.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "data": {
+              "additionalProperties": {},
+              "description": "Object of source event values, validated against the selected type. Maximum 16 KiB.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "external_id": {
+              "description": "Event identifier assigned by the source system.",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "occurred_at": {
+              "description": "Time the source event occurred, as an RFC 3339 instant.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "type_key": {
+              "description": "Tenant-defined event type key.",
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          "required": [
+            "contact_id",
+            "type_key",
+            "external_id",
+            "occurred_at",
+            "data"
+          ],
+          "type": "object"
+        },
         "name": "crm contact-external-events create",
         "network": true,
         "operation": "crm.contact_external_events.create",
@@ -2024,6 +3051,27 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "description": "Contact to record the note against.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "content": {
+              "description": "Nonblank note text. Whitespace in the submitted text is preserved.",
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "contact_id",
+            "content"
+          ],
+          "type": "object"
+        },
         "name": "crm contact-logs create",
         "network": true,
         "operation": "crm.contact_logs.create",
@@ -2216,6 +3264,90 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "IdentifierResolution": {
+              "description": "IdentifierResolution names the contact whose identifier value survives the merge.",
+              "enum": [
+                "survivor",
+                "loser"
+              ],
+              "type": "string"
+            },
+            "IdentifierResolutions": {
+              "additionalProperties": false,
+              "description": "IdentifierResolutions is the client's choice per identifier type.",
+              "properties": {
+                "my_brn": {
+                  "$ref": "#/$defs/IdentifierResolution",
+                  "description": "Side kept for a conflicting BRN."
+                },
+                "my_lhdn_tin": {
+                  "$ref": "#/$defs/IdentifierResolution",
+                  "description": "Side kept for a conflicting LHDN TIN."
+                },
+                "my_nric": {
+                  "$ref": "#/$defs/IdentifierResolution",
+                  "description": "Side kept for a conflicting NRIC."
+                },
+                "my_passport": {
+                  "$ref": "#/$defs/IdentifierResolution",
+                  "description": "Side kept for a conflicting passport."
+                }
+              },
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "candidate_id": {
+              "description": "CandidateID is the open duplicate candidate under review. Staff send it with PreviewVersion.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "identifier_resolutions": {
+              "description": "IdentifierResolutions picks the side whose value is kept for each identifier\ntype both contacts hold with different values. It names exactly those types:\na missing one answers 409, an extra one 422.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/IdentifierResolutions"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "loser_id": {
+              "description": "Live contact to redirect.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "preview_version": {
+              "description": "PreviewVersion is the version a merge preview of this pair returned; a local change since then answers 409.",
+              "type": "string"
+            },
+            "share_outlet_ids": {
+              "description": "Additional authorized outlets from the losing contact.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "survivor_id": {
+              "description": "Live contact to keep.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "survivor_id",
+            "loser_id"
+          ],
+          "type": "object"
+        },
         "name": "crm contact-merges create",
         "network": true,
         "operation": "crm.contact_merges.create",
@@ -2435,6 +3567,48 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "ContactOutletShareReason": {
+              "enum": [
+                "walk_in",
+                "customer_request",
+                "other"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "note": {
+              "description": "Optional note recorded in contact history.",
+              "type": "string"
+            },
+            "phone": {
+              "description": "Phone number of the existing contact.",
+              "examples": [
+                "+60 123456789",
+                "+60 12-345 6789",
+                "(60)123456789"
+              ],
+              "format": "phone",
+              "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "$ref": "#/$defs/ContactOutletShareReason",
+              "description": "Reason for sharing this contact."
+            }
+          },
+          "required": [
+            "phone",
+            "reason"
+          ],
+          "type": "object"
+        },
         "name": "crm contact-outlet-shares grant-access",
         "network": true,
         "operation": "crm.contact_outlet_shares.grant_access",
@@ -2844,6 +4018,39 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "ContactTagGroupSelection": {
+              "enum": [
+                "single",
+                "multiple"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "Group name, unique in the organization.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "selection": {
+              "$ref": "#/$defs/ContactTagGroupSelection",
+              "description": "Selection mode."
+            },
+            "sort": {
+              "description": "Lower numbers appear first.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "name",
+            "selection"
+          ],
+          "type": "object"
+        },
         "name": "crm contact-tag-groups create",
         "network": true,
         "operation": "crm.contact_tag_groups.create",
@@ -3050,6 +4257,35 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "ContactTagGroupSelection": {
+              "enum": [
+                "single",
+                "multiple"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "New group name.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "selection": {
+              "$ref": "#/$defs/ContactTagGroupSelection",
+              "description": "New selection mode."
+            },
+            "sort": {
+              "description": "New sort order.",
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
         "name": "crm contact-tag-groups update",
         "network": true,
         "operation": "crm.contact_tag_groups.update",
@@ -3171,6 +4407,34 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "description": "Optional tag description.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "group_id": {
+              "description": "Same-organization group.",
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "description": "Unique tag name.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
         "name": "crm contact-tags create",
         "network": true,
         "operation": "crm.contact_tags.create",
@@ -3408,6 +4672,340 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "BooleanValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "boolean",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The answer.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "ContactKind": {
+              "description": "ContactKind represents the kind of contact (personal vs company).",
+              "enum": [
+                "personal",
+                "company"
+              ],
+              "type": "string"
+            },
+            "DateValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "date",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The calendar date.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "DecimalValue": {
+              "additionalProperties": false,
+              "description": "DecimalValue holds a decimal in its submitted scale.",
+              "properties": {
+                "kind": {
+                  "const": "decimal",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The decimal in its submitted scale.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "EmailValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "email",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The email address.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "IdentifierInput": {
+              "additionalProperties": false,
+              "description": "IdentifierInput holds the sensitive identifiers to set on create. Needs\ncrm.sensitive_field.write; responses never carry the values.",
+              "properties": {
+                "my_brn": {
+                  "description": "Malaysian business registration number.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "my_lhdn_tin": {
+                  "description": "LHDN tax identification number.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "my_nric": {
+                  "description": "Malaysian NRIC number.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "my_passport": {
+                  "description": "Passport number, as COUNTRY:NUMBER.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "IntegerValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "integer",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The whole number.",
+                  "format": "int64",
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "Language": {
+              "pattern": "^([a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?(-([a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*(-[0-9a-wy-z](-[a-z0-9]{2,8})+)*(-x(-[a-z0-9]{1,8})+)?|x(-[a-z0-9]{1,8})+|i-(default|enochian|mingo)|zh-min)$",
+              "type": "string",
+              "x-gd-brand": "Language"
+            },
+            "MultiChoiceValue": {
+              "additionalProperties": false,
+              "description": "MultiChoiceValue is an unordered selection. An explicit empty selection uses\na non-nil empty slice, which encodes as [].",
+              "properties": {
+                "kind": {
+                  "const": "multi_choice",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The selected option IDs, unordered.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "PhoneValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "phone",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The phone number with its calling code.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "SingleChoiceValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "single_choice",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The selected option ID.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "TextValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "text",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The text.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Supply `person` or `company` to set profile details for the matching\n`kind`. Omitting profile details creates an empty profile.",
+          "properties": {
+            "email": {
+              "description": "Primary email address.",
+              "type": "string"
+            },
+            "fields": {
+              "additionalProperties": {
+                "discriminator": {
+                  "mapping": {
+                    "boolean": "#/$defs/BooleanValue",
+                    "date": "#/$defs/DateValue",
+                    "decimal": "#/$defs/DecimalValue",
+                    "email": "#/$defs/EmailValue",
+                    "integer": "#/$defs/IntegerValue",
+                    "multi_choice": "#/$defs/MultiChoiceValue",
+                    "phone": "#/$defs/PhoneValue",
+                    "single_choice": "#/$defs/SingleChoiceValue",
+                    "text": "#/$defs/TextValue"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/BooleanValue"
+                  },
+                  {
+                    "$ref": "#/$defs/DateValue"
+                  },
+                  {
+                    "$ref": "#/$defs/DecimalValue"
+                  },
+                  {
+                    "$ref": "#/$defs/EmailValue"
+                  },
+                  {
+                    "$ref": "#/$defs/IntegerValue"
+                  },
+                  {
+                    "$ref": "#/$defs/MultiChoiceValue"
+                  },
+                  {
+                    "$ref": "#/$defs/PhoneValue"
+                  },
+                  {
+                    "$ref": "#/$defs/SingleChoiceValue"
+                  },
+                  {
+                    "$ref": "#/$defs/TextValue"
+                  }
+                ]
+              },
+              "description": "Tenant-defined field values by field key. Every active required field\nneeds a value.",
+              "maxProperties": 100,
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "identifiers": {
+              "description": "Sensitive identifiers by type. Needs crm.sensitive_field.write.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/IdentifierInput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "$ref": "#/$defs/ContactKind",
+              "description": "Person or company profile to create."
+            },
+            "lhdn_msic": {
+              "description": "Five-digit MSIC code; company contacts only.",
+              "type": "string"
+            },
+            "name": {
+              "description": "Contact display name.",
+              "type": "string"
+            },
+            "phone": {
+              "description": "Primary phone number.",
+              "examples": [
+                "+60 123456789",
+                "+60 12-345 6789",
+                "(60)123456789"
+              ],
+              "format": "phone",
+              "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "preferred_language": {
+              "$ref": "#/$defs/Language",
+              "description": "Preferred language tag."
+            },
+            "remark": {
+              "description": "Contact remark.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
         "name": "crm contacts create",
         "network": true,
         "operation": "crm.contacts.create",
@@ -3476,6 +5074,300 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "BooleanValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "boolean",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The answer.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "ContactResolvePhoneMatch": {
+              "additionalProperties": false,
+              "properties": {
+                "phone": {
+                  "description": "Phone number to resolve.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "phone",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "phone"
+              ],
+              "type": "object"
+            },
+            "DateValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "date",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The calendar date.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "DecimalValue": {
+              "additionalProperties": false,
+              "description": "DecimalValue holds a decimal in its submitted scale.",
+              "properties": {
+                "kind": {
+                  "const": "decimal",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The decimal in its submitted scale.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "EmailValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "email",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The email address.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "IntegerValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "integer",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The whole number.",
+                  "format": "int64",
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "Language": {
+              "pattern": "^([a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?(-([a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*(-[0-9a-wy-z](-[a-z0-9]{2,8})+)*(-x(-[a-z0-9]{1,8})+)?|x(-[a-z0-9]{1,8})+|i-(default|enochian|mingo)|zh-min)$",
+              "type": "string",
+              "x-gd-brand": "Language"
+            },
+            "MultiChoiceValue": {
+              "additionalProperties": false,
+              "description": "MultiChoiceValue is an unordered selection. An explicit empty selection uses\na non-nil empty slice, which encodes as [].",
+              "properties": {
+                "kind": {
+                  "const": "multi_choice",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The selected option IDs, unordered.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "PhoneValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "phone",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The phone number with its calling code.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "SingleChoiceValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "single_choice",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The selected option ID.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "TextValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "text",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The text.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "email": {
+              "description": "Primary email for a new contact.",
+              "type": "string"
+            },
+            "fields": {
+              "additionalProperties": {
+                "discriminator": {
+                  "mapping": {
+                    "boolean": "#/$defs/BooleanValue",
+                    "date": "#/$defs/DateValue",
+                    "decimal": "#/$defs/DecimalValue",
+                    "email": "#/$defs/EmailValue",
+                    "integer": "#/$defs/IntegerValue",
+                    "multi_choice": "#/$defs/MultiChoiceValue",
+                    "phone": "#/$defs/PhoneValue",
+                    "single_choice": "#/$defs/SingleChoiceValue",
+                    "text": "#/$defs/TextValue"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/BooleanValue"
+                  },
+                  {
+                    "$ref": "#/$defs/DateValue"
+                  },
+                  {
+                    "$ref": "#/$defs/DecimalValue"
+                  },
+                  {
+                    "$ref": "#/$defs/EmailValue"
+                  },
+                  {
+                    "$ref": "#/$defs/IntegerValue"
+                  },
+                  {
+                    "$ref": "#/$defs/MultiChoiceValue"
+                  },
+                  {
+                    "$ref": "#/$defs/PhoneValue"
+                  },
+                  {
+                    "$ref": "#/$defs/SingleChoiceValue"
+                  },
+                  {
+                    "$ref": "#/$defs/TextValue"
+                  }
+                ]
+              },
+              "description": "Tenant-defined field values by field key for a new contact. Every\nactive required field needs a value; a matched contact is not modified.",
+              "maxProperties": 100,
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "match": {
+              "description": "Identity to match.",
+              "discriminator": {
+                "mapping": {
+                  "phone": "#/$defs/ContactResolvePhoneMatch"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ContactResolvePhoneMatch"
+                }
+              ]
+            },
+            "name": {
+              "description": "Name for a new person. Defaults to Unnamed contact.",
+              "type": "string"
+            },
+            "preferred_language": {
+              "$ref": "#/$defs/Language",
+              "description": "Preferred language tag for a new contact."
+            }
+          },
+          "required": [
+            "match"
+          ],
+          "type": "object"
+        },
         "name": "crm contacts find-or-create",
         "network": true,
         "operation": "crm.contacts.find_or_create",
@@ -3539,6 +5431,351 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "BooleanValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "boolean",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The answer.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "DateValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "date",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The calendar date.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "DecimalValue": {
+              "additionalProperties": false,
+              "description": "DecimalValue holds a decimal in its submitted scale.",
+              "properties": {
+                "kind": {
+                  "const": "decimal",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The decimal in its submitted scale.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "EmailValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "email",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The email address.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "IdentifierPatchInput": {
+              "additionalProperties": false,
+              "description": "IdentifierPatchInput is the merge patch of the identifiers: a value sets its\ntype and a member null clears it.",
+              "properties": {
+                "my_brn": {
+                  "description": "Malaysian business registration number.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "my_lhdn_tin": {
+                  "description": "LHDN tax identification number.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "my_nric": {
+                  "description": "Malaysian NRIC number.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "my_passport": {
+                  "description": "Passport number, as COUNTRY:NUMBER.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "IntegerValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "integer",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The whole number.",
+                  "format": "int64",
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "Language": {
+              "pattern": "^([a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?(-([a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*(-[0-9a-wy-z](-[a-z0-9]{2,8})+)*(-x(-[a-z0-9]{1,8})+)?|x(-[a-z0-9]{1,8})+|i-(default|enochian|mingo)|zh-min)$",
+              "type": "string",
+              "x-gd-brand": "Language"
+            },
+            "MultiChoiceValue": {
+              "additionalProperties": false,
+              "description": "MultiChoiceValue is an unordered selection. An explicit empty selection uses\na non-nil empty slice, which encodes as [].",
+              "properties": {
+                "kind": {
+                  "const": "multi_choice",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The selected option IDs, unordered.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "PhoneValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "phone",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The phone number with its calling code.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "SingleChoiceValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "single_choice",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The selected option ID.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "TextValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "text",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The text.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Omitted fields keep their values. Null clears the primary phone, email,\nremark or preferred language. The contact name must remain nonempty.",
+          "properties": {
+            "email": {
+              "description": "Primary email. Pass null to remove.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fields": {
+              "additionalProperties": {
+                "discriminator": {
+                  "mapping": {
+                    "boolean": "#/$defs/BooleanValue",
+                    "date": "#/$defs/DateValue",
+                    "decimal": "#/$defs/DecimalValue",
+                    "email": "#/$defs/EmailValue",
+                    "integer": "#/$defs/IntegerValue",
+                    "multi_choice": "#/$defs/MultiChoiceValue",
+                    "phone": "#/$defs/PhoneValue",
+                    "single_choice": "#/$defs/SingleChoiceValue",
+                    "text": "#/$defs/TextValue"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/BooleanValue"
+                  },
+                  {
+                    "$ref": "#/$defs/DateValue"
+                  },
+                  {
+                    "$ref": "#/$defs/DecimalValue"
+                  },
+                  {
+                    "$ref": "#/$defs/EmailValue"
+                  },
+                  {
+                    "$ref": "#/$defs/IntegerValue"
+                  },
+                  {
+                    "$ref": "#/$defs/MultiChoiceValue"
+                  },
+                  {
+                    "$ref": "#/$defs/PhoneValue"
+                  },
+                  {
+                    "$ref": "#/$defs/SingleChoiceValue"
+                  },
+                  {
+                    "$ref": "#/$defs/TextValue"
+                  }
+                ]
+              },
+              "description": "Tenant-defined field values to set, by field key. Omitted fields keep\ntheir values; a key cannot also appear in unset_fields.",
+              "maxProperties": 100,
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "identifiers": {
+              "description": "Sensitive identifiers as a JSON Merge Patch: a value sets its type, a\nmember null clears that type, and null clears every type. Needs\ncrm.sensitive_field.write.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/IdentifierPatchInput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lhdn_msic": {
+              "description": "Company MSIC code. Pass null to clear.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "description": "Nonempty contact display name.",
+              "type": "string"
+            },
+            "phone": {
+              "description": "Primary phone. Pass null to remove.",
+              "examples": [
+                "+60 123456789",
+                "+60 12-345 6789",
+                "(60)123456789"
+              ],
+              "format": "phone",
+              "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "preferred_language": {
+              "description": "Language tag, or null to clear.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Language"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "remark": {
+              "description": "Contact remark. Pass null to clear.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unset_fields": {
+              "description": "Keys of tenant-defined fields to clear. A required field cannot be cleared.",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
         "name": "crm contacts update",
         "network": true,
         "operation": "crm.contacts.update",
@@ -3694,6 +5931,256 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "Currency": {
+              "description": "Currency represents an ISO 4217 currency code.",
+              "enum": [
+                "AED",
+                "AFN",
+                "ALL",
+                "AMD",
+                "ANG",
+                "AOA",
+                "ARS",
+                "AUD",
+                "AWG",
+                "AZN",
+                "BAM",
+                "BBD",
+                "BDT",
+                "BGN",
+                "BHD",
+                "BIF",
+                "BMD",
+                "BND",
+                "BOB",
+                "BOV",
+                "BRL",
+                "BSD",
+                "BTN",
+                "BWP",
+                "BYN",
+                "BZD",
+                "CAD",
+                "CDF",
+                "CHE",
+                "CHF",
+                "CHW",
+                "CLF",
+                "CLP",
+                "CNH",
+                "CNY",
+                "COP",
+                "COU",
+                "CRC",
+                "CUC",
+                "CUP",
+                "CVE",
+                "CZK",
+                "DJF",
+                "DKK",
+                "DOP",
+                "DZD",
+                "EGP",
+                "ERN",
+                "ETB",
+                "EUR",
+                "FJD",
+                "FKP",
+                "GBP",
+                "GEL",
+                "GHS",
+                "GIP",
+                "GMD",
+                "GNF",
+                "GTQ",
+                "GYD",
+                "HKD",
+                "HNL",
+                "HTG",
+                "HUF",
+                "IDR",
+                "ILS",
+                "INR",
+                "IQD",
+                "IRR",
+                "ISK",
+                "JMD",
+                "JOD",
+                "JPY",
+                "KES",
+                "KGS",
+                "KHR",
+                "KMF",
+                "KPW",
+                "KRW",
+                "KWD",
+                "KYD",
+                "KZT",
+                "LAK",
+                "LBP",
+                "LKR",
+                "LRD",
+                "LSL",
+                "LYD",
+                "MAD",
+                "MDL",
+                "MGA",
+                "MKD",
+                "MMK",
+                "MNT",
+                "MOP",
+                "MRU",
+                "MUR",
+                "MVR",
+                "MWK",
+                "MXN",
+                "MXV",
+                "MYR",
+                "MZN",
+                "NAD",
+                "NGN",
+                "NIO",
+                "NOK",
+                "NPR",
+                "NZD",
+                "OMR",
+                "PAB",
+                "PEN",
+                "PGK",
+                "PHP",
+                "PKR",
+                "PLN",
+                "PYG",
+                "QAR",
+                "RON",
+                "RSD",
+                "RUB",
+                "RWF",
+                "SAR",
+                "SBD",
+                "SCR",
+                "SDG",
+                "SEK",
+                "SGD",
+                "SHP",
+                "SLE",
+                "SLL",
+                "SOS",
+                "SRD",
+                "SSP",
+                "STN",
+                "SVC",
+                "SYP",
+                "SZL",
+                "THB",
+                "TJS",
+                "TMT",
+                "TND",
+                "TOP",
+                "TRY",
+                "TTD",
+                "TWD",
+                "TZS",
+                "UAH",
+                "UGX",
+                "USD",
+                "USN",
+                "UYI",
+                "UYU",
+                "UYW",
+                "UZS",
+                "VED",
+                "VES",
+                "VND",
+                "VUV",
+                "WST",
+                "XAF",
+                "XAG",
+                "XAU",
+                "XBA",
+                "XBB",
+                "XBC",
+                "XBD",
+                "XCD",
+                "XDR",
+                "XOF",
+                "XPD",
+                "XPF",
+                "XPT",
+                "XSU",
+                "XUA",
+                "XXX",
+                "YER",
+                "ZAR",
+                "ZMW",
+                "ZWL"
+              ],
+              "type": "string"
+            },
+            "SalesPipelineDealPriority": {
+              "description": "SalesPipelineDealPriority is the urgency level applied to a deal.",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "type": "string"
+            },
+            "SalesPipelineDealType": {
+              "description": "SalesPipelineDealType distinguishes new acquisitions from\nexisting-customer expansion deals.",
+              "enum": [
+                "new",
+                "existing"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "description": "The deal is homed at the selected outlet, or at the caller's only deal-write\noutlet when none is selected.",
+          "properties": {
+            "currency": {
+              "description": "ISO 4217 code. Defaults to the organization currency or MYR.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Currency"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pipeline_id": {
+              "description": "Pipeline that holds the deal.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "priority": {
+              "$ref": "#/$defs/SalesPipelineDealPriority",
+              "description": "Deal priority."
+            },
+            "remark": {
+              "description": "Deal remark of at most 500 characters.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "stage_id": {
+              "description": "Initial stage; it must belong to the pipeline.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "$ref": "#/$defs/SalesPipelineDealType",
+              "description": "New or existing business."
+            }
+          },
+          "required": [
+            "pipeline_id",
+            "stage_id"
+          ],
+          "type": "object"
+        },
         "name": "crm deals create",
         "network": true,
         "operation": "crm.deals.create",
@@ -3969,6 +6456,264 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "Currency": {
+              "description": "Currency represents an ISO 4217 currency code.",
+              "enum": [
+                "AED",
+                "AFN",
+                "ALL",
+                "AMD",
+                "ANG",
+                "AOA",
+                "ARS",
+                "AUD",
+                "AWG",
+                "AZN",
+                "BAM",
+                "BBD",
+                "BDT",
+                "BGN",
+                "BHD",
+                "BIF",
+                "BMD",
+                "BND",
+                "BOB",
+                "BOV",
+                "BRL",
+                "BSD",
+                "BTN",
+                "BWP",
+                "BYN",
+                "BZD",
+                "CAD",
+                "CDF",
+                "CHE",
+                "CHF",
+                "CHW",
+                "CLF",
+                "CLP",
+                "CNH",
+                "CNY",
+                "COP",
+                "COU",
+                "CRC",
+                "CUC",
+                "CUP",
+                "CVE",
+                "CZK",
+                "DJF",
+                "DKK",
+                "DOP",
+                "DZD",
+                "EGP",
+                "ERN",
+                "ETB",
+                "EUR",
+                "FJD",
+                "FKP",
+                "GBP",
+                "GEL",
+                "GHS",
+                "GIP",
+                "GMD",
+                "GNF",
+                "GTQ",
+                "GYD",
+                "HKD",
+                "HNL",
+                "HTG",
+                "HUF",
+                "IDR",
+                "ILS",
+                "INR",
+                "IQD",
+                "IRR",
+                "ISK",
+                "JMD",
+                "JOD",
+                "JPY",
+                "KES",
+                "KGS",
+                "KHR",
+                "KMF",
+                "KPW",
+                "KRW",
+                "KWD",
+                "KYD",
+                "KZT",
+                "LAK",
+                "LBP",
+                "LKR",
+                "LRD",
+                "LSL",
+                "LYD",
+                "MAD",
+                "MDL",
+                "MGA",
+                "MKD",
+                "MMK",
+                "MNT",
+                "MOP",
+                "MRU",
+                "MUR",
+                "MVR",
+                "MWK",
+                "MXN",
+                "MXV",
+                "MYR",
+                "MZN",
+                "NAD",
+                "NGN",
+                "NIO",
+                "NOK",
+                "NPR",
+                "NZD",
+                "OMR",
+                "PAB",
+                "PEN",
+                "PGK",
+                "PHP",
+                "PKR",
+                "PLN",
+                "PYG",
+                "QAR",
+                "RON",
+                "RSD",
+                "RUB",
+                "RWF",
+                "SAR",
+                "SBD",
+                "SCR",
+                "SDG",
+                "SEK",
+                "SGD",
+                "SHP",
+                "SLE",
+                "SLL",
+                "SOS",
+                "SRD",
+                "SSP",
+                "STN",
+                "SVC",
+                "SYP",
+                "SZL",
+                "THB",
+                "TJS",
+                "TMT",
+                "TND",
+                "TOP",
+                "TRY",
+                "TTD",
+                "TWD",
+                "TZS",
+                "UAH",
+                "UGX",
+                "USD",
+                "USN",
+                "UYI",
+                "UYU",
+                "UYW",
+                "UZS",
+                "VED",
+                "VES",
+                "VND",
+                "VUV",
+                "WST",
+                "XAF",
+                "XAG",
+                "XAU",
+                "XBA",
+                "XBB",
+                "XBC",
+                "XBD",
+                "XCD",
+                "XDR",
+                "XOF",
+                "XPD",
+                "XPF",
+                "XPT",
+                "XSU",
+                "XUA",
+                "XXX",
+                "YER",
+                "ZAR",
+                "ZMW",
+                "ZWL"
+              ],
+              "type": "string"
+            },
+            "SalesPipelineDealPriority": {
+              "description": "SalesPipelineDealPriority is the urgency level applied to a deal.",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "type": "string"
+            },
+            "SalesPipelineDealType": {
+              "description": "SalesPipelineDealType distinguishes new acquisitions from\nexisting-customer expansion deals.",
+              "enum": [
+                "new",
+                "existing"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "description": "An omitted field keeps its value and null clears it. A remark keeps 1 to 500\ncharacters after trimming each line.",
+          "properties": {
+            "currency": {
+              "description": "Supplying a different currency or null fails validation.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Currency"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "priority": {
+              "description": "Deal priority; null clears it.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SalesPipelineDealPriority"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "remark": {
+              "description": "Deal remark; null clears it.",
+              "maxLength": 500,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "stage_id": {
+              "description": "Target stage; it must belong to the deal's current pipeline.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": {
+              "description": "New or existing business; null clears it.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SalesPipelineDealType"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
         "name": "crm deals update",
         "network": true,
         "operation": "crm.deals.update",
@@ -4079,6 +6824,340 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "BooleanFieldSpec": {
+              "additionalProperties": false,
+              "properties": {
+                "is_true_required": {
+                  "description": "Accept only true. Absent means false.",
+                  "type": "boolean"
+                },
+                "kind": {
+                  "const": "boolean",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            },
+            "DateFieldSpec": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "date",
+                  "type": "string"
+                },
+                "max": {
+                  "description": "Latest date allowed, inclusive.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "description": "Earliest date allowed, inclusive.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            },
+            "DecimalFieldSpec": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "decimal",
+                  "type": "string"
+                },
+                "max": {
+                  "description": "Largest value allowed, inclusive.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "max_scale": {
+                  "description": "Most fraction digits allowed. Values are never rounded.",
+                  "maximum": 16383,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "min": {
+                  "description": "Smallest value allowed, inclusive.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "max_scale"
+              ],
+              "type": "object"
+            },
+            "EmailFieldSpec": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "email",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            },
+            "FieldObjectType": {
+              "description": "FieldObjectType names an object type that carries tenant-defined fields.",
+              "enum": [
+                "contact"
+              ],
+              "type": "string"
+            },
+            "IntegerFieldSpec": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "integer",
+                  "type": "string"
+                },
+                "max": {
+                  "description": "Largest value allowed, inclusive.",
+                  "format": "int64",
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "description": "Smallest value allowed, inclusive.",
+                  "format": "int64",
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            },
+            "MultiChoiceFieldSpec": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "multi_choice",
+                  "type": "string"
+                },
+                "max_selections": {
+                  "description": "Most options to select. Absent means every option.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "min_selections": {
+                  "description": "Fewest options to select. Absent means zero.",
+                  "type": "integer"
+                },
+                "options": {
+                  "description": "Selectable option IDs in display order.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "options"
+              ],
+              "type": "object"
+            },
+            "PhoneFieldSpec": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "phone",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            },
+            "Sensitivity": {
+              "description": "Sensitivity classifies how a field's values are exposed.",
+              "enum": [
+                "normal",
+                "sensitive"
+              ],
+              "type": "string"
+            },
+            "SingleChoiceFieldSpec": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "single_choice",
+                  "type": "string"
+                },
+                "options": {
+                  "description": "Selectable option IDs in display order.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "options"
+              ],
+              "type": "object"
+            },
+            "TextFieldSpec": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "text",
+                  "type": "string"
+                },
+                "max_length": {
+                  "description": "Most code points allowed.",
+                  "type": "integer"
+                },
+                "min_length": {
+                  "description": "Fewest code points allowed. Absent means zero.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "max_length"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "is_filterable": {
+              "description": "Allow list filters on the field. Fixed at creation.",
+              "type": "boolean"
+            },
+            "is_required": {
+              "description": "Require a value when a user creates a record. Can be turned off later, never on.",
+              "type": "boolean"
+            },
+            "is_unique": {
+              "description": "Reserve each value for one record. Can be turned off later, never on.",
+              "type": "boolean"
+            },
+            "key": {
+              "description": "Lowercase snake_case key, unique per object type including archived fields. Immutable.",
+              "maxLength": 63,
+              "type": "string"
+            },
+            "label": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Field label by locale.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "object_type": {
+              "$ref": "#/$defs/FieldObjectType",
+              "description": "Object type the field belongs to. Immutable."
+            },
+            "sensitivity": {
+              "$ref": "#/$defs/Sensitivity",
+              "description": "Sensitive fields need the sensitive field keys and cannot be required or filterable. Fixed at creation."
+            },
+            "spec": {
+              "description": "Value constraints.",
+              "discriminator": {
+                "mapping": {
+                  "boolean": "#/$defs/BooleanFieldSpec",
+                  "date": "#/$defs/DateFieldSpec",
+                  "decimal": "#/$defs/DecimalFieldSpec",
+                  "email": "#/$defs/EmailFieldSpec",
+                  "integer": "#/$defs/IntegerFieldSpec",
+                  "multi_choice": "#/$defs/MultiChoiceFieldSpec",
+                  "phone": "#/$defs/PhoneFieldSpec",
+                  "single_choice": "#/$defs/SingleChoiceFieldSpec",
+                  "text": "#/$defs/TextFieldSpec"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/BooleanFieldSpec"
+                },
+                {
+                  "$ref": "#/$defs/DateFieldSpec"
+                },
+                {
+                  "$ref": "#/$defs/DecimalFieldSpec"
+                },
+                {
+                  "$ref": "#/$defs/EmailFieldSpec"
+                },
+                {
+                  "$ref": "#/$defs/IntegerFieldSpec"
+                },
+                {
+                  "$ref": "#/$defs/MultiChoiceFieldSpec"
+                },
+                {
+                  "$ref": "#/$defs/PhoneFieldSpec"
+                },
+                {
+                  "$ref": "#/$defs/SingleChoiceFieldSpec"
+                },
+                {
+                  "$ref": "#/$defs/TextFieldSpec"
+                }
+              ]
+            }
+          },
+          "required": [
+            "object_type",
+            "key",
+            "label",
+            "spec",
+            "is_required",
+            "is_unique",
+            "is_filterable",
+            "sensitivity"
+          ],
+          "type": "object"
+        },
         "name": "crm field-definitions create",
         "network": true,
         "operation": "crm.field_definitions.create",
@@ -4189,6 +7268,30 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "is_required": {
+              "description": "Set false to stop requiring a value; true is refused unless already set.",
+              "type": "boolean"
+            },
+            "is_unique": {
+              "description": "Set false to stop reserving values; true is refused unless already set.",
+              "type": "boolean"
+            },
+            "label": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "New label by locale.",
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
         "name": "crm field-definitions update",
         "network": true,
         "operation": "crm.field_definitions.update",
@@ -4861,6 +7964,20 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "segment_id": {
+              "description": "Segment to freeze.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "segment_id"
+          ],
+          "type": "object"
+        },
         "name": "crm segment-snapshots create",
         "network": true,
         "operation": "crm.segment_snapshots.create",
@@ -5076,6 +8193,215 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "Conjunction": {
+              "description": "Conjunction represents a logical operator used to combine filter Rule values.",
+              "enum": [
+                "AND",
+                "OR"
+              ],
+              "type": "string"
+            },
+            "ConsentChannel": {
+              "enum": [
+                "whatsapp"
+              ],
+              "type": "string"
+            },
+            "ConsentPurpose": {
+              "enum": [
+                "marketing",
+                "utility"
+              ],
+              "type": "string"
+            },
+            "Group": {
+              "additionalProperties": false,
+              "description": "Group combines `rules` and nested `groups` using `conjunction` (`AND` or\n`OR`). Set `negated` to true to reverse the result of the whole group.\n\nTo filter by related resources, set `edge` to the relationship name and\nchoose a supported `quantifier` (`SOME`, `EVERY`, or `NONE`). Use field\nnames from the related resource in that group's rules.",
+              "properties": {
+                "conjunction": {
+                  "$ref": "#/$defs/Conjunction"
+                },
+                "edge": {
+                  "type": "string"
+                },
+                "groups": {
+                  "items": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/Group"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "negated": {
+                  "type": "boolean"
+                },
+                "quantifier": {
+                  "$ref": "#/$defs/Quantifier"
+                },
+                "rules": {
+                  "items": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/Rule"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "Operator": {
+              "description": "Operator represents a comparison operator used in a filter Rule.",
+              "enum": [
+                "EQ",
+                "NEQ",
+                "GT",
+                "GTE",
+                "LT",
+                "LTE",
+                "BETWEEN",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "STARTS_WITH",
+                "ENDS_WITH",
+                "EQ_FOLD",
+                "CONTAINS_FOLD",
+                "STARTS_WITH_FOLD",
+                "ENDS_WITH_FOLD",
+                "IS_NULL",
+                "IS_NOT_NULL",
+                "DWITHIN",
+                "HAS_ANY",
+                "HAS_ALL"
+              ],
+              "type": "string"
+            },
+            "Quantifier": {
+              "description": "Quantifier controls how a filter group matches related resources when\n`edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`\nfor no matches. Only resources you can read count.",
+              "enum": [
+                "SOME",
+                "EVERY",
+                "NONE"
+              ],
+              "type": "string"
+            },
+            "Rule": {
+              "additionalProperties": false,
+              "description": "Rule is a single filter condition. Set `field` to the field name and `op`\nto the comparison operator. Supply a JSON `value` if the operator takes one.",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "op": {
+                  "$ref": "#/$defs/Operator"
+                },
+                "value": {}
+              },
+              "type": "object"
+            },
+            "SegmentConsent": {
+              "additionalProperties": false,
+              "description": "SegmentConsent is the optional consent clause of a dynamic segment. It is a\nmembership filter, not proof of consent: senders re-check consent at send\ntime.",
+              "properties": {
+                "channel": {
+                  "$ref": "#/$defs/ConsentChannel",
+                  "description": "Channel whose consent state is read."
+                },
+                "purpose": {
+                  "$ref": "#/$defs/ConsentPurpose",
+                  "description": "Purpose whose consent state is read."
+                },
+                "rule": {
+                  "$ref": "#/$defs/SegmentConsentRule",
+                  "description": "exclude_denied: not denied; keeps all but withdrawn or objected. require_granted: status granted only."
+                }
+              },
+              "required": [
+                "channel",
+                "purpose",
+                "rule"
+              ],
+              "type": "object"
+            },
+            "SegmentConsentRule": {
+              "description": "SegmentConsentRule: exclude_denied means \"not denied\": it keeps every\ncontact that is not withdrawn or objected, consent unknown included, and\nnever means consented. require_granted keeps contacts whose status is\ngranted.",
+              "enum": [
+                "exclude_denied",
+                "require_granted"
+              ],
+              "type": "string"
+            },
+            "SegmentKind": {
+              "enum": [
+                "static",
+                "dynamic"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "consent": {
+              "description": "Dynamic only: optional consent clause with an explicit rule.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SegmentConsent"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "criteria": {
+              "description": "Dynamic only: the criteria, over contact profile columns and tags, with at least one rule.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Group"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "description": "Optional description.",
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/SegmentKind",
+              "description": "static (default) or dynamic. A dynamic segment needs criteria."
+            },
+            "name": {
+              "description": "Display name.",
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
         "name": "crm segments create",
         "network": true,
         "operation": "crm.segments.create",
@@ -5346,6 +8672,194 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "Conjunction": {
+              "description": "Conjunction represents a logical operator used to combine filter Rule values.",
+              "enum": [
+                "AND",
+                "OR"
+              ],
+              "type": "string"
+            },
+            "ConsentChannel": {
+              "enum": [
+                "whatsapp"
+              ],
+              "type": "string"
+            },
+            "ConsentPurpose": {
+              "enum": [
+                "marketing",
+                "utility"
+              ],
+              "type": "string"
+            },
+            "Group": {
+              "additionalProperties": false,
+              "description": "Group combines `rules` and nested `groups` using `conjunction` (`AND` or\n`OR`). Set `negated` to true to reverse the result of the whole group.\n\nTo filter by related resources, set `edge` to the relationship name and\nchoose a supported `quantifier` (`SOME`, `EVERY`, or `NONE`). Use field\nnames from the related resource in that group's rules.",
+              "properties": {
+                "conjunction": {
+                  "$ref": "#/$defs/Conjunction"
+                },
+                "edge": {
+                  "type": "string"
+                },
+                "groups": {
+                  "items": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/Group"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "negated": {
+                  "type": "boolean"
+                },
+                "quantifier": {
+                  "$ref": "#/$defs/Quantifier"
+                },
+                "rules": {
+                  "items": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/Rule"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "Operator": {
+              "description": "Operator represents a comparison operator used in a filter Rule.",
+              "enum": [
+                "EQ",
+                "NEQ",
+                "GT",
+                "GTE",
+                "LT",
+                "LTE",
+                "BETWEEN",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "STARTS_WITH",
+                "ENDS_WITH",
+                "EQ_FOLD",
+                "CONTAINS_FOLD",
+                "STARTS_WITH_FOLD",
+                "ENDS_WITH_FOLD",
+                "IS_NULL",
+                "IS_NOT_NULL",
+                "DWITHIN",
+                "HAS_ANY",
+                "HAS_ALL"
+              ],
+              "type": "string"
+            },
+            "Quantifier": {
+              "description": "Quantifier controls how a filter group matches related resources when\n`edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`\nfor no matches. Only resources you can read count.",
+              "enum": [
+                "SOME",
+                "EVERY",
+                "NONE"
+              ],
+              "type": "string"
+            },
+            "Rule": {
+              "additionalProperties": false,
+              "description": "Rule is a single filter condition. Set `field` to the field name and `op`\nto the comparison operator. Supply a JSON `value` if the operator takes one.",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "op": {
+                  "$ref": "#/$defs/Operator"
+                },
+                "value": {}
+              },
+              "type": "object"
+            },
+            "SegmentConsent": {
+              "additionalProperties": false,
+              "description": "SegmentConsent is the optional consent clause of a dynamic segment. It is a\nmembership filter, not proof of consent: senders re-check consent at send\ntime.",
+              "properties": {
+                "channel": {
+                  "$ref": "#/$defs/ConsentChannel",
+                  "description": "Channel whose consent state is read."
+                },
+                "purpose": {
+                  "$ref": "#/$defs/ConsentPurpose",
+                  "description": "Purpose whose consent state is read."
+                },
+                "rule": {
+                  "$ref": "#/$defs/SegmentConsentRule",
+                  "description": "exclude_denied: not denied; keeps all but withdrawn or objected. require_granted: status granted only."
+                }
+              },
+              "required": [
+                "channel",
+                "purpose",
+                "rule"
+              ],
+              "type": "object"
+            },
+            "SegmentConsentRule": {
+              "description": "SegmentConsentRule: exclude_denied means \"not denied\": it keeps every\ncontact that is not withdrawn or objected, consent unknown included, and\nnever means consented. require_granted keeps contacts whose status is\ngranted.",
+              "enum": [
+                "exclude_denied",
+                "require_granted"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "consent": {
+              "description": "Dynamic only: new consent clause, or null to remove it. Restarts evaluation.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SegmentConsent"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "criteria": {
+              "$ref": "#/$defs/Group",
+              "description": "Dynamic only: new criteria; restarts evaluation and recovers an invalid segment."
+            },
+            "description": {
+              "description": "New description; an empty string clears it.",
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "name": {
+              "description": "New display name.",
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "name": "crm segments update",
         "network": true,
         "operation": "crm.segments.update",
@@ -5533,6 +9047,77 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "assignee_user_id": {
+              "description": "User ID of a staff member in the task's scope.",
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "contact_id": {
+              "description": "Live contact to link. Mutually exclusive with deal_id.",
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "deal_id": {
+              "description": "Deal to link. Mutually exclusive with contact_id.",
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "due_at": {
+              "description": "Deadline for the follow-up.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "note": {
+              "description": "Optional follow-up details.",
+              "maxLength": 2000,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "outlet_id": {
+              "description": "Home outlet for unlinked tasks.",
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "remind_at": {
+              "description": "Requested reminder time, on or before the deadline.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "description": "Follow-up title.",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "type": "object"
+        },
         "name": "crm tasks create",
         "network": true,
         "operation": "crm.tasks.create",
@@ -5883,6 +9468,66 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "assignee_user_id": {
+              "description": "New staff user ID or null to unassign.",
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "contact_id": {
+              "description": "New contact link or null to clear.",
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "deal_id": {
+              "description": "Replacement deal link or null to clear it.",
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "due_at": {
+              "description": "Replacement deadline or null to clear it.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "note": {
+              "description": "Replacement note or null to clear it.",
+              "maxLength": 2000,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "remind_at": {
+              "description": "New reminder time or null to clear.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "description": "Replacement title.",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
         "name": "crm tasks update",
         "network": true,
         "operation": "crm.tasks.update",
@@ -6273,6 +9918,271 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "BroadcastAffinityFallback": {
+              "description": "BroadcastAffinityFallback is what happens to a recipient whose preferred\nsender is gone: back to the pool, or failed with no_sender.",
+              "enum": [
+                "round_robin",
+                "none"
+              ],
+              "type": "string"
+            },
+            "BroadcastContent": {
+              "additionalProperties": false,
+              "description": "BroadcastContent is a broadcast's content: a text body, or a template\nrendered for each recipient with its params.",
+              "properties": {
+                "template": {
+                  "description": "The template rendered for each recipient, for template content.",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/BroadcastTemplateReference"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "text": {
+                  "description": "The text body, for text content.",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/MessageText"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": {
+                  "$ref": "#/$defs/BroadcastContentType",
+                  "description": "Content kind; selects which of text or template is set."
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            },
+            "BroadcastContentType": {
+              "enum": [
+                "text",
+                "template"
+              ],
+              "type": "string"
+            },
+            "BroadcastDistribution": {
+              "description": "How the broadcast chooses a sender for each recipient.",
+              "enum": [
+                "round_robin",
+                "affinity"
+              ],
+              "type": "string"
+            },
+            "BroadcastInterval": {
+              "additionalProperties": false,
+              "description": "BroadcastInterval is the range each message's cooldown is drawn from:\nafter a broadcast message settles, its sender sends no other broadcast\nmessage for the drawn time. 10 000 \u003c= min_ms \u003c= max_ms \u003c= 600 000.",
+              "properties": {
+                "max_ms": {
+                  "description": "Longest cooldown, in milliseconds; at least min_ms.",
+                  "maximum": 600000,
+                  "minimum": 10000,
+                  "type": "integer"
+                },
+                "min_ms": {
+                  "description": "Shortest cooldown, in milliseconds.",
+                  "maximum": 600000,
+                  "minimum": 10000,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "min_ms",
+                "max_ms"
+              ],
+              "type": "object"
+            },
+            "BroadcastTemplateReference": {
+              "additionalProperties": false,
+              "description": "BroadcastTemplateReference names the template a broadcast renders.",
+              "properties": {
+                "id": {
+                  "description": "The message template to render.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "type": "object"
+            },
+            "MessageText": {
+              "additionalProperties": false,
+              "properties": {
+                "body": {
+                  "description": "The message text.",
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "body"
+              ],
+              "type": "object"
+            },
+            "SendPurpose": {
+              "enum": [
+                "service",
+                "utility",
+                "marketing"
+              ],
+              "type": "string"
+            },
+            "SendWindow": {
+              "additionalProperties": false,
+              "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+              "properties": {
+                "days": {
+                  "description": "Weekdays on which the window opens, unique; absent or empty means\nevery day. A window that wraps past midnight belongs to the day it opens.",
+                  "items": {
+                    "$ref": "#/$defs/Weekday"
+                  },
+                  "maxItems": 7,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "from": {
+                  "description": "Opening time, \"HH:MM\" 24-hour, local to timezone.",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                  "type": "string"
+                },
+                "timezone": {
+                  "description": "IANA timezone name, e.g. Asia/Kuala_Lumpur.",
+                  "type": "string"
+                },
+                "to": {
+                  "description": "Closing time, \"HH:MM\", exclusive; earlier than from wraps past midnight. Must differ from from.",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "timezone"
+              ],
+              "type": "object"
+            },
+            "Weekday": {
+              "description": "Weekday names the local date on which a send window occurrence opens.",
+              "enum": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri",
+                "sat",
+                "sun"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "affinity_fallback": {
+              "$ref": "#/$defs/BroadcastAffinityFallback",
+              "description": "What happens to an affinity recipient whose sender is gone:\nround_robin (default) moves it to the other senders, none fails it."
+            },
+            "content": {
+              "$ref": "#/$defs/BroadcastContent",
+              "description": "The content every recipient receives."
+            },
+            "distribution": {
+              "$ref": "#/$defs/BroadcastDistribution",
+              "description": "round_robin (default) takes turns; affinity prefers the sender that\nlast talked to the recipient."
+            },
+            "interval": {
+              "description": "Default 30 000 to 90 000 ms.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/BroadcastInterval"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "description": "Broadcast name.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "not_after": {
+              "description": "At most 30 days after the start; defaults to that at start.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "not_before": {
+              "description": "Sending does not start before this time.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "priority_offset": {
+              "description": "Orders the broadcast's messages within the broadcast class.",
+              "maximum": 2,
+              "minimum": -2,
+              "type": "integer"
+            },
+            "purpose": {
+              "$ref": "#/$defs/SendPurpose",
+              "default": "marketing",
+              "description": "will become required; send it explicitly"
+            },
+            "send_window": {
+              "description": "Messages are sent only while this recurring window is open.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SendWindow"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sender_agent_ids": {
+              "description": "Up to 20 sender agents. Setting them, start and resume require\nwhatsapp.message.send on every sender.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "sender_daily_limit": {
+              "description": "Default 500, at most 2000.",
+              "maximum": 2000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "name",
+            "content"
+          ],
+          "type": "object"
+        },
         "name": "whatsapp broadcasts create",
         "network": true,
         "operation": "whatsapp.broadcasts.create",
@@ -6580,6 +10490,162 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "BroadcastRecipientInput": {
+              "additionalProperties": false,
+              "description": "BroadcastRecipientInput is one recipient of an upload batch: its number\nand, for template content, the template's values for it.",
+              "properties": {
+                "params": {
+                  "additionalProperties": {
+                    "discriminator": {
+                      "mapping": {
+                        "date": "#/$defs/TemplateDateValue",
+                        "datetime": "#/$defs/TemplateDatetimeValue",
+                        "money": "#/$defs/TemplateMoneyValue",
+                        "text": "#/$defs/TemplateTextValue"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/TemplateDateValue"
+                      },
+                      {
+                        "$ref": "#/$defs/TemplateDatetimeValue"
+                      },
+                      {
+                        "$ref": "#/$defs/TemplateMoneyValue"
+                      },
+                      {
+                        "$ref": "#/$defs/TemplateTextValue"
+                      }
+                    ]
+                  },
+                  "description": "The template's values for this recipient, by parameter name; required\nfor template content, not allowed for text content.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "to": {
+                  "description": "The recipient's phone number.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "to"
+              ],
+              "type": "object"
+            },
+            "TemplateDateValue": {
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "description": "Calendar date, YYYY-MM-DD.",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "date",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "date"
+              ],
+              "type": "object"
+            },
+            "TemplateDatetimeValue": {
+              "additionalProperties": false,
+              "properties": {
+                "datetime": {
+                  "description": "RFC 3339 instant, rendered in the template's timezone.",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "datetime",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "datetime"
+              ],
+              "type": "object"
+            },
+            "TemplateMoneyValue": {
+              "additionalProperties": false,
+              "properties": {
+                "amount": {
+                  "description": "Decimal amount.",
+                  "type": "string"
+                },
+                "currency": {
+                  "description": "ISO 4217 currency code.",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "money",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "amount",
+                "currency"
+              ],
+              "type": "object"
+            },
+            "TemplateTextValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "text",
+                  "type": "string"
+                },
+                "text": {
+                  "description": "The text to insert.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "text"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "recipients": {
+              "description": "Up to 1000 recipients; a number the broadcast already has is a\nduplicate (the first wins).",
+              "items": {
+                "$ref": "#/$defs/BroadcastRecipientInput"
+              },
+              "maxItems": 1000,
+              "minItems": 1,
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "recipients"
+          ],
+          "type": "object"
+        },
         "name": "whatsapp broadcasts recipients add",
         "network": true,
         "operation": "whatsapp.broadcasts.recipients.add",
@@ -6942,6 +11008,241 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "BroadcastAffinityFallback": {
+              "description": "BroadcastAffinityFallback is what happens to a recipient whose preferred\nsender is gone: back to the pool, or failed with no_sender.",
+              "enum": [
+                "round_robin",
+                "none"
+              ],
+              "type": "string"
+            },
+            "BroadcastContent": {
+              "additionalProperties": false,
+              "description": "BroadcastContent is a broadcast's content: a text body, or a template\nrendered for each recipient with its params.",
+              "properties": {
+                "template": {
+                  "description": "The template rendered for each recipient, for template content.",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/BroadcastTemplateReference"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "text": {
+                  "description": "The text body, for text content.",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/MessageText"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": {
+                  "$ref": "#/$defs/BroadcastContentType",
+                  "description": "Content kind; selects which of text or template is set."
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            },
+            "BroadcastContentType": {
+              "enum": [
+                "text",
+                "template"
+              ],
+              "type": "string"
+            },
+            "BroadcastDistribution": {
+              "description": "How the broadcast chooses a sender for each recipient.",
+              "enum": [
+                "round_robin",
+                "affinity"
+              ],
+              "type": "string"
+            },
+            "BroadcastInterval": {
+              "additionalProperties": false,
+              "description": "BroadcastInterval is the range each message's cooldown is drawn from:\nafter a broadcast message settles, its sender sends no other broadcast\nmessage for the drawn time. 10 000 \u003c= min_ms \u003c= max_ms \u003c= 600 000.",
+              "properties": {
+                "max_ms": {
+                  "description": "Longest cooldown, in milliseconds; at least min_ms.",
+                  "maximum": 600000,
+                  "minimum": 10000,
+                  "type": "integer"
+                },
+                "min_ms": {
+                  "description": "Shortest cooldown, in milliseconds.",
+                  "maximum": 600000,
+                  "minimum": 10000,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "min_ms",
+                "max_ms"
+              ],
+              "type": "object"
+            },
+            "BroadcastTemplateReference": {
+              "additionalProperties": false,
+              "description": "BroadcastTemplateReference names the template a broadcast renders.",
+              "properties": {
+                "id": {
+                  "description": "The message template to render.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "type": "object"
+            },
+            "MessageText": {
+              "additionalProperties": false,
+              "properties": {
+                "body": {
+                  "description": "The message text.",
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "body"
+              ],
+              "type": "object"
+            },
+            "SendWindow": {
+              "additionalProperties": false,
+              "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+              "properties": {
+                "days": {
+                  "description": "Weekdays on which the window opens, unique; absent or empty means\nevery day. A window that wraps past midnight belongs to the day it opens.",
+                  "items": {
+                    "$ref": "#/$defs/Weekday"
+                  },
+                  "maxItems": 7,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "from": {
+                  "description": "Opening time, \"HH:MM\" 24-hour, local to timezone.",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                  "type": "string"
+                },
+                "timezone": {
+                  "description": "IANA timezone name, e.g. Asia/Kuala_Lumpur.",
+                  "type": "string"
+                },
+                "to": {
+                  "description": "Closing time, \"HH:MM\", exclusive; earlier than from wraps past midnight. Must differ from from.",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "timezone"
+              ],
+              "type": "object"
+            },
+            "Weekday": {
+              "description": "Weekday names the local date on which a send window occurrence opens.",
+              "enum": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri",
+                "sat",
+                "sun"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "affinity_fallback": {
+              "$ref": "#/$defs/BroadcastAffinityFallback",
+              "description": "What happens to an affinity recipient whose sender is gone."
+            },
+            "content": {
+              "$ref": "#/$defs/BroadcastContent",
+              "description": "New content; replaces the content wholesale."
+            },
+            "distribution": {
+              "$ref": "#/$defs/BroadcastDistribution",
+              "description": "How recipients are spread across the senders."
+            },
+            "interval": {
+              "$ref": "#/$defs/BroadcastInterval",
+              "description": "New cooldown range between a sender's broadcast messages."
+            },
+            "name": {
+              "description": "New broadcast name.",
+              "type": "string"
+            },
+            "not_after": {
+              "description": "Recipients not sent by then expire, at most 30 days after the start; null restores the default.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "not_before": {
+              "description": "Sending does not start before this time; null removes it.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "priority_offset": {
+              "description": "Orders the broadcast's messages within the broadcast class, -2 to 2.",
+              "type": "integer"
+            },
+            "send_window": {
+              "description": "Recurring send window; null removes it.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SendWindow"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sender_agent_ids": {
+              "description": "New sender agents, up to 20; replaces the list. Requires whatsapp.message.send on every sender.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "sender_daily_limit": {
+              "description": "The most broadcast messages each sender sends in a rolling 24 hours, at most 2000.",
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
         "name": "whatsapp broadcasts update",
         "network": true,
         "operation": "whatsapp.broadcasts.update",
@@ -7423,6 +11724,119 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "TemplateLocale": {
+              "enum": [
+                "en",
+                "ms",
+                "zh-Hans",
+                "zh-Hant"
+              ],
+              "type": "string"
+            },
+            "TemplateParam": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "$ref": "#/$defs/TemplateParamKind",
+                  "description": "Value kind each send supplies for the parameter."
+                },
+                "name": {
+                  "description": "Parameter name, referenced as {{name}} in variant texts.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "kind"
+              ],
+              "type": "object"
+            },
+            "TemplateParamKind": {
+              "enum": [
+                "text",
+                "money",
+                "date",
+                "datetime"
+              ],
+              "type": "string"
+            },
+            "TemplateVariantInput": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "description": "The variant's ID, a UUID unique among the organization's template\nvariants; omit it to have one assigned.",
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "is_enabled": {
+                  "description": "Whether the variant is used for sends.",
+                  "type": "boolean"
+                },
+                "text": {
+                  "description": "Variant text with {{name}} parameter placeholders.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "is_enabled"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "description": "Free-text description, at most 255 characters.",
+              "type": "string"
+            },
+            "locale": {
+              "$ref": "#/$defs/TemplateLocale",
+              "description": "Locale used to format money, date and datetime values."
+            },
+            "name": {
+              "description": "Template name, at most 64 characters.",
+              "type": "string"
+            },
+            "params": {
+              "description": "The parameters each send supplies, at most 20.",
+              "items": {
+                "$ref": "#/$defs/TemplateParam"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "timezone": {
+              "description": "IANA timezone that date and datetime values render in.",
+              "type": "string"
+            },
+            "variants": {
+              "description": "The text variants, at most 20; at least one must be enabled.",
+              "items": {
+                "$ref": "#/$defs/TemplateVariantInput"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "locale",
+            "timezone",
+            "params",
+            "variants"
+          ],
+          "type": "object"
+        },
         "name": "whatsapp message-templates create",
         "network": true,
         "operation": "whatsapp.message_templates.create",
@@ -7685,6 +12099,126 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "TemplateDateValue": {
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "description": "Calendar date, YYYY-MM-DD.",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "date",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "date"
+              ],
+              "type": "object"
+            },
+            "TemplateDatetimeValue": {
+              "additionalProperties": false,
+              "properties": {
+                "datetime": {
+                  "description": "RFC 3339 instant, rendered in the template's timezone.",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "datetime",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "datetime"
+              ],
+              "type": "object"
+            },
+            "TemplateMoneyValue": {
+              "additionalProperties": false,
+              "properties": {
+                "amount": {
+                  "description": "Decimal amount.",
+                  "type": "string"
+                },
+                "currency": {
+                  "description": "ISO 4217 currency code.",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "money",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "amount",
+                "currency"
+              ],
+              "type": "object"
+            },
+            "TemplateTextValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "text",
+                  "type": "string"
+                },
+                "text": {
+                  "description": "The text to insert.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "text"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": {
+                "discriminator": {
+                  "mapping": {
+                    "date": "#/$defs/TemplateDateValue",
+                    "datetime": "#/$defs/TemplateDatetimeValue",
+                    "money": "#/$defs/TemplateMoneyValue",
+                    "text": "#/$defs/TemplateTextValue"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/TemplateDateValue"
+                  },
+                  {
+                    "$ref": "#/$defs/TemplateDatetimeValue"
+                  },
+                  {
+                    "$ref": "#/$defs/TemplateMoneyValue"
+                  },
+                  {
+                    "$ref": "#/$defs/TemplateTextValue"
+                  }
+                ]
+              },
+              "description": "A value for every template parameter, by parameter name.",
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "params"
+          ],
+          "type": "object"
+        },
         "name": "whatsapp message-templates preview",
         "network": true,
         "operation": "whatsapp.message_templates.preview",
@@ -7743,6 +12277,117 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "$defs": {
+            "ReplaceTemplateVariantInput": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "description": "The variant's ID: an existing variant's ID keeps that variant; a new\nUUID you generate adds one. IDs of another template's variants are\nrejected.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "is_enabled": {
+                  "description": "Whether the variant is used for sends.",
+                  "type": "boolean"
+                },
+                "text": {
+                  "description": "Variant text with {{name}} parameter placeholders.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "is_enabled"
+              ],
+              "type": "object"
+            },
+            "TemplateLocale": {
+              "enum": [
+                "en",
+                "ms",
+                "zh-Hans",
+                "zh-Hant"
+              ],
+              "type": "string"
+            },
+            "TemplateParam": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "$ref": "#/$defs/TemplateParamKind",
+                  "description": "Value kind each send supplies for the parameter."
+                },
+                "name": {
+                  "description": "Parameter name, referenced as {{name}} in variant texts.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "kind"
+              ],
+              "type": "object"
+            },
+            "TemplateParamKind": {
+              "enum": [
+                "text",
+                "money",
+                "date",
+                "datetime"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "description": "Free-text description, at most 255 characters.",
+              "type": "string"
+            },
+            "locale": {
+              "$ref": "#/$defs/TemplateLocale",
+              "description": "Locale used to format money, date and datetime values."
+            },
+            "name": {
+              "description": "Template name, at most 64 characters.",
+              "type": "string"
+            },
+            "params": {
+              "description": "The parameters each send supplies, at most 20.",
+              "items": {
+                "$ref": "#/$defs/TemplateParam"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "timezone": {
+              "description": "IANA timezone that date and datetime values render in.",
+              "type": "string"
+            },
+            "variants": {
+              "description": "The complete set of text variants, at most 20; at least one must be\nenabled. Variants absent from the list are removed.",
+              "items": {
+                "$ref": "#/$defs/ReplaceTemplateVariantInput"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "locale",
+            "timezone",
+            "params",
+            "variants"
+          ],
+          "type": "object"
+        },
         "name": "whatsapp message-templates replace",
         "network": true,
         "operation": "whatsapp.message_templates.replace",
@@ -7853,6 +12498,19 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "properties": {
+            "expected_revision": {
+              "description": "Required current draft revision.",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "expected_revision"
+          ],
+          "type": "object"
+        },
         "name": "agentic agent-changesets discard",
         "network": true,
         "operation": "agentic.agent_changesets.discard",
@@ -7922,6 +12580,19 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "properties": {
+            "expected_revision": {
+              "description": "Required current draft revision.",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "expected_revision"
+          ],
+          "type": "object"
+        },
         "name": "agentic agent-changesets publish",
         "network": true,
         "operation": "agentic.agent_changesets.publish",
@@ -7991,6 +12662,19 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
+        "input_schema": {
+          "properties": {
+            "expected_revision": {
+              "description": "Required current draft revision.",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "expected_revision"
+          ],
+          "type": "object"
+        },
         "name": "agentic agent-changesets resume-publish",
         "network": true,
         "operation": "agentic.agent_changesets.resume_publish",

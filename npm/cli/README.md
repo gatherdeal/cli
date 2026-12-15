@@ -64,7 +64,8 @@ gatherdeal commands --search pairing
 gatherdeal agent-context
 ```
 
-`commands` returns JSON command metadata, including `app` for API commands.
+`commands` returns JSON command metadata, including `app` for API commands
+and `input_schema`, the JSON Schema of the `--input` body.
 A path prefix (`crm`, `crm contacts`) or `--search TEXT` narrows it; without
 either it lists every command.
 See the [repository README](https://github.com/gatherdeal/cli#readme) for

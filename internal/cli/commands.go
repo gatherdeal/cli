@@ -150,9 +150,11 @@ type commandInfo struct {
 	// RecordFields are the names --fields accepts.
 	RecordFields []string            `json:"record_fields,omitempty"`
 	FilterFields map[string][]string `json:"filter_fields,omitzero"`
-	Output       string              `json:"output"`
-	Network      bool                `json:"network"`
-	ReadOnly     bool                `json:"read_only"`
+	// InputSchema is the JSON Schema of the --input body.
+	InputSchema map[string]any `json:"input_schema,omitempty"`
+	Output      string         `json:"output"`
+	Network     bool           `json:"network"`
+	ReadOnly    bool           `json:"read_only"`
 }
 
 type envVarInfo struct {
@@ -197,7 +199,11 @@ func runCommands(_ context.Context, inv *Invocation) (any, error) {
 		if c.Operation != "" {
 			conditionalPermissions = c.Contract().ConditionalPermissionKeys()
 		}
-		out = append(out, commandInfo{ConditionalPermissions: conditionalPermissions, App: c.App, Name: c.Name(), Summary: c.Summary, Operation: c.Operation, Args: args, Flags: flags, RecordFields: recordFields(c.Record), FilterFields: c.FilterFields, Output: c.Output, Network: c.Network, ReadOnly: c.ReadOnly})
+		var inputSchema map[string]any
+		if c.takesInput() {
+			inputSchema = requestSchemas()[c.Operation]
+		}
+		out = append(out, commandInfo{ConditionalPermissions: conditionalPermissions, App: c.App, Name: c.Name(), Summary: c.Summary, Operation: c.Operation, Args: args, Flags: flags, RecordFields: recordFields(c.Record), FilterFields: c.FilterFields, InputSchema: inputSchema, Output: c.Output, Network: c.Network, ReadOnly: c.ReadOnly})
 	}
 	return commandsData{
 		EnvelopeSchemaVersion: output.SchemaVersion,
@@ -213,6 +219,10 @@ func runCommands(_ context.Context, inv *Invocation) (any, error) {
 			{Name: "HTTPS_PROXY / HTTP_PROXY / NO_PROXY", Purpose: "Standard proxy settings."},
 		},
 	}, nil
+}
+
+func (c *Command) takesInput() bool {
+	return slices.ContainsFunc(c.Flags, func(f FlagSpec) bool { return f.Name == flagInput.Name })
 }
 
 // matches reports whether the lowercase text occurs in the command's path,

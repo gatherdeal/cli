@@ -31,6 +31,7 @@ Look up commands one layer at a time instead of reading the whole catalog:
 3. Command: ` + "`gatherdeal commands <app> <resource>`" + ` (for example
    ` + "`gatherdeal commands crm contacts`" + `) prints the exact arguments,
    flags, record_fields and read_only of each verb, plus the exit codes.
+   For a verb with --input, input_schema is the JSON Schema of the body.
    When filter_fields is present, use its allowed --filter operators for the
    listed root fields, including rules inside nested boolean groups.
 4. Run it.
@@ -312,6 +313,7 @@ resource path followed by a verb, for example `+"`gatherdeal %s %s`"+`.
 Before running a command, read its arguments, flags, record_fields,
 filter_fields (allowed root filter operators) and read_only with `+"`gatherdeal commands <resource>`"+`, for example
 `+"`gatherdeal commands %s`"+`.
+For a command that takes a JSON body, input_schema there describes it.
 `, group, first.choices()[0], group)
 	writeResourceIndex(&b, app)
 	return b.String()
