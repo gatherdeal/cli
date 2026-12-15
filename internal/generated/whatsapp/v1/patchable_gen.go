@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:374999929ff24d2f026e79872a33b7b5535563449a376391efa0909a192c1854.
+// Contract: whatsapp v1, bundle digest sha256:2bd1425587d878969046b31c1df9ea035ae639a3f8b17daaeabbfe3efe6ccf2a.
 package whatsappv1
 
 import "encoding/json"

@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:374999929ff24d2f026e79872a33b7b5535563449a376391efa0909a192c1854.
+// Contract: whatsapp v1, bundle digest sha256:2bd1425587d878969046b31c1df9ea035ae639a3f8b17daaeabbfe3efe6ccf2a.
 package whatsappv1
 
 import (
@@ -172,6 +172,8 @@ func CLIBindings() []CLIBinding {
 				{Name: "before", WireName: "before", In: "query", Required: false},
 				{Name: "total", WireName: "total", In: "query", Required: false},
 				{Name: "sort", WireName: "sort", In: "query", Required: false},
+				{Name: "q", WireName: "q", In: "query", Required: false},
+				{Name: "filter", WireName: "filter", In: "query", Required: false},
 			},
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(FetchAgentsInput)
@@ -186,6 +188,8 @@ func CLIBindings() []CLIBinding {
 					"before":    {value: &input.Before, required: false},
 					"total":     {value: &input.Total, required: false},
 					"sort":      {value: &input.SortBy, required: false},
+					"q":         {value: &input.SearchTerm, required: false},
+					"filter":    {value: &input.Filter, required: false},
 				}); err != nil {
 					return nil, err
 				}

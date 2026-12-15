@@ -2662,6 +2662,9 @@
             "type": "boolean"
           }
         },
+        "required": [
+          "conjunction"
+        ],
         "additionalProperties": false
       },
       "IdentityDistributionNotFoundProblem": {

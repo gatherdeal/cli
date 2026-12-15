@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:5aab526b0647339988ef745cbfdfdf3bbaaffce71e5c137ab533cb2708a489e9.
+// Contract: crm v1, bundle digest sha256:2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b.
 package crmv1
 
 import (
@@ -458,7 +458,7 @@ type FetchContactLogsInput struct {
 type Group struct {
 	Groups      []*Group    `json:"groups,omitzero"`
 	Rules       []*Rule     `json:"rules,omitzero"`
-	Conjunction Conjunction `json:"conjunction,omitzero"`
+	Conjunction Conjunction `json:"conjunction"`
 	Edge        string      `json:"edge,omitzero"`
 	Quantifier  Quantifier  `json:"quantifier,omitzero"`
 	Negated     bool        `json:"negated,omitzero"`

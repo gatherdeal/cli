@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:374999929ff24d2f026e79872a33b7b5535563449a376391efa0909a192c1854.
+// Contract: whatsapp v1, bundle digest sha256:2bd1425587d878969046b31c1df9ea035ae639a3f8b17daaeabbfe3efe6ccf2a.
 package whatsappv1
 
 import (
@@ -205,7 +205,11 @@ type FetchAgentsInput struct {
 	Total TotalMode `json:"-"`
 	// Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
 	// sorts ascending unless prefixed with "-" for descending.
-	SortBy string `json:"-"`
+	SortBy     string `json:"-"`
+	SearchTerm string `json:"-"` // Free-text search query matched against searchable fields.
+	// Filter is the client-supplied filter group. Query and form parameters
+	// use unpadded base64url-encoded JSON; JSON bodies use an object.
+	Filter *Group `json:"-"`
 }
 
 // TotalMode selects whether a list response counts its rows.
@@ -222,6 +226,164 @@ func (TotalMode) Values() []string {
 		string(TotalModeExact),
 		string(TotalModeNone),
 	}
+}
+
+// Group combines `rules` and nested `groups` using `conjunction` (`AND` or
+// `OR`). Set `negated` to true to reverse the result of the whole group.
+//
+// To filter by related resources, set `edge` to the relationship name and
+// choose a supported `quantifier` (`SOME`, `EVERY`, or `NONE`). Use field
+// names from the related resource in that group's rules.
+type Group struct {
+	Groups      []*Group    `json:"groups,omitzero"`
+	Rules       []*Rule     `json:"rules,omitzero"`
+	Conjunction Conjunction `json:"conjunction"`
+	Edge        string      `json:"edge,omitzero"`
+	Quantifier  Quantifier  `json:"quantifier,omitzero"`
+	Negated     bool        `json:"negated,omitzero"`
+}
+
+// Rule is a single filter condition. Set `field` to the field name and `op`
+// to the comparison operator. Supply a JSON `value` if the operator takes one.
+type Rule struct {
+	Field string          `json:"field,omitzero"`
+	Op    Operator        `json:"op,omitzero"`
+	Value json.RawMessage `json:"value,omitzero"`
+}
+
+// Operator represents a comparison operator used in a filter Rule.
+type Operator string
+
+const (
+	OperatorEQ             Operator = "EQ"
+	OperatorNEQ            Operator = "NEQ"
+	OperatorGT             Operator = "GT"
+	OperatorGTE            Operator = "GTE"
+	OperatorLT             Operator = "LT"
+	OperatorLTE            Operator = "LTE"
+	OperatorBetween        Operator = "BETWEEN"
+	OperatorIN             Operator = "IN"
+	OperatorNotIn          Operator = "NOT_IN"
+	OperatorContains       Operator = "CONTAINS"
+	OperatorStartsWith     Operator = "STARTS_WITH"
+	OperatorEndsWith       Operator = "ENDS_WITH"
+	OperatorEqFold         Operator = "EQ_FOLD"
+	OperatorContainsFold   Operator = "CONTAINS_FOLD"
+	OperatorStartsWithFold Operator = "STARTS_WITH_FOLD"
+	OperatorEndsWithFold   Operator = "ENDS_WITH_FOLD"
+	OperatorIsNull         Operator = "IS_NULL"
+	OperatorIsNotNull      Operator = "IS_NOT_NULL"
+	OperatorDwithin        Operator = "DWITHIN"
+	OperatorHasAny         Operator = "HAS_ANY"
+	OperatorHasAll         Operator = "HAS_ALL"
+)
+
+// Values returns the valid Operator values.
+func (Operator) Values() []string {
+	return []string{
+		string(OperatorEQ),
+		string(OperatorNEQ),
+		string(OperatorGT),
+		string(OperatorGTE),
+		string(OperatorLT),
+		string(OperatorLTE),
+		string(OperatorBetween),
+		string(OperatorIN),
+		string(OperatorNotIn),
+		string(OperatorContains),
+		string(OperatorStartsWith),
+		string(OperatorEndsWith),
+		string(OperatorEqFold),
+		string(OperatorContainsFold),
+		string(OperatorStartsWithFold),
+		string(OperatorEndsWithFold),
+		string(OperatorIsNull),
+		string(OperatorIsNotNull),
+		string(OperatorDwithin),
+		string(OperatorHasAny),
+		string(OperatorHasAll),
+	}
+}
+
+// Validate reports whether e is a defined Operator value.
+func (e Operator) Validate() error {
+	switch e {
+	case OperatorEQ, OperatorNEQ, OperatorGT, OperatorGTE, OperatorLT, OperatorLTE, OperatorBetween, OperatorIN, OperatorNotIn, OperatorContains, OperatorStartsWith, OperatorEndsWith, OperatorEqFold, OperatorContainsFold, OperatorStartsWithFold, OperatorEndsWithFold, OperatorIsNull, OperatorIsNotNull, OperatorDwithin, OperatorHasAny, OperatorHasAll:
+		return nil
+	default:
+		return errors.New("invalid Operator: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e Operator) String() string {
+	return string(e)
+}
+
+// Conjunction represents a logical operator used to combine filter Rule values.
+type Conjunction string
+
+const (
+	ConjunctionAND Conjunction = "AND"
+	ConjunctionOR  Conjunction = "OR"
+)
+
+// Values returns the valid Conjunction values.
+func (Conjunction) Values() []string {
+	return []string{
+		string(ConjunctionAND),
+		string(ConjunctionOR),
+	}
+}
+
+// Validate reports whether e is a defined Conjunction value.
+func (e Conjunction) Validate() error {
+	switch e {
+	case ConjunctionAND, ConjunctionOR:
+		return nil
+	default:
+		return errors.New("invalid Conjunction: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e Conjunction) String() string {
+	return string(e)
+}
+
+// Quantifier controls how a filter group matches related resources when
+// `edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`
+// for no matches. Only resources you can read count.
+type Quantifier string
+
+const (
+	QuantifierSome  Quantifier = "SOME"
+	QuantifierEvery Quantifier = "EVERY"
+	QuantifierNone  Quantifier = "NONE"
+)
+
+// Values returns the valid Quantifier values.
+func (Quantifier) Values() []string {
+	return []string{
+		string(QuantifierSome),
+		string(QuantifierEvery),
+		string(QuantifierNone),
+	}
+}
+
+// Validate reports whether e is a defined Quantifier value.
+func (e Quantifier) Validate() error {
+	switch e {
+	case QuantifierSome, QuantifierEvery, QuantifierNone:
+		return nil
+	default:
+		return errors.New("invalid Quantifier: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e Quantifier) String() string {
+	return string(e)
 }
 
 type FetchAgentsOutput struct {
@@ -243,10 +405,8 @@ type ListPageAgent struct {
 
 // A WhatsApp connection used to send messages.
 type Agent struct {
-	// The connection runtime: eks for a controller-managed agent; absent at
-	// runtime generation zero.
-	Runtime           string           `json:"runtime,omitzero"`
-	RuntimeGeneration *int64           `json:"runtime_generation,omitzero"` // The agent's runtime generation, including zero; visible only to platform operators.
+	Runtime           string           `json:"runtime,omitzero"`            // The connection runtime, such as eks; absent when the agent has none.
+	RuntimeGeneration *int64           `json:"runtime_generation,omitzero"` // The agent's runtime generation; visible only to platform operators.
 	CurrentRun        *AgentCurrentRun `json:"current_run,omitzero"`        // The run currently serving the agent, when one exists.
 	Egress            *AgentEgress     `json:"egress,omitzero"`             // The agent's egress assignment; visible only to platform operators.
 	ID                string           `json:"id"`                          // Agent ID.
@@ -1175,11 +1335,9 @@ type TemplateNotFoundDetails struct {
 }
 
 type CreateBroadcastInput struct {
-	// The purpose of the broadcast and its sends. Defaults to marketing when omitted.
-	// This field will become required; send it explicitly.
-	Purpose Patchable[SendPurpose] `json:"purpose,omitzero"`
-	Name    string                 `json:"name"`    // Broadcast name.
-	Content BroadcastContent       `json:"content"` // The content every recipient receives.
+	Purpose Patchable[SendPurpose] `json:"purpose,omitzero"` // The purpose of the broadcast and its sends. Set it explicitly; defaults to marketing when omitted.
+	Name    string                 `json:"name"`             // Broadcast name.
+	Content BroadcastContent       `json:"content"`          // The content every recipient receives.
 	// Up to 20 sender agents. Setting them, start and resume require
 	// whatsapp.message.send on every sender.
 	SenderAgentIDs []string `json:"sender_agent_ids,omitzero"`
@@ -2629,11 +2787,9 @@ type CreateMessageInput struct {
 	// The recipient. Required unless reply_to_id or an operation (reaction,
 	// edit, revoke) names a chat message: the send then goes to that
 	// message's chat, and to, if given, must be that chat's phone.
-	To   string            `json:"to,omitzero"`
-	Type CreateMessageType `json:"type"` // What to send: text, template, reaction, edit or revoke; the member of the same name carries its content.
-	// The purpose of the send. Defaults to service when omitted.
-	// This field will become required; send it explicitly.
-	Purpose  Patchable[SendPurpose] `json:"purpose,omitzero"`
+	To       string                 `json:"to,omitzero"`
+	Type     CreateMessageType      `json:"type"`              // What to send: text, template, reaction, edit or revoke; the member of the same name carries its content.
+	Purpose  Patchable[SendPurpose] `json:"purpose,omitzero"`  // The purpose of the send. Set it explicitly; defaults to service when omitted.
 	Text     *MessageText           `json:"text,omitzero"`     // The text to send, for a text message.
 	Template *SendMessageTemplate   `json:"template,omitzero"` // Template sends render server-side; replies may use them too.
 	// Reaction, edit and revoke change an earlier message in a direct
@@ -2649,14 +2805,13 @@ type CreateMessageInput struct {
 	// How the recipient phone is resolved; not allowed with reply_to_id or
 	// an operation, which send to the message's chat.
 	Strategy SendMessageStrategy `json:"strategy,omitzero"`
-	// Send priority class. Defaults to normal (critical for platform service callers).
+	// Send priority class. Defaults to normal.
 	// Organization callers may request up to interaction; critical is refused with 403.
 	// Priority orders an agent's queue only; it never changes pacing.
 	Priority       SendPriorityClass `json:"priority,omitzero"`
 	PriorityOffset int8              `json:"priority_offset,omitzero"` // Orders messages within the class; higher is sent first.
 	// A recurring local window in which the message may be sent; outside it
-	// the message waits for the next opening. Not supported by local
-	// generation-0 agents (409).
+	// the message waits for the next opening.
 	SendWindow *SendWindow `json:"send_window,omitzero"`
 	NotBefore  *time.Time  `json:"not_before,omitzero"` // Scheduled send: the message is not sent before this time.
 	// After this time the service stops trying to send the message and it

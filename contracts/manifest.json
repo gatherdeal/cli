@@ -8,8 +8,8 @@
       "service_path": "/agentic",
       "contract": "contracts/agentic/v1/openapi.json",
       "go_package": "internal/generated/agentic/v1",
-      "digest": "sha256:ca46ed959d6fcf8755c1b905bb725335b5becf2dd2a44cb04e346167748abd21",
-      "generated_go_digest": "sha256:c37e828c89168421623b634f15d5c1e2b0f01dfec2f7eaf48556036a69d3b0f1",
+      "digest": "sha256:57e5093ed725ca5b67b796aa6cb7bc2adf38d774e8290cf1fbdfeb666aeca2c8",
+      "generated_go_digest": "sha256:b16cd6fd078be63ef0487ebb443763d656b3be8d1d76f5f60ba6e41e1802203d",
       "operations": [
         {
           "public_id": "agentic.agent_activity_metrics.get",
@@ -12549,8 +12549,8 @@
       "service_path": "/crm",
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
-      "digest": "sha256:5aab526b0647339988ef745cbfdfdf3bbaaffce71e5c137ab533cb2708a489e9",
-      "generated_go_digest": "sha256:17d061468a9125aa701ead3778fe7a7f2b95ff374ead0a09af9d15b01d2bc9e1",
+      "digest": "sha256:2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b",
+      "generated_go_digest": "sha256:aa13730e28204714c20c23fcec6aa6fe61dadd839a2faed347f4384bf71c1f8f",
       "operations": [
         {
           "public_id": "crm.contact_duplicates.dismiss",
@@ -24310,8 +24310,8 @@
       "service_path": "/identity",
       "contract": "contracts/identity/v1/openapi.json",
       "go_package": "internal/generated/identity/v1",
-      "digest": "sha256:0de108caa5febf61247848351a707b1d11d3eab8eb3d9f3f56bd81813b4d419a",
-      "generated_go_digest": "sha256:91a276356b5becc2151c0e173a6ae1f8d820da35a3cdaa0d97c3bd2db71e25bb",
+      "digest": "sha256:5056e940d958ae30796a67085f12f6910c39f2ebbf18d51fa801c8a635f1e187",
+      "generated_go_digest": "sha256:4b23ebf079d81011add40d4584723af5897f404f396a5d26e47b3367ce173152",
       "operations": [
         {
           "public_id": "identity.outlets.get",
@@ -25061,8 +25061,8 @@
       "service_path": "/whatsapp",
       "contract": "contracts/whatsapp/v1/openapi.json",
       "go_package": "internal/generated/whatsapp/v1",
-      "digest": "sha256:374999929ff24d2f026e79872a33b7b5535563449a376391efa0909a192c1854",
-      "generated_go_digest": "sha256:a7668010fd8215f757750863ca341da2bfbc6e86950c24dffa875fcfe634d461",
+      "digest": "sha256:2bd1425587d878969046b31c1df9ea035ae639a3f8b17daaeabbfe3efe6ccf2a",
+      "generated_go_digest": "sha256:34f88bb8775fe2840871fb7f5d29b7db5e93e99f3001a62a2478c5fb181d9394",
       "operations": [
         {
           "public_id": "whatsapp.agents.create",
@@ -25565,6 +25565,166 @@
           },
           "outlet_scope": "filtered",
           "idempotency": "safe",
+          "filter_limits": {
+            "max_depth": 5,
+            "max_rules": 50,
+            "max_in_size": 100
+          },
+          "filter_fields": [
+            {
+              "name": "create_at",
+              "kind": "time",
+              "ops": [
+                "EQ",
+                "NEQ",
+                "GT",
+                "GTE",
+                "LT",
+                "LTE",
+                "IN",
+                "NOT_IN",
+                "BETWEEN"
+              ]
+            },
+            {
+              "name": "id",
+              "kind": "uuid",
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN"
+              ]
+            },
+            {
+              "name": "last_heartbeat_at",
+              "kind": "time",
+              "optional": true,
+              "ops": [
+                "EQ",
+                "NEQ",
+                "GT",
+                "GTE",
+                "LT",
+                "LTE",
+                "IN",
+                "NOT_IN",
+                "BETWEEN",
+                "IS_NULL",
+                "IS_NOT_NULL"
+              ]
+            },
+            {
+              "name": "name",
+              "kind": "string",
+              "optional": true,
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "STARTS_WITH",
+                "ENDS_WITH",
+                "EQ_FOLD",
+                "CONTAINS_FOLD",
+                "STARTS_WITH_FOLD",
+                "ENDS_WITH_FOLD",
+                "IS_NULL",
+                "IS_NOT_NULL"
+              ]
+            },
+            {
+              "name": "organization_id",
+              "kind": "uuid",
+              "optional": true,
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "IS_NULL",
+                "IS_NOT_NULL"
+              ]
+            },
+            {
+              "name": "outlet_id",
+              "kind": "uuid",
+              "optional": true,
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "IS_NULL",
+                "IS_NOT_NULL"
+              ]
+            },
+            {
+              "name": "status",
+              "kind": "enum",
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN"
+              ],
+              "enumValues": [
+                "queued",
+                "initializing",
+                "pairing",
+                "starting",
+                "online",
+                "exiting",
+                "restarting",
+                "terminating",
+                "offline",
+                "error",
+                "logged_out"
+              ]
+            },
+            {
+              "name": "stop_reason",
+              "kind": "enum",
+              "optional": true,
+              "ops": [
+                "EQ",
+                "NEQ",
+                "IN",
+                "NOT_IN",
+                "IS_NULL",
+                "IS_NOT_NULL"
+              ],
+              "enumValues": [
+                "capacity_timeout",
+                "SHUTDOWN",
+                "EXIT_COMMAND_RECEIVED",
+                "LOGGED_OUT",
+                "WHATSAPP_TERMINAL_FAILURE",
+                "NATS_CONNECTION_CLOSED",
+                "WHATSAPP_CONNECTION_TIMEOUT",
+                "WHATSAPP_RECONNECTION_TIMEOUT",
+                "PAIRING_FAILED",
+                "PAIRING_TIMEOUT",
+                "UNKNOWN_ERROR"
+              ]
+            },
+            {
+              "name": "update_at",
+              "kind": "time",
+              "ops": [
+                "EQ",
+                "NEQ",
+                "GT",
+                "GTE",
+                "LT",
+                "LTE",
+                "IN",
+                "NOT_IN",
+                "BETWEEN"
+              ]
+            }
+          ],
           "sortable_fields": [
             "id",
             "create_at",
