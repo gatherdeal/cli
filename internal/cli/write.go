@@ -32,15 +32,21 @@ type WritePolicy struct {
 	Confirmation Confirmation
 	// Preview must validate and render the request without calling a mutation endpoint.
 	Preview func(context.Context, *Invocation) (any, error)
+	// reviewed runs a write that is confirmed against a server-side preview.
+	reviewed func(context.Context, *Invocation) (any, error)
 }
 
 func (p WritePolicy) flags(op contracts.Operation) []FlagSpec {
 	if p.Confirmation != ConfirmConfig && p.Confirmation != ConfirmSend {
 		panic("invalid write confirmation policy")
 	}
+	dryRun, confirm := "Preview the typed request without submitting the write.", "Explicitly confirm execution of this write."
+	if p.reviewed != nil {
+		dryRun, confirm = "Show the server's preview and stop; nothing is changed.", "Write after the preview without asking; required without a terminal."
+	}
 	flags := []FlagSpec{
-		{Name: "dry-run", Kind: kindBool, Usage: "Preview the typed request without submitting the write."},
-		{Name: string(p.Confirmation), Kind: kindBool, Usage: "Explicitly confirm execution of this write."},
+		{Name: "dry-run", Kind: kindBool, Usage: dryRun},
+		{Name: string(p.Confirmation), Kind: kindBool, Usage: confirm},
 	}
 	if op.Idempotency == contracts.IdempotencyKeyed {
 		flags = append(flags, FlagSpec{Name: "idempotency-key", Kind: kindString, Usage: "Stable replay key; preserve it when reconciling an uncertain result."})
@@ -232,6 +238,9 @@ func (inv *Invocation) run(ctx context.Context) (any, error) {
 	policy := inv.Command.Write
 	if policy == nil {
 		return inv.Command.Run(ctx, inv)
+	}
+	if policy.reviewed != nil {
+		return policy.reviewed(ctx, inv)
 	}
 	return inv.runWrite(ctx, inv.Command.Contract())
 }

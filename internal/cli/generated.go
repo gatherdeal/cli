@@ -20,10 +20,10 @@ import (
 )
 
 // RequiresPublishedOperationExclusion applies the CLI release policy to external
-// writes. The exceptions are the commands already present when the policy was
-// adopted on 2026-11-21.
+// writes: one that declares its preview gets a command. The named exceptions are
+// the commands already present when the policy was adopted on 2026-11-21.
 func RequiresPublishedOperationExclusion(op contracts.Operation) bool {
-	if op.ReadOnly() || op.Effect.Interaction != "external" {
+	if op.ReadOnly() || op.Effect.Interaction != "external" || op.ConfirmsPreview() {
 		return false
 	}
 	switch op.PublicID {
@@ -46,6 +46,9 @@ func RequiresPublishedOperationExclusion(op contracts.Operation) bool {
 func generatedCommands(existing []*Command) []*Command {
 	bound := make(map[string]*Command)
 	for _, c := range existing {
+		if c.Operation != "" && c.Contract().ConfirmsPreview() {
+			panic(c.Operation + ": the hand-written command has no preview flow")
+		}
 		bound[c.Operation] = c
 	}
 	var commands []*Command
@@ -62,21 +65,12 @@ func generatedCommands(existing []*Command) []*Command {
 		if b.Batch != nil {
 			batch = &batchSpec{MaxItems: b.Batch.MaxItems}
 		}
-		c := generatedCommand(op, b.Summary, b.HasBody, b.Arguments, batch, b.Bind, (*crmv1.Client)(nil),
-			func(inv *Invocation) (invokeInput, error) {
-				client, err := inv.contactsClient()
-				if err != nil {
-					return nil, err
-				}
-				outlet := selectedOutlet(inv)
-				var opts []crmv1.RequestOption
-				if requiresIfMatch(op.PublicID) {
-					opts = append(opts, crmv1.WithIfMatch(inv.str("if-match")))
-				}
-				return func(ctx context.Context, input any, key string) (jsontext.Value, string, error) {
-					return client.Invoke(ctx, b, input, outlet, key, !op.ReadOnly(), opts...)
-				}, nil
-			})
+		var c *Command
+		if op.ConfirmsPreview() && batch == nil {
+			c = previewedCommand(b.Summary, crmOperation(b.PublicID), crmOperation(op.Elicitation.Preview))
+		} else {
+			c = generatedCommand(op, b.Summary, b.HasBody, b.Arguments, batch, b.Bind, (*crmv1.Client)(nil), crmConnect(b, op))
+		}
 		if c != nil {
 			c.FilterFields = b.FilterFields
 			commands = append(commands, c)
@@ -91,26 +85,82 @@ func generatedCommands(existing []*Command) []*Command {
 		if b.Batch != nil {
 			batch = &batchSpec{MaxItems: b.Batch.MaxItems}
 		}
-		c := generatedCommand(op, b.Summary, b.HasBody, b.Arguments, batch, b.Bind, (*wa.Client)(nil),
-			func(inv *Invocation) (invokeInput, error) {
-				client, err := inv.whatsappClient()
-				if err != nil {
-					return nil, err
-				}
-				outlet := selectedOutlet(inv)
-				var opts []wa.RequestOption
-				if requiresIfMatch(op.PublicID) {
-					opts = append(opts, wa.WithIfMatch(inv.str("if-match")))
-				}
-				return func(ctx context.Context, input any, key string) (jsontext.Value, string, error) {
-					return client.Invoke(ctx, b, input, outlet, key, !op.ReadOnly(), opts...)
-				}, nil
-			})
+		var c *Command
+		if op.ConfirmsPreview() && batch == nil {
+			c = previewedCommand(b.Summary, waOperation(b.PublicID), waOperation(op.Elicitation.Preview))
+		} else {
+			c = generatedCommand(op, b.Summary, b.HasBody, b.Arguments, batch, b.Bind, (*wa.Client)(nil), waConnect(b, op))
+		}
 		if c != nil {
 			commands = append(commands, c)
 		}
 	}
 	return append(commands, agenticCommands()...)
+}
+
+func crmConnect(b crmv1.CLIBinding, op contracts.Operation) func(*Invocation) (invokeInput, error) {
+	return func(inv *Invocation) (invokeInput, error) {
+		client, err := inv.contactsClient()
+		if err != nil {
+			return nil, err
+		}
+		outlet := selectedOutlet(inv)
+		var opts []crmv1.RequestOption
+		if requiresIfMatch(op.PublicID) {
+			opts = append(opts, crmv1.WithIfMatch(inv.str("if-match")))
+		}
+		return func(ctx context.Context, input any, key string) (jsontext.Value, string, error) {
+			return client.Invoke(ctx, b, input, outlet, key, !op.ReadOnly(), opts...)
+		}, nil
+	}
+}
+
+func waConnect(b wa.CLIBinding, op contracts.Operation) func(*Invocation) (invokeInput, error) {
+	return func(inv *Invocation) (invokeInput, error) {
+		client, err := inv.whatsappClient()
+		if err != nil {
+			return nil, err
+		}
+		outlet := selectedOutlet(inv)
+		var opts []wa.RequestOption
+		if requiresIfMatch(op.PublicID) {
+			opts = append(opts, wa.WithIfMatch(inv.str("if-match")))
+		}
+		return func(ctx context.Context, input any, key string) (jsontext.Value, string, error) {
+			return client.Invoke(ctx, b, input, outlet, key, !op.ReadOnly(), opts...)
+		}, nil
+	}
+}
+
+func crmOperation(id string) boundOperation {
+	for _, b := range crmv1.CLIBindings() {
+		if b.PublicID == id {
+			op := contracts.MustOperation(id)
+			return boundOperation{op, b.HasBody, bindingArguments(b.Arguments), b.Bind, crmConnect(b, op), requestSchemas()[id]}
+		}
+	}
+	panic("missing generated binding: " + id)
+}
+
+func waOperation(id string) boundOperation {
+	for _, b := range wa.CLIBindings() {
+		if b.PublicID == id {
+			op := contracts.MustOperation(id)
+			return boundOperation{op, b.HasBody, bindingArguments(b.Arguments), b.Bind, waConnect(b, op), requestSchemas()[id]}
+		}
+	}
+	panic("missing generated binding: " + id)
+}
+
+func bindingArguments[A ~struct {
+	Name, WireName, In string
+	Required           bool
+}](args []A) []bindingArgument {
+	out := make([]bindingArgument, len(args))
+	for i, a := range args {
+		out[i] = bindingArgument(a)
+	}
+	return out
 }
 
 func (inv *Invocation) generatedWriteKey(op contracts.Operation) (string, error) {
@@ -139,6 +189,10 @@ func generatedCommand[A ~struct {
 }](op contracts.Operation, summary string, hasBody bool, args []A, batch *batchSpec, bind bindInput, client any, connect func(*Invocation) (invokeInput, error)) *Command {
 	if RequiresPublishedOperationExclusion(op) {
 		return nil
+	}
+	// Only previewedCommand may run such a write.
+	if op.ConfirmsPreview() {
+		panic(op.PublicID + ": no preview flow for this kind of command")
 	}
 	c := &Command{Operation: op.PublicID, Summary: strings.TrimSuffix(summary, ".") + ".", Network: true, Output: "json", Flags: append([]FlagSpec{}, targetFlags...)}
 	// The server needs the sending agent's outlet to preview a sender.
