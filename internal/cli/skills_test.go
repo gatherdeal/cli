@@ -13,7 +13,7 @@ import (
 
 	"github.com/gatherdeal/cli/internal/buildinfo"
 	"github.com/gatherdeal/cli/internal/output"
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 )
 
 func TestSkillFrontmatterAndShow(t *testing.T) {
