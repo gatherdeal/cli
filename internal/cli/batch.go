@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net/http"
 	"os"
 	"strconv"
@@ -18,6 +19,7 @@ import (
 
 	"github.com/gatherdeal/cli/contracts"
 	"github.com/gatherdeal/cli/internal/auth"
+	crmv1 "github.com/gatherdeal/cli/internal/generated/crm/v1"
 	"github.com/gatherdeal/cli/internal/output"
 )
 
@@ -46,13 +48,10 @@ const (
 	chunkNotSent   = "not_sent"
 )
 
-// batchMaxAttempts bounds the sends of one chunk whose outcome is unknown.
-// Every resend repeats the identical request and key.
-const batchMaxAttempts = 3
-
 const (
 	batchBaseDelay = 500 * time.Millisecond
-	batchMaxDelay  = 10 * time.Second
+	// batchSpread is the least random time added to a wait.
+	batchSpread = 250 * time.Millisecond
 )
 
 // batchRow is the outcome of one input item, by its index in the input.
@@ -346,14 +345,18 @@ type chunkResult struct {
 }
 
 // sendChunk sends one frozen chunk, always as the same request with the
-// same key, at most batchMaxAttempts times. A 429 on a clean key is resent
-// after its retry delay and the key stays clean; when the attempts run out
-// the chunk is refused (nothing committed). Any other 4xx on a clean key
+// same key, at most crmv1.RetryMaxAttempts times and never before the
+// server's retry hint; a hint above crmv1.RetryMaxDelay ends the chunk at
+// once. A 429 on a clean key is resent after its retry delay and the key stays
+// clean; when the attempts run out, or the resend would start later than
+// crmv1.RetryBudget after the first send, the chunk is refused (nothing
+// committed). Any other 4xx on a clean key
 // refuses it at once. An unknown outcome (network error, timeout, 5xx,
 // unusable receipt) is resent; a key conflict, and any failure other than
 // a 5xx after an unknown outcome, end the chunk as unknown.
 func (inv *Invocation) sendChunk(ctx context.Context, invoke invokeInput, c *batchChunk, receipt *jsonschema.Schema) chunkResult {
 	clean := true
+	start := time.Now()
 	for attempt := 1; ; attempt++ {
 		raw, corr, err := invoke(ctx, c.input, c.key)
 		inv.Meta.CorrelationID = corr
@@ -366,6 +369,8 @@ func (inv *Invocation) sendChunk(ctx context.Context, invoke invokeInput, c *bat
 		}
 		err = auth.Explain(err)
 		e := output.AsError(err)
+		hint := retryHint(e)
+		delay := batchDelay(attempt, hint)
 		resend := false
 		switch {
 		case ctx.Err() != nil:
@@ -376,7 +381,11 @@ func (inv *Invocation) sendChunk(ctx context.Context, invoke invokeInput, c *bat
 				return chunkResult{state: chunkUnknown, attempts: attempt, err: err, keyConflict: true}
 			}
 		case clean && e.HTTPStatus == http.StatusTooManyRequests:
-			if attempt >= batchMaxAttempts || inv.sleep(ctx, batchDelay(attempt, e)) != nil {
+			if hint > crmv1.RetryMaxDelay {
+				e.Message += fmt.Sprintf(" The server asks to wait %s before another send, longer than the CLI waits (%s), so the chunk was not sent again.", hint, crmv1.RetryMaxDelay)
+				return chunkResult{state: chunkRefused, attempts: attempt, err: err}
+			}
+			if attempt >= crmv1.RetryMaxAttempts || time.Since(start)+delay > crmv1.RetryBudget || inv.sleep(ctx, delay) != nil {
 				return chunkResult{state: chunkRefused, attempts: attempt, err: err}
 			}
 			continue
@@ -384,25 +393,31 @@ func (inv *Invocation) sendChunk(ctx context.Context, invoke invokeInput, c *bat
 			return chunkResult{state: chunkRefused, attempts: attempt, err: err}
 		}
 		clean = false
-		if !resend || attempt >= batchMaxAttempts {
+		if !resend || attempt >= crmv1.RetryMaxAttempts || hint > crmv1.RetryMaxDelay {
 			return chunkResult{state: chunkUnknown, attempts: attempt, err: err}
 		}
-		if inv.sleep(ctx, batchDelay(attempt, e)) != nil {
+		if inv.sleep(ctx, delay) != nil {
 			return chunkResult{state: chunkUnknown, attempts: attempt, err: err}
 		}
 	}
 }
 
-func batchDelay(attempt int, e *output.Error) time.Duration {
-	delay := batchBaseDelay << (attempt - 1)
+// retryHint is the longer of the problem's retry_after_ms and Retry-After.
+func retryHint(e *output.Error) time.Duration {
 	var p struct {
 		RetryAfterMS int64 `json:"retry_after_ms"`
 	}
+	var hint time.Duration
 	if json.Unmarshal(e.Problem, &p) == nil {
-		delay = max(delay, time.Duration(p.RetryAfterMS)*time.Millisecond)
+		hint = time.Duration(p.RetryAfterMS) * time.Millisecond
 	}
-	delay = max(delay, e.RetryAfter)
-	return min(delay, batchMaxDelay)
+	return max(hint, e.RetryAfter)
+}
+
+// batchDelay is the backoff or the hint, whichever is longer, plus a random
+// spread so that callers told the same hint do not wake together.
+func batchDelay(attempt int, hint time.Duration) time.Duration {
+	return max(batchBaseDelay<<(attempt-1), hint) + rand.N(batchSpread+hint/4) //nolint:gosec // retry spread, not a secret
 }
 
 func (inv *Invocation) sleep(ctx context.Context, d time.Duration) error {

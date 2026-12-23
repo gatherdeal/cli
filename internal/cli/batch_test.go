@@ -336,7 +336,7 @@ func TestBatchUnknownOutcomeResendsIdenticalRequest(t *testing.T) {
 			t.Fatalf("resend %d changed the request: %q", i, s.key)
 		}
 	}
-	if (*sends)[3].key != "retry-key-1.1" || !slices.Equal(te.sleeps, []time.Duration{500 * time.Millisecond, time.Second}) {
+	if (*sends)[3].key != "retry-key-1.1" || !waitedAtLeast(te.sleeps, 500*time.Millisecond, time.Second) {
 		t.Fatal((*sends)[3].key, te.sleeps)
 	}
 }
@@ -365,7 +365,7 @@ func TestBatchRateLimitResendsAfterRetryDelay(t *testing.T) {
 	})
 	te.stdin, te.sleeps = membershipLines(2), nil
 	res := te.run(batchArgs("--idempotency-key", "limited-key")...)
-	if res.exit != 0 || len(*sends) != 3 || !slices.Equal(te.sleeps, []time.Duration{3 * time.Second, 2 * time.Second}) {
+	if res.exit != 0 || len(*sends) != 3 || !waitedAtLeast(te.sleeps, 3*time.Second, 2*time.Second) {
 		t.Fatal(res.exit, len(*sends), te.sleeps, res.stdout)
 	}
 	for _, s := range *sends {
@@ -373,6 +373,26 @@ func TestBatchRateLimitResendsAfterRetryDelay(t *testing.T) {
 			t.Fatal("a rate-limited chunk was changed")
 		}
 	}
+}
+
+func TestBatchLongRetryHintRefusesAtOnce(t *testing.T) {
+	f, te := loggedIn(t)
+	sends := batchServer(t, f, func(_ int, _ batchSend, w http.ResponseWriter) {
+		w.Header().Set("Retry-After", "11")
+		writeJSON(w, 429, problemJSON(429, "RATE_LIMITED", "Too many requests.", nil))
+	})
+	te.stdin, te.sleeps = membershipLines(2), nil
+	res := te.run(batchArgs()...)
+	if res.errorCode() != "RATE_LIMITED" || len(*sends) != 1 || len(te.sleeps) != 0 || !strings.Contains(res.stdout, "wait 11s") {
+		t.Fatal(res.exit, len(*sends), te.sleeps, res.stdout)
+	}
+}
+
+// waitedAtLeast reports one wait per minimum, each less than a second longer.
+func waitedAtLeast(waits []time.Duration, minimums ...time.Duration) bool {
+	return slices.EqualFunc(waits, minimums, func(wait, least time.Duration) bool {
+		return wait >= least && wait < least+time.Second
+	})
 }
 
 func TestBatchUnknownOutcomeStops(t *testing.T) {
