@@ -201,7 +201,10 @@ func runCommands(_ context.Context, inv *Invocation) (any, error) {
 		}
 		var inputSchema map[string]any
 		if c.takesInput() {
-			inputSchema = requestSchemas()[c.Operation]
+			inputSchema = c.inputSchema
+			if inputSchema == nil {
+				inputSchema = requestSchemas()[c.Operation]
+			}
 		}
 		out = append(out, commandInfo{ConditionalPermissions: conditionalPermissions, App: c.App, Name: c.Name(), Summary: c.Summary, Operation: c.Operation, Args: args, Flags: flags, RecordFields: recordFields(c.Record), FilterFields: c.FilterFields, InputSchema: inputSchema, Output: c.Output, Network: c.Network, ReadOnly: c.ReadOnly})
 	}

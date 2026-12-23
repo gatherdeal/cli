@@ -46,6 +46,7 @@ type Bundle struct {
 // Operation is one published operation.
 type Operation struct {
 	Effect               Effect          `json:"effect"`
+	Elicitation          *Elicitation    `json:"elicitation"`
 	Permissions          *KeyRequirement `json:"permissions"`
 	OutletScope          OutletPolicy    `json:"outlet_scope"`
 	Idempotency          Idempotency     `json:"idempotency"`
@@ -169,6 +170,14 @@ func Parse(data []byte) (*Manifest, error) {
 			if seen[op.PublicID] || !strings.HasPrefix(op.PublicID, b.Service+".") {
 				return nil, fmt.Errorf("contracts: duplicate or misowned operation %s", op.PublicID)
 			}
+			if e := op.Elicitation; e != nil {
+				switch {
+				case e.Kind == ElicitationNone, e.Kind == ElicitationConfirm:
+				case e.Kind == ElicitationConfirmPreview && e.Preview != "" && len(e.WriteInputs) > 0:
+				default:
+					return nil, fmt.Errorf("contracts: %s: unsupported elicitation %q", op.PublicID, e.Kind)
+				}
+			}
 			for _, action := range op.ConditionalActions {
 				if err := checkKeys(action.Permissions); err != nil {
 					return nil, fmt.Errorf("contracts: %s action %s: %w", op.PublicID, action.ID, err)
@@ -209,6 +218,33 @@ func MustOperation(publicID string) Operation {
 		panic(fmt.Sprintf("contracts: manifest.json has no operation %q", publicID))
 	}
 	return op
+}
+
+// Elicitation is how an operation asks for a review before it runs.
+type Elicitation struct {
+	Kind ElicitationKind `json:"kind"`
+	// Preview is the public id of the preview operation.
+	Preview string `json:"preview,omitempty"`
+	// CallerInputs are the wire names of the inputs a command asks for.
+	CallerInputs []string `json:"caller_inputs,omitempty"`
+	// WriteInputs are the body members a command may take from the
+	// preview's write_inputs.
+	WriteInputs []string `json:"write_inputs,omitempty"`
+}
+
+// ElicitationKind identifies the review.
+type ElicitationKind string
+
+const (
+	ElicitationNone    ElicitationKind = "none"
+	ElicitationConfirm ElicitationKind = "confirm"
+	// ElicitationConfirmPreview shows a server-side preview before the write.
+	ElicitationConfirmPreview ElicitationKind = "confirm_preview"
+)
+
+// ConfirmsPreview reports whether the write is confirmed against a preview.
+func (op Operation) ConfirmsPreview() bool {
+	return op.Elicitation != nil && op.Elicitation.Kind == ElicitationConfirmPreview
 }
 
 // Effect is the operation's declared effect.

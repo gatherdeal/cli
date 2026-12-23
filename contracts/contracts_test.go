@@ -2,7 +2,9 @@ package contracts
 
 import (
 	"encoding/json"
+	"fmt"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -198,6 +200,18 @@ func TestOperationRejectsAmbiguousMembers(t *testing.T) {
 		raw := `{"format_version":2,"bundles":[{"service":"crm","operations":[{"public_id":"crm.contacts.list",` + members + `}]}]}`
 		if _, err := Parse([]byte(raw)); err == nil {
 			t.Errorf("accepted %s", members)
+		}
+	}
+}
+
+// An elicitation the CLI does not know must never be ignored.
+func TestParseRejectsUnsupportedElicitation(t *testing.T) {
+	const manifest = `{"format_version":2,"bundles":[{"service":"notes","version":"v1","operations":[
+		{"public_id":"notes.send","permissions":{"allOf":[]},"elicitation":%s}]}]}`
+	for _, elicitation := range []string{`{"kind":"select"}`, `{"kind":"confirm_preview","preview":"notes.preview_send"}`} {
+		_, err := Parse(fmt.Appendf(nil, manifest, elicitation))
+		if err == nil || !strings.Contains(err.Error(), "unsupported elicitation") {
+			t.Fatalf("Parse(%s) error = %v", elicitation, err)
 		}
 	}
 }

@@ -180,6 +180,8 @@ type Command struct {
 	Presentation *CommandPresentation
 	Write        *WritePolicy
 	Run          func(ctx context.Context, inv *Invocation) (any, error)
+	// inputSchema replaces the operation's request schema for --input.
+	inputSchema map[string]any
 }
 
 // Name is the space-joined path.
