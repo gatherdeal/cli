@@ -405,6 +405,17 @@ func TestBatchRateLimitStopsAtTimeLimit(t *testing.T) {
 	}
 }
 
+func TestBatchRateLimitNotRetryableSendsOnce(t *testing.T) {
+	f, te := loggedIn(t)
+	body := strings.Replace(problemJSON(429, "RATE_LIMITED", "Too many requests.", nil), `"retryable":true`, `"retryable":false`, 1)
+	sends := batchServer(t, f, func(_ int, _ batchSend, w http.ResponseWriter) { writeJSON(w, 429, body) })
+	te.stdin = membershipLines(2)
+	res := te.run(batchArgs()...)
+	if res.errorCode() != "RATE_LIMITED" || len(*sends) != 1 {
+		t.Fatal(res.exit, len(*sends), res.stdout)
+	}
+}
+
 // waitedAtLeast reports one wait per minimum, each less than a second longer.
 func waitedAtLeast(waits []time.Duration, minimums ...time.Duration) bool {
 	return slices.EqualFunc(waits, minimums, func(wait, least time.Duration) bool {
