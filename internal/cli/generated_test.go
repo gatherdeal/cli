@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gatherdeal/cli/contracts"
 	"github.com/gatherdeal/cli/internal/crm"
@@ -310,12 +311,17 @@ func TestWhatsAppSuppressionBatchCreate(t *testing.T) {
 			body.Items[0]["to"] != "+60123456789" {
 			t.Errorf("body: %+v, error: %v", body, err)
 		}
+		if calls == 1 {
+			w.Header().Set("Retry-After", "3")
+			writeJSON(w, 429, problemJSON(429, "RATE_LIMITED", "Too many requests.", nil))
+			return
+		}
 		writeJSON(w, 200, `{"status":"success","results":[{"id":"`+waAgentID+`"}]}`)
 	}
-	te.stdin = `{"to":"+60123456789"}` + "\n"
+	te.stdin, te.sleeps = `{"to":"+60123456789"}`+"\n", nil
 	r := te.run("whatsapp", "broadcast-suppressions", "batch-create", "--file", "-", "--yes", "--idempotency-key", "suppression-batch")
-	if r.exit != 0 || calls != 1 || batchRows(t, r)[0]["state"] != "succeeded" {
-		t.Fatal(r.stdout, r.stderr, calls)
+	if r.exit != 0 || calls != 2 || !waitedAtLeast(te.sleeps, 3*time.Second) || batchRows(t, r)[0]["state"] != "succeeded" {
+		t.Fatal(r.stdout, r.stderr, calls, te.sleeps)
 	}
 }
 

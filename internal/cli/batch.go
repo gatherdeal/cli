@@ -356,7 +356,7 @@ type chunkResult struct {
 // a 5xx after an unknown outcome, end the chunk as unknown.
 func (inv *Invocation) sendChunk(ctx context.Context, invoke invokeInput, c *batchChunk, receipt *jsonschema.Schema) chunkResult {
 	clean := true
-	start := time.Now()
+	start := inv.Env.now()
 	for attempt := 1; ; attempt++ {
 		raw, corr, err := invoke(ctx, c.input, c.key)
 		inv.Meta.CorrelationID = corr
@@ -381,11 +381,15 @@ func (inv *Invocation) sendChunk(ctx context.Context, invoke invokeInput, c *bat
 				return chunkResult{state: chunkUnknown, attempts: attempt, err: err, keyConflict: true}
 			}
 		case clean && e.HTTPStatus == http.StatusTooManyRequests:
-			if hint > crmv1.RetryMaxDelay {
-				e.Message += fmt.Sprintf(" The server asks to wait %s before another send, longer than the CLI waits (%s), so the chunk was not sent again.", hint, crmv1.RetryMaxDelay)
+			// A problem that says it is not retryable is never sent again.
+			if len(e.Problem) > 0 && !e.Retryable {
 				return chunkResult{state: chunkRefused, attempts: attempt, err: err}
 			}
-			if attempt >= crmv1.RetryMaxAttempts || time.Since(start)+delay > crmv1.RetryBudget || inv.sleep(ctx, delay) != nil {
+			if hint > crmv1.RetryMaxDelay {
+				explainLongHint(e, hint)
+				return chunkResult{state: chunkRefused, attempts: attempt, err: err}
+			}
+			if attempt >= crmv1.RetryMaxAttempts || inv.Env.now().Sub(start)+delay > crmv1.RetryBudget || inv.sleep(ctx, delay) != nil {
 				return chunkResult{state: chunkRefused, attempts: attempt, err: err}
 			}
 			continue
@@ -393,13 +397,23 @@ func (inv *Invocation) sendChunk(ctx context.Context, invoke invokeInput, c *bat
 			return chunkResult{state: chunkRefused, attempts: attempt, err: err}
 		}
 		clean = false
-		if !resend || attempt >= crmv1.RetryMaxAttempts || hint > crmv1.RetryMaxDelay {
+		if resend && hint > crmv1.RetryMaxDelay {
+			explainLongHint(e, hint)
+			resend = false
+		}
+		if !resend || attempt >= crmv1.RetryMaxAttempts {
 			return chunkResult{state: chunkUnknown, attempts: attempt, err: err}
 		}
 		if inv.sleep(ctx, delay) != nil {
 			return chunkResult{state: chunkUnknown, attempts: attempt, err: err}
 		}
 	}
+}
+
+// explainLongHint says on e why the chunk is not sent again.
+func explainLongHint(e *output.Error, hint time.Duration) {
+	e.Message = fmt.Sprintf("%s. The server asks to wait %s before another send, longer than the CLI waits (%s), so the chunk was not sent again.",
+		strings.TrimSuffix(e.Message, "."), hint, crmv1.RetryMaxDelay)
 }
 
 // retryHint is the longer of the problem's retry_after_ms and Retry-After.

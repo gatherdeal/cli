@@ -46,6 +46,10 @@ func (c *Client) call(outlet string) call {
 	return call{a, d}
 }
 func (c call) apiError(ctx context.Context, err error, write bool) error {
+	return c.d.WithRetryAfter(c.classify(ctx, err, write))
+}
+
+func (c call) classify(ctx context.Context, err error, write bool) error {
 	var p *wa.Problem
 	if errors.As(err, &p) {
 		return httpx.ProblemError(&httpx.Problem{Type: p.Type, Title: p.Title, Status: p.Status, Detail: p.Detail, Instance: p.Instance, Code: p.Code, Retryable: p.Retryable, RetryAfterMS: p.RetryAfterMS, CorrelationID: p.CorrelationID, Details: p.Details, Errors: p.Errors, ContentLanguage: p.ContentLanguage}, c.d.Problem).WithCause(err)

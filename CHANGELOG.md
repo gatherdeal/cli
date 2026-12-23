@@ -5,7 +5,8 @@
 - A batch command never resends a chunk before the server's retry hint, and
   adds a random spread to the wait. A hint above 10 seconds ends the chunk at
   once with a message saying so (it was cut to 10 seconds before). A
-  rate-limited chunk is not resent later than 15 seconds after its first send.
+  rate-limited chunk is not resent later than 15 seconds after its first send,
+  and not at all when the problem says it is not retryable.
 
 ## 0.16.0 (2026-12-15)
 

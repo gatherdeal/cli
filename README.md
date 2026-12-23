@@ -353,7 +353,8 @@ waits for at least the server's hint (`Retry-After` or the problem's
 `retry_after_ms`) plus a random spread. A hint above 10 seconds is not waited
 out: the chunk ends at once. A rate-limited chunk is also not resent later
 than 15 seconds after its first send. A chunk still rate limited when the
-resends end is uncommitted. Any other refusal ends the chunk at once. Every chunk is sent
+resends end is uncommitted, and a rate limit marked `retryable: false` is not
+resent. Any other refusal ends the chunk at once. Every chunk is sent
 even when an earlier one fails; `--stop-on-error` stops after the first
 chunk that does not commit and leaves the rest unsent and uncommitted.
 `--dry-run` prints each chunk's key and request body without sending

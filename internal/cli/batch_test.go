@@ -388,6 +388,23 @@ func TestBatchLongRetryHintRefusesAtOnce(t *testing.T) {
 	}
 }
 
+func TestBatchRateLimitStopsAtTimeLimit(t *testing.T) {
+	f, te := loggedIn(t)
+	var p map[string]any
+	_ = json.Unmarshal([]byte(problemJSON(429, "RATE_LIMITED", "Too many requests.", nil)), &p)
+	p["retry_after_ms"] = 8000
+	limited, _ := json.Marshal(p)
+	sends := batchServer(t, f, func(_ int, _ batchSend, w http.ResponseWriter) {
+		writeJSON(w, 429, string(limited))
+	})
+	te.stdin, te.sleeps = membershipLines(2), nil
+	res := te.run(batchArgs()...)
+	// A third send would start more than 15 seconds after the first.
+	if res.errorCode() != "RATE_LIMITED" || len(*sends) != 2 || len(te.sleeps) != 1 {
+		t.Fatal(res.exit, len(*sends), te.sleeps, res.stdout)
+	}
+}
+
 // waitedAtLeast reports one wait per minimum, each less than a second longer.
 func waitedAtLeast(waits []time.Duration, minimums ...time.Duration) bool {
 	return slices.EqualFunc(waits, minimums, func(wait, least time.Duration) bool {
