@@ -3,10 +3,13 @@ package httpx
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
 	"time"
+
+	"github.com/gatherdeal/cli/internal/output"
 )
 
 // ResponseDoer sends through the origin-bound client. The outlet selector is
@@ -67,6 +70,16 @@ func (d *ResponseDoer) Do(req *http.Request) (*http.Response, error) {
 	d.Problem = body
 	resp.Body = io.NopCloser(bytes.NewReader(body))
 	return resp, nil
+}
+
+// WithRetryAfter records the last response's Retry-After delay on the CLI
+// error err carries, and returns err.
+func (d *ResponseDoer) WithRetryAfter(err error) error {
+	var e *output.Error
+	if errors.As(err, &e) {
+		e.RetryAfter = d.RetryAfter
+	}
+	return err
 }
 
 // ResultMember preserves the original JSON of a required response member.

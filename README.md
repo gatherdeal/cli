@@ -348,10 +348,13 @@ Chunk `n` (from 0) is sent with the idempotency key `<key>.<n>`, where
 `<key>` is `--idempotency-key` or a generated key reported in
 `meta.write.idempotency_key` and on stderr. A chunk is sent at most three
 times, always unchanged and with the same key: after a network error, a
-timeout or a server error, and after a rate limit (429), which it waits
-out first (`Retry-After` or the problem's `retry_after_ms`, at most 10
-seconds per wait). A chunk still rate limited after three sends is
-uncommitted. Any other refusal ends the chunk at once. Every chunk is sent
+timeout or a server error, and after a rate limit (429). Before a resend it
+waits for at least the server's hint (`Retry-After` or the problem's
+`retry_after_ms`) plus a random spread. A hint above 10 seconds is not waited
+out: the chunk ends at once. A rate-limited chunk is also not resent later
+than 15 seconds after its first send. A chunk still rate limited when the
+resends end is uncommitted, and a rate limit marked `retryable: false` is not
+resent. Any other refusal ends the chunk at once. Every chunk is sent
 even when an earlier one fails; `--stop-on-error` stops after the first
 chunk that does not commit and leaves the rest unsent and uncommitted.
 `--dry-run` prints each chunk's key and request body without sending
