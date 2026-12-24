@@ -9,6 +9,12 @@
   **Allow more** at login.
 - New `crm contact-duplicates get`, `crm contact-link-conflicts list` and
   `resolve`, and `crm contacts unlink-account`.
+- `crm deals get` and `crm deals list` now show a deal's outcome, amount,
+  expected close date, lost reason, close time, owner and outlet.
+- New `crm deal-contacts list` shows the contacts linked to a deal. It requires
+  `crm.deal.read` and `crm.contact.read`.
+- Tag assignment and removal, and several updates, such as `crm contacts
+  update` and `crm deals update`, are no longer listed as safe to repeat.
 - Refreshed the published contracts for `agentic`, `crm`, `identity` and
   `whatsapp`.
 

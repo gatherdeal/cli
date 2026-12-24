@@ -217,6 +217,8 @@ var appNotes = map[string]string{
   If CRM_SALES_PIPELINE_STAGE_LIMIT occurs, omit --with-stages to list pipelines.
 - gatherdeal crm deals list [--pipeline-id UUID] [--stage-id UUID] [--search TEXT]
   narrows the deal list. Use gatherdeal crm deals get <id> for one deal.
+- gatherdeal crm deal-contacts list <deal-id> lists the contacts linked to a
+  deal; it also requires crm.contact.read.
 - gatherdeal crm events subscribe --types crm.contact.created,crm.contact.updated,crm.contact.deleted,crm.contact.merged
   streams checkpoints and events. Use --max-events to bound the number of data
   frames and --cursor to resume from the last processed frame.
@@ -225,8 +227,8 @@ var appNotes = map[string]string{
 - contacts create, contact-logs create and deals create use a key from
   meta.write.idempotency_key. For a retry of the same operation, pass that key
   with --idempotency-key; IDEMPOTENCY_KEY_CONFLICT means the key was used for
-  other input. contact-tag-assignments add and remove take no key and are
-  safe to repeat.
+  other input. contact-tag-assignments add and remove take no key; after an
+  unknown outcome, read the contact's tags before repeating one.
 - gatherdeal crm contact-tags create --input '{"name":"VIP"}' --yes creates an
   organization tag and returns data.id; CRM_CONTACT_TAG_ALREADY_EXISTS means
   the name is taken (find it with contact-tags list --search).
