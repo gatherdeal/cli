@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: appointment v1, bundle digest sha256:1baa65d1a7f0b7c2e72330827a89616174860756eef074f05436dd94b2edbdba.
+// Contract: appointment v1, bundle digest sha256:7e9c7adf5e68a1e23db9340bfe4ae328cf2ef3e8869eaa7a3b22d8e41d829c15.
 package appointmentv1
 
 import (
@@ -972,15 +972,16 @@ type ConstraintDetails struct {
 }
 
 type CreateBookingRequest struct {
-	// True creates the booking as confirmed. Otherwise it is pending until staff confirm it, and lapses if
-	// nobody does.
-	IsConfirmedImmediately bool               `json:"is_confirmed_immediately,omitzero"`
+	// True, or left out, creates the booking as confirmed. False holds it as pending until staff confirm it in
+	// the web app; otherwise it is cancelled when the hold ends, and the customer may be told. With
+	// is_waitlist_accepted a full session puts the booking on the waitlist, and true is refused.
+	IsConfirmedImmediately *bool              `json:"is_confirmed_immediately,omitzero"`
 	ContactID              string             `json:"contact_id"`                    // CRM contact id of the customer who books.
 	RecipientContactID     string             `json:"recipient_contact_id,omitzero"` // CRM contact id of the person served, when it is not the customer.
 	Places                 []BookingPlace     `json:"places"`                        // The places booked. A free time takes exactly one entry, without a class.
 	IsWaitlistAccepted     bool               `json:"is_waitlist_accepted,omitzero"` // True joins the waitlist when the session is full.
 	Destination            BookingDestination `json:"destination"`                   // Session or free time to book.
-	AcceptedTerms          AcceptedTerms      `json:"accepted_terms"`                // The price shown.
+	AcceptedTerms          SentTerms          `json:"accepted_terms"`                // The price shown.
 	// Ties the write to the preview. A delegated login or an API key has to send
 	// it.
 	ExpectedReviewDigest string `json:"expected_review_digest,omitzero"`
@@ -1059,6 +1060,20 @@ type PlaceSelection struct {
 	Quantity     int    `json:"quantity"`                // Number of places.
 }
 
+// The price you agree to. Send the accepted_terms that the preview answered,
+// unchanged.
+type SentTerms struct {
+	Price SentPrice `json:"price"` // The agreed price.
+}
+
+// The price in accepted_terms.
+type SentPrice struct {
+	Basis    string         `json:"basis"`    // Send back what the preview answered.
+	Currency *string        `json:"currency"` // Send back what the preview answered.
+	Lines    []AcceptedLine `json:"lines"`
+	Total    string         `json:"total"` // Total of all lines, as a decimal string.
+}
+
 type InventoryReceipt struct {
 	ID string `json:"id"` // Id of the record that was written.
 }
@@ -1114,7 +1129,7 @@ type PreviewCancelBookingInput struct {
 type CancelBookingPreview struct {
 	Terms       AcceptedTerms       `json:"terms"`             // The price and cancellation cut-off the booking has afterwards.
 	Findings    []BookingFinding    `json:"findings,omitzero"` // Rules that the write breaks, with how each one is enforced.
-	Labels      []ReviewLabel       `json:"labels"`            // Display names of the ids in review.
+	Labels      []ReviewLabel       `json:"labels"`            // Display names of the ids in review, seat types included.
 	Review      CancelBookingReview `json:"review"`            // The facts of what the cancellation does.
 	WriteInputs CancelWriteInputs   `json:"write_inputs"`      // Inputs to add to the caller's own to do what review shows.
 }
@@ -1265,7 +1280,7 @@ type RescheduleBookingRequest struct {
 	ID              string             `json:"-"`                       // Id of the record.
 	Destination     BookingDestination `json:"destination"`             // Session or free time to move to.
 	RequestedBy     MoveRequester      `json:"requested_by"`            // Who asked for the move: the customer or the business. Never claim the customer did when they did not.
-	AcceptedTerms   *AcceptedTerms     `json:"accepted_terms,omitzero"` // The price shown. Only for a move the customer asked for.
+	AcceptedTerms   *SentTerms         `json:"accepted_terms,omitzero"` // The price shown. Only for a move the customer asked for.
 	// Ties the write to the preview. A delegated login or an API key has to send
 	// it.
 	ExpectedReviewDigest string `json:"expected_review_digest,omitzero"`
@@ -1312,7 +1327,7 @@ type PreviewRescheduleBookingInput struct {
 type MoveBookingPreview struct {
 	Terms       AcceptedTerms     `json:"terms"`             // The price and cancellation cut-off the booking has afterwards.
 	Findings    []BookingFinding  `json:"findings,omitzero"` // Rules that the write breaks, with how each one is enforced.
-	Labels      []ReviewLabel     `json:"labels"`            // Display names of the ids in review.
+	Labels      []ReviewLabel     `json:"labels"`            // Display names of the ids in review, seat types included.
 	Review      MoveBookingReview `json:"review"`            // The facts of what the move does.
 	WriteInputs MoveWriteInputs   `json:"write_inputs"`      // Inputs to add to the caller's own to do what review shows.
 }
@@ -1383,14 +1398,15 @@ type MoveWriteInputs struct {
 	ExpectedVersion int `json:"expected_version"` // Version of the booking that was shown.
 	// Ties the move to the preview. A delegated login or an API key has to send
 	// it.
-	ExpectedReviewDigest string         `json:"expected_review_digest"`
-	AcceptedTerms        *AcceptedTerms `json:"accepted_terms,omitzero"` // The price shown. Only for a move the customer asked for.
+	ExpectedReviewDigest string     `json:"expected_review_digest"`
+	AcceptedTerms        *SentTerms `json:"accepted_terms,omitzero"` // The price shown. Only for a move the customer asked for.
 }
 
 type PreviewBookingInput struct {
-	// True creates the booking as confirmed. Otherwise it is pending until staff confirm it, and lapses if
-	// nobody does.
-	IsConfirmedImmediately bool               `json:"is_confirmed_immediately,omitzero"`
+	// True, or left out, creates the booking as confirmed. False holds it as pending until staff confirm it in
+	// the web app; otherwise it is cancelled when the hold ends, and the customer may be told. With
+	// is_waitlist_accepted a full session puts the booking on the waitlist, and true is refused.
+	IsConfirmedImmediately *bool              `json:"is_confirmed_immediately,omitzero"`
 	ContactID              string             `json:"contact_id"`                    // CRM contact id of the customer who books.
 	RecipientContactID     string             `json:"recipient_contact_id,omitzero"` // CRM contact id of the person served, when it is not the customer.
 	Places                 []BookingPlace     `json:"places"`                        // The places booked. A free time takes exactly one entry, without a class.
@@ -1401,39 +1417,43 @@ type PreviewBookingInput struct {
 type CreateBookingPreview struct {
 	Terms       AcceptedTerms       `json:"terms"`             // The price and cancellation cut-off the booking has afterwards.
 	Findings    []BookingFinding    `json:"findings,omitzero"` // Rules that the write breaks, with how each one is enforced.
-	Labels      []ReviewLabel       `json:"labels"`            // Display names of the ids in review.
+	Labels      []ReviewLabel       `json:"labels"`            // Display names of the ids in review, seat types included.
 	Review      CreateBookingReview `json:"review"`            // The facts of what creating the booking does.
 	WriteInputs CreateWriteInputs   `json:"write_inputs"`      // Inputs to add to the caller's own to do what review shows.
 }
 
 // CreateBookingReview holds the facts of a booking about to be made.
 type CreateBookingReview struct {
-	ContactID            string            `json:"contact_id"`                 // Id of the contact who books.
-	OfferingID           string            `json:"offering_id"`                // Id of the service.
-	OutletID             string            `json:"outlet_id,omitzero"`         // Id of the outlet. Absent without outlets.
-	TimeZone             string            `json:"time_zone"`                  // Time zone of the appointment.
-	OccurrenceID         string            `json:"occurrence_id,omitzero"`     // Id of the session. Absent when a free time is booked.
-	StartAt              time.Time         `json:"start_at"`                   // Start of the appointment.
-	EndAt                time.Time         `json:"end_at"`                     // End of the appointment.
-	ResourceIDs          []string          `json:"resource_ids"`               // Ids of the assigned staff, rooms and equipment.
-	IsUnassigned         bool              `json:"is_unassigned"`              // Whether staff is still to be assigned.
-	Price                AcceptedPrice     `json:"price"`                      // Price of the booking.
-	CancellationDeadline time.Time         `json:"cancellation_deadline_at"`   // Time after which a cancellation by the customer is late.
-	MeetingLinkHash      string            `json:"meeting_link_hash,omitzero"` // Fingerprint of the meeting link. Absent without a link.
-	AdditionalStaff      []ReviewedStaff   `json:"additional_staff,omitzero"`  // People serving beside the main person; their ids are in resource_ids too. Absent without any.
-	PlaceCount           int               `json:"place_count"`                // Number of places booked.
-	Status               BookingStatus     `json:"status"`                     // Status the new booking gets.
-	HoldSeconds          int               `json:"hold_seconds,omitzero"`      // How long a pending booking is held, in seconds. Absent for other statuses.
-	Messages             []ReviewedMessage `json:"messages"`                   // Messages that will be queued for the customer.
-	NoMessageReason      NoMessageReason   `json:"no_message_reason,omitzero"` // Why no message is queued. Absent when there are messages.
-	NoticeCodes          []string          `json:"notice_codes"`               // Codes of the rules the booking breaks without being refused.
+	ContactID            string          `json:"contact_id"`                 // Id of the contact who books.
+	OfferingID           string          `json:"offering_id"`                // Id of the service.
+	OutletID             string          `json:"outlet_id,omitzero"`         // Id of the outlet. Absent without outlets.
+	TimeZone             string          `json:"time_zone"`                  // Time zone of the appointment.
+	OccurrenceID         string          `json:"occurrence_id,omitzero"`     // Id of the session. Absent when a free time is booked.
+	StartAt              time.Time       `json:"start_at"`                   // Start of the appointment.
+	EndAt                time.Time       `json:"end_at"`                     // End of the appointment.
+	ResourceIDs          []string        `json:"resource_ids"`               // Ids of the assigned staff, rooms and equipment.
+	IsUnassigned         bool            `json:"is_unassigned"`              // Whether staff is still to be assigned.
+	Price                AcceptedPrice   `json:"price"`                      // Price of the booking.
+	CancellationDeadline time.Time       `json:"cancellation_deadline_at"`   // Time after which a cancellation by the customer is late.
+	MeetingLinkHash      string          `json:"meeting_link_hash,omitzero"` // Fingerprint of the meeting link. Absent without a link.
+	AdditionalStaff      []ReviewedStaff `json:"additional_staff,omitzero"`  // People serving beside the main person; their ids are in resource_ids too. Absent without any.
+	PlaceCount           int             `json:"place_count"`                // Number of places booked.
+	// Status the new booking gets. A pending one is cancelled unless staff confirm it in the web app before
+	// its hold ends, and the customer may be told.
+	Status BookingStatus `json:"status"`
+	// How long a pending booking is held, in seconds; the hold ends at the start of the appointment at the
+	// latest. Absent for other statuses.
+	HoldSeconds     int               `json:"hold_seconds,omitzero"`
+	Messages        []ReviewedMessage `json:"messages"`                   // Messages that will be queued for the customer.
+	NoMessageReason NoMessageReason   `json:"no_message_reason,omitzero"` // Why no message is queued. Absent when there are messages.
+	NoticeCodes     []string          `json:"notice_codes"`               // Codes of the rules the booking breaks without being refused.
 }
 
 type CreateWriteInputs struct {
 	// Ties the booking to the preview. A delegated login or an API key has to
 	// send it.
-	ExpectedReviewDigest string        `json:"expected_review_digest"`
-	AcceptedTerms        AcceptedTerms `json:"accepted_terms"` // The price shown.
+	ExpectedReviewDigest string    `json:"expected_review_digest"`
+	AcceptedTerms        SentTerms `json:"accepted_terms"` // The price shown.
 }
 
 type AssignedPerformerDetails struct {
@@ -1446,7 +1466,7 @@ type RecordPastBookingRequest struct {
 	RecipientContactID string              `json:"recipient_contact_id,omitzero"` // CRM contact id of the person served, when it is not the customer.
 	Places             []RecordedPlace     `json:"places"`                        // One place: [{"quantity": 1}].
 	Destination        RecordedDestination `json:"destination"`                   // The appointment that took place.
-	AcceptedTerms      AcceptedTerms       `json:"accepted_terms"`                // The terms that the preview of this recording returned. The write is refused when they have changed.
+	AcceptedTerms      SentTerms           `json:"accepted_terms"`                // The terms that the preview of this recording returned. The write is refused when they have changed.
 	Outcome            RecordedOutcome     `json:"outcome"`                       // Whether the customer attended or did not show up.
 	Note               string              `json:"note"`                          // Why it is recorded afterwards. Kept on the booking's history.
 }
@@ -1513,7 +1533,7 @@ type RecordedPreview struct {
 // RecordBookingWriteInputs is what a caller adds to its own inputs to record
 // what the preview showed.
 type RecordBookingWriteInputs struct {
-	AcceptedTerms AcceptedTerms `json:"accepted_terms"` // The terms that the preview of this recording returned. The write is refused when they have changed.
+	AcceptedTerms SentTerms `json:"accepted_terms"` // The terms that the preview of this recording returned. The write is refused when they have changed.
 }
 
 type FetchOfferingCategoriesLocalizedInput struct {

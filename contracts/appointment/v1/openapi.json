@@ -1775,7 +1775,7 @@
       "post": {
         "operationId": "createBooking",
         "summary": "Create Booking",
-        "description": "Creates a booking for an existing CRM contact and may message the customer at once. Preview it first and send back the preview's write_inputs.\n\nA retry returns the current state of the same resource.",
+        "description": "Creates a booking for an existing CRM contact and may message the customer at once. The booking is confirmed unless is_confirmed_immediately is false: then it is pending until staff confirm it in the web app, else it is cancelled when the hold ends and the customer may be told. Preview it first and send back the preview's write_inputs.\n\nA retry returns the current state of the same resource.",
         "tags": [
           "bookings"
         ],
@@ -5393,7 +5393,7 @@
       "post": {
         "operationId": "previewBooking",
         "summary": "Preview Booking",
-        "description": "Returns what creating this booking would do: its terms, findings and review. Nothing is written; the create needs the returned write_inputs.",
+        "description": "Returns what creating this booking would do: its terms, findings and review. review.status says what the booking becomes: confirmed, unless is_confirmed_immediately is false or it joins the waitlist. A pending one is cancelled when review.hold_seconds end, unless staff confirm it in the web app, and the customer may be told. Nothing is written; the create needs the returned write_inputs.",
         "tags": [
           "bookings"
         ],
@@ -10677,48 +10677,6 @@
           "unit_price"
         ]
       },
-      "AcceptedPrice": {
-        "type": "object",
-        "properties": {
-          "basis": {
-            "$ref": "#/components/schemas/PriceBasisParam",
-            "description": "How the price is counted."
-          },
-          "currency": {
-            "description": "Currency of the amounts, as an ISO 4217 code.",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/CurrencyParam"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "lines": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "description": "Unique by series_index + place_class_id + unit_price.",
-            "items": {
-              "$ref": "#/components/schemas/AcceptedLine"
-            },
-            "maxItems": 1000
-          },
-          "total": {
-            "type": "string",
-            "description": "Total of all lines, as a decimal string."
-          }
-        },
-        "required": [
-          "basis",
-          "currency",
-          "lines",
-          "total"
-        ],
-        "additionalProperties": false
-      },
       "AcceptedPriceOutput": {
         "type": "object",
         "properties": {
@@ -10756,19 +10714,6 @@
           "lines",
           "total"
         ]
-      },
-      "AcceptedTerms": {
-        "type": "object",
-        "properties": {
-          "price": {
-            "$ref": "#/components/schemas/AcceptedPrice",
-            "description": "The agreed price."
-          }
-        },
-        "required": [
-          "price"
-        ],
-        "additionalProperties": false
       },
       "AcceptedTermsOutput": {
         "type": "object",
@@ -13305,7 +13250,7 @@
       },
       "AppointmentVersionChangedProblem": {
         "type": "object",
-        "description": "APPOINTMENT_VERSION_CHANGED (409): The inventory version has changed.",
+        "description": "APPOINTMENT_VERSION_CHANGED (409): The booking has changed since it was read. Read it again.",
         "properties": {
           "type": {
             "type": "string",
@@ -13315,7 +13260,7 @@
           },
           "title": {
             "type": "string",
-            "description": "Localized by Accept-Language; English: \"The inventory version has changed.\""
+            "description": "Localized by Accept-Language; English: \"The booking has changed since it was read. Read it again.\""
           },
           "status": {
             "type": "integer",
@@ -14179,7 +14124,7 @@
           },
           "labels": {
             "type": "array",
-            "description": "Display names of the ids in review.",
+            "description": "Display names of the ids in review, seat types included.",
             "items": {
               "$ref": "#/components/schemas/ReviewLabel"
             },
@@ -14818,7 +14763,7 @@
           },
           "labels": {
             "type": "array",
-            "description": "Display names of the ids in review.",
+            "description": "Display names of the ids in review, seat types included.",
             "items": {
               "$ref": "#/components/schemas/ReviewLabel"
             },
@@ -14863,8 +14808,11 @@
         "type": "object",
         "properties": {
           "is_confirmed_immediately": {
-            "type": "boolean",
-            "description": "True creates the booking as confirmed. Otherwise it is pending until staff confirm it, and lapses if\nnobody does."
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "True, or left out, creates the booking as confirmed. False holds it as pending until staff confirm it in\nthe web app; otherwise it is cancelled when the hold ends, and the customer may be told. With\nis_waitlist_accepted a full session puts the booking on the waitlist, and true is refused."
           },
           "contact_id": {
             "type": "string",
@@ -14911,7 +14859,7 @@
             }
           },
           "accepted_terms": {
-            "$ref": "#/components/schemas/AcceptedTerms",
+            "$ref": "#/components/schemas/SentTerms",
             "description": "The price shown."
           },
           "expected_review_digest": {
@@ -15005,11 +14953,11 @@
           },
           "status": {
             "$ref": "#/components/schemas/BookingStatus",
-            "description": "Status the new booking gets."
+            "description": "Status the new booking gets. A pending one is cancelled unless staff confirm it in the web app before\nits hold ends, and the customer may be told."
           },
           "hold_seconds": {
             "type": "integer",
-            "description": "How long a pending booking is held, in seconds. Absent for other statuses."
+            "description": "How long a pending booking is held, in seconds; the hold ends at the start of the appointment at the\nlatest. Absent for other statuses."
           },
           "messages": {
             "type": "array",
@@ -15078,7 +15026,7 @@
             "description": "Ties the booking to the preview. A delegated login or an API key has to\nsend it."
           },
           "accepted_terms": {
-            "$ref": "#/components/schemas/AcceptedTermsOutput",
+            "$ref": "#/components/schemas/SentTermsOutput",
             "description": "The price shown."
           }
         },
@@ -15090,192 +15038,6 @@
       "Currency": {
         "type": "string",
         "x-extensible-enum": [
-          "AED",
-          "AFN",
-          "ALL",
-          "AMD",
-          "ANG",
-          "AOA",
-          "ARS",
-          "AUD",
-          "AWG",
-          "AZN",
-          "BAM",
-          "BBD",
-          "BDT",
-          "BGN",
-          "BHD",
-          "BIF",
-          "BMD",
-          "BND",
-          "BOB",
-          "BOV",
-          "BRL",
-          "BSD",
-          "BTN",
-          "BWP",
-          "BYN",
-          "BZD",
-          "CAD",
-          "CDF",
-          "CHE",
-          "CHF",
-          "CHW",
-          "CLF",
-          "CLP",
-          "CNH",
-          "CNY",
-          "COP",
-          "COU",
-          "CRC",
-          "CUC",
-          "CUP",
-          "CVE",
-          "CZK",
-          "DJF",
-          "DKK",
-          "DOP",
-          "DZD",
-          "EGP",
-          "ERN",
-          "ETB",
-          "EUR",
-          "FJD",
-          "FKP",
-          "GBP",
-          "GEL",
-          "GHS",
-          "GIP",
-          "GMD",
-          "GNF",
-          "GTQ",
-          "GYD",
-          "HKD",
-          "HNL",
-          "HTG",
-          "HUF",
-          "IDR",
-          "ILS",
-          "INR",
-          "IQD",
-          "IRR",
-          "ISK",
-          "JMD",
-          "JOD",
-          "JPY",
-          "KES",
-          "KGS",
-          "KHR",
-          "KMF",
-          "KPW",
-          "KRW",
-          "KWD",
-          "KYD",
-          "KZT",
-          "LAK",
-          "LBP",
-          "LKR",
-          "LRD",
-          "LSL",
-          "LYD",
-          "MAD",
-          "MDL",
-          "MGA",
-          "MKD",
-          "MMK",
-          "MNT",
-          "MOP",
-          "MRU",
-          "MUR",
-          "MVR",
-          "MWK",
-          "MXN",
-          "MXV",
-          "MYR",
-          "MZN",
-          "NAD",
-          "NGN",
-          "NIO",
-          "NOK",
-          "NPR",
-          "NZD",
-          "OMR",
-          "PAB",
-          "PEN",
-          "PGK",
-          "PHP",
-          "PKR",
-          "PLN",
-          "PYG",
-          "QAR",
-          "RON",
-          "RSD",
-          "RUB",
-          "RWF",
-          "SAR",
-          "SBD",
-          "SCR",
-          "SDG",
-          "SEK",
-          "SGD",
-          "SHP",
-          "SLE",
-          "SLL",
-          "SOS",
-          "SRD",
-          "SSP",
-          "STN",
-          "SVC",
-          "SYP",
-          "SZL",
-          "THB",
-          "TJS",
-          "TMT",
-          "TND",
-          "TOP",
-          "TRY",
-          "TTD",
-          "TWD",
-          "TZS",
-          "UAH",
-          "UGX",
-          "USD",
-          "USN",
-          "UYI",
-          "UYU",
-          "UYW",
-          "UZS",
-          "VED",
-          "VES",
-          "VND",
-          "VUV",
-          "WST",
-          "XAF",
-          "XAG",
-          "XAU",
-          "XBA",
-          "XBB",
-          "XBC",
-          "XBD",
-          "XCD",
-          "XDR",
-          "XOF",
-          "XPD",
-          "XPF",
-          "XPT",
-          "XSU",
-          "XUA",
-          "XXX",
-          "YER",
-          "ZAR",
-          "ZMW",
-          "ZWL"
-        ],
-        "description": "ISO 4217 currency code."
-      },
-      "CurrencyParam": {
-        "type": "string",
-        "enum": [
           "AED",
           "AFN",
           "ALL",
@@ -17730,7 +17492,7 @@
           },
           "labels": {
             "type": "array",
-            "description": "Display names of the ids in review.",
+            "description": "Display names of the ids in review, seat types included.",
             "items": {
               "$ref": "#/components/schemas/ReviewLabel"
             },
@@ -17988,7 +17750,7 @@
             "description": "Ties the move to the preview. A delegated login or an API key has to send\nit."
           },
           "accepted_terms": {
-            "$ref": "#/components/schemas/AcceptedTermsOutput",
+            "$ref": "#/components/schemas/SentTermsOutput",
             "description": "The price shown. Only for a move the customer asked for."
           }
         },
@@ -18748,8 +18510,11 @@
         "type": "object",
         "properties": {
           "is_confirmed_immediately": {
-            "type": "boolean",
-            "description": "True creates the booking as confirmed. Otherwise it is pending until staff confirm it, and lapses if\nnobody does."
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "True, or left out, creates the booking as confirmed. False holds it as pending until staff confirm it in\nthe web app; otherwise it is cancelled when the hold ends, and the customer may be told. With\nis_waitlist_accepted a full session puts the booking on the waitlist, and true is refused."
           },
           "contact_id": {
             "type": "string",
@@ -18927,14 +18692,6 @@
       "PriceBasis": {
         "type": "string",
         "x-extensible-enum": [
-          "per_party",
-          "per_place"
-        ],
-        "description": "What a price is for: per_party (the whole booking) or per_place (each place)."
-      },
-      "PriceBasisParam": {
-        "type": "string",
-        "enum": [
           "per_party",
           "per_place"
         ],
@@ -19301,7 +19058,7 @@
         "description": "RecordBookingWriteInputs is what a caller adds to its own inputs to record\nwhat the preview showed.",
         "properties": {
           "accepted_terms": {
-            "$ref": "#/components/schemas/AcceptedTermsOutput",
+            "$ref": "#/components/schemas/SentTermsOutput",
             "description": "The terms that the preview of this recording returned. The write is refused when they have changed."
           }
         },
@@ -19513,7 +19270,7 @@
             "description": "The appointment that took place."
           },
           "accepted_terms": {
-            "$ref": "#/components/schemas/AcceptedTerms",
+            "$ref": "#/components/schemas/SentTerms",
             "description": "The terms that the preview of this recording returned. The write is refused when they have changed."
           },
           "outcome": {
@@ -19910,7 +19667,7 @@
             "description": "The price shown. Only for a move the customer asked for.",
             "oneOf": [
               {
-                "$ref": "#/components/schemas/AcceptedTerms"
+                "$ref": "#/components/schemas/SentTerms"
               },
               {
                 "type": "null"
@@ -20379,6 +20136,107 @@
           }
         ]
       },
+      "SentPrice": {
+        "type": "object",
+        "description": "The price in accepted_terms.",
+        "properties": {
+          "basis": {
+            "type": "string",
+            "description": "Send back what the preview answered."
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Send back what the preview answered."
+          },
+          "lines": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Unique by series_index + place_class_id + unit_price.",
+            "items": {
+              "$ref": "#/components/schemas/AcceptedLine"
+            },
+            "maxItems": 1000
+          },
+          "total": {
+            "type": "string",
+            "description": "Total of all lines, as a decimal string."
+          }
+        },
+        "required": [
+          "basis",
+          "currency",
+          "lines",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "SentPriceOutput": {
+        "type": "object",
+        "description": "The price in accepted_terms.",
+        "properties": {
+          "basis": {
+            "type": "string",
+            "description": "Send back what the preview answered."
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Send back what the preview answered."
+          },
+          "lines": {
+            "type": "array",
+            "description": "Unique by series_index + place_class_id + unit_price.",
+            "items": {
+              "$ref": "#/components/schemas/AcceptedLineOutput"
+            },
+            "maxItems": 1000
+          },
+          "total": {
+            "type": "string",
+            "description": "Total of all lines, as a decimal string."
+          }
+        },
+        "required": [
+          "basis",
+          "currency",
+          "lines",
+          "total"
+        ]
+      },
+      "SentTerms": {
+        "type": "object",
+        "description": "The price you agree to. Send the accepted_terms that the preview answered,\nunchanged.",
+        "properties": {
+          "price": {
+            "$ref": "#/components/schemas/SentPrice",
+            "description": "The agreed price."
+          }
+        },
+        "required": [
+          "price"
+        ],
+        "additionalProperties": false
+      },
+      "SentTermsOutput": {
+        "type": "object",
+        "description": "The price you agree to. Send the accepted_terms that the preview answered,\nunchanged.",
+        "properties": {
+          "price": {
+            "$ref": "#/components/schemas/SentPriceOutput",
+            "description": "The agreed price."
+          }
+        },
+        "required": [
+          "price"
+        ]
+      },
       "StaffMode": {
         "type": "string",
         "x-extensible-enum": [
@@ -20798,7 +20656,7 @@
       "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_VERSION_CHANGED",
       "status": 409,
       "retryable": false,
-      "title": "The inventory version has changed.",
+      "title": "The booking has changed since it was read. Read it again.",
       "details": null,
       "problem": {
         "$ref": "#/components/schemas/AppointmentVersionChangedProblem"

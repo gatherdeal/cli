@@ -13223,8 +13223,11 @@
               ]
             },
             "is_confirmed_immediately": {
-              "description": "True creates the booking as confirmed. Otherwise it is pending until staff confirm it, and lapses if\nnobody does.",
-              "type": "boolean"
+              "description": "True, or left out, creates the booking as confirmed. False holds it as pending until staff confirm it in\nthe web app; otherwise it is cancelled when the hold ends, and the customer may be told. With\nis_waitlist_accepted a full session puts the booking on the waitlist, and true is refused.",
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "is_waitlist_accepted": {
               "description": "True joins the waitlist when the session is full.",
@@ -13861,8 +13864,11 @@
               ]
             },
             "is_confirmed_immediately": {
-              "description": "True creates the booking as confirmed. Otherwise it is pending until staff confirm it, and lapses if\nnobody does.",
-              "type": "boolean"
+              "description": "True, or left out, creates the booking as confirmed. False holds it as pending until staff confirm it in\nthe web app; otherwise it is cancelled when the hold ends, and the customer may be told. With\nis_waitlist_accepted a full session puts the booking on the waitlist, and true is refused.",
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "is_waitlist_accepted": {
               "description": "True joins the waitlist when the session is full.",
@@ -14466,61 +14472,6 @@
               ],
               "type": "object"
             },
-            "AcceptedPrice": {
-              "additionalProperties": false,
-              "properties": {
-                "basis": {
-                  "$ref": "#/$defs/PriceBasisParam",
-                  "description": "How the price is counted."
-                },
-                "currency": {
-                  "description": "Currency of the amounts, as an ISO 4217 code.",
-                  "oneOf": [
-                    {
-                      "$ref": "#/$defs/CurrencyParam"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "lines": {
-                  "description": "Unique by series_index + place_class_id + unit_price.",
-                  "items": {
-                    "$ref": "#/$defs/AcceptedLine"
-                  },
-                  "maxItems": 1000,
-                  "type": [
-                    "array",
-                    "null"
-                  ]
-                },
-                "total": {
-                  "description": "Total of all lines, as a decimal string.",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "basis",
-                "currency",
-                "lines",
-                "total"
-              ],
-              "type": "object"
-            },
-            "AcceptedTerms": {
-              "additionalProperties": false,
-              "properties": {
-                "price": {
-                  "$ref": "#/$defs/AcceptedPrice",
-                  "description": "The agreed price."
-                }
-              },
-              "required": [
-                "price"
-              ],
-              "type": "object"
-            },
             "AdditionalStaffEntry": {
               "additionalProperties": false,
               "description": "AdditionalStaffEntry is one person to serve beside the main person.",
@@ -14553,205 +14504,11 @@
               ],
               "type": "string"
             },
-            "CurrencyParam": {
-              "description": "ISO 4217 currency code.",
-              "enum": [
-                "AED",
-                "AFN",
-                "ALL",
-                "AMD",
-                "ANG",
-                "AOA",
-                "ARS",
-                "AUD",
-                "AWG",
-                "AZN",
-                "BAM",
-                "BBD",
-                "BDT",
-                "BGN",
-                "BHD",
-                "BIF",
-                "BMD",
-                "BND",
-                "BOB",
-                "BOV",
-                "BRL",
-                "BSD",
-                "BTN",
-                "BWP",
-                "BYN",
-                "BZD",
-                "CAD",
-                "CDF",
-                "CHE",
-                "CHF",
-                "CHW",
-                "CLF",
-                "CLP",
-                "CNH",
-                "CNY",
-                "COP",
-                "COU",
-                "CRC",
-                "CUC",
-                "CUP",
-                "CVE",
-                "CZK",
-                "DJF",
-                "DKK",
-                "DOP",
-                "DZD",
-                "EGP",
-                "ERN",
-                "ETB",
-                "EUR",
-                "FJD",
-                "FKP",
-                "GBP",
-                "GEL",
-                "GHS",
-                "GIP",
-                "GMD",
-                "GNF",
-                "GTQ",
-                "GYD",
-                "HKD",
-                "HNL",
-                "HTG",
-                "HUF",
-                "IDR",
-                "ILS",
-                "INR",
-                "IQD",
-                "IRR",
-                "ISK",
-                "JMD",
-                "JOD",
-                "JPY",
-                "KES",
-                "KGS",
-                "KHR",
-                "KMF",
-                "KPW",
-                "KRW",
-                "KWD",
-                "KYD",
-                "KZT",
-                "LAK",
-                "LBP",
-                "LKR",
-                "LRD",
-                "LSL",
-                "LYD",
-                "MAD",
-                "MDL",
-                "MGA",
-                "MKD",
-                "MMK",
-                "MNT",
-                "MOP",
-                "MRU",
-                "MUR",
-                "MVR",
-                "MWK",
-                "MXN",
-                "MXV",
-                "MYR",
-                "MZN",
-                "NAD",
-                "NGN",
-                "NIO",
-                "NOK",
-                "NPR",
-                "NZD",
-                "OMR",
-                "PAB",
-                "PEN",
-                "PGK",
-                "PHP",
-                "PKR",
-                "PLN",
-                "PYG",
-                "QAR",
-                "RON",
-                "RSD",
-                "RUB",
-                "RWF",
-                "SAR",
-                "SBD",
-                "SCR",
-                "SDG",
-                "SEK",
-                "SGD",
-                "SHP",
-                "SLE",
-                "SLL",
-                "SOS",
-                "SRD",
-                "SSP",
-                "STN",
-                "SVC",
-                "SYP",
-                "SZL",
-                "THB",
-                "TJS",
-                "TMT",
-                "TND",
-                "TOP",
-                "TRY",
-                "TTD",
-                "TWD",
-                "TZS",
-                "UAH",
-                "UGX",
-                "USD",
-                "USN",
-                "UYI",
-                "UYU",
-                "UYW",
-                "UZS",
-                "VED",
-                "VES",
-                "VND",
-                "VUV",
-                "WST",
-                "XAF",
-                "XAG",
-                "XAU",
-                "XBA",
-                "XBB",
-                "XBC",
-                "XBD",
-                "XCD",
-                "XDR",
-                "XOF",
-                "XPD",
-                "XPF",
-                "XPT",
-                "XSU",
-                "XUA",
-                "XXX",
-                "YER",
-                "ZAR",
-                "ZMW",
-                "ZWL"
-              ],
-              "type": "string"
-            },
             "OfferingModeParam": {
               "description": "How a service is booked: on_demand (the customer picks a free time) or\nscheduled (the customer takes places in a session set in advance).",
               "enum": [
                 "on_demand",
                 "scheduled"
-              ],
-              "type": "string"
-            },
-            "PriceBasisParam": {
-              "description": "What a price is for: per_party (the whole booking) or per_place (each place).",
-              "enum": [
-                "per_party",
-                "per_place"
               ],
               "type": "string"
             },
@@ -14857,12 +14614,65 @@
                 }
               },
               "type": "object"
+            },
+            "SentPrice": {
+              "additionalProperties": false,
+              "description": "The price in accepted_terms.",
+              "properties": {
+                "basis": {
+                  "description": "Send back what the preview answered.",
+                  "type": "string"
+                },
+                "currency": {
+                  "description": "Send back what the preview answered.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lines": {
+                  "description": "Unique by series_index + place_class_id + unit_price.",
+                  "items": {
+                    "$ref": "#/$defs/AcceptedLine"
+                  },
+                  "maxItems": 1000,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "total": {
+                  "description": "Total of all lines, as a decimal string.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "basis",
+                "currency",
+                "lines",
+                "total"
+              ],
+              "type": "object"
+            },
+            "SentTerms": {
+              "additionalProperties": false,
+              "description": "The price you agree to. Send the accepted_terms that the preview answered,\nunchanged.",
+              "properties": {
+                "price": {
+                  "$ref": "#/$defs/SentPrice",
+                  "description": "The agreed price."
+                }
+              },
+              "required": [
+                "price"
+              ],
+              "type": "object"
             }
           },
           "additionalProperties": false,
           "properties": {
             "accepted_terms": {
-              "$ref": "#/$defs/AcceptedTerms",
+              "$ref": "#/$defs/SentTerms",
               "description": "The terms that the preview of this recording returned. The write is refused when they have changed."
             },
             "contact_id": {

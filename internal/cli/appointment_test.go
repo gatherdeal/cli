@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"encoding/json/jsontext"
 	"strings"
 	"testing"
@@ -88,5 +89,28 @@ func TestGeneratedParametersBind(t *testing.T) {
 	}
 	for _, b := range wa.CLIBindings() {
 		check(b.PublicID, bindingArguments(b.Arguments), b.Bind)
+	}
+}
+
+// A false that the caller typed is sent; an omitted one stays omitted.
+func TestBookingConfirmationChoiceIsSent(t *testing.T) {
+	for _, id := range []string{"appointment.bookings.preview_create", "appointment.bookings.create"} {
+		for body, want := range map[string]string{
+			`{"is_confirmed_immediately":true}`:  `"is_confirmed_immediately":true`,
+			`{"is_confirmed_immediately":false}`: `"is_confirmed_immediately":false`,
+			`{"is_waitlist_accepted":true}`:      "",
+		} {
+			input, err := appointmentOperation(id).bind(nil, jsontext.Value(`{"destination":{"kind":"on_demand","offering_id":"11111111-1111-4111-8111-111111111111","start_at":"2027-01-05T10:00:00+08:00","duration_minutes":60},`+strings.TrimPrefix(body, "{")))
+			if err != nil {
+				t.Fatal(err)
+			}
+			sent, err := json.Marshal(input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if want == "" && strings.Contains(string(sent), "is_confirmed_immediately") || !strings.Contains(string(sent), want) {
+				t.Errorf("%s %s: sent %s", id, body, sent)
+			}
+		}
 	}
 }

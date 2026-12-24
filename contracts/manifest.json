@@ -12549,8 +12549,8 @@
       "service_path": "/appointment",
       "contract": "contracts/appointment/v1/openapi.json",
       "go_package": "internal/generated/appointment/v1",
-      "digest": "sha256:1baa65d1a7f0b7c2e72330827a89616174860756eef074f05436dd94b2edbdba",
-      "generated_go_digest": "sha256:19957e7afd9c9c154af01951753650d1512a65fb8d3d8333cb3a9c7d9229708f",
+      "digest": "sha256:7e9c7adf5e68a1e23db9340bfe4ae328cf2ef3e8869eaa7a3b22d8e41d829c15",
+      "generated_go_digest": "sha256:9273b025201a65a9b15a5ed1e8e8ac34e32150c11ecc11b57e3aaf427c71f5f6",
       "operations": [
         {
           "public_id": "appointment.availability.get",
@@ -16849,7 +16849,7 @@
           "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_VERSION_CHANGED",
           "status": 409,
           "retryable": false,
-          "title": "The inventory version has changed.",
+          "title": "The booking has changed since it was read. Read it again.",
           "schema": "#/components/schemas/AppointmentVersionChangedProblem"
         },
         {

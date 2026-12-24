@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: appointment v1, bundle digest sha256:1baa65d1a7f0b7c2e72330827a89616174860756eef074f05436dd94b2edbdba.
+// Contract: appointment v1, bundle digest sha256:7e9c7adf5e68a1e23db9340bfe4ae328cf2ef3e8869eaa7a3b22d8e41d829c15.
 package appointmentv1
 
 import (
@@ -156,7 +156,10 @@ func (c *Client) ListBookingsAll(ctx context.Context, input *FetchBookingsLocali
 // CreateBooking calls POST /v1/bookings (appointment.bookings.create).
 //
 // Creates a booking for an existing CRM contact and may message the customer at
-// once. Preview it first and send back the preview's write_inputs.
+// once. The booking is confirmed unless is_confirmed_immediately is false: then
+// it is pending until staff confirm it in the web app, else it is cancelled
+// when the hold ends and the customer may be told. Preview it first and send
+// back the preview's write_inputs.
 func (c *Client) CreateBooking(ctx context.Context, input *CreateBookingRequest, opts ...RequestOption) (*CreateBookingResult, error) {
 	var out CreateBookingResult
 	if err := c.callCreateBooking(ctx, input, &out, nil, opts); err != nil {
@@ -305,8 +308,12 @@ func (c *Client) callPreviewRescheduleBooking(ctx context.Context, input *Previe
 
 // PreviewBooking calls POST /v1/bookings/preview (appointment.bookings.preview_create).
 //
-// Returns what creating this booking would do: its terms, findings and review.
-// Nothing is written; the create needs the returned write_inputs.
+// Returns what creating this booking would do: its terms, findings and
+// review. review.status says what the booking becomes: confirmed, unless
+// is_confirmed_immediately is false or it joins the waitlist. A pending one is
+// cancelled when review.hold_seconds end, unless staff confirm it in the web
+// app, and the customer may be told. Nothing is written; the create needs the
+// returned write_inputs.
 func (c *Client) PreviewBooking(ctx context.Context, input *PreviewBookingInput, opts ...RequestOption) (*CreateBookingPreview, error) {
 	var out CreateBookingPreview
 	if err := c.callPreviewBooking(ctx, input, &out, nil, opts); err != nil {
