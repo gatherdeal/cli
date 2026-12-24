@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking:** `crm lead-captures list` is removed. Use `crm leads list`, which
+  requires `crm.lead.read`.
+- New `crm leads` commands list, show, claim, update and convert leads, and
+  resolve a lead's contact.
+- New `crm contact-duplicates get`, `crm contact-link-conflicts list` and
+  `resolve`, and `crm contacts unlink-account`.
+- `crm contacts create` and `batch-create` can return
+  `CRM_CONTACT_REFERRER_NOT_ALLOWED` (422).
+- Refreshed the published contracts for `agentic`, `crm`, `identity` and
+  `whatsapp`.
+
 ## 0.17.0 (2026-12-24)
 
 - New `appointment` commands read services, staff and other resources, free
