@@ -12543,6 +12543,4614 @@
       ]
     },
     {
+      "service": "appointment",
+      "version": "v1",
+      "server": "https://api.gatherdeal.ai",
+      "service_path": "/appointment",
+      "contract": "contracts/appointment/v1/openapi.json",
+      "go_package": "internal/generated/appointment/v1",
+      "digest": "sha256:1baa65d1a7f0b7c2e72330827a89616174860756eef074f05436dd94b2edbdba",
+      "generated_go_digest": "sha256:19957e7afd9c9c154af01951753650d1512a65fb8d3d8333cb3a9c7d9229708f",
+      "operations": [
+        {
+          "public_id": "appointment.availability.get",
+          "command": "appointment availability get",
+          "tool": "appointment_availability_get",
+          "method": "GET",
+          "path": "/v1/availability",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "appointment.availability.read",
+              "appointment.booking.read",
+              "appointment.schedule.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "APPOINTMENT_ADDITIONAL_STAFF_NOT_ALLOWED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_CANCELLABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_RESCHEDULE_OFFERING_MISMATCH",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SERIES_INCOMPATIBLE_PRICING",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_NOT_JOINABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OCCURRENCE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_PENDING_HOLD_EXPIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_UNASSIGNED_BOOKING_NOT_ALLOWED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_VERSION_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "SearchAvailability",
+          "input_type": "FetchAvailabilityLocalizedInput",
+          "output_type": "SearchAvailabilityOutput"
+        },
+        {
+          "public_id": "appointment.bookings.cancel",
+          "command": "appointment bookings cancel",
+          "tool": "appointment_bookings_cancel",
+          "method": "POST",
+          "path": "/v1/bookings/:id/cancel",
+          "elicitation": {
+            "kind": "confirm_preview",
+            "reason": "external_communication",
+            "preview": "appointment.bookings.preview_cancel",
+            "caller_inputs": [
+              "requested_by",
+              "id",
+              "reason"
+            ],
+            "write_inputs": [
+              "expected_review_digest",
+              "expected_version"
+            ]
+          },
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "external",
+            "risks": [
+              "destructive",
+              "external_communication"
+            ]
+          },
+          "permissions": {
+            "allOf": [
+              "appointment.booking.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "APPOINTMENT_ADMISSION_IN_PROGRESS",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_CANCELLABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_REASON_CODE_REQUIRED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_NOT_JOINABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_VERSION_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFIRMATION_REQUIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FINDINGS_BLOCKED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "REVIEW_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "SCOPE_ERASED",
+              "status": 410,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "CancelBooking",
+          "input_type": "CancelBookingRequest",
+          "output_type": "InventoryReceipt"
+        },
+        {
+          "public_id": "appointment.bookings.create",
+          "command": "appointment bookings create",
+          "tool": "appointment_bookings_create",
+          "method": "POST",
+          "path": "/v1/bookings",
+          "elicitation": {
+            "kind": "confirm_preview",
+            "reason": "external_communication",
+            "preview": "appointment.bookings.preview_create",
+            "caller_inputs": [
+              "is_confirmed_immediately",
+              "contact_id",
+              "recipient_contact_id",
+              "places",
+              "is_waitlist_accepted",
+              "destination"
+            ],
+            "write_inputs": [
+              "accepted_terms",
+              "expected_review_digest"
+            ]
+          },
+          "effect": {
+            "mutation": "additive",
+            "interaction": "external",
+            "risks": [
+              "external_communication"
+            ]
+          },
+          "permissions": {
+            "allOf": [
+              "appointment.booking.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "APPOINTMENT_ADMISSION_IN_PROGRESS",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "APPOINTMENT_AVAILABILITY_SLOT_UNAVAILABLE",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_ATTENDEE_ALREADY_BOOKED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_CONTACT_NOT_FOUND",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_FULL",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_NOT_JOINABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_TERMS_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_ALREADY_USED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_DISABLED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_EXPIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_GUEST_MISMATCH",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_INELIGIBLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_NOT_ALLOWED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_NOT_MISSED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_SAME_SERIES_REQUIRED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_SESSION_MISMATCH",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_SINGLE_PLACE_REQUIRED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_SOURCE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OCCURRENCE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_PLACE_CLASS_REQUIRED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_UNASSIGNED_BOOKING_NOT_ALLOWED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_WAITLIST_FULL",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFIRMATION_REQUIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FINDINGS_BLOCKED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "REVIEW_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "SCOPE_ERASED",
+              "status": 410,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "CreateBooking",
+          "input_type": "CreateBookingRequest",
+          "output_type": "CreateBookingResult"
+        },
+        {
+          "public_id": "appointment.bookings.get",
+          "command": "appointment bookings get",
+          "tool": "appointment_bookings_get",
+          "method": "GET",
+          "path": "/v1/bookings/:id",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "appointment.booking.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "delegated_expansions": [
+            "with_allocations"
+          ],
+          "errors": [
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "GetBooking",
+          "input_type": "FetchBookingsByIDLocalizedInput",
+          "output_type": "GetBookingOutput"
+        },
+        {
+          "public_id": "appointment.bookings.list",
+          "command": "appointment bookings list",
+          "tool": "appointment_bookings_list",
+          "method": "GET",
+          "path": "/v1/bookings",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "appointment.booking.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "sortable_fields": [
+            "start_at",
+            "create_at",
+            "pending_expires_at"
+          ],
+          "delegated_expansions": [
+            "with_allocations"
+          ],
+          "pagination": {
+            "style": "adaptive",
+            "page_param": "page",
+            "page_size_param": "limit",
+            "after_param": "after",
+            "before_param": "before",
+            "total_param": "total",
+            "default_page_size": 20,
+            "max_page_size": 100,
+            "max_offset": 10000,
+            "result_field": "bookings",
+            "items_field": "data",
+            "page_field": "page",
+            "page_size_field": "page_size",
+            "has_next_page_field": "has_next_page",
+            "has_prev_page_field": "has_prev_page",
+            "next_cursor_field": "next_cursor",
+            "prev_cursor_field": "prev_cursor",
+            "total_items_field": "total_items",
+            "total_pages_field": "total_pages"
+          },
+          "errors": [
+            {
+              "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_CURSOR_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_PARAMS_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "ListBookings",
+          "input_type": "FetchBookingsLocalizedInput",
+          "output_type": "ListBookingsOutput"
+        },
+        {
+          "public_id": "appointment.bookings.preview_cancel",
+          "command": "appointment bookings preview-cancel",
+          "tool": "appointment_bookings_preview_cancel",
+          "method": "POST",
+          "path": "/v1/bookings/:id/cancel/preview",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "appointment.booking.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_CANCELLABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_REASON_CODE_REQUIRED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_NOT_JOINABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OCCURRENCE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_VERSION_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "SCOPE_ERASED",
+              "status": 410,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "PreviewCancelBooking",
+          "input_type": "PreviewCancelBookingInput",
+          "output_type": "CancelBookingPreview"
+        },
+        {
+          "public_id": "appointment.bookings.preview_create",
+          "command": "appointment bookings preview-create",
+          "tool": "appointment_bookings_preview_create",
+          "method": "POST",
+          "path": "/v1/bookings/preview",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "appointment.booking.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "APPOINTMENT_ADDITIONAL_STAFF_NOT_ALLOWED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_ADMISSION_IN_PROGRESS",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "APPOINTMENT_AVAILABILITY_SLOT_UNAVAILABLE",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_ATTENDEE_ALREADY_BOOKED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_CONTACT_NOT_FOUND",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_FULL",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_NOT_JOINABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_CUSTOMER_ACTION_NOT_OFFERED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_CUSTOMER_UPCOMING_LIMIT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_ALREADY_USED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_DISABLED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_EXPIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_GUEST_MISMATCH",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_INELIGIBLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_NOT_ALLOWED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_NOT_MISSED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_SAME_SERIES_REQUIRED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_SESSION_MISMATCH",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_SINGLE_PLACE_REQUIRED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_MAKEUP_SOURCE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OCCURRENCE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_PLACE_CLASS_REQUIRED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_UNASSIGNED_BOOKING_NOT_ALLOWED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_WAITLIST_FULL",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "SCOPE_ERASED",
+              "status": 410,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "PreviewBooking",
+          "input_type": "PreviewBookingInput",
+          "output_type": "CreateBookingPreview"
+        },
+        {
+          "public_id": "appointment.bookings.preview_record",
+          "command": "appointment bookings preview-record",
+          "tool": "appointment_bookings_preview_record",
+          "method": "POST",
+          "path": "/v1/bookings/record/preview",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "appointment.booking.administer"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "APPOINTMENT_ADDITIONAL_STAFF_NOT_ALLOWED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_ADMISSION_IN_PROGRESS",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "APPOINTMENT_ASSIGNED_PERFORMER_UNAVAILABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_AVAILABILITY_SLOT_UNAVAILABLE",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_CONTACT_NOT_FOUND",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_NOT_ENDED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_PROVIDER_USER_NOT_STAFF",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "SCOPE_ERASED",
+              "status": 410,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "PreviewRecordPastBooking",
+          "input_type": "PreviewRecordBookingInput",
+          "output_type": "RecordedPreview"
+        },
+        {
+          "public_id": "appointment.bookings.preview_reschedule",
+          "command": "appointment bookings preview-reschedule",
+          "tool": "appointment_bookings_preview_reschedule",
+          "method": "POST",
+          "path": "/v1/bookings/:id/reschedule/preview",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "appointment.booking.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "APPOINTMENT_ADDITIONAL_STAFF_NOT_ALLOWED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_ADMISSION_IN_PROGRESS",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "APPOINTMENT_AVAILABILITY_SLOT_UNAVAILABLE",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_ATTENDEE_ALREADY_BOOKED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_CONTACT_NOT_FOUND",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_CANCELLABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_RESCHEDULE_OFFERING_MISMATCH",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_RESCHEDULE_SAME_SESSION",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SERIES_INCOMPATIBLE_PRICING",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_FULL",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_NOT_JOINABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_CUSTOMER_ACTION_NOT_OFFERED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_CUSTOMER_UPCOMING_LIMIT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OCCURRENCE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_PENDING_HOLD_EXPIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_PLACE_CLASS_REQUIRED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_UNASSIGNED_BOOKING_NOT_ALLOWED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_VERSION_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "SCOPE_ERASED",
+              "status": 410,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "PreviewRescheduleBooking",
+          "input_type": "PreviewRescheduleBookingInput",
+          "output_type": "MoveBookingPreview"
+        },
+        {
+          "public_id": "appointment.bookings.record",
+          "command": "appointment bookings record",
+          "tool": "appointment_bookings_record",
+          "method": "POST",
+          "path": "/v1/bookings/record",
+          "effect": {
+            "mutation": "additive",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "appointment.booking.administer"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "APPOINTMENT_ADDITIONAL_STAFF_NOT_ALLOWED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_ADMISSION_IN_PROGRESS",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "APPOINTMENT_ASSIGNED_PERFORMER_UNAVAILABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_AVAILABILITY_SLOT_UNAVAILABLE",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_CONTACT_NOT_FOUND",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_TERMS_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_NOT_ENDED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_PROVIDER_USER_NOT_STAFF",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_VERSION_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFIRMATION_REQUIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FINDINGS_BLOCKED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "SCOPE_ERASED",
+              "status": 410,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "RecordPastBooking",
+          "input_type": "RecordPastBookingRequest",
+          "output_type": "RecordPastBookingResult"
+        },
+        {
+          "public_id": "appointment.bookings.reschedule",
+          "command": "appointment bookings reschedule",
+          "tool": "appointment_bookings_reschedule",
+          "method": "POST",
+          "path": "/v1/bookings/:id/reschedule",
+          "elicitation": {
+            "kind": "confirm_preview",
+            "reason": "external_communication",
+            "preview": "appointment.bookings.preview_reschedule",
+            "caller_inputs": [
+              "id",
+              "destination",
+              "requested_by"
+            ],
+            "write_inputs": [
+              "accepted_terms",
+              "expected_review_digest",
+              "expected_version"
+            ]
+          },
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "external",
+            "risks": [
+              "external_communication"
+            ]
+          },
+          "permissions": {
+            "allOf": [
+              "appointment.booking.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "APPOINTMENT_ADDITIONAL_STAFF_NOT_ALLOWED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_ADMISSION_IN_PROGRESS",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "APPOINTMENT_AVAILABILITY_SLOT_UNAVAILABLE",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_ATTENDEE_ALREADY_BOOKED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_CANCELLABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_RESCHEDULE_OFFERING_MISMATCH",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_RESCHEDULE_SAME_SESSION",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_FULL",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_SESSION_NOT_JOINABLE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_BOOKING_TERMS_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OCCURRENCE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_PENDING_HOLD_EXPIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_PLACE_CLASS_REQUIRED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_VERSION_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFIRMATION_REQUIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FINDINGS_BLOCKED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "REVIEW_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "SCOPE_ERASED",
+              "status": 410,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "RescheduleBooking",
+          "input_type": "RescheduleBookingRequest",
+          "output_type": "RescheduleBookingResult"
+        },
+        {
+          "public_id": "appointment.effective_weeks.get",
+          "command": "appointment effective-weeks get",
+          "tool": "appointment_effective_weeks_get",
+          "method": "GET",
+          "path": "/v1/availability/effective-week",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "appointment.availability.read",
+              "appointment.booking.read",
+              "appointment.schedule.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "GetEffectiveWeek",
+          "input_type": "EffectiveWeekInput",
+          "output_type": "EffectiveWeekOutput"
+        },
+        {
+          "public_id": "appointment.offering_categories.get",
+          "command": "appointment offering-categories get",
+          "tool": "appointment_offering_categories_get",
+          "method": "GET",
+          "path": "/v1/offering-categories/:id",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "appointment.booking.read",
+              "appointment.offering_category.read",
+              "appointment.schedule.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "APPOINTMENT_OFFERING_CATEGORY_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "GetOfferingCategory",
+          "input_type": "FetchOfferingCategoriesByIDLocalizedInput",
+          "output_type": "GetOfferingCategoryOutput"
+        },
+        {
+          "public_id": "appointment.offering_categories.list",
+          "command": "appointment offering-categories list",
+          "tool": "appointment_offering_categories_list",
+          "method": "GET",
+          "path": "/v1/offering-categories",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "appointment.booking.read",
+              "appointment.offering_category.read",
+              "appointment.schedule.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "sortable_fields": [
+            "create_at",
+            "name"
+          ],
+          "pagination": {
+            "style": "adaptive",
+            "page_param": "page",
+            "page_size_param": "limit",
+            "after_param": "after",
+            "before_param": "before",
+            "total_param": "total",
+            "default_page_size": 20,
+            "max_page_size": 100,
+            "max_offset": 10000,
+            "result_field": "offering_categories",
+            "items_field": "data",
+            "page_field": "page",
+            "page_size_field": "page_size",
+            "has_next_page_field": "has_next_page",
+            "has_prev_page_field": "has_prev_page",
+            "next_cursor_field": "next_cursor",
+            "prev_cursor_field": "prev_cursor",
+            "total_items_field": "total_items",
+            "total_pages_field": "total_pages"
+          },
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_CURSOR_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_PARAMS_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "ListOfferingCategories",
+          "input_type": "FetchOfferingCategoriesLocalizedInput",
+          "output_type": "ListOfferingCategoriesOutput"
+        },
+        {
+          "public_id": "appointment.offerings.get",
+          "command": "appointment offerings get",
+          "tool": "appointment_offerings_get",
+          "method": "GET",
+          "path": "/v1/offerings/:id",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "appointment.booking.read",
+              "appointment.offering.read",
+              "appointment.schedule.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "APPOINTMENT_OFFERING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "GetOffering",
+          "input_type": "FetchOfferingsByIDLocalizedInput",
+          "output_type": "GetOfferingOutput"
+        },
+        {
+          "public_id": "appointment.offerings.list",
+          "command": "appointment offerings list",
+          "tool": "appointment_offerings_list",
+          "method": "GET",
+          "path": "/v1/offerings",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "appointment.booking.read",
+              "appointment.offering.read",
+              "appointment.schedule.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "sortable_fields": [
+            "name",
+            "create_at"
+          ],
+          "pagination": {
+            "style": "adaptive",
+            "page_param": "page",
+            "page_size_param": "limit",
+            "after_param": "after",
+            "before_param": "before",
+            "total_param": "total",
+            "default_page_size": 20,
+            "max_page_size": 100,
+            "max_offset": 10000,
+            "result_field": "offerings",
+            "items_field": "data",
+            "page_field": "page",
+            "page_size_field": "page_size",
+            "has_next_page_field": "has_next_page",
+            "has_prev_page_field": "has_prev_page",
+            "next_cursor_field": "next_cursor",
+            "prev_cursor_field": "prev_cursor",
+            "total_items_field": "total_items",
+            "total_pages_field": "total_pages"
+          },
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_CURSOR_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_PARAMS_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "ListOfferings",
+          "input_type": "FetchOfferingsLocalizedInput",
+          "output_type": "ListOfferingsOutput"
+        },
+        {
+          "public_id": "appointment.resources.get",
+          "command": "appointment resources get",
+          "tool": "appointment_resources_get",
+          "method": "GET",
+          "path": "/v1/resources/:id",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "appointment.booking.read",
+              "appointment.resource.read",
+              "appointment.schedule.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "GetResource",
+          "input_type": "FetchResourcesByIDLocalizedInput",
+          "output_type": "GetResourceOutput"
+        },
+        {
+          "public_id": "appointment.resources.list",
+          "command": "appointment resources list",
+          "tool": "appointment_resources_list",
+          "method": "GET",
+          "path": "/v1/resources",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "appointment.booking.read",
+              "appointment.resource.read",
+              "appointment.schedule.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "pagination": {
+            "style": "adaptive",
+            "page_param": "page",
+            "page_size_param": "limit",
+            "after_param": "after",
+            "before_param": "before",
+            "total_param": "total",
+            "default_page_size": 20,
+            "max_page_size": 100,
+            "max_offset": 10000,
+            "result_field": "resources",
+            "items_field": "data",
+            "page_field": "page",
+            "page_size_field": "page_size",
+            "has_next_page_field": "has_next_page",
+            "has_prev_page_field": "has_prev_page",
+            "next_cursor_field": "next_cursor",
+            "prev_cursor_field": "prev_cursor",
+            "total_items_field": "total_items",
+            "total_pages_field": "total_pages"
+          },
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_CURSOR_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_PARAMS_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "ListResources",
+          "input_type": "FetchResourcesLocalizedInput",
+          "output_type": "ListResourcesOutput"
+        },
+        {
+          "public_id": "appointment.settings.get",
+          "command": "appointment settings get",
+          "tool": "appointment_settings_get",
+          "method": "GET",
+          "path": "/v1/settings/effective",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "appointment.booking.read",
+              "appointment.settings.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "APPOINTMENT_OFFERING_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "GetEffectiveSetting",
+          "input_type": "GetEffectiveAppointmentSettingInput",
+          "output_type": "GetEffectiveAppointmentSettingOutput"
+        }
+      ],
+      "errors": [
+        {
+          "code": "APPOINTMENT_ADDITIONAL_STAFF_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_ADDITIONAL_STAFF_NOT_ALLOWED",
+          "status": 409,
+          "retryable": false,
+          "title": "This staff member cannot be added to the booking.",
+          "schema": "#/components/schemas/AppointmentAdditionalStaffNotAllowedProblem"
+        },
+        {
+          "code": "APPOINTMENT_ADMISSION_IN_PROGRESS",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_ADMISSION_IN_PROGRESS",
+          "status": 503,
+          "retryable": true,
+          "title": "Another change to the same schedule is in progress. Try again shortly.",
+          "schema": "#/components/schemas/AppointmentAdmissionInProgressProblem"
+        },
+        {
+          "code": "APPOINTMENT_ASSIGNED_PERFORMER_UNAVAILABLE",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_ASSIGNED_PERFORMER_UNAVAILABLE",
+          "status": 422,
+          "retryable": false,
+          "title": "The assigned person is no longer on staff. Choose another performer.",
+          "schema": "#/components/schemas/AppointmentAssignedPerformerUnavailableProblem"
+        },
+        {
+          "code": "APPOINTMENT_AVAILABILITY_SLOT_UNAVAILABLE",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_AVAILABILITY_SLOT_UNAVAILABLE",
+          "status": 409,
+          "retryable": false,
+          "title": "The requested time is unavailable.",
+          "schema": "#/components/schemas/AppointmentAvailabilitySlotUnavailableProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_ATTENDEE_ALREADY_BOOKED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_ATTENDEE_ALREADY_BOOKED",
+          "status": 409,
+          "retryable": false,
+          "title": "Attendee already has an active booking on this session.",
+          "schema": "#/components/schemas/AppointmentBookingAttendeeAlreadyBookedProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_CONTACT_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_CONTACT_NOT_FOUND",
+          "status": 422,
+          "retryable": false,
+          "title": "Booking contact not found.",
+          "schema": "#/components/schemas/AppointmentBookingContactNotFoundProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_NOT_CANCELLABLE",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_NOT_CANCELLABLE",
+          "status": 422,
+          "retryable": false,
+          "title": "Booking is not in a cancellable state.",
+          "schema": "#/components/schemas/AppointmentBookingNotCancellableProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "Booking not found.",
+          "schema": "#/components/schemas/AppointmentBookingNotFoundProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_REASON_CODE_REQUIRED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_REASON_CODE_REQUIRED",
+          "status": 422,
+          "retryable": false,
+          "title": "A cancellation reason is required.",
+          "schema": "#/components/schemas/AppointmentBookingReasonCodeRequiredProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_RESCHEDULE_OFFERING_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_RESCHEDULE_OFFERING_MISMATCH",
+          "status": 422,
+          "retryable": false,
+          "title": "Reschedule destination must belong to the same service.",
+          "schema": "#/components/schemas/AppointmentBookingRescheduleOfferingMismatchProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_RESCHEDULE_SAME_SESSION",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_RESCHEDULE_SAME_SESSION",
+          "status": 422,
+          "retryable": false,
+          "title": "Reschedule destination must differ from the source session.",
+          "schema": "#/components/schemas/AppointmentBookingRescheduleSameSessionProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_SERIES_INCOMPATIBLE_PRICING",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_SERIES_INCOMPATIBLE_PRICING",
+          "status": 409,
+          "retryable": false,
+          "title": "Series sessions must share the same currency and price basis.",
+          "schema": "#/components/schemas/AppointmentBookingSeriesIncompatiblePricingProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_SESSION_FULL",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_SESSION_FULL",
+          "status": 409,
+          "retryable": false,
+          "title": "The session has no remaining capacity.",
+          "schema": "#/components/schemas/AppointmentBookingSessionFullProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_SESSION_NOT_JOINABLE",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_SESSION_NOT_JOINABLE",
+          "status": 422,
+          "retryable": false,
+          "title": "Session is not joinable in its current status.",
+          "schema": "#/components/schemas/AppointmentBookingSessionNotJoinableProblem"
+        },
+        {
+          "code": "APPOINTMENT_BOOKING_TERMS_CHANGED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_BOOKING_TERMS_CHANGED",
+          "status": 409,
+          "retryable": false,
+          "title": "The accepted booking terms have changed.",
+          "schema": "#/components/schemas/AppointmentBookingTermsChangedProblem"
+        },
+        {
+          "code": "APPOINTMENT_CUSTOMER_ACTION_NOT_OFFERED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_CUSTOMER_ACTION_NOT_OFFERED",
+          "status": 403,
+          "retryable": false,
+          "title": "This cannot be done online. Contact the business.",
+          "schema": "#/components/schemas/AppointmentCustomerActionNotOfferedProblem"
+        },
+        {
+          "code": "APPOINTMENT_CUSTOMER_UPCOMING_LIMIT",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_CUSTOMER_UPCOMING_LIMIT",
+          "status": 409,
+          "retryable": false,
+          "title": "You have reached the limit of upcoming appointments.",
+          "schema": "#/components/schemas/AppointmentCustomerUpcomingLimitProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_ALREADY_USED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_ALREADY_USED",
+          "status": 409,
+          "retryable": false,
+          "title": "This make-up has already been used.",
+          "schema": "#/components/schemas/AppointmentMakeupAlreadyUsedProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_DISABLED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_DISABLED",
+          "status": 422,
+          "retryable": false,
+          "title": "Make-ups are disabled for this service.",
+          "schema": "#/components/schemas/AppointmentMakeupDisabledProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_EXPIRED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_EXPIRED",
+          "status": 409,
+          "retryable": false,
+          "title": "The make-up window has expired or ends before the selected session.",
+          "schema": "#/components/schemas/AppointmentMakeupExpiredProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_GUEST_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_GUEST_MISMATCH",
+          "status": 422,
+          "retryable": false,
+          "title": "The make-up must be for the original guest.",
+          "schema": "#/components/schemas/AppointmentMakeupGuestMismatchProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_INELIGIBLE",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_INELIGIBLE",
+          "status": 422,
+          "retryable": false,
+          "title": "The original place is not eligible for a make-up.",
+          "schema": "#/components/schemas/AppointmentMakeupIneligibleProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_NOT_ALLOWED",
+          "status": 422,
+          "retryable": false,
+          "title": "Make-ups are only available to staff booking individual scheduled sessions without a waitlist request.",
+          "schema": "#/components/schemas/AppointmentMakeupNotAllowedProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_NOT_MISSED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_NOT_MISSED",
+          "status": 409,
+          "retryable": false,
+          "title": "The original place is not marked as cancelled or a no-show.",
+          "schema": "#/components/schemas/AppointmentMakeupNotMissedProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_SAME_SERIES_REQUIRED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_SAME_SERIES_REQUIRED",
+          "status": 422,
+          "retryable": false,
+          "title": "The make-up must be in the same series as the missed session.",
+          "schema": "#/components/schemas/AppointmentMakeupSameSeriesRequiredProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_SESSION_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_SESSION_MISMATCH",
+          "status": 422,
+          "retryable": false,
+          "title": "Choose another session of the same service that starts at or after the missed session ends.",
+          "schema": "#/components/schemas/AppointmentMakeupSessionMismatchProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_SINGLE_PLACE_REQUIRED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_SINGLE_PLACE_REQUIRED",
+          "status": 422,
+          "retryable": false,
+          "title": "A make-up requires exactly one place with one named guest.",
+          "schema": "#/components/schemas/AppointmentMakeupSinglePlaceRequiredProblem"
+        },
+        {
+          "code": "APPOINTMENT_MAKEUP_SOURCE_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_MAKEUP_SOURCE_NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "The original place was not found.",
+          "schema": "#/components/schemas/AppointmentMakeupSourceNotFoundProblem"
+        },
+        {
+          "code": "APPOINTMENT_NOT_ENDED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_NOT_ENDED",
+          "status": 422,
+          "retryable": false,
+          "title": "This appointment has not ended. Create a normal booking instead.",
+          "schema": "#/components/schemas/AppointmentNotEndedProblem"
+        },
+        {
+          "code": "APPOINTMENT_OCCURRENCE_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_OCCURRENCE_NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "Occurrence not found.",
+          "schema": "#/components/schemas/AppointmentOccurrenceNotFoundProblem"
+        },
+        {
+          "code": "APPOINTMENT_OFFERING_CATEGORY_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_OFFERING_CATEGORY_NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "Service category not found.",
+          "schema": "#/components/schemas/AppointmentOfferingCategoryNotFoundProblem"
+        },
+        {
+          "code": "APPOINTMENT_OFFERING_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_OFFERING_NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "Service not found.",
+          "schema": "#/components/schemas/AppointmentOfferingNotFoundProblem"
+        },
+        {
+          "code": "APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_OFFERING_TIMEZONE_INVALID",
+          "status": 422,
+          "retryable": false,
+          "title": "Service timezone is not a valid IANA zone.",
+          "schema": "#/components/schemas/AppointmentOfferingTimezoneInvalidProblem"
+        },
+        {
+          "code": "APPOINTMENT_PENDING_HOLD_EXPIRED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_PENDING_HOLD_EXPIRED",
+          "status": 409,
+          "retryable": false,
+          "title": "The pending booking has expired.",
+          "schema": "#/components/schemas/AppointmentPendingHoldExpiredProblem"
+        },
+        {
+          "code": "APPOINTMENT_PLACE_CLASS_REQUIRED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_PLACE_CLASS_REQUIRED",
+          "status": 422,
+          "retryable": false,
+          "title": "Choose a place class.",
+          "schema": "#/components/schemas/AppointmentPlaceClassRequiredProblem"
+        },
+        {
+          "code": "APPOINTMENT_PROVIDER_USER_NOT_STAFF",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_PROVIDER_USER_NOT_STAFF",
+          "status": 422,
+          "retryable": false,
+          "title": "The provider's user is not a staff member of this organization.",
+          "schema": "#/components/schemas/AppointmentProviderUserNotStaffProblem"
+        },
+        {
+          "code": "APPOINTMENT_UNASSIGNED_BOOKING_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_UNASSIGNED_BOOKING_NOT_ALLOWED",
+          "status": 422,
+          "retryable": false,
+          "title": "This service cannot be booked before staff is chosen.",
+          "schema": "#/components/schemas/AppointmentUnassignedBookingNotAllowedProblem"
+        },
+        {
+          "code": "APPOINTMENT_VERSION_CHANGED",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_VERSION_CHANGED",
+          "status": 409,
+          "retryable": false,
+          "title": "The inventory version has changed.",
+          "schema": "#/components/schemas/AppointmentVersionChangedProblem"
+        },
+        {
+          "code": "APPOINTMENT_WAITLIST_FULL",
+          "type": "https://docs.gatherdeal.ai/errors/APPOINTMENT_WAITLIST_FULL",
+          "status": 409,
+          "retryable": false,
+          "title": "The session waitlist is full.",
+          "schema": "#/components/schemas/AppointmentWaitlistFullProblem"
+        },
+        {
+          "code": "BAD_REQUEST",
+          "type": "https://docs.gatherdeal.ai/errors/BAD_REQUEST",
+          "status": 400,
+          "retryable": false,
+          "title": "The request is invalid.",
+          "schema": "#/components/schemas/BadRequestProblem"
+        },
+        {
+          "code": "CLIENT_UPGRADE_REQUIRED",
+          "type": "https://docs.gatherdeal.ai/errors/CLIENT_UPGRADE_REQUIRED",
+          "status": 426,
+          "retryable": false,
+          "title": "This client version is no longer supported. Update the client to continue.",
+          "schema": "#/components/schemas/ClientUpgradeRequiredProblem"
+        },
+        {
+          "code": "CONFIRMATION_REQUIRED",
+          "type": "https://docs.gatherdeal.ai/errors/CONFIRMATION_REQUIRED",
+          "status": 409,
+          "retryable": false,
+          "title": "Confirmation is required.",
+          "schema": "#/components/schemas/ConfirmationRequiredProblem"
+        },
+        {
+          "code": "CONFLICT",
+          "type": "https://docs.gatherdeal.ai/errors/CONFLICT",
+          "status": 409,
+          "retryable": false,
+          "title": "The request conflicts with the current state of the resource.",
+          "schema": "#/components/schemas/ConflictProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+          "status": 403,
+          "retryable": false,
+          "title": "The credential audience does not match this resource.",
+          "schema": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+          "status": 401,
+          "retryable": false,
+          "title": "Delegated access credentials must be sent in the Authorization header.",
+          "schema": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "The delegated access does not allow this operation.",
+          "schema": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "This expansion is not available to delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+          "status": 403,
+          "retryable": false,
+          "title": "The organization is not entitled to delegated access through MCP.",
+          "schema": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "This filter is not available to delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "Delegated access cannot impersonate.",
+          "schema": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_INACTIVE",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_INACTIVE",
+          "status": 401,
+          "retryable": false,
+          "title": "The delegated access is no longer active.",
+          "schema": "#/components/schemas/DelegatedAccessInactiveProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "This credential kind is not available on this resource.",
+          "schema": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+          "status": 403,
+          "retryable": false,
+          "title": "This operation is not available to organization API keys.",
+          "schema": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+          "status": 403,
+          "retryable": false,
+          "title": "The selected organization does not match the delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "The selected outlet is outside the delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_PERMISSION_DENIED",
+          "status": 403,
+          "retryable": false,
+          "title": "The delegated access lacks a required permission.",
+          "schema": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+          "status": 403,
+          "retryable": false,
+          "title": "The delegated access's user is no longer eligible in its organization.",
+          "schema": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "This route is not available to delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_TARGET_MISMATCH",
+          "status": 403,
+          "retryable": false,
+          "title": "The credential target does not match this service.",
+          "schema": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_UNSUPPORTED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_UNSUPPORTED",
+          "status": 401,
+          "retryable": false,
+          "title": "The caller does not support delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+        },
+        {
+          "code": "FEATURE_NOT_ENTITLED",
+          "type": "https://docs.gatherdeal.ai/errors/FEATURE_NOT_ENTITLED",
+          "status": 403,
+          "retryable": false,
+          "title": "Your organization's plan does not include this feature.",
+          "schema": "#/components/schemas/FeatureNotEntitledProblem"
+        },
+        {
+          "code": "FINDINGS_BLOCKED",
+          "type": "https://docs.gatherdeal.ai/errors/FINDINGS_BLOCKED",
+          "status": 409,
+          "retryable": false,
+          "title": "The request is blocked by policy.",
+          "schema": "#/components/schemas/FindingsBlockedProblem"
+        },
+        {
+          "code": "FORBIDDEN",
+          "type": "https://docs.gatherdeal.ai/errors/FORBIDDEN",
+          "status": 403,
+          "retryable": false,
+          "title": "You do not have permission to perform this action.",
+          "schema": "#/components/schemas/ForbiddenProblem"
+        },
+        {
+          "code": "IDEMPOTENCY_KEY_CONFLICT",
+          "type": "https://docs.gatherdeal.ai/errors/IDEMPOTENCY_KEY_CONFLICT",
+          "status": 409,
+          "retryable": false,
+          "title": "The idempotency key is already bound to a different request.",
+          "schema": "#/components/schemas/IdempotencyKeyConflictProblem"
+        },
+        {
+          "code": "IDEMPOTENCY_KEY_REQUIRED",
+          "type": "https://docs.gatherdeal.ai/errors/IDEMPOTENCY_KEY_REQUIRED",
+          "status": 400,
+          "retryable": false,
+          "title": "A valid Idempotency-Key header is required.",
+          "schema": "#/components/schemas/IdempotencyKeyRequiredProblem"
+        },
+        {
+          "code": "INTERNAL_ERROR",
+          "type": "https://docs.gatherdeal.ai/errors/INTERNAL_ERROR",
+          "status": 500,
+          "retryable": false,
+          "title": "Internal server error.",
+          "schema": "#/components/schemas/InternalErrorProblem"
+        },
+        {
+          "code": "NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "The requested resource was not found.",
+          "schema": "#/components/schemas/NotFoundProblem"
+        },
+        {
+          "code": "PAGINATION_CURSOR_INVALID",
+          "type": "https://docs.gatherdeal.ai/errors/PAGINATION_CURSOR_INVALID",
+          "status": 400,
+          "retryable": false,
+          "title": "The pagination cursor is invalid.",
+          "schema": "#/components/schemas/PaginationCursorInvalidProblem"
+        },
+        {
+          "code": "PAGINATION_PARAMS_INVALID",
+          "type": "https://docs.gatherdeal.ai/errors/PAGINATION_PARAMS_INVALID",
+          "status": 400,
+          "retryable": false,
+          "title": "The pagination parameters are invalid.",
+          "schema": "#/components/schemas/PaginationParamsInvalidProblem"
+        },
+        {
+          "code": "RATE_LIMITED",
+          "type": "https://docs.gatherdeal.ai/errors/RATE_LIMITED",
+          "status": 429,
+          "retryable": true,
+          "title": "Too many requests. Try again later.",
+          "schema": "#/components/schemas/RateLimitedProblem"
+        },
+        {
+          "code": "REVIEW_CHANGED",
+          "type": "https://docs.gatherdeal.ai/errors/REVIEW_CHANGED",
+          "status": 409,
+          "retryable": false,
+          "title": "The details changed since the preview. Preview again before you continue.",
+          "schema": "#/components/schemas/ReviewChangedProblem"
+        },
+        {
+          "code": "SCOPE_ERASED",
+          "type": "https://docs.gatherdeal.ai/errors/SCOPE_ERASED",
+          "status": 410,
+          "retryable": false,
+          "title": "The requested scope has been erased.",
+          "schema": "#/components/schemas/ScopeErasedProblem"
+        },
+        {
+          "code": "UNAUTHORIZED",
+          "type": "https://docs.gatherdeal.ai/errors/UNAUTHORIZED",
+          "status": 401,
+          "retryable": false,
+          "title": "Authentication is required.",
+          "schema": "#/components/schemas/UnauthorizedProblem"
+        },
+        {
+          "code": "UNAVAILABLE",
+          "type": "https://docs.gatherdeal.ai/errors/UNAVAILABLE",
+          "status": 503,
+          "retryable": true,
+          "title": "The service is temporarily unavailable. Try again later.",
+          "schema": "#/components/schemas/UnavailableProblem"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "type": "https://docs.gatherdeal.ai/errors/VALIDATION_FAILED",
+          "status": 422,
+          "retryable": false,
+          "title": "Some fields are invalid.",
+          "schema": "#/components/schemas/ValidationFailedProblem"
+        }
+      ]
+    },
+    {
       "service": "crm",
       "version": "v1",
       "server": "https://api.gatherdeal.ai",
