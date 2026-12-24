@@ -12750,6 +12750,3185 @@
         "output": "json",
         "read_only": false,
         "summary": "Rollback Public Changeset."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "attendee-id",
+            "type": "string",
+            "usage": "Contact id of the customer who would attend. Only with it are overlaps with that customer's\nother bookings checked, as the settings say. Needs permission to read or write bookings."
+          },
+          {
+            "name": "offering-id",
+            "required": true,
+            "type": "string",
+            "usage": "Service to find times for."
+          },
+          {
+            "name": "from-date",
+            "required": true,
+            "type": "string",
+            "usage": "First date to search, in the time zone of the service."
+          },
+          {
+            "name": "until-date",
+            "required": true,
+            "type": "string",
+            "usage": "Last date to search, included. At most 60 dates from from_date to until_date."
+          },
+          {
+            "name": "duration-minutes",
+            "required": true,
+            "type": "int",
+            "usage": "Length of the appointment in minutes. It must be a length the service allows; for a scheduled\nservice only sessions of exactly this length are returned."
+          },
+          {
+            "name": "place-count",
+            "required": true,
+            "type": "int",
+            "usage": "Number of places (people) to book. Outside the service party_min to party_max the list is empty."
+          },
+          {
+            "name": "count",
+            "type": "string",
+            "usage": "Most times to return, 1 to 1000; 100 when absent. A longer result is cut off without a next\npage: search fewer dates."
+          },
+          {
+            "name": "choices",
+            "type": "string",
+            "usage": "Staff, room or equipment already chosen, at most one per requirement, each as\nrequirement_id:resource_id. Only times with these are returned. Only for on_demand services."
+          },
+          {
+            "name": "additional-staff",
+            "type": "string",
+            "usage": "Staff to serve beside the main one of a new booking of an on_demand service: only times when all\nare free for their part. Each is a resource id (see resources); for one who takes over, the id, a\ncolon and the minutes from the start, for example id:30. At most 9. Needs permission to write\nbookings."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "usage": "Canonical content language. Overrides Accept-Language for localized fields."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment availability get",
+        "network": true,
+        "operation": "appointment.availability.get",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "zone",
+          "candidates",
+          "empty_reason"
+        ],
+        "summary": "Search Availability."
+      },
+      {
+        "app": "appointment",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Id of the booking."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) within this access's approved write scope."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Show the server's preview and stop; nothing is changed."
+          },
+          {
+            "name": "send",
+            "type": "bool",
+            "usage": "Write after the preview without asking; required without a terminal."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "MoveRequesterParam": {
+              "enum": [
+                "business",
+                "customer"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "description": "Why it is cancelled. The customer may see it.",
+              "type": "string"
+            },
+            "requested_by": {
+              "$ref": "#/$defs/MoveRequesterParam",
+              "description": "Who asked for the cancellation: the customer or the business."
+            }
+          },
+          "required": [
+            "requested_by",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "name": "appointment bookings cancel",
+        "network": true,
+        "operation": "appointment.bookings.cancel",
+        "output": "json",
+        "read_only": false,
+        "summary": "Cancel a booking after showing its preview. The customer may be sent a message."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) within this access's approved write scope."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Show the server's preview and stop; nothing is changed."
+          },
+          {
+            "name": "send",
+            "type": "bool",
+            "usage": "Write after the preview without asking; required without a terminal."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "AdditionalStaffEntry": {
+              "additionalProperties": false,
+              "description": "AdditionalStaffEntry is one person to serve beside the main person.",
+              "properties": {
+                "mode": {
+                  "$ref": "#/$defs/AdditionalStaffMode",
+                  "description": "together: serves for the whole appointment. takes_over: starts at the handover."
+                },
+                "resource_id": {
+                  "description": "Id of an active staff member of the outlet of the service.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_offset_minutes": {
+                  "description": "Minutes from the appointment start. Required for takes_over; refused for together.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "resource_id",
+                "mode"
+              ],
+              "type": "object"
+            },
+            "AdditionalStaffMode": {
+              "description": "AdditionalStaffMode is how an added person serves.",
+              "enum": [
+                "together",
+                "takes_over"
+              ],
+              "type": "string"
+            },
+            "BookingPlace": {
+              "additionalProperties": false,
+              "description": "BookingPlace is one group of places of a new booking.",
+              "properties": {
+                "contact_ids": {
+                  "description": "CRM contact ids of the people taking these places, at most one per place.",
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 256,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "place_class_id": {
+                  "description": "Id of the class (seat type) of these places. Required when the session sells classes.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "quantity": {
+                  "description": "Number of places.",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "quantity"
+              ],
+              "type": "object"
+            },
+            "PlaceSelection": {
+              "additionalProperties": false,
+              "description": "PlaceSelection is a number of places of one seat type.",
+              "properties": {
+                "place_class_id": {
+                  "description": "Id of the class (seat type) of these places.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "quantity": {
+                  "description": "Number of places.",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "quantity"
+              ],
+              "type": "object"
+            },
+            "PrivateBookingDestination": {
+              "additionalProperties": false,
+              "properties": {
+                "additional_staff": {
+                  "description": "People who serve beside the one staff member that the service asks for; a service that asks for no person or\nfor several takes none. New and recorded bookings only: a move keeps who was added.",
+                  "items": {
+                    "$ref": "#/$defs/AdditionalStaffEntry"
+                  },
+                  "maxItems": 9,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "choices": {
+                  "description": "Staff, rooms and equipment picked, one entry per requirement. What is left out is assigned by the service.",
+                  "items": {
+                    "$ref": "#/$defs/ResourceChoice"
+                  },
+                  "maxItems": 256,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "duration_minutes": {
+                  "description": "Length in minutes, one the service offers.",
+                  "maximum": 44640,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "kind": {
+                  "const": "on_demand",
+                  "type": "string"
+                },
+                "offering_id": {
+                  "description": "Id of the service to book.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_at": {
+                  "description": "Start time, as an RFC 3339 time with offset.",
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "offering_id",
+                "start_at",
+                "duration_minutes"
+              ],
+              "type": "object"
+            },
+            "ResourceChoice": {
+              "additionalProperties": false,
+              "properties": {
+                "requirement_id": {
+                  "description": "Id of the service requirement that is filled.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "resource_id": {
+                  "description": "Id of the resource (person, room or equipment) that fills it.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "ScheduledBookingDestination": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "scheduled",
+                  "type": "string"
+                },
+                "occurrence_id": {
+                  "description": "Id of the session.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "places": {
+                  "description": "For a move only: the places by class in the new session. Without it the classes stay.",
+                  "items": {
+                    "$ref": "#/$defs/PlaceSelection"
+                  },
+                  "maxItems": 100,
+                  "minItems": 1,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "occurrence_id"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "description": "CRM contact id of the customer who books.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "destination": {
+              "description": "Session or free time to book.",
+              "discriminator": {
+                "mapping": {
+                  "on_demand": "#/$defs/PrivateBookingDestination",
+                  "scheduled": "#/$defs/ScheduledBookingDestination"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/PrivateBookingDestination"
+                },
+                {
+                  "$ref": "#/$defs/ScheduledBookingDestination"
+                }
+              ]
+            },
+            "is_confirmed_immediately": {
+              "description": "True creates the booking as confirmed. Otherwise it is pending until staff confirm it, and lapses if\nnobody does.",
+              "type": "boolean"
+            },
+            "is_waitlist_accepted": {
+              "description": "True joins the waitlist when the session is full.",
+              "type": "boolean"
+            },
+            "places": {
+              "description": "The places booked. A free time takes exactly one entry, without a class.",
+              "items": {
+                "$ref": "#/$defs/BookingPlace"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "recipient_contact_id": {
+              "description": "CRM contact id of the person served, when it is not the customer.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "contact_id",
+            "places",
+            "destination"
+          ],
+          "type": "object"
+        },
+        "name": "appointment bookings create",
+        "network": true,
+        "operation": "appointment.bookings.create",
+        "output": "json",
+        "read_only": false,
+        "summary": "Create a booking after showing its preview. The customer may be sent a message."
+      },
+      {
+        "app": "appointment",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Id of the booking."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "with-allocations",
+            "type": "bool",
+            "usage": "Adds allocations: the staff, rooms and equipment of the booking, with their names. Needs no further permission."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "usage": "Canonical content language. Overrides Accept-Language for localized fields."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment bookings get",
+        "network": true,
+        "operation": "appointment.bookings.get",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "guest",
+          "recipient",
+          "source_language",
+          "localized",
+          "admissions",
+          "allocations",
+          "zone",
+          "start_at",
+          "create_at",
+          "end_at",
+          "offering_id",
+          "label",
+          "id",
+          "outlet_id",
+          "occurrence_id",
+          "contact_id",
+          "recipient_contact_id",
+          "place_count",
+          "mode",
+          "status",
+          "pending_expires_at",
+          "waitlist_position",
+          "series_id",
+          "series_index",
+          "origin",
+          "terms"
+        ],
+        "summary": "Get Booking."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "page",
+            "type": "int",
+            "usage": "Page number (1-based; default 1). Page numbers reach at most 10000 rows deep; continue with --after beyond that."
+          },
+          {
+            "name": "page-size",
+            "type": "int",
+            "usage": "Bookings per page (1-100; default 20, or 100 with --all or --limit)."
+          },
+          {
+            "name": "after",
+            "type": "string",
+            "usage": "Opaque cursor: the page after it (meta.page_info.next_cursor of the previous page). Not with --page; the other flags must stay the same."
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "usage": "Whether the server counts matching bookings (default: exact with --page, none with --after).",
+            "values": [
+              "exact",
+              "none"
+            ]
+          },
+          {
+            "name": "all",
+            "type": "bool",
+            "usage": "Walk forward through every page with cursors (starting after --after when given) and return all bookings in one data array, at most 10000 (the hard cap; then meta.page_info.has_next_page is true). A live traversal, not a snapshot: bookings created, changed or deleted during the walk may be missed or seen out of order."
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "usage": "Return at most this many bookings (1-10000), following cursors across pages as needed (a walk like --all; not with --page or --total). meta.page_info.has_next_page is true if more exist; resume with --after \u003cnext_cursor\u003e when present."
+          },
+          {
+            "name": "with-allocations",
+            "type": "bool",
+            "usage": "Adds allocations: the staff, rooms and equipment of each booking, with their names. Needs no further permission."
+          },
+          {
+            "name": "start-at",
+            "type": "string",
+            "usage": "Only bookings that start at or after this time."
+          },
+          {
+            "name": "end-at",
+            "type": "string",
+            "usage": "Only bookings that start at or before this time. It looks at the start, not the end."
+          },
+          {
+            "name": "resource-id",
+            "type": "string",
+            "usage": "Only bookings that this staff member, room or equipment serves, or served last for a closed one."
+          },
+          {
+            "name": "offering-id",
+            "type": "string",
+            "usage": "Only bookings of this service."
+          },
+          {
+            "name": "party-contact-id",
+            "type": "string",
+            "usage": "Only bookings where this contact booked or is the person the booking is for."
+          },
+          {
+            "name": "sort",
+            "type": "string",
+            "usage": "Comma-separated fields to sort by, from: start_at, create_at, pending_expires_at. A field sorts ascending; prefix it with - to sort descending (for example -create_at)."
+          },
+          {
+            "name": "before",
+            "type": "string",
+            "usage": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor."
+          },
+          {
+            "name": "contact-id",
+            "type": "string",
+            "usage": "Only bookings made by this contact."
+          },
+          {
+            "name": "occurrence-id",
+            "type": "string",
+            "usage": "Only bookings on this session or private time slot."
+          },
+          {
+            "name": "series-id",
+            "type": "string",
+            "usage": "Only bookings of this course or repeat booking."
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "usage": "Only bookings with one of these statuses. Voided bookings are left out unless asked for here."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "usage": "Canonical content language. Overrides Accept-Language for localized fields."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment bookings list",
+        "network": true,
+        "operation": "appointment.bookings.list",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "guest",
+          "recipient",
+          "source_language",
+          "localized",
+          "admissions",
+          "allocations",
+          "zone",
+          "start_at",
+          "create_at",
+          "end_at",
+          "offering_id",
+          "label",
+          "id",
+          "outlet_id",
+          "occurrence_id",
+          "contact_id",
+          "recipient_contact_id",
+          "place_count",
+          "mode",
+          "status",
+          "pending_expires_at",
+          "waitlist_position",
+          "series_id",
+          "series_index",
+          "origin",
+          "terms"
+        ],
+        "summary": "List Bookings."
+      },
+      {
+        "app": "appointment",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Id of the booking."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "MoveRequesterParam": {
+              "enum": [
+                "business",
+                "customer"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "description": "Why it is cancelled. The customer may see it.",
+              "type": "string"
+            },
+            "requested_by": {
+              "$ref": "#/$defs/MoveRequesterParam",
+              "description": "Who asked for the cancellation: the customer or the business."
+            }
+          },
+          "required": [
+            "requested_by",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "name": "appointment bookings preview-cancel",
+        "network": true,
+        "operation": "appointment.bookings.preview_cancel",
+        "output": "json",
+        "read_only": true,
+        "summary": "Preview Cancel Booking."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "AdditionalStaffEntry": {
+              "additionalProperties": false,
+              "description": "AdditionalStaffEntry is one person to serve beside the main person.",
+              "properties": {
+                "mode": {
+                  "$ref": "#/$defs/AdditionalStaffMode",
+                  "description": "together: serves for the whole appointment. takes_over: starts at the handover."
+                },
+                "resource_id": {
+                  "description": "Id of an active staff member of the outlet of the service.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_offset_minutes": {
+                  "description": "Minutes from the appointment start. Required for takes_over; refused for together.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "resource_id",
+                "mode"
+              ],
+              "type": "object"
+            },
+            "AdditionalStaffMode": {
+              "description": "AdditionalStaffMode is how an added person serves.",
+              "enum": [
+                "together",
+                "takes_over"
+              ],
+              "type": "string"
+            },
+            "BookingPlace": {
+              "additionalProperties": false,
+              "description": "BookingPlace is one group of places of a new booking.",
+              "properties": {
+                "contact_ids": {
+                  "description": "CRM contact ids of the people taking these places, at most one per place.",
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 256,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "place_class_id": {
+                  "description": "Id of the class (seat type) of these places. Required when the session sells classes.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "quantity": {
+                  "description": "Number of places.",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "quantity"
+              ],
+              "type": "object"
+            },
+            "PlaceSelection": {
+              "additionalProperties": false,
+              "description": "PlaceSelection is a number of places of one seat type.",
+              "properties": {
+                "place_class_id": {
+                  "description": "Id of the class (seat type) of these places.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "quantity": {
+                  "description": "Number of places.",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "quantity"
+              ],
+              "type": "object"
+            },
+            "PrivateBookingDestination": {
+              "additionalProperties": false,
+              "properties": {
+                "additional_staff": {
+                  "description": "People who serve beside the one staff member that the service asks for; a service that asks for no person or\nfor several takes none. New and recorded bookings only: a move keeps who was added.",
+                  "items": {
+                    "$ref": "#/$defs/AdditionalStaffEntry"
+                  },
+                  "maxItems": 9,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "choices": {
+                  "description": "Staff, rooms and equipment picked, one entry per requirement. What is left out is assigned by the service.",
+                  "items": {
+                    "$ref": "#/$defs/ResourceChoice"
+                  },
+                  "maxItems": 256,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "duration_minutes": {
+                  "description": "Length in minutes, one the service offers.",
+                  "maximum": 44640,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "kind": {
+                  "const": "on_demand",
+                  "type": "string"
+                },
+                "offering_id": {
+                  "description": "Id of the service to book.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_at": {
+                  "description": "Start time, as an RFC 3339 time with offset.",
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "offering_id",
+                "start_at",
+                "duration_minutes"
+              ],
+              "type": "object"
+            },
+            "ResourceChoice": {
+              "additionalProperties": false,
+              "properties": {
+                "requirement_id": {
+                  "description": "Id of the service requirement that is filled.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "resource_id": {
+                  "description": "Id of the resource (person, room or equipment) that fills it.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "ScheduledBookingDestination": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "scheduled",
+                  "type": "string"
+                },
+                "occurrence_id": {
+                  "description": "Id of the session.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "places": {
+                  "description": "For a move only: the places by class in the new session. Without it the classes stay.",
+                  "items": {
+                    "$ref": "#/$defs/PlaceSelection"
+                  },
+                  "maxItems": 100,
+                  "minItems": 1,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "occurrence_id"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "description": "CRM contact id of the customer who books.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "destination": {
+              "description": "Session or free time to book.",
+              "discriminator": {
+                "mapping": {
+                  "on_demand": "#/$defs/PrivateBookingDestination",
+                  "scheduled": "#/$defs/ScheduledBookingDestination"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/PrivateBookingDestination"
+                },
+                {
+                  "$ref": "#/$defs/ScheduledBookingDestination"
+                }
+              ]
+            },
+            "is_confirmed_immediately": {
+              "description": "True creates the booking as confirmed. Otherwise it is pending until staff confirm it, and lapses if\nnobody does.",
+              "type": "boolean"
+            },
+            "is_waitlist_accepted": {
+              "description": "True joins the waitlist when the session is full.",
+              "type": "boolean"
+            },
+            "places": {
+              "description": "The places booked. A free time takes exactly one entry, without a class.",
+              "items": {
+                "$ref": "#/$defs/BookingPlace"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "recipient_contact_id": {
+              "description": "CRM contact id of the person served, when it is not the customer.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "contact_id",
+            "places",
+            "destination"
+          ],
+          "type": "object"
+        },
+        "name": "appointment bookings preview-create",
+        "network": true,
+        "operation": "appointment.bookings.preview_create",
+        "output": "json",
+        "read_only": true,
+        "summary": "Preview Booking."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "AdditionalStaffEntry": {
+              "additionalProperties": false,
+              "description": "AdditionalStaffEntry is one person to serve beside the main person.",
+              "properties": {
+                "mode": {
+                  "$ref": "#/$defs/AdditionalStaffMode",
+                  "description": "together: serves for the whole appointment. takes_over: starts at the handover."
+                },
+                "resource_id": {
+                  "description": "Id of an active staff member of the outlet of the service.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_offset_minutes": {
+                  "description": "Minutes from the appointment start. Required for takes_over; refused for together.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "resource_id",
+                "mode"
+              ],
+              "type": "object"
+            },
+            "AdditionalStaffMode": {
+              "description": "AdditionalStaffMode is how an added person serves.",
+              "enum": [
+                "together",
+                "takes_over"
+              ],
+              "type": "string"
+            },
+            "OfferingModeParam": {
+              "description": "How a service is booked: on_demand (the customer picks a free time) or\nscheduled (the customer takes places in a session set in advance).",
+              "enum": [
+                "on_demand",
+                "scheduled"
+              ],
+              "type": "string"
+            },
+            "RecordedDestination": {
+              "additionalProperties": false,
+              "description": "RecordedDestination is the on-demand destination of a recorded appointment.",
+              "properties": {
+                "additional_staff": {
+                  "description": "People who served beside the one staff member that the service asks for.",
+                  "items": {
+                    "$ref": "#/$defs/AdditionalStaffEntry"
+                  },
+                  "maxItems": 9,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "choices": {
+                  "description": "Who and what served: one entry for each requirement of the service, except that no entry names staff when is_staff_unknown is true.",
+                  "items": {
+                    "$ref": "#/$defs/ResourceChoice"
+                  },
+                  "maxItems": 256,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "duration_minutes": {
+                  "description": "How long it took, in minutes. It must have ended by now.",
+                  "maximum": 44640,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "is_staff_unknown": {
+                  "description": "True records the appointment without naming staff, because who served is not known. Then choices names no staff.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "$ref": "#/$defs/OfferingModeParam",
+                  "description": "Always on_demand.",
+                  "enum": [
+                    "on_demand"
+                  ]
+                },
+                "offering_id": {
+                  "description": "Id of the service that was performed.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_at": {
+                  "description": "When the appointment started, as an RFC 3339 time with offset.",
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "offering_id",
+                "start_at",
+                "duration_minutes"
+              ],
+              "type": "object"
+            },
+            "RecordedPlace": {
+              "additionalProperties": false,
+              "description": "RecordedPlace is the one place of a recorded appointment.",
+              "properties": {
+                "quantity": {
+                  "description": "Always 1.",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "quantity"
+              ],
+              "type": "object"
+            },
+            "ResourceChoice": {
+              "additionalProperties": false,
+              "properties": {
+                "requirement_id": {
+                  "description": "Id of the service requirement that is filled.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "resource_id": {
+                  "description": "Id of the resource (person, room or equipment) that fills it.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "description": "CRM contact id of the customer who booked.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "destination": {
+              "$ref": "#/$defs/RecordedDestination",
+              "description": "The appointment that took place."
+            },
+            "places": {
+              "description": "One place: [{\"quantity\": 1}].",
+              "items": {
+                "$ref": "#/$defs/RecordedPlace"
+              },
+              "maxItems": 1,
+              "minItems": 1,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "recipient_contact_id": {
+              "description": "CRM contact id of the person served, when it is not the customer.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "contact_id",
+            "places",
+            "destination"
+          ],
+          "type": "object"
+        },
+        "name": "appointment bookings preview-record",
+        "network": true,
+        "operation": "appointment.bookings.preview_record",
+        "output": "json",
+        "read_only": true,
+        "summary": "Preview Record Past Booking."
+      },
+      {
+        "app": "appointment",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Id of the booking."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "AdditionalStaffEntry": {
+              "additionalProperties": false,
+              "description": "AdditionalStaffEntry is one person to serve beside the main person.",
+              "properties": {
+                "mode": {
+                  "$ref": "#/$defs/AdditionalStaffMode",
+                  "description": "together: serves for the whole appointment. takes_over: starts at the handover."
+                },
+                "resource_id": {
+                  "description": "Id of an active staff member of the outlet of the service.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_offset_minutes": {
+                  "description": "Minutes from the appointment start. Required for takes_over; refused for together.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "resource_id",
+                "mode"
+              ],
+              "type": "object"
+            },
+            "AdditionalStaffMode": {
+              "description": "AdditionalStaffMode is how an added person serves.",
+              "enum": [
+                "together",
+                "takes_over"
+              ],
+              "type": "string"
+            },
+            "MoveRequesterParam": {
+              "enum": [
+                "business",
+                "customer"
+              ],
+              "type": "string"
+            },
+            "PlaceSelection": {
+              "additionalProperties": false,
+              "description": "PlaceSelection is a number of places of one seat type.",
+              "properties": {
+                "place_class_id": {
+                  "description": "Id of the class (seat type) of these places.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "quantity": {
+                  "description": "Number of places.",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "quantity"
+              ],
+              "type": "object"
+            },
+            "PrivateBookingDestination": {
+              "additionalProperties": false,
+              "properties": {
+                "additional_staff": {
+                  "description": "People who serve beside the one staff member that the service asks for; a service that asks for no person or\nfor several takes none. New and recorded bookings only: a move keeps who was added.",
+                  "items": {
+                    "$ref": "#/$defs/AdditionalStaffEntry"
+                  },
+                  "maxItems": 9,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "choices": {
+                  "description": "Staff, rooms and equipment picked, one entry per requirement. What is left out is assigned by the service.",
+                  "items": {
+                    "$ref": "#/$defs/ResourceChoice"
+                  },
+                  "maxItems": 256,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "duration_minutes": {
+                  "description": "Length in minutes, one the service offers.",
+                  "maximum": 44640,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "kind": {
+                  "const": "on_demand",
+                  "type": "string"
+                },
+                "offering_id": {
+                  "description": "Id of the service to book.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_at": {
+                  "description": "Start time, as an RFC 3339 time with offset.",
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "offering_id",
+                "start_at",
+                "duration_minutes"
+              ],
+              "type": "object"
+            },
+            "ResourceChoice": {
+              "additionalProperties": false,
+              "properties": {
+                "requirement_id": {
+                  "description": "Id of the service requirement that is filled.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "resource_id": {
+                  "description": "Id of the resource (person, room or equipment) that fills it.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "ScheduledBookingDestination": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "scheduled",
+                  "type": "string"
+                },
+                "occurrence_id": {
+                  "description": "Id of the session.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "places": {
+                  "description": "For a move only: the places by class in the new session. Without it the classes stay.",
+                  "items": {
+                    "$ref": "#/$defs/PlaceSelection"
+                  },
+                  "maxItems": 100,
+                  "minItems": 1,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "occurrence_id"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "destination": {
+              "description": "Session or free time to move to.",
+              "discriminator": {
+                "mapping": {
+                  "on_demand": "#/$defs/PrivateBookingDestination",
+                  "scheduled": "#/$defs/ScheduledBookingDestination"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/PrivateBookingDestination"
+                },
+                {
+                  "$ref": "#/$defs/ScheduledBookingDestination"
+                }
+              ]
+            },
+            "requested_by": {
+              "$ref": "#/$defs/MoveRequesterParam",
+              "description": "Who asked for the move: the customer or the business."
+            }
+          },
+          "required": [
+            "destination",
+            "requested_by"
+          ],
+          "type": "object"
+        },
+        "name": "appointment bookings preview-reschedule",
+        "network": true,
+        "operation": "appointment.bookings.preview_reschedule",
+        "output": "json",
+        "read_only": true,
+        "summary": "Preview Reschedule Booking."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) within this access's approved write scope."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Preview the typed request without submitting the write."
+          },
+          {
+            "name": "yes",
+            "type": "bool",
+            "usage": "Explicitly confirm execution of this write."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "AcceptedLine": {
+              "additionalProperties": false,
+              "properties": {
+                "cancellation_cutoff_minutes": {
+                  "description": "Minutes before the start after which a cancellation is late. Null when there is no cut-off.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "place_class_id": {
+                  "description": "Id of the seat type. Absent when the service has none.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "quantity": {
+                  "description": "Number of places at this price.",
+                  "type": "integer"
+                },
+                "series_index": {
+                  "description": "Position of the date in a series, starting at 0. Absent outside a series.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "unit_price": {
+                  "description": "Price of one place, as a decimal string.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cancellation_cutoff_minutes",
+                "quantity",
+                "unit_price"
+              ],
+              "type": "object"
+            },
+            "AcceptedPrice": {
+              "additionalProperties": false,
+              "properties": {
+                "basis": {
+                  "$ref": "#/$defs/PriceBasisParam",
+                  "description": "How the price is counted."
+                },
+                "currency": {
+                  "description": "Currency of the amounts, as an ISO 4217 code.",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/CurrencyParam"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lines": {
+                  "description": "Unique by series_index + place_class_id + unit_price.",
+                  "items": {
+                    "$ref": "#/$defs/AcceptedLine"
+                  },
+                  "maxItems": 1000,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "total": {
+                  "description": "Total of all lines, as a decimal string.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "basis",
+                "currency",
+                "lines",
+                "total"
+              ],
+              "type": "object"
+            },
+            "AcceptedTerms": {
+              "additionalProperties": false,
+              "properties": {
+                "price": {
+                  "$ref": "#/$defs/AcceptedPrice",
+                  "description": "The agreed price."
+                }
+              },
+              "required": [
+                "price"
+              ],
+              "type": "object"
+            },
+            "AdditionalStaffEntry": {
+              "additionalProperties": false,
+              "description": "AdditionalStaffEntry is one person to serve beside the main person.",
+              "properties": {
+                "mode": {
+                  "$ref": "#/$defs/AdditionalStaffMode",
+                  "description": "together: serves for the whole appointment. takes_over: starts at the handover."
+                },
+                "resource_id": {
+                  "description": "Id of an active staff member of the outlet of the service.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_offset_minutes": {
+                  "description": "Minutes from the appointment start. Required for takes_over; refused for together.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "resource_id",
+                "mode"
+              ],
+              "type": "object"
+            },
+            "AdditionalStaffMode": {
+              "description": "AdditionalStaffMode is how an added person serves.",
+              "enum": [
+                "together",
+                "takes_over"
+              ],
+              "type": "string"
+            },
+            "CurrencyParam": {
+              "description": "ISO 4217 currency code.",
+              "enum": [
+                "AED",
+                "AFN",
+                "ALL",
+                "AMD",
+                "ANG",
+                "AOA",
+                "ARS",
+                "AUD",
+                "AWG",
+                "AZN",
+                "BAM",
+                "BBD",
+                "BDT",
+                "BGN",
+                "BHD",
+                "BIF",
+                "BMD",
+                "BND",
+                "BOB",
+                "BOV",
+                "BRL",
+                "BSD",
+                "BTN",
+                "BWP",
+                "BYN",
+                "BZD",
+                "CAD",
+                "CDF",
+                "CHE",
+                "CHF",
+                "CHW",
+                "CLF",
+                "CLP",
+                "CNH",
+                "CNY",
+                "COP",
+                "COU",
+                "CRC",
+                "CUC",
+                "CUP",
+                "CVE",
+                "CZK",
+                "DJF",
+                "DKK",
+                "DOP",
+                "DZD",
+                "EGP",
+                "ERN",
+                "ETB",
+                "EUR",
+                "FJD",
+                "FKP",
+                "GBP",
+                "GEL",
+                "GHS",
+                "GIP",
+                "GMD",
+                "GNF",
+                "GTQ",
+                "GYD",
+                "HKD",
+                "HNL",
+                "HTG",
+                "HUF",
+                "IDR",
+                "ILS",
+                "INR",
+                "IQD",
+                "IRR",
+                "ISK",
+                "JMD",
+                "JOD",
+                "JPY",
+                "KES",
+                "KGS",
+                "KHR",
+                "KMF",
+                "KPW",
+                "KRW",
+                "KWD",
+                "KYD",
+                "KZT",
+                "LAK",
+                "LBP",
+                "LKR",
+                "LRD",
+                "LSL",
+                "LYD",
+                "MAD",
+                "MDL",
+                "MGA",
+                "MKD",
+                "MMK",
+                "MNT",
+                "MOP",
+                "MRU",
+                "MUR",
+                "MVR",
+                "MWK",
+                "MXN",
+                "MXV",
+                "MYR",
+                "MZN",
+                "NAD",
+                "NGN",
+                "NIO",
+                "NOK",
+                "NPR",
+                "NZD",
+                "OMR",
+                "PAB",
+                "PEN",
+                "PGK",
+                "PHP",
+                "PKR",
+                "PLN",
+                "PYG",
+                "QAR",
+                "RON",
+                "RSD",
+                "RUB",
+                "RWF",
+                "SAR",
+                "SBD",
+                "SCR",
+                "SDG",
+                "SEK",
+                "SGD",
+                "SHP",
+                "SLE",
+                "SLL",
+                "SOS",
+                "SRD",
+                "SSP",
+                "STN",
+                "SVC",
+                "SYP",
+                "SZL",
+                "THB",
+                "TJS",
+                "TMT",
+                "TND",
+                "TOP",
+                "TRY",
+                "TTD",
+                "TWD",
+                "TZS",
+                "UAH",
+                "UGX",
+                "USD",
+                "USN",
+                "UYI",
+                "UYU",
+                "UYW",
+                "UZS",
+                "VED",
+                "VES",
+                "VND",
+                "VUV",
+                "WST",
+                "XAF",
+                "XAG",
+                "XAU",
+                "XBA",
+                "XBB",
+                "XBC",
+                "XBD",
+                "XCD",
+                "XDR",
+                "XOF",
+                "XPD",
+                "XPF",
+                "XPT",
+                "XSU",
+                "XUA",
+                "XXX",
+                "YER",
+                "ZAR",
+                "ZMW",
+                "ZWL"
+              ],
+              "type": "string"
+            },
+            "OfferingModeParam": {
+              "description": "How a service is booked: on_demand (the customer picks a free time) or\nscheduled (the customer takes places in a session set in advance).",
+              "enum": [
+                "on_demand",
+                "scheduled"
+              ],
+              "type": "string"
+            },
+            "PriceBasisParam": {
+              "description": "What a price is for: per_party (the whole booking) or per_place (each place).",
+              "enum": [
+                "per_party",
+                "per_place"
+              ],
+              "type": "string"
+            },
+            "RecordedDestination": {
+              "additionalProperties": false,
+              "description": "RecordedDestination is the on-demand destination of a recorded appointment.",
+              "properties": {
+                "additional_staff": {
+                  "description": "People who served beside the one staff member that the service asks for.",
+                  "items": {
+                    "$ref": "#/$defs/AdditionalStaffEntry"
+                  },
+                  "maxItems": 9,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "choices": {
+                  "description": "Who and what served: one entry for each requirement of the service, except that no entry names staff when is_staff_unknown is true.",
+                  "items": {
+                    "$ref": "#/$defs/ResourceChoice"
+                  },
+                  "maxItems": 256,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "duration_minutes": {
+                  "description": "How long it took, in minutes. It must have ended by now.",
+                  "maximum": 44640,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "is_staff_unknown": {
+                  "description": "True records the appointment without naming staff, because who served is not known. Then choices names no staff.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "$ref": "#/$defs/OfferingModeParam",
+                  "description": "Always on_demand.",
+                  "enum": [
+                    "on_demand"
+                  ]
+                },
+                "offering_id": {
+                  "description": "Id of the service that was performed.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_at": {
+                  "description": "When the appointment started, as an RFC 3339 time with offset.",
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "offering_id",
+                "start_at",
+                "duration_minutes"
+              ],
+              "type": "object"
+            },
+            "RecordedOutcome": {
+              "enum": [
+                "attended",
+                "no_show"
+              ],
+              "type": "string"
+            },
+            "RecordedPlace": {
+              "additionalProperties": false,
+              "description": "RecordedPlace is the one place of a recorded appointment.",
+              "properties": {
+                "quantity": {
+                  "description": "Always 1.",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "quantity"
+              ],
+              "type": "object"
+            },
+            "ResourceChoice": {
+              "additionalProperties": false,
+              "properties": {
+                "requirement_id": {
+                  "description": "Id of the service requirement that is filled.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "resource_id": {
+                  "description": "Id of the resource (person, room or equipment) that fills it.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "accepted_terms": {
+              "$ref": "#/$defs/AcceptedTerms",
+              "description": "The terms that the preview of this recording returned. The write is refused when they have changed."
+            },
+            "contact_id": {
+              "description": "CRM contact id of the customer who booked.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "destination": {
+              "$ref": "#/$defs/RecordedDestination",
+              "description": "The appointment that took place."
+            },
+            "note": {
+              "description": "Why it is recorded afterwards. Kept on the booking's history.",
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "outcome": {
+              "$ref": "#/$defs/RecordedOutcome",
+              "description": "Whether the customer attended or did not show up."
+            },
+            "places": {
+              "description": "One place: [{\"quantity\": 1}].",
+              "items": {
+                "$ref": "#/$defs/RecordedPlace"
+              },
+              "maxItems": 1,
+              "minItems": 1,
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "recipient_contact_id": {
+              "description": "CRM contact id of the person served, when it is not the customer.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "contact_id",
+            "places",
+            "destination",
+            "accepted_terms",
+            "outcome",
+            "note"
+          ],
+          "type": "object"
+        },
+        "name": "appointment bookings record",
+        "network": true,
+        "operation": "appointment.bookings.record",
+        "output": "json",
+        "read_only": false,
+        "summary": "Record an appointment that already took place. Take accepted_terms from preview-record."
+      },
+      {
+        "app": "appointment",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Id of the booking."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) within this access's approved write scope."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Show the server's preview and stop; nothing is changed."
+          },
+          {
+            "name": "send",
+            "type": "bool",
+            "usage": "Write after the preview without asking; required without a terminal."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "AdditionalStaffEntry": {
+              "additionalProperties": false,
+              "description": "AdditionalStaffEntry is one person to serve beside the main person.",
+              "properties": {
+                "mode": {
+                  "$ref": "#/$defs/AdditionalStaffMode",
+                  "description": "together: serves for the whole appointment. takes_over: starts at the handover."
+                },
+                "resource_id": {
+                  "description": "Id of an active staff member of the outlet of the service.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_offset_minutes": {
+                  "description": "Minutes from the appointment start. Required for takes_over; refused for together.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "resource_id",
+                "mode"
+              ],
+              "type": "object"
+            },
+            "AdditionalStaffMode": {
+              "description": "AdditionalStaffMode is how an added person serves.",
+              "enum": [
+                "together",
+                "takes_over"
+              ],
+              "type": "string"
+            },
+            "MoveRequesterParam": {
+              "enum": [
+                "business",
+                "customer"
+              ],
+              "type": "string"
+            },
+            "PlaceSelection": {
+              "additionalProperties": false,
+              "description": "PlaceSelection is a number of places of one seat type.",
+              "properties": {
+                "place_class_id": {
+                  "description": "Id of the class (seat type) of these places.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "quantity": {
+                  "description": "Number of places.",
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "quantity"
+              ],
+              "type": "object"
+            },
+            "PrivateBookingDestination": {
+              "additionalProperties": false,
+              "properties": {
+                "additional_staff": {
+                  "description": "People who serve beside the one staff member that the service asks for; a service that asks for no person or\nfor several takes none. New and recorded bookings only: a move keeps who was added.",
+                  "items": {
+                    "$ref": "#/$defs/AdditionalStaffEntry"
+                  },
+                  "maxItems": 9,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "choices": {
+                  "description": "Staff, rooms and equipment picked, one entry per requirement. What is left out is assigned by the service.",
+                  "items": {
+                    "$ref": "#/$defs/ResourceChoice"
+                  },
+                  "maxItems": 256,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "duration_minutes": {
+                  "description": "Length in minutes, one the service offers.",
+                  "maximum": 44640,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "kind": {
+                  "const": "on_demand",
+                  "type": "string"
+                },
+                "offering_id": {
+                  "description": "Id of the service to book.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "start_at": {
+                  "description": "Start time, as an RFC 3339 time with offset.",
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "offering_id",
+                "start_at",
+                "duration_minutes"
+              ],
+              "type": "object"
+            },
+            "ResourceChoice": {
+              "additionalProperties": false,
+              "properties": {
+                "requirement_id": {
+                  "description": "Id of the service requirement that is filled.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "resource_id": {
+                  "description": "Id of the resource (person, room or equipment) that fills it.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "ScheduledBookingDestination": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "scheduled",
+                  "type": "string"
+                },
+                "occurrence_id": {
+                  "description": "Id of the session.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "places": {
+                  "description": "For a move only: the places by class in the new session. Without it the classes stay.",
+                  "items": {
+                    "$ref": "#/$defs/PlaceSelection"
+                  },
+                  "maxItems": 100,
+                  "minItems": 1,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "occurrence_id"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "destination": {
+              "description": "Session or free time to move to.",
+              "discriminator": {
+                "mapping": {
+                  "on_demand": "#/$defs/PrivateBookingDestination",
+                  "scheduled": "#/$defs/ScheduledBookingDestination"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/PrivateBookingDestination"
+                },
+                {
+                  "$ref": "#/$defs/ScheduledBookingDestination"
+                }
+              ]
+            },
+            "requested_by": {
+              "$ref": "#/$defs/MoveRequesterParam",
+              "description": "Who asked for the move: the customer or the business."
+            }
+          },
+          "required": [
+            "destination",
+            "requested_by"
+          ],
+          "type": "object"
+        },
+        "name": "appointment bookings reschedule",
+        "network": true,
+        "operation": "appointment.bookings.reschedule",
+        "output": "json",
+        "read_only": false,
+        "summary": "Move a booking after showing its preview. The customer may be sent a message."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "resource-id",
+            "type": "string",
+            "usage": "Staff, room or equipment to include. Repeat to ask for up to 50. Without it only the hours of\nthe outlet or organization are returned. Without it, or with more than one, an API key limited\nto certain outlets must name the outlet, with the X-GD-Outlet-ID header or the outlet_id query\nparameter."
+          },
+          {
+            "name": "outlet-id",
+            "type": "string",
+            "usage": "Outlet of the request. The X-GD-Outlet-ID header does the same. With exactly one resource_id the\noutlet of that resource is read."
+          },
+          {
+            "name": "from-date",
+            "required": true,
+            "type": "string",
+            "usage": "First of the seven dates returned."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment effective-weeks get",
+        "network": true,
+        "operation": "appointment.effective_weeks.get",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "zone",
+          "days",
+          "outlet_week",
+          "resource_weeks"
+        ],
+        "summary": "Get Effective Week."
+      },
+      {
+        "app": "appointment",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Id of the category."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "usage": "Canonical content language. Overrides Accept-Language for localized fields."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment offering-categories get",
+        "network": true,
+        "operation": "appointment.offering_categories.get",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "source_language",
+          "localized",
+          "id",
+          "create_at",
+          "update_at",
+          "organization_id",
+          "outlet_id",
+          "name",
+          "description",
+          "is_active"
+        ],
+        "summary": "Get Offering Category."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "page",
+            "type": "int",
+            "usage": "Page number (1-based; default 1). Page numbers reach at most 10000 rows deep; continue with --after beyond that."
+          },
+          {
+            "name": "page-size",
+            "type": "int",
+            "usage": "Offering categories per page (1-100; default 20, or 100 with --all or --limit)."
+          },
+          {
+            "name": "after",
+            "type": "string",
+            "usage": "Opaque cursor: the page after it (meta.page_info.next_cursor of the previous page). Not with --page; the other flags must stay the same."
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "usage": "Whether the server counts matching offering categories (default: exact with --page, none with --after).",
+            "values": [
+              "exact",
+              "none"
+            ]
+          },
+          {
+            "name": "all",
+            "type": "bool",
+            "usage": "Walk forward through every page with cursors (starting after --after when given) and return all offering categories in one data array, at most 10000 (the hard cap; then meta.page_info.has_next_page is true). A live traversal, not a snapshot: offering categories created, changed or deleted during the walk may be missed or seen out of order."
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "usage": "Return at most this many offering categories (1-10000), following cursors across pages as needed (a walk like --all; not with --page or --total). meta.page_info.has_next_page is true if more exist; resume with --after \u003cnext_cursor\u003e when present."
+          },
+          {
+            "name": "is-active",
+            "type": "string",
+            "usage": "Only categories in use (true) or not in use (false). Both when absent."
+          },
+          {
+            "name": "before",
+            "type": "string",
+            "usage": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor."
+          },
+          {
+            "name": "search",
+            "type": "string",
+            "usage": "Server-side free-text search."
+          },
+          {
+            "name": "sort",
+            "type": "string",
+            "usage": "Comma-separated fields to sort by, from: create_at, name. A field sorts ascending; prefix it with - to sort descending (for example -create_at)."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "usage": "Canonical content language. Overrides Accept-Language for localized fields."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment offering-categories list",
+        "network": true,
+        "operation": "appointment.offering_categories.list",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "source_language",
+          "localized",
+          "id",
+          "create_at",
+          "update_at",
+          "organization_id",
+          "outlet_id",
+          "name",
+          "description",
+          "is_active"
+        ],
+        "summary": "List Offering Categories."
+      },
+      {
+        "app": "appointment",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Id of the service."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "usage": "Canonical content language. Overrides Accept-Language for localized fields."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment offerings get",
+        "network": true,
+        "operation": "appointment.offerings.get",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "phases",
+          "place_classes",
+          "source_language",
+          "localized",
+          "id",
+          "outlet_id",
+          "category_id",
+          "name",
+          "is_active",
+          "mode",
+          "duration",
+          "party_min",
+          "party_max",
+          "price",
+          "display_price",
+          "requirements"
+        ],
+        "summary": "Get Offering."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "page",
+            "type": "int",
+            "usage": "Page number (1-based; default 1). Page numbers reach at most 10000 rows deep; continue with --after beyond that."
+          },
+          {
+            "name": "page-size",
+            "type": "int",
+            "usage": "Offerings per page (1-100; default 20, or 100 with --all or --limit)."
+          },
+          {
+            "name": "after",
+            "type": "string",
+            "usage": "Opaque cursor: the page after it (meta.page_info.next_cursor of the previous page). Not with --page; the other flags must stay the same."
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "usage": "Whether the server counts matching offerings (default: exact with --page, none with --after).",
+            "values": [
+              "exact",
+              "none"
+            ]
+          },
+          {
+            "name": "all",
+            "type": "bool",
+            "usage": "Walk forward through every page with cursors (starting after --after when given) and return all offerings in one data array, at most 10000 (the hard cap; then meta.page_info.has_next_page is true). A live traversal, not a snapshot: offerings created, changed or deleted during the walk may be missed or seen out of order."
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "usage": "Return at most this many offerings (1-10000), following cursors across pages as needed (a walk like --all; not with --page or --total). meta.page_info.has_next_page is true if more exist; resume with --after \u003cnext_cursor\u003e when present."
+          },
+          {
+            "name": "search",
+            "type": "string",
+            "usage": "Server-side free-text search."
+          },
+          {
+            "name": "sort",
+            "type": "string",
+            "usage": "Comma-separated fields to sort by, from: name, create_at. A field sorts ascending; prefix it with - to sort descending (for example -create_at)."
+          },
+          {
+            "name": "before",
+            "type": "string",
+            "usage": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor."
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "usage": "Only services booked this way: on_demand or scheduled.",
+            "values": [
+              "on_demand",
+              "scheduled"
+            ]
+          },
+          {
+            "name": "category-id",
+            "type": "string",
+            "usage": "Only services of this category."
+          },
+          {
+            "name": "eligible-resource-id",
+            "type": "string",
+            "usage": "Only services that this staff member, room or equipment can fill a requirement of."
+          },
+          {
+            "name": "is-active",
+            "type": "string",
+            "usage": "Only active (true) or inactive (false) services. Both when absent."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "usage": "Canonical content language. Overrides Accept-Language for localized fields."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment offerings list",
+        "network": true,
+        "operation": "appointment.offerings.list",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "source_language",
+          "localized",
+          "id",
+          "outlet_id",
+          "category_id",
+          "name",
+          "is_active",
+          "mode",
+          "duration",
+          "party_min",
+          "party_max",
+          "price",
+          "display_price",
+          "requirements_summary"
+        ],
+        "summary": "List Offerings."
+      },
+      {
+        "app": "appointment",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Id of the resource."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "usage": "Canonical content language. Overrides Accept-Language for localized fields."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment resources get",
+        "network": true,
+        "operation": "appointment.resources.get",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "source_language",
+          "localized",
+          "id",
+          "outlet_id",
+          "kind",
+          "label",
+          "is_active",
+          "concurrent_limit",
+          "physical_capacity"
+        ],
+        "summary": "Get Resource."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "page",
+            "type": "int",
+            "usage": "Page number (1-based; default 1). Page numbers reach at most 10000 rows deep; continue with --after beyond that."
+          },
+          {
+            "name": "page-size",
+            "type": "int",
+            "usage": "Resources per page (1-100; default 20, or 100 with --all or --limit)."
+          },
+          {
+            "name": "after",
+            "type": "string",
+            "usage": "Opaque cursor: the page after it (meta.page_info.next_cursor of the previous page). Not with --page; the other flags must stay the same."
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "usage": "Whether the server counts matching resources (default: exact with --page, none with --after).",
+            "values": [
+              "exact",
+              "none"
+            ]
+          },
+          {
+            "name": "all",
+            "type": "bool",
+            "usage": "Walk forward through every page with cursors (starting after --after when given) and return all resources in one data array, at most 10000 (the hard cap; then meta.page_info.has_next_page is true). A live traversal, not a snapshot: resources created, changed or deleted during the walk may be missed or seen out of order."
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "usage": "Return at most this many resources (1-10000), following cursors across pages as needed (a walk like --all; not with --page or --total). meta.page_info.has_next_page is true if more exist; resume with --after \u003cnext_cursor\u003e when present."
+          },
+          {
+            "name": "search",
+            "type": "string",
+            "usage": "Text to find in the resource label, in any letter case. The account name of a staff member is\nnot searched."
+          },
+          {
+            "name": "before",
+            "type": "string",
+            "usage": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor."
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "usage": "Only this kind: person (staff), space or equipment.",
+            "values": [
+              "person",
+              "space",
+              "equipment"
+            ]
+          },
+          {
+            "name": "is-active",
+            "type": "string",
+            "usage": "Only active (true) or inactive (false) resources. Both when absent."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "usage": "Canonical content language. Overrides Accept-Language for localized fields."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment resources list",
+        "network": true,
+        "operation": "appointment.resources.list",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "source_language",
+          "localized",
+          "id",
+          "outlet_id",
+          "kind",
+          "label",
+          "is_active",
+          "concurrent_limit",
+          "physical_capacity"
+        ],
+        "summary": "List Resources."
+      },
+      {
+        "app": "appointment",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "offering-id",
+            "type": "string",
+            "usage": "Service whose rules to read. Without it: the rules of the outlet of the request, or of the\norganization when there is none. An API key limited to certain outlets must then name the\noutlet, with the X-GD-Outlet-ID header or the outlet_id query parameter."
+          },
+          {
+            "name": "outlet-id",
+            "type": "string",
+            "usage": "Outlet of the request. The X-GD-Outlet-ID header does the same. With offering_id it must be\nthe outlet of that service."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "appointment settings get",
+        "network": true,
+        "operation": "appointment.settings.get",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "zone",
+          "person_overlap_enforcement",
+          "outside_hours_enforcement",
+          "closed_exception_enforcement",
+          "off_grid_enforcement",
+          "lead_enforcement",
+          "horizon_enforcement",
+          "cancel_cutoff_enforcement",
+          "customer_overlap_enforcement",
+          "grid_minutes",
+          "lead_minutes",
+          "horizon_days",
+          "setup_buffer_minutes",
+          "cleanup_buffer_minutes",
+          "check_in_before_minutes",
+          "check_in_after_minutes",
+          "no_show_after_minutes",
+          "no_show_close_after_minutes",
+          "cancellation_cutoff_minutes",
+          "late_enrollment_max_missed",
+          "makeup_window_days",
+          "is_makeup_free",
+          "is_makeup_same_series_only",
+          "pending_booking_ttl_seconds",
+          "waitlist_limit",
+          "waitlist_offer_ttl_seconds",
+          "customer_confirmation_policy",
+          "is_status_messaging_active"
+        ],
+        "summary": "Get Effective Setting."
       }
     ],
     "envelope_schema_version": 1,

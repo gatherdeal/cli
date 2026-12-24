@@ -184,6 +184,22 @@ var appNotes = map[string]string{
 - For a retry of publish, resume-publish or rollback, reuse the original
   --idempotency-key and input after reconciling the outcome.
 `,
+	"appointment": `- Reading needs the matching appointment read approval, for example
+  appointment.booking.read for bookings. availability get searches free
+  times; offerings list and resources list find service and staff ids.
+- bookings create, reschedule and cancel need appointment.booking.write and
+  may send the customer a message. Run them with --dry-run first, show the
+  person the preview, and add --send only when they agree. They take only the
+  inputs of the preview; the CLI adds the rest. Set requested_by to customer
+  only when the customer did ask.
+- bookings record saves an appointment that already took place and needs
+  appointment.booking.administer. Run bookings preview-record with the body
+  without outcome and note, add the answer's write_inputs.accepted_terms,
+  outcome (attended or no_show) and note, then run record with --yes. When it
+  is not known who served, set destination.is_staff_unknown to true and name
+  no staff in destination.choices; never guess a staff member.
+- On exit 8 read the booking before doing anything else.
+`,
 	"crm": `- gatherdeal crm contacts list [--search TEXT] [--page N | --after CURSOR]
   [--page-size N] [--tag NAME] returns contacts with the general paging rules.
 - gatherdeal crm contact-tags list --search <name> --fields id,name finds tag IDs.

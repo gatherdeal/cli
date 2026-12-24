@@ -95,7 +95,7 @@ func generatedCommands(existing []*Command) []*Command {
 			commands = append(commands, c)
 		}
 	}
-	return append(commands, agenticCommands()...)
+	return append(append(commands, agenticCommands()...), appointmentCommands()...)
 }
 
 func crmConnect(b crmv1.CLIBinding, op contracts.Operation) func(*Invocation) (invokeInput, error) {
