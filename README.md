@@ -409,8 +409,13 @@ gatherdeal crm leads resolve-contact <lead-id> --input '{"link":{"contact_id":"<
 gatherdeal crm leads convert <lead-id> --input '{"name":"Website enquiry","pipeline_id":"<pipeline-id>","stage_id":"<stage-id>"}' --yes
 ```
 
+To change leads, choose **View and edit** at login and add `crm.lead.write`
+under **Allow more**; **View and edit** alone does not include it.
+
 `convert` creates a deal for a qualified lead, or returns the deal the lead
-already has. It also requires `crm.deal.read` and `crm.deal.write`.
+already has. It also requires `crm.deal.read` and `crm.deal.write`, so add
+`crm.deal.write` too; creating the deal also needs read access to the lead's
+contact. `crm deals get` does not show the deal's amount, close date or contact.
 
 ## Duplicate contacts and account links
 
