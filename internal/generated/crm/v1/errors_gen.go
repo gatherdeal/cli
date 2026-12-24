@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b.
+// Contract: crm v1, bundle digest sha256:4baf7e24599b45866f9aadb06d26d9245afef957f8794ca7d09906323d92035c.
 package crmv1
 
 // The problem runtime of this package: RFC 9457 problem documents with the
@@ -519,8 +519,9 @@ const (
 type RetryInput struct {
 	// Method is the HTTP method.
 	Method string
-	// Keyed reports an Idempotency-Key on a route that honors it, which
-	// makes any method idempotent.
+	// Idempotency is the operation's declared mode (safe, keyed, none or empty).
+	Idempotency string
+	// Keyed reports whether the request sent an Idempotency-Key.
 	Keyed bool
 	// Attempt is the 1-based number of the attempt that just finished.
 	Attempt int
@@ -537,17 +538,19 @@ type RetryInput struct {
 //	| Response                                   | Retry?                                   | Delay                          |
 //	| network error or timeout (no response)     | idempotent only                          | backoff 200 ms × 2ⁿ, jittered   |
 //	| 502, 503, 504 without a problem document   | idempotent only                          | backoff                        |
-//	| problem with retryable:true (429, 503)     | idempotent only; 429 also non-idempotent | max(retry_after_ms, backoff)   |
+//	| problem with retryable:true (429, 503)     | idempotent only                          | max(retry_after_ms, backoff)   |
 //	| any other problem (incl. 500), protocol    | never                                    | —                              |
 //
-// Idempotent methods are GET, HEAD, PUT, DELETE and OPTIONS (or any keyed
-// request). Limits: RetryMaxAttempts attempts, RetryBudget per call, delays
-// capped at RetryMaxDelay. It returns whether to retry and the delay.
+// GET, HEAD, declared safe operations and keyed operations sent with a key
+// are eligible. Limits: RetryMaxAttempts attempts and RetryBudget per call. A
+// server's retry_after_ms is never shortened: above RetryMaxDelay (which also
+// bounds the backoff) or beyond the budget, the refusal is returned at once.
+// It returns whether to retry and the delay.
 func ShouldRetry(in RetryInput) (bool, time.Duration) {
 	if in.Err == nil || in.Attempt >= RetryMaxAttempts {
 		return false, 0
 	}
-	idempotent := in.Keyed || isIdempotentMethod(in.Method)
+	idempotent := retryEligible(in.Method, in.Idempotency, in.Keyed)
 	delay := retryJitter(RetryBaseDelay << max(in.Attempt-1, 0))
 	var retry bool
 	var statusErr *StatusError
@@ -564,7 +567,7 @@ func ShouldRetry(in RetryInput) (bool, time.Duration) {
 		if !problem.Retryable {
 			return false, 0
 		}
-		retry = idempotent || problem.Status == http.StatusTooManyRequests
+		retry = idempotent
 		if hint := time.Duration(problem.RetryAfterMS) * time.Millisecond; hint > delay {
 			delay = hint
 		}
@@ -575,19 +578,16 @@ func ShouldRetry(in RetryInput) (bool, time.Duration) {
 	if !retry {
 		return false, 0
 	}
-	delay = min(delay, RetryMaxDelay)
-	if in.Elapsed+delay > RetryBudget {
+	if delay > RetryMaxDelay || in.Elapsed+delay > RetryBudget {
 		return false, 0
 	}
 	return true, delay
 }
 
-func isIdempotentMethod(method string) bool {
-	switch method {
-	case http.MethodGet, http.MethodHead, http.MethodPut, http.MethodDelete, http.MethodOptions:
-		return true
-	}
-	return false
+// retryEligible is shared with the standalone public Go SDK.
+func retryEligible(method, idempotency string, keyed bool) bool {
+	return method == "GET" || method == "HEAD" || idempotency == "safe" ||
+		(idempotency == "keyed" && keyed)
 }
 
 // retryJitter returns d/2 + rand[0, d/2).
@@ -605,7 +605,9 @@ const (
 	CodeBadRequest                                = "BAD_REQUEST"
 	CodeBatchRejected                             = "BATCH_REJECTED"
 	CodeClientUpgradeRequired                     = "CLIENT_UPGRADE_REQUIRED"
+	CodeConfirmationRequired                      = "CONFIRMATION_REQUIRED"
 	CodeConflict                                  = "CONFLICT"
+	CodeCRMContactAccountNameMissing              = "CRM_CONTACT_ACCOUNT_NAME_MISSING"
 	CodeCRMContactChildKindMismatch               = "CRM_CONTACT_CHILD_KIND_MISMATCH"
 	CodeCRMContactEmailOccupied                   = "CRM_CONTACT_EMAIL_OCCUPIED"
 	CodeCRMContactExpansionLimit                  = "CRM_CONTACT_EXPANSION_LIMIT"
@@ -617,10 +619,15 @@ const (
 	CodeCRMContactMasterOutletMissing             = "CRM_CONTACT_MASTER_OUTLET_MISSING"
 	CodeCRMContactMerged                          = "CRM_CONTACT_MERGED"
 	CodeCRMContactMergeAccountConflict            = "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT"
+	CodeCRMContactMergeAttributeConflict          = "CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT"
+	CodeCRMContactMergeHoldsValue                 = "CRM_CONTACT_MERGE_HOLDS_VALUE"
 	CodeCRMContactMergeIdentifierConflict         = "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT"
 	CodeCRMContactMergeInProgress                 = "CRM_CONTACT_MERGE_IN_PROGRESS"
 	CodeCRMContactMergeKindMismatch               = "CRM_CONTACT_MERGE_KIND_MISMATCH"
+	CodeCRMContactMergeOwnContact                 = "CRM_CONTACT_MERGE_OWN_CONTACT"
 	CodeCRMContactMergePreviewStale               = "CRM_CONTACT_MERGE_PREVIEW_STALE"
+	CodeCRMContactMergePreviewUnavailable         = "CRM_CONTACT_MERGE_PREVIEW_UNAVAILABLE"
+	CodeCRMContactMergeRecordsStay                = "CRM_CONTACT_MERGE_RECORDS_STAY"
 	CodeCRMContactMergeSurvivorNotLinked          = "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED"
 	CodeCRMContactNotFound                        = "CRM_CONTACT_NOT_FOUND"
 	CodeCRMContactOutletRequired                  = "CRM_CONTACT_OUTLET_REQUIRED"
@@ -631,6 +638,7 @@ const (
 	CodeCRMContactReferrerNotAllowed              = "CRM_CONTACT_REFERRER_NOT_ALLOWED"
 	CodeCRMContactTagAlreadyExists                = "CRM_CONTACT_TAG_ALREADY_EXISTS"
 	CodeCRMContactTagGroupAlreadyExists           = "CRM_CONTACT_TAG_GROUP_ALREADY_EXISTS"
+	CodeCRMContactTagGroupArchived                = "CRM_CONTACT_TAG_GROUP_ARCHIVED"
 	CodeCRMContactTagGroupConflict                = "CRM_CONTACT_TAG_GROUP_CONFLICT"
 	CodeCRMContactTagGroupNotFound                = "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
 	CodeCRMContactTagNotFound                     = "CRM_CONTACT_TAG_NOT_FOUND"
@@ -642,6 +650,14 @@ const (
 	CodeCRMFieldDefinitionLimit                   = "CRM_FIELD_DEFINITION_LIMIT"
 	CodeCRMFieldDefinitionNotFound                = "CRM_FIELD_DEFINITION_NOT_FOUND"
 	CodeCRMFileNotFound                           = "CRM_FILE_NOT_FOUND"
+	CodeCRMLeadAlreadyOwned                       = "CRM_LEAD_ALREADY_OWNED"
+	CodeCRMLeadContactNotPerson                   = "CRM_LEAD_CONTACT_NOT_PERSON"
+	CodeCRMLeadContactNotVisible                  = "CRM_LEAD_CONTACT_NOT_VISIBLE"
+	CodeCRMLeadHasDeal                            = "CRM_LEAD_HAS_DEAL"
+	CodeCRMLeadNotFound                           = "CRM_LEAD_NOT_FOUND"
+	CodeCRMLeadNotQualified                       = "CRM_LEAD_NOT_QUALIFIED"
+	CodeCRMLeadTransitionInvalid                  = "CRM_LEAD_TRANSITION_INVALID"
+	CodeCRMLeadUnresolved                         = "CRM_LEAD_UNRESOLVED"
 	CodeCRMRelatedContactNotAllowed               = "CRM_RELATED_CONTACT_NOT_ALLOWED"
 	CodeCRMSalesPipelineDealContactAlreadyExists  = "CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS"
 	CodeCRMSalesPipelineDealNotFound              = "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
@@ -675,6 +691,7 @@ const (
 	CodeDelegatedAccessTargetMismatch             = "DELEGATED_ACCESS_TARGET_MISMATCH"
 	CodeDelegatedAccessUnsupported                = "DELEGATED_ACCESS_UNSUPPORTED"
 	CodeFeedResyncRequired                        = "FEED_RESYNC_REQUIRED"
+	CodeFindingsBlocked                           = "FINDINGS_BLOCKED"
 	CodeForbidden                                 = "FORBIDDEN"
 	CodeIdempotencyKeyConflict                    = "IDEMPOTENCY_KEY_CONFLICT"
 	CodeIdempotencyKeyRequired                    = "IDEMPOTENCY_KEY_REQUIRED"
@@ -767,6 +784,28 @@ func AsCRMContactMergedDetails(err error) (ContactMergedDetails, bool) {
 	return decodeDetails[ContactMergedDetails](p.Details, false)
 }
 
+// AsCRMContactMergeAttributeConflictDetails returns the typed details of the CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT problem in err's chain.
+// Missing or incompatible details return false.
+func AsCRMContactMergeAttributeConflictDetails(err error) (ContactMergeAttributeConflictDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeCRMContactMergeAttributeConflict {
+		var zero ContactMergeAttributeConflictDetails
+		return zero, false
+	}
+	return decodeDetails[ContactMergeAttributeConflictDetails](p.Details, false)
+}
+
+// AsCRMContactMergeHoldsValueDetails returns the typed details of the CRM_CONTACT_MERGE_HOLDS_VALUE problem in err's chain.
+// Missing or incompatible details return false.
+func AsCRMContactMergeHoldsValueDetails(err error) (ContactMergeHoldingDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeCRMContactMergeHoldsValue {
+		var zero ContactMergeHoldingDetails
+		return zero, false
+	}
+	return decodeDetails[ContactMergeHoldingDetails](p.Details, false)
+}
+
 // AsCRMContactMergeIdentifierConflictDetails returns the typed details of the CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT problem in err's chain.
 // Missing or incompatible details return false.
 func AsCRMContactMergeIdentifierConflictDetails(err error) (ContactMergeIdentifierConflictDetails, bool) {
@@ -776,6 +815,50 @@ func AsCRMContactMergeIdentifierConflictDetails(err error) (ContactMergeIdentifi
 		return zero, false
 	}
 	return decodeDetails[ContactMergeIdentifierConflictDetails](p.Details, false)
+}
+
+// AsCRMContactMergeInProgressDetails returns the typed details of the CRM_CONTACT_MERGE_IN_PROGRESS problem in err's chain.
+// Missing or incompatible details return false.
+func AsCRMContactMergeInProgressDetails(err error) (ContactMergeContactDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeCRMContactMergeInProgress {
+		var zero ContactMergeContactDetails
+		return zero, false
+	}
+	return decodeDetails[ContactMergeContactDetails](p.Details, false)
+}
+
+// AsCRMContactMergeOwnContactDetails returns the typed details of the CRM_CONTACT_MERGE_OWN_CONTACT problem in err's chain.
+// Missing or incompatible details return false.
+func AsCRMContactMergeOwnContactDetails(err error) (ContactMergeContactDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeCRMContactMergeOwnContact {
+		var zero ContactMergeContactDetails
+		return zero, false
+	}
+	return decodeDetails[ContactMergeContactDetails](p.Details, false)
+}
+
+// AsCRMContactMergePreviewUnavailableDetails returns the typed details of the CRM_CONTACT_MERGE_PREVIEW_UNAVAILABLE problem in err's chain.
+// Missing or incompatible details return false.
+func AsCRMContactMergePreviewUnavailableDetails(err error) (ContactMergeUnavailableDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeCRMContactMergePreviewUnavailable {
+		var zero ContactMergeUnavailableDetails
+		return zero, false
+	}
+	return decodeDetails[ContactMergeUnavailableDetails](p.Details, false)
+}
+
+// AsCRMContactMergeRecordsStayDetails returns the typed details of the CRM_CONTACT_MERGE_RECORDS_STAY problem in err's chain.
+// Missing or incompatible details return false.
+func AsCRMContactMergeRecordsStayDetails(err error) (ContactMergeHoldingDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeCRMContactMergeRecordsStay {
+		var zero ContactMergeHoldingDetails
+		return zero, false
+	}
+	return decodeDetails[ContactMergeHoldingDetails](p.Details, false)
 }
 
 // AsCRMContactPhoneOccupiedShareAvailableDetails returns the typed details of the CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE problem in err's chain.
@@ -831,6 +914,28 @@ func AsCRMFileNotFoundDetails(err error) (ReferenceNotFoundDetails, bool) {
 		return zero, false
 	}
 	return decodeDetails[ReferenceNotFoundDetails](p.Details, true)
+}
+
+// AsCRMLeadAlreadyOwnedDetails returns the typed details of the CRM_LEAD_ALREADY_OWNED problem in err's chain.
+// Missing or incompatible details return false.
+func AsCRMLeadAlreadyOwnedDetails(err error) (LeadAlreadyOwnedDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeCRMLeadAlreadyOwned {
+		var zero LeadAlreadyOwnedDetails
+		return zero, false
+	}
+	return decodeDetails[LeadAlreadyOwnedDetails](p.Details, false)
+}
+
+// AsCRMLeadTransitionInvalidDetails returns the typed details of the CRM_LEAD_TRANSITION_INVALID problem in err's chain.
+// Missing or incompatible details return false.
+func AsCRMLeadTransitionInvalidDetails(err error) (LeadTransitionInvalidDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeCRMLeadTransitionInvalid {
+		var zero LeadTransitionInvalidDetails
+		return zero, false
+	}
+	return decodeDetails[LeadTransitionInvalidDetails](p.Details, false)
 }
 
 // AsCRMSalesPipelineStageLimitDetails returns the typed details of the CRM_SALES_PIPELINE_STAGE_LIMIT problem in err's chain.
@@ -1064,6 +1169,17 @@ func AsPaginationParamsInvalidDetails(err error) (PaginationParamsInvalidDetails
 	return decodeDetails[PaginationParamsInvalidDetails](p.Details, false)
 }
 
+// AsRateLimitedDetails returns the typed details of the RATE_LIMITED problem in err's chain.
+// Absent details decode to the zero value; incompatible details return false.
+func AsRateLimitedDetails(err error) (RateLimitedDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeRateLimited {
+		var zero RateLimitedDetails
+		return zero, false
+	}
+	return decodeDetails[RateLimitedDetails](p.Details, true)
+}
+
 // BatchCreateContactLogsItemProblem is one item problem of BatchCreateContactLogs (crm.contact_logs.batch_create): one variant per code of its
 // item-error set, or BatchCreateContactLogsItemOther. Switch on the concrete type.
 type BatchCreateContactLogsItemProblem interface {
@@ -1170,6 +1286,18 @@ func (v BatchAddContactTagAssignmentsItemCRMContactTagNotFound) Item() ItemProbl
 func (BatchAddContactTagAssignmentsItemCRMContactTagNotFound) isBatchAddContactTagAssignmentsItemProblem() {
 }
 
+// BatchAddContactTagAssignmentsItemCRMContactTagGroupArchived is a CRM_CONTACT_TAG_GROUP_ARCHIVED item problem of BatchAddContactTagAssignments.
+type BatchAddContactTagAssignmentsItemCRMContactTagGroupArchived struct {
+	ItemProblem
+}
+
+// Item returns the item problem's common members.
+func (v BatchAddContactTagAssignmentsItemCRMContactTagGroupArchived) Item() ItemProblem {
+	return v.ItemProblem
+}
+func (BatchAddContactTagAssignmentsItemCRMContactTagGroupArchived) isBatchAddContactTagAssignmentsItemProblem() {
+}
+
 // BatchAddContactTagAssignmentsItemValidationFailed is a VALIDATION_FAILED item problem of BatchAddContactTagAssignments.
 // Its violations are ItemProblem.Violations().
 type BatchAddContactTagAssignmentsItemValidationFailed struct {
@@ -1218,6 +1346,8 @@ func AsBatchAddContactTagAssignmentsItemProblems(err error) ([]BatchAddContactTa
 			out = append(out, BatchAddContactTagAssignmentsItemCRMContactNotFound{ItemProblem: item})
 		case CodeCRMContactTagNotFound:
 			out = append(out, BatchAddContactTagAssignmentsItemCRMContactTagNotFound{ItemProblem: item})
+		case CodeCRMContactTagGroupArchived:
+			out = append(out, BatchAddContactTagAssignmentsItemCRMContactTagGroupArchived{ItemProblem: item})
 		case CodeValidationFailed:
 			if _, ok := item.Violations(); !ok {
 				return nil, false
@@ -1359,6 +1489,17 @@ func (v BatchCreateContactTagsItemCRMContactTagGroupNotFound) Item() ItemProblem
 }
 func (BatchCreateContactTagsItemCRMContactTagGroupNotFound) isBatchCreateContactTagsItemProblem() {}
 
+// BatchCreateContactTagsItemCRMContactTagGroupArchived is a CRM_CONTACT_TAG_GROUP_ARCHIVED item problem of BatchCreateContactTags.
+type BatchCreateContactTagsItemCRMContactTagGroupArchived struct {
+	ItemProblem
+}
+
+// Item returns the item problem's common members.
+func (v BatchCreateContactTagsItemCRMContactTagGroupArchived) Item() ItemProblem {
+	return v.ItemProblem
+}
+func (BatchCreateContactTagsItemCRMContactTagGroupArchived) isBatchCreateContactTagsItemProblem() {}
+
 // BatchCreateContactTagsItemValidationFailed is a VALIDATION_FAILED item problem of BatchCreateContactTags.
 // Its violations are ItemProblem.Violations().
 type BatchCreateContactTagsItemValidationFailed struct {
@@ -1406,6 +1547,8 @@ func AsBatchCreateContactTagsItemProblems(err error) ([]BatchCreateContactTagsIt
 			out = append(out, BatchCreateContactTagsItemCRMContactTagAlreadyExists{ItemProblem: item})
 		case CodeCRMContactTagGroupNotFound:
 			out = append(out, BatchCreateContactTagsItemCRMContactTagGroupNotFound{ItemProblem: item})
+		case CodeCRMContactTagGroupArchived:
+			out = append(out, BatchCreateContactTagsItemCRMContactTagGroupArchived{ItemProblem: item})
 		case CodeValidationFailed:
 			if _, ok := item.Violations(); !ok {
 				return nil, false
@@ -1455,6 +1598,15 @@ type BatchCreateContactsItemCRMContactTagNotFound struct {
 func (v BatchCreateContactsItemCRMContactTagNotFound) Item() ItemProblem               { return v.ItemProblem }
 func (BatchCreateContactsItemCRMContactTagNotFound) isBatchCreateContactsItemProblem() {}
 
+// BatchCreateContactsItemCRMContactTagGroupArchived is a CRM_CONTACT_TAG_GROUP_ARCHIVED item problem of BatchCreateContacts.
+type BatchCreateContactsItemCRMContactTagGroupArchived struct {
+	ItemProblem
+}
+
+// Item returns the item problem's common members.
+func (v BatchCreateContactsItemCRMContactTagGroupArchived) Item() ItemProblem               { return v.ItemProblem }
+func (BatchCreateContactsItemCRMContactTagGroupArchived) isBatchCreateContactsItemProblem() {}
+
 // BatchCreateContactsItemCRMContactChildKindMismatch is a CRM_CONTACT_CHILD_KIND_MISMATCH item problem of BatchCreateContacts.
 type BatchCreateContactsItemCRMContactChildKindMismatch struct {
 	ItemProblem
@@ -1463,6 +1615,15 @@ type BatchCreateContactsItemCRMContactChildKindMismatch struct {
 // Item returns the item problem's common members.
 func (v BatchCreateContactsItemCRMContactChildKindMismatch) Item() ItemProblem               { return v.ItemProblem }
 func (BatchCreateContactsItemCRMContactChildKindMismatch) isBatchCreateContactsItemProblem() {}
+
+// BatchCreateContactsItemCRMContactReferrerNotAllowed is a CRM_CONTACT_REFERRER_NOT_ALLOWED item problem of BatchCreateContacts.
+type BatchCreateContactsItemCRMContactReferrerNotAllowed struct {
+	ItemProblem
+}
+
+// Item returns the item problem's common members.
+func (v BatchCreateContactsItemCRMContactReferrerNotAllowed) Item() ItemProblem               { return v.ItemProblem }
+func (BatchCreateContactsItemCRMContactReferrerNotAllowed) isBatchCreateContactsItemProblem() {}
 
 // BatchCreateContactsItemCRMContactFieldArchived is a CRM_CONTACT_FIELD_ARCHIVED item problem of BatchCreateContacts.
 type BatchCreateContactsItemCRMContactFieldArchived struct {
@@ -1535,8 +1696,12 @@ func AsBatchCreateContactsItemProblems(err error) ([]BatchCreateContactsItemProb
 			out = append(out, BatchCreateContactsItemCRMContactNotFound{ItemProblem: item})
 		case CodeCRMContactTagNotFound:
 			out = append(out, BatchCreateContactsItemCRMContactTagNotFound{ItemProblem: item})
+		case CodeCRMContactTagGroupArchived:
+			out = append(out, BatchCreateContactsItemCRMContactTagGroupArchived{ItemProblem: item})
 		case CodeCRMContactChildKindMismatch:
 			out = append(out, BatchCreateContactsItemCRMContactChildKindMismatch{ItemProblem: item})
+		case CodeCRMContactReferrerNotAllowed:
+			out = append(out, BatchCreateContactsItemCRMContactReferrerNotAllowed{ItemProblem: item})
 		case CodeCRMContactFieldArchived:
 			details, ok := decodeDetails[ContactFieldArchivedDetails](item.Details, false)
 			if !ok {
@@ -1766,4 +1931,95 @@ func AsBatchRemoveSegmentMembershipsItemProblems(err error) ([]BatchRemoveSegmen
 		}
 	}
 	return out, true
+}
+
+// FindingEnforcement is the policy outcome of a finding.
+type FindingEnforcement string
+
+// FindingGovernedBy names the setting a finding's rule comes from.
+type FindingGovernedBy struct {
+	Setting        string `json:"setting"`
+	EffectiveScope string `json:"effective_scope"`
+	// ScopeID is empty for the default layer.
+	ScopeID string `json:"scope_id,omitempty"`
+}
+
+// CRMContactMergeNewOutletsFinding is the finding CRM_CONTACT_MERGE_NEW_OUTLETS. Render copy from Code and Details.
+type CRMContactMergeNewOutletsFinding struct {
+	Code string `json:"code"`
+	// Enforcement is block, confirm or notify; a success warning is always notify.
+	Enforcement FindingEnforcement         `json:"enforcement"`
+	Subject     ContactMergeSubject        `json:"subject"`
+	Details     ContactMergeFindingDetails `json:"details"`
+	Fingerprint string                     `json:"fingerprint"`
+	GovernedBy  *FindingGovernedBy         `json:"governed_by,omitempty"`
+}
+
+// CRMContactMergeValuesDroppedFinding is the finding CRM_CONTACT_MERGE_VALUES_DROPPED. Render copy from Code and Details.
+type CRMContactMergeValuesDroppedFinding struct {
+	Code string `json:"code"`
+	// Enforcement is block, confirm or notify; a success warning is always notify.
+	Enforcement FindingEnforcement         `json:"enforcement"`
+	Subject     ContactMergeSubject        `json:"subject"`
+	Details     ContactMergeFindingDetails `json:"details"`
+	Fingerprint string                     `json:"fingerprint"`
+	GovernedBy  *FindingGovernedBy         `json:"governed_by,omitempty"`
+}
+
+// CreateContactMergeFinding is one finding CreateContactMerge reports: exactly one member is set.
+type CreateContactMergeFinding struct {
+	// CRMContactMergeNewOutlets is the finding CRM_CONTACT_MERGE_NEW_OUTLETS.
+	CRMContactMergeNewOutlets *CRMContactMergeNewOutletsFinding
+	// CRMContactMergeValuesDropped is the finding CRM_CONTACT_MERGE_VALUES_DROPPED.
+	CRMContactMergeValuesDropped *CRMContactMergeValuesDroppedFinding
+}
+
+// UnmarshalJSON decodes the variant the element's code names and rejects
+// a code the operation does not declare.
+func (v *CreateContactMergeFinding) UnmarshalJSON(data []byte) error {
+	var probe struct {
+		Code string `json:"code"`
+	}
+	if err := json.Unmarshal(data, &probe); err != nil {
+		return err
+	}
+	*v = CreateContactMergeFinding{}
+	switch probe.Code {
+	case "CRM_CONTACT_MERGE_NEW_OUTLETS":
+		v.CRMContactMergeNewOutlets = new(CRMContactMergeNewOutletsFinding)
+		return json.Unmarshal(data, v.CRMContactMergeNewOutlets)
+	case "CRM_CONTACT_MERGE_VALUES_DROPPED":
+		v.CRMContactMergeValuesDropped = new(CRMContactMergeValuesDroppedFinding)
+		return json.Unmarshal(data, v.CRMContactMergeValuesDropped)
+	}
+	return errors.New("CreateContactMergeFinding: undeclared finding " + strconv.Quote(probe.Code))
+}
+
+// MarshalJSON encodes the member that is set as the finding element it
+// was decoded from.
+func (v CreateContactMergeFinding) MarshalJSON() ([]byte, error) {
+	switch {
+	case v.CRMContactMergeNewOutlets != nil:
+		return json.Marshal(v.CRMContactMergeNewOutlets)
+	case v.CRMContactMergeValuesDropped != nil:
+		return json.Marshal(v.CRMContactMergeValuesDropped)
+	}
+	return nil, errors.New("CreateContactMergeFinding: no finding set")
+}
+
+// AsCreateContactMergeFindings returns the findings of a CONFIRMATION_REQUIRED or
+// FINDINGS_BLOCKED problem of CreateContactMerge in err's chain, in answer order. It
+// reports false for any other error and for an undeclared finding.
+func AsCreateContactMergeFindings(err error) ([]CreateContactMergeFinding, bool) {
+	p, ok := asProblem(err)
+	if !ok || (p.Code != CodeConfirmationRequired && p.Code != CodeFindingsBlocked) {
+		return nil, false
+	}
+	var details struct {
+		Findings []CreateContactMergeFinding `json:"findings"`
+	}
+	if json.Unmarshal(p.Details, &details) != nil || len(details.Findings) == 0 {
+		return nil, false
+	}
+	return details.Findings, true
 }

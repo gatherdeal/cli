@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:5056e940d958ae30796a67085f12f6910c39f2ebbf18d51fa801c8a635f1e187.
+// Contract: identity v1, bundle digest sha256:52cb2c2105dcf269c19625bae05ccfe483883d44696ded2dcbb12dd26ceaa38f.
 package identityv1
 
 import (

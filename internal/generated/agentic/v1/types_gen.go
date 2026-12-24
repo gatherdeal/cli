@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: agentic v1, bundle digest sha256:57e5093ed725ca5b67b796aa6cb7bc2adf38d774e8290cf1fbdfeb666aeca2c8.
+// Contract: agentic v1, bundle digest sha256:c77ef93c75a022673f7703451051434e9d0f57ad2427c289699882b4b5afdae0.
 package agenticv1
 
 import (
@@ -126,6 +126,93 @@ type ClientUpgradeRequiredDetails struct {
 	CurrentVersion string `json:"current_version"` // Client version supplied in the request.
 }
 
+// The API rate limit that refused the request. The refused request changed
+// nothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response
+// from any other limit has no details.
+type RateLimitedDetails struct {
+	Budget RateLimitBudget `json:"budget,omitzero"` // The limit that was exceeded.
+	Class  RateClass       `json:"class,omitzero"`  // The class of the refused operation.
+	// What the refused request costs, in the same unit as limit: points for the
+	// sold budget, 1 request for the web budget.
+	Cost int `json:"cost,omitzero"`
+	// The most that can be used per minute: points for the sold budget,
+	// requests for the web budget.
+	Limit int64 `json:"limit,omitzero"`
+}
+
+// The per-minute limit a request counts against. sold: your organization's API
+// allowance (your own if you have no organization), counted in points. web:
+// your use of the GatherDeal web apps, counted as one per request.
+type RateLimitBudget string
+
+const (
+	RateLimitBudgetSold RateLimitBudget = "sold"
+	RateLimitBudgetWeb  RateLimitBudget = "web"
+)
+
+// Values returns the valid RateLimitBudget values.
+func (RateLimitBudget) Values() []string {
+	return []string{
+		string(RateLimitBudgetSold),
+		string(RateLimitBudgetWeb),
+	}
+}
+
+// Validate reports whether e is a defined RateLimitBudget value.
+func (e RateLimitBudget) Validate() error {
+	switch e {
+	case RateLimitBudgetSold, RateLimitBudgetWeb:
+		return nil
+	default:
+		return errors.New("invalid RateLimitBudget: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e RateLimitBudget) String() string {
+	return string(e)
+}
+
+// What one request to an operation costs against the per-minute API rate limit,
+// in points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows
+// its class and points in x-gd-rate. When a request is refused with
+// RATE_LIMITED, wait for retry_after_ms before retrying.
+type RateClass string
+
+const (
+	RateClassRead  RateClass = "read"
+	RateClassWrite RateClass = "write"
+	RateClassSend  RateClass = "send"
+	RateClassHeavy RateClass = "heavy"
+	RateClassBatch RateClass = "batch"
+)
+
+// Values returns the valid RateClass values.
+func (RateClass) Values() []string {
+	return []string{
+		string(RateClassRead),
+		string(RateClassWrite),
+		string(RateClassSend),
+		string(RateClassHeavy),
+		string(RateClassBatch),
+	}
+}
+
+// Validate reports whether e is a defined RateClass value.
+func (e RateClass) Validate() error {
+	switch e {
+	case RateClassRead, RateClassWrite, RateClassSend, RateClassHeavy, RateClassBatch:
+		return nil
+	default:
+		return errors.New("invalid RateClass: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e RateClass) String() string {
+	return string(e)
+}
+
 // Features the organization’s plan must include to use this operation.
 type FeatureNotEntitledDetails struct {
 	MissingFeatures []FeatureKey `json:"missing_features"` // Required feature keys missing from the organization’s plan, in sorted order.
@@ -137,10 +224,17 @@ type FeatureKey string
 const (
 	FeatureKeyAgenticAccess     FeatureKey = "agentic.access"
 	FeatureKeyAppointmentAccess FeatureKey = "appointment.access"
+	FeatureKeyBillingAccess     FeatureKey = "billing.access"
+	FeatureKeyCommissionAccess  FeatureKey = "commission.access"
+	FeatureKeyCRMAccess         FeatureKey = "crm.access"
+	FeatureKeyECommerceAccess   FeatureKey = "ecommerce.access"
 	FeatureKeyFormAccess        FeatureKey = "form.access"
 	FeatureKeyInferenceAccess   FeatureKey = "inference.access"
+	FeatureKeyInventoryAccess   FeatureKey = "inventory.access"
 	FeatureKeyKnowledgeAccess   FeatureKey = "knowledge.access"
 	FeatureKeyMarketingAccess   FeatureKey = "marketing.access"
+	FeatureKeyMessagingAccess   FeatureKey = "messaging.access"
+	FeatureKeyPOSAccess         FeatureKey = "pos.access"
 )
 
 // Values returns the valid FeatureKey values.
@@ -148,17 +242,24 @@ func (FeatureKey) Values() []string {
 	return []string{
 		string(FeatureKeyAgenticAccess),
 		string(FeatureKeyAppointmentAccess),
+		string(FeatureKeyBillingAccess),
+		string(FeatureKeyCommissionAccess),
+		string(FeatureKeyCRMAccess),
+		string(FeatureKeyECommerceAccess),
 		string(FeatureKeyFormAccess),
 		string(FeatureKeyInferenceAccess),
+		string(FeatureKeyInventoryAccess),
 		string(FeatureKeyKnowledgeAccess),
 		string(FeatureKeyMarketingAccess),
+		string(FeatureKeyMessagingAccess),
+		string(FeatureKeyPOSAccess),
 	}
 }
 
 // Validate reports whether e is a defined FeatureKey value.
 func (e FeatureKey) Validate() error {
 	switch e {
-	case FeatureKeyAgenticAccess, FeatureKeyAppointmentAccess, FeatureKeyFormAccess, FeatureKeyInferenceAccess, FeatureKeyKnowledgeAccess, FeatureKeyMarketingAccess:
+	case FeatureKeyAgenticAccess, FeatureKeyAppointmentAccess, FeatureKeyBillingAccess, FeatureKeyCommissionAccess, FeatureKeyCRMAccess, FeatureKeyECommerceAccess, FeatureKeyFormAccess, FeatureKeyInferenceAccess, FeatureKeyInventoryAccess, FeatureKeyKnowledgeAccess, FeatureKeyMarketingAccess, FeatureKeyMessagingAccess, FeatureKeyPOSAccess:
 		return nil
 	default:
 		return errors.New("invalid FeatureKey: " + string(e))
@@ -368,15 +469,21 @@ type ListAgentActivityMetricTurnsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageAgentActivityMetricTurn struct {
-	Data        []AgentActivityMetricTurn `json:"data"`
-	PageSize    int                       `json:"page_size"`
-	HasNextPage bool                      `json:"has_next_page"`
-	HasPrevPage bool                      `json:"has_prev_page"`
-	NextCursor  string                    `json:"next_cursor,omitzero"`
-	PrevCursor  string                    `json:"prev_cursor,omitzero"`
-	Page        int                       `json:"page,omitzero"`
-	TotalItems  *int                      `json:"total_items,omitzero"`
-	TotalPages  *int                      `json:"total_pages,omitzero"`
+	Data     []AgentActivityMetricTurn `json:"data"`      // Items of this page; never null.
+	PageSize int                       `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type AgentActivityMetricTurn struct {
@@ -573,15 +680,21 @@ type ListAgentBindingsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageAgentBinding struct {
-	Data        []AgentBinding `json:"data"`
-	PageSize    int            `json:"page_size"`
-	HasNextPage bool           `json:"has_next_page"`
-	HasPrevPage bool           `json:"has_prev_page"`
-	NextCursor  string         `json:"next_cursor,omitzero"`
-	PrevCursor  string         `json:"prev_cursor,omitzero"`
-	Page        int            `json:"page,omitzero"`
-	TotalItems  *int           `json:"total_items,omitzero"`
-	TotalPages  *int           `json:"total_pages,omitzero"`
+	Data     []AgentBinding `json:"data"`      // Items of this page; never null.
+	PageSize int            `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type AgentBinding struct {
@@ -910,15 +1023,21 @@ type ListPublishedChangesetsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPagePublishedChangeset struct {
-	Data        []PublishedChangeset `json:"data"`
-	PageSize    int                  `json:"page_size"`
-	HasNextPage bool                 `json:"has_next_page"`
-	HasPrevPage bool                 `json:"has_prev_page"`
-	NextCursor  string               `json:"next_cursor,omitzero"`
-	PrevCursor  string               `json:"prev_cursor,omitzero"`
-	Page        int                  `json:"page,omitzero"`
-	TotalItems  *int                 `json:"total_items,omitzero"`
-	TotalPages  *int                 `json:"total_pages,omitzero"`
+	Data     []PublishedChangeset `json:"data"`      // Items of this page; never null.
+	PageSize int                  `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type PublishedChangeset struct {
@@ -1372,15 +1491,21 @@ type ListPublishedChangesetItemsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPagePublishedChangesetItem struct {
-	Data        []PublishedChangesetItem `json:"data"`
-	PageSize    int                      `json:"page_size"`
-	HasNextPage bool                     `json:"has_next_page"`
-	HasPrevPage bool                     `json:"has_prev_page"`
-	NextCursor  string                   `json:"next_cursor,omitzero"`
-	PrevCursor  string                   `json:"prev_cursor,omitzero"`
-	Page        int                      `json:"page,omitzero"`
-	TotalItems  *int                     `json:"total_items,omitzero"`
-	TotalPages  *int                     `json:"total_pages,omitzero"`
+	Data     []PublishedChangesetItem `json:"data"`      // Items of this page; never null.
+	PageSize int                      `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type RemovePublishedChangesetItemInput struct {
@@ -1786,15 +1911,21 @@ type ListAgentExecutionsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageAgentExecution struct {
-	Data        []AgentExecution `json:"data"`
-	PageSize    int              `json:"page_size"`
-	HasNextPage bool             `json:"has_next_page"`
-	HasPrevPage bool             `json:"has_prev_page"`
-	NextCursor  string           `json:"next_cursor,omitzero"`
-	PrevCursor  string           `json:"prev_cursor,omitzero"`
-	Page        int              `json:"page,omitzero"`
-	TotalItems  *int             `json:"total_items,omitzero"`
-	TotalPages  *int             `json:"total_pages,omitzero"`
+	Data     []AgentExecution `json:"data"`      // Items of this page; never null.
+	PageSize int              `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 // An agent run. Task information is included for runs associated with a task.
@@ -2935,15 +3066,21 @@ type FetchPagedAgentTraceOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageAgentTraceTurn struct {
-	Data        []AgentTraceTurn `json:"data"`
-	PageSize    int              `json:"page_size"`
-	HasNextPage bool             `json:"has_next_page"`
-	HasPrevPage bool             `json:"has_prev_page"`
-	NextCursor  string           `json:"next_cursor,omitzero"`
-	PrevCursor  string           `json:"prev_cursor,omitzero"`
-	Page        int              `json:"page,omitzero"`
-	TotalItems  *int             `json:"total_items,omitzero"`
-	TotalPages  *int             `json:"total_pages,omitzero"`
+	Data     []AgentTraceTurn `json:"data"`      // Items of this page; never null.
+	PageSize int              `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type AgentTraceTurn struct {
@@ -3031,15 +3168,21 @@ type AgentTraceSelectedTurn struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageAgentTraceStep struct {
-	Data        []AgentTraceStep `json:"data"`
-	PageSize    int              `json:"page_size"`
-	HasNextPage bool             `json:"has_next_page"`
-	HasPrevPage bool             `json:"has_prev_page"`
-	NextCursor  string           `json:"next_cursor,omitzero"`
-	PrevCursor  string           `json:"prev_cursor,omitzero"`
-	Page        int              `json:"page,omitzero"`
-	TotalItems  *int             `json:"total_items,omitzero"`
-	TotalPages  *int             `json:"total_pages,omitzero"`
+	Data     []AgentTraceStep `json:"data"`      // Items of this page; never null.
+	PageSize int              `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type ListAgentInstructionsInput struct {
@@ -3070,15 +3213,21 @@ type ListAgentInstructionsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageAgentInstruction struct {
-	Data        []AgentInstruction `json:"data"`
-	PageSize    int                `json:"page_size"`
-	HasNextPage bool               `json:"has_next_page"`
-	HasPrevPage bool               `json:"has_prev_page"`
-	NextCursor  string             `json:"next_cursor,omitzero"`
-	PrevCursor  string             `json:"prev_cursor,omitzero"`
-	Page        int                `json:"page,omitzero"`
-	TotalItems  *int               `json:"total_items,omitzero"`
-	TotalPages  *int               `json:"total_pages,omitzero"`
+	Data     []AgentInstruction `json:"data"`      // Items of this page; never null.
+	PageSize int                `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 // Instructions written by the organization for all agents, one agent,
@@ -3144,15 +3293,21 @@ type ListAgentSessionsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageAgentSession struct {
-	Data        []AgentSession `json:"data"`
-	PageSize    int            `json:"page_size"`
-	HasNextPage bool           `json:"has_next_page"`
-	HasPrevPage bool           `json:"has_prev_page"`
-	NextCursor  string         `json:"next_cursor,omitzero"`
-	PrevCursor  string         `json:"prev_cursor,omitzero"`
-	Page        int            `json:"page,omitzero"`
-	TotalItems  *int           `json:"total_items,omitzero"`
-	TotalPages  *int           `json:"total_pages,omitzero"`
+	Data     []AgentSession `json:"data"`      // Items of this page; never null.
+	PageSize int            `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type AgentSession struct {
@@ -3312,15 +3467,21 @@ type ListPublishedSimulationsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPagePublishedSimulationHistoryItem struct {
-	Data        []PublishedSimulationHistoryItem `json:"data"`
-	PageSize    int                              `json:"page_size"`
-	HasNextPage bool                             `json:"has_next_page"`
-	HasPrevPage bool                             `json:"has_prev_page"`
-	NextCursor  string                           `json:"next_cursor,omitzero"`
-	PrevCursor  string                           `json:"prev_cursor,omitzero"`
-	Page        int                              `json:"page,omitzero"`
-	TotalItems  *int                             `json:"total_items,omitzero"`
-	TotalPages  *int                             `json:"total_pages,omitzero"`
+	Data     []PublishedSimulationHistoryItem `json:"data"`      // Items of this page; never null.
+	PageSize int                              `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type PublishedSimulationHistoryItem struct {
@@ -3437,15 +3598,21 @@ type ListAgentSkillsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageAgentLayerSkill struct {
-	Data        []AgentLayerSkill `json:"data"`
-	PageSize    int               `json:"page_size"`
-	HasNextPage bool              `json:"has_next_page"`
-	HasPrevPage bool              `json:"has_prev_page"`
-	NextCursor  string            `json:"next_cursor,omitzero"`
-	PrevCursor  string            `json:"prev_cursor,omitzero"`
-	Page        int               `json:"page,omitzero"`
-	TotalItems  *int              `json:"total_items,omitzero"`
-	TotalPages  *int              `json:"total_pages,omitzero"`
+	Data     []AgentLayerSkill `json:"data"`      // Items of this page; never null.
+	PageSize int               `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 // An organization’s custom skill or its setting to disable an inherited skill.
@@ -3543,15 +3710,21 @@ type ListAIStaffOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageAgentStaff struct {
-	Data        []AgentStaff `json:"data"`
-	PageSize    int          `json:"page_size"`
-	HasNextPage bool         `json:"has_next_page"`
-	HasPrevPage bool         `json:"has_prev_page"`
-	NextCursor  string       `json:"next_cursor,omitzero"`
-	PrevCursor  string       `json:"prev_cursor,omitzero"`
-	Page        int          `json:"page,omitzero"`
-	TotalItems  *int         `json:"total_items,omitzero"`
-	TotalPages  *int         `json:"total_pages,omitzero"`
+	Data     []AgentStaff `json:"data"`      // Items of this page; never null.
+	PageSize int          `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 // An AI staff member’s identity and organization-managed profile.
@@ -3673,15 +3846,21 @@ type ListKnowledgeEntriesOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageKnowledgeEntryBrief struct {
-	Data        []KnowledgeEntryBrief `json:"data"`
-	PageSize    int                   `json:"page_size"`
-	HasNextPage bool                  `json:"has_next_page"`
-	HasPrevPage bool                  `json:"has_prev_page"`
-	NextCursor  string                `json:"next_cursor,omitzero"`
-	PrevCursor  string                `json:"prev_cursor,omitzero"`
-	Page        int                   `json:"page,omitzero"`
-	TotalItems  *int                  `json:"total_items,omitzero"`
-	TotalPages  *int                  `json:"total_pages,omitzero"`
+	Data     []KnowledgeEntryBrief `json:"data"`      // Items of this page; never null.
+	PageSize int                   `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type KnowledgeEntryBrief struct {
@@ -3895,15 +4074,21 @@ type ListKnowledgePublicationsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageKnowledgePublicationReceipt struct {
-	Data        []KnowledgePublicationReceipt `json:"data"`
-	PageSize    int                           `json:"page_size"`
-	HasNextPage bool                          `json:"has_next_page"`
-	HasPrevPage bool                          `json:"has_prev_page"`
-	NextCursor  string                        `json:"next_cursor,omitzero"`
-	PrevCursor  string                        `json:"prev_cursor,omitzero"`
-	Page        int                           `json:"page,omitzero"`
-	TotalItems  *int                          `json:"total_items,omitzero"`
-	TotalPages  *int                          `json:"total_pages,omitzero"`
+	Data     []KnowledgePublicationReceipt `json:"data"`      // Items of this page; never null.
+	PageSize int                           `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type PublishKnowledgeEntryInput struct {
@@ -3940,15 +4125,21 @@ type ListEntryRevisionsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageKnowledgeRevisionBrief struct {
-	Data        []KnowledgeRevisionBrief `json:"data"`
-	PageSize    int                      `json:"page_size"`
-	HasNextPage bool                     `json:"has_next_page"`
-	HasPrevPage bool                     `json:"has_prev_page"`
-	NextCursor  string                   `json:"next_cursor,omitzero"`
-	PrevCursor  string                   `json:"prev_cursor,omitzero"`
-	Page        int                      `json:"page,omitzero"`
-	TotalItems  *int                     `json:"total_items,omitzero"`
-	TotalPages  *int                     `json:"total_pages,omitzero"`
+	Data     []KnowledgeRevisionBrief `json:"data"`      // Items of this page; never null.
+	PageSize int                      `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type KnowledgeRevisionBrief struct {
@@ -4176,15 +4367,21 @@ type ListKnowledgeTopicsOutput struct {
 
 // One page of results, selected by page number or cursor.
 type ListPageKnowledgeTopic struct {
-	Data        []KnowledgeTopic `json:"data"`
-	PageSize    int              `json:"page_size"`
-	HasNextPage bool             `json:"has_next_page"`
-	HasPrevPage bool             `json:"has_prev_page"`
-	NextCursor  string           `json:"next_cursor,omitzero"`
-	PrevCursor  string           `json:"prev_cursor,omitzero"`
-	Page        int              `json:"page,omitzero"`
-	TotalItems  *int             `json:"total_items,omitzero"`
-	TotalPages  *int             `json:"total_pages,omitzero"`
+	Data     []KnowledgeTopic `json:"data"`      // Items of this page; never null.
+	PageSize int              `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type KnowledgeTopic struct {

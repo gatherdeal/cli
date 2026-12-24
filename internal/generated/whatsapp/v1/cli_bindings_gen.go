@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:2bd1425587d878969046b31c1df9ea035ae639a3f8b17daaeabbfe3efe6ccf2a.
+// Contract: whatsapp v1, bundle digest sha256:3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633.
 package whatsappv1
 
 import (
@@ -26,14 +26,15 @@ type CLIArgument struct {
 // Errors retain the generated client's types. A keyed invocation requires the
 // caller's persisted key.
 type CLIBinding struct {
-	PublicID  string
-	Command   string
-	Summary   string
-	Arguments []CLIArgument
-	HasBody   bool
-	Keyed     bool
-	Bind      func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error)
-	Invoke    func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error)
+	PublicID    string
+	Command     string
+	Summary     string
+	Arguments   []CLIArgument
+	HasBody     bool
+	Keyed       bool
+	Idempotency string
+	Bind        func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error)
+	Invoke      func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error)
 
 	// FilterFields maps wire field names to explicit allowed operators in declaration order.
 	// It is nil when the operation has no explicit allowlist.
@@ -58,11 +59,12 @@ type CLIBatch struct {
 func CLIBindings() []CLIBinding {
 	return []CLIBinding{
 		{
-			PublicID: "whatsapp.agents.create",
-			Command:  "whatsapp agents create",
-			Summary:  "Create Agent",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "whatsapp.agents.create",
+			Command:     "whatsapp agents create",
+			Summary:     "Create Agent",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateAgentInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -89,11 +91,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.agents.delete",
-			Command:  "whatsapp agents delete",
-			Summary:  "Delete Agent",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.agents.delete",
+			Command:     "whatsapp agents delete",
+			Summary:     "Delete Agent",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "agent-id", WireName: "agent_id", In: "path", Required: true},
 			},
@@ -124,11 +127,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.agents.get",
-			Command:  "whatsapp agents get",
-			Summary:  "Fetch Agent",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.agents.get",
+			Command:     "whatsapp agents get",
+			Summary:     "Fetch Agent",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "agent-id", WireName: "agent_id", In: "path", Required: true},
 			},
@@ -159,11 +163,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.agents.list",
-			Command:  "whatsapp agents list",
-			Summary:  "Fetch Agents",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.agents.list",
+			Command:     "whatsapp agents list",
+			Summary:     "Fetch Agents",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "outlet-id", WireName: "outlet_id", In: "query", Required: false},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -210,11 +215,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.agents.pairing.get",
-			Command:  "whatsapp agents pairing get",
-			Summary:  "Fetch Agent Pairing",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.agents.pairing.get",
+			Command:     "whatsapp agents pairing get",
+			Summary:     "Fetch Agent Pairing",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "agent-id", WireName: "agent_id", In: "path", Required: true},
 			},
@@ -245,11 +251,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.agents.update",
-			Command:  "whatsapp agents update",
-			Summary:  "Update Agent",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "whatsapp.agents.update",
+			Command:     "whatsapp agents update",
+			Summary:     "Update Agent",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "agent-id", WireName: "agent_id", In: "path", Required: true},
 			},
@@ -280,11 +287,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcast_suppressions.batch_create",
-			Command:  "whatsapp broadcast-suppressions batch-create",
-			Summary:  "Batch Create Broadcast Suppressions",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "whatsapp.broadcast_suppressions.batch_create",
+			Command:     "whatsapp broadcast-suppressions batch-create",
+			Summary:     "Batch Create Broadcast Suppressions",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(BatchInputBatchCreateBroadcastSuppressionItem)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -316,11 +324,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcast_suppressions.create",
-			Command:  "whatsapp broadcast-suppressions create",
-			Summary:  "Create Broadcast Suppression",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "whatsapp.broadcast_suppressions.create",
+			Command:     "whatsapp broadcast-suppressions create",
+			Summary:     "Create Broadcast Suppression",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateBroadcastSuppressionInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -347,11 +356,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcast_suppressions.delete",
-			Command:  "whatsapp broadcast-suppressions delete",
-			Summary:  "Delete Broadcast Suppression",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcast_suppressions.delete",
+			Command:     "whatsapp broadcast-suppressions delete",
+			Summary:     "Delete Broadcast Suppression",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "suppression-id", WireName: "suppression_id", In: "path", Required: true},
 			},
@@ -381,11 +391,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcast_suppressions.list",
-			Command:  "whatsapp broadcast-suppressions list",
-			Summary:  "Fetch Broadcast Suppressions",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcast_suppressions.list",
+			Command:     "whatsapp broadcast-suppressions list",
+			Summary:     "Fetch Broadcast Suppressions",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -428,11 +439,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.cancel",
-			Command:  "whatsapp broadcasts cancel",
-			Summary:  "Cancel Broadcast",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcasts.cancel",
+			Command:     "whatsapp broadcasts cancel",
+			Summary:     "Cancel Broadcast",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "broadcast-id", WireName: "broadcast_id", In: "path", Required: true},
 			},
@@ -463,11 +475,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.create",
-			Command:  "whatsapp broadcasts create",
-			Summary:  "Create Broadcast",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "whatsapp.broadcasts.create",
+			Command:     "whatsapp broadcasts create",
+			Summary:     "Create Broadcast",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateBroadcastInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -494,11 +507,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.get",
-			Command:  "whatsapp broadcasts get",
-			Summary:  "Broadcast Path",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcasts.get",
+			Command:     "whatsapp broadcasts get",
+			Summary:     "Broadcast Path",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "broadcast-id", WireName: "broadcast_id", In: "path", Required: true},
 			},
@@ -529,11 +543,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.list",
-			Command:  "whatsapp broadcasts list",
-			Summary:  "Fetch Broadcasts",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcasts.list",
+			Command:     "whatsapp broadcasts list",
+			Summary:     "Fetch Broadcasts",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -576,11 +591,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.pause",
-			Command:  "whatsapp broadcasts pause",
-			Summary:  "Pause Broadcast",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcasts.pause",
+			Command:     "whatsapp broadcasts pause",
+			Summary:     "Pause Broadcast",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "broadcast-id", WireName: "broadcast_id", In: "path", Required: true},
 			},
@@ -611,11 +627,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.recipients.add",
-			Command:  "whatsapp broadcasts recipients add",
-			Summary:  "Add Broadcast Recipients",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "whatsapp.broadcasts.recipients.add",
+			Command:     "whatsapp broadcasts recipients add",
+			Summary:     "Add Broadcast Recipients",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "broadcast-id", WireName: "broadcast_id", In: "path", Required: true},
 			},
@@ -647,11 +664,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.recipients.list",
-			Command:  "whatsapp broadcasts recipients list",
-			Summary:  "Fetch Broadcast Recipients",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcasts.recipients.list",
+			Command:     "whatsapp broadcasts recipients list",
+			Summary:     "Fetch Broadcast Recipients",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "broadcast-id", WireName: "broadcast_id", In: "path", Required: true},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -700,11 +718,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.recipients.remove",
-			Command:  "whatsapp broadcasts recipients remove",
-			Summary:  "Delete Broadcast Recipient",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcasts.recipients.remove",
+			Command:     "whatsapp broadcasts recipients remove",
+			Summary:     "Delete Broadcast Recipient",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "broadcast-id", WireName: "broadcast_id", In: "path", Required: true},
 				{Name: "recipient-id", WireName: "recipient_id", In: "path", Required: true},
@@ -736,11 +755,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.resume",
-			Command:  "whatsapp broadcasts resume",
-			Summary:  "Resume Broadcast",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcasts.resume",
+			Command:     "whatsapp broadcasts resume",
+			Summary:     "Resume Broadcast",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "broadcast-id", WireName: "broadcast_id", In: "path", Required: true},
 			},
@@ -771,11 +791,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.start",
-			Command:  "whatsapp broadcasts start",
-			Summary:  "Start Broadcast",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcasts.start",
+			Command:     "whatsapp broadcasts start",
+			Summary:     "Start Broadcast",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "broadcast-id", WireName: "broadcast_id", In: "path", Required: true},
 			},
@@ -806,11 +827,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.broadcasts.update",
-			Command:  "whatsapp broadcasts update",
-			Summary:  "Update Broadcast",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "whatsapp.broadcasts.update",
+			Command:     "whatsapp broadcasts update",
+			Summary:     "Update Broadcast",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "broadcast-id", WireName: "broadcast_id", In: "path", Required: true},
 			},
@@ -841,11 +863,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.chat_messages.get",
-			Command:  "whatsapp chat-messages get",
-			Summary:  "Fetch Chat Message",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.chat_messages.get",
+			Command:     "whatsapp chat-messages get",
+			Summary:     "Fetch Chat Message",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -876,11 +899,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.chat_messages.list",
-			Command:  "whatsapp chat-messages list",
-			Summary:  "Poll Chat Messages",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.chat_messages.list",
+			Command:     "whatsapp chat-messages list",
+			Summary:     "Poll Chat Messages",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "agent-id", WireName: "agent_id", In: "query", Required: true},
 				{Name: "after-rev", WireName: "after_rev", In: "query", Required: false},
@@ -915,11 +939,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.chats.get",
-			Command:  "whatsapp chats get",
-			Summary:  "Chat Path",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.chats.get",
+			Command:     "whatsapp chats get",
+			Summary:     "Chat Path",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "chat-id", WireName: "chat_id", In: "path", Required: true},
 			},
@@ -950,11 +975,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.chats.list",
-			Command:  "whatsapp chats list",
-			Summary:  "Fetch Chats",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.chats.list",
+			Command:     "whatsapp chats list",
+			Summary:     "Fetch Chats",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "agent-id", WireName: "agent_id", In: "query", Required: true},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -997,11 +1023,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.chats.messages.list",
-			Command:  "whatsapp chats messages list",
-			Summary:  "Fetch Chat Messages",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.chats.messages.list",
+			Command:     "whatsapp chats messages list",
+			Summary:     "Fetch Chat Messages",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "chat-id", WireName: "chat_id", In: "path", Required: true},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -1044,11 +1071,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.message_templates.create",
-			Command:  "whatsapp message-templates create",
-			Summary:  "Create Message Template",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "whatsapp.message_templates.create",
+			Command:     "whatsapp message-templates create",
+			Summary:     "Create Message Template",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateMessageTemplateInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1075,11 +1103,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.message_templates.delete",
-			Command:  "whatsapp message-templates delete",
-			Summary:  "Delete Message Template",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.message_templates.delete",
+			Command:     "whatsapp message-templates delete",
+			Summary:     "Delete Message Template",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "template-id", WireName: "template_id", In: "path", Required: true},
 			},
@@ -1109,11 +1138,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.message_templates.get",
-			Command:  "whatsapp message-templates get",
-			Summary:  "Fetch Message Template",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.message_templates.get",
+			Command:     "whatsapp message-templates get",
+			Summary:     "Fetch Message Template",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "template-id", WireName: "template_id", In: "path", Required: true},
 			},
@@ -1144,11 +1174,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.message_templates.list",
-			Command:  "whatsapp message-templates list",
-			Summary:  "Fetch Message Templates",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.message_templates.list",
+			Command:     "whatsapp message-templates list",
+			Summary:     "Fetch Message Templates",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -1191,11 +1222,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.message_templates.preview",
-			Command:  "whatsapp message-templates preview",
-			Summary:  "Preview Message Template",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "whatsapp.message_templates.preview",
+			Command:     "whatsapp message-templates preview",
+			Summary:     "Preview Message Template",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "template-id", WireName: "template_id", In: "path", Required: true},
 			},
@@ -1226,11 +1258,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.message_templates.replace",
-			Command:  "whatsapp message-templates replace",
-			Summary:  "Replace Message Template",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "whatsapp.message_templates.replace",
+			Command:     "whatsapp message-templates replace",
+			Summary:     "Replace Message Template",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "template-id", WireName: "template_id", In: "path", Required: true},
 			},
@@ -1261,11 +1294,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.messages.create",
-			Command:  "whatsapp messages create",
-			Summary:  "Create Message",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "whatsapp.messages.create",
+			Command:     "whatsapp messages create",
+			Summary:     "Create Message",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateMessageInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1292,11 +1326,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.messages.get",
-			Command:  "whatsapp messages get",
-			Summary:  "Fetch Message",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.messages.get",
+			Command:     "whatsapp messages get",
+			Summary:     "Fetch Message",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "message-id", WireName: "message_id", In: "path", Required: true},
 			},
@@ -1327,11 +1362,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.messages.list",
-			Command:  "whatsapp messages list",
-			Summary:  "Fetch Messages",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.messages.list",
+			Command:     "whatsapp messages list",
+			Summary:     "Fetch Messages",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "outlet-id", WireName: "outlet_id", In: "query", Required: false},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -1386,11 +1422,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.messages.preview_sender",
-			Command:  "whatsapp messages preview-sender",
-			Summary:  "Preview Sender",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "whatsapp.messages.preview_sender",
+			Command:     "whatsapp messages preview-sender",
+			Summary:     "Preview Sender",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "agent-id", WireName: "agent_id", In: "path", Required: true},
 			},
@@ -1421,11 +1458,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "whatsapp.messages.send_text",
-			Command:  "whatsapp messages send-text",
-			Summary:  "Send Agent Text",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "whatsapp.messages.send_text",
+			Command:     "whatsapp messages send-text",
+			Summary:     "Send Agent Text",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "agent-id", WireName: "agent_id", In: "path", Required: true},
 			},

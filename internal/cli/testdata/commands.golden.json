@@ -2615,6 +2615,62 @@
       },
       {
         "app": "crm",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Duplicate candidate identifier."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "crm contact-duplicates get",
+        "network": true,
+        "operation": "crm.contact_duplicates.get",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "id",
+          "contact_a_id",
+          "contact_b_id",
+          "reason",
+          "status",
+          "evidence",
+          "resolved_by_id"
+        ],
+        "summary": "Get Contact Duplicate."
+      },
+      {
+        "app": "crm",
         "args": [],
         "flags": [
           {
@@ -2926,6 +2982,213 @@
           "actor"
         ],
         "summary": "List Contact External Events."
+      },
+      {
+        "app": "crm",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "page",
+            "type": "int",
+            "usage": "Page number (1-based; default 1). Page numbers reach at most 10000 rows deep; continue with --after beyond that."
+          },
+          {
+            "name": "page-size",
+            "type": "int",
+            "usage": "Contact link conflicts per page (1-100; default 20, or 100 with --all or --limit)."
+          },
+          {
+            "name": "after",
+            "type": "string",
+            "usage": "Opaque cursor: the page after it (meta.page_info.next_cursor of the previous page). Not with --page; the other flags must stay the same."
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "usage": "Whether the server counts matching contact link conflicts (default: exact with --page, none with --after).",
+            "values": [
+              "exact",
+              "none"
+            ]
+          },
+          {
+            "name": "all",
+            "type": "bool",
+            "usage": "Walk forward through every page with cursors (starting after --after when given) and return all contact link conflicts in one data array, at most 10000 (the hard cap; then meta.page_info.has_next_page is true). A live traversal, not a snapshot: contact link conflicts created, changed or deleted during the walk may be missed or seen out of order."
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "usage": "Return at most this many contact link conflicts (1-10000), following cursors across pages as needed (a walk like --all; not with --page or --total). meta.page_info.has_next_page is true if more exist; resume with --after \u003cnext_cursor\u003e when present."
+          },
+          {
+            "name": "before",
+            "type": "string",
+            "usage": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor."
+          },
+          {
+            "name": "sort",
+            "type": "string",
+            "usage": "Comma-separated fields to sort by, from: id. A field sorts ascending; prefix it with - to sort descending (for example -id)."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "crm contact-link-conflicts list",
+        "network": true,
+        "operation": "crm.contact_link_conflicts.list",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "id",
+          "cause",
+          "contact_id",
+          "has_owner",
+          "is_contact_deleted",
+          "is_phone_on_other_account",
+          "link_revision",
+          "is_former_contact",
+          "user_id",
+          "name",
+          "phone",
+          "create_at"
+        ],
+        "summary": "List Contact Link Conflicts."
+      },
+      {
+        "app": "crm",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Link conflict identifier."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Preview the typed request without submitting the write."
+          },
+          {
+            "name": "yes",
+            "type": "bool",
+            "usage": "Explicitly confirm execution of this write."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "ContactLinkResolution": {
+              "description": "ContactLinkResolution is what staff decided about the person behind the new\naccount.",
+              "enum": [
+                "same_person",
+                "different_person"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "description": "Contact the list showed, if any.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "link_revision": {
+              "description": "Its revision as the list showed it; 0 without contact.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "reason": {
+              "description": "Why; required for same_person.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "resolution": {
+              "$ref": "#/$defs/ContactLinkResolution",
+              "description": "Whether the new account belongs to the person behind the contact."
+            },
+            "target_contact_id": {
+              "description": "With same_person on an unlinked conflict: another contact, without an\naccount, to link instead of contact_id.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "resolution",
+            "link_revision"
+          ],
+          "type": "object"
+        },
+        "name": "crm contact-link-conflicts resolve",
+        "network": true,
+        "operation": "crm.contact_link_conflicts.resolve",
+        "output": "json",
+        "read_only": false,
+        "summary": "Resolve Contact Link Conflict."
       },
       {
         "app": "crm",
@@ -3301,7 +3564,7 @@
           "additionalProperties": false,
           "properties": {
             "candidate_id": {
-              "description": "CandidateID is the open duplicate candidate under review. Staff send it with PreviewVersion.",
+              "description": "CandidateID is the open duplicate candidate under review, if there is one. It is the one the preview named.",
               "format": "uuid",
               "type": "string"
             },
@@ -3322,7 +3585,12 @@
               "type": "string"
             },
             "preview_version": {
-              "description": "PreviewVersion is the version a merge preview of this pair returned; a local change since then answers 409.",
+              "description": "PreviewVersion is the version a merge preview of this pair returned, required for staff; a local change since then answers 409.",
+              "type": "string"
+            },
+            "reason": {
+              "description": "How the requester knows that both are the same person, at most 500 characters. Staff must send it.",
+              "maxLength": 500,
               "type": "string"
             },
             "share_outlet_ids": {
@@ -3405,11 +3673,19 @@
           "survivor_id",
           "loser_id",
           "status",
+          "survivor",
+          "loser",
           "requested_by_id",
+          "requester",
+          "impersonator_user_id",
+          "reason",
+          "dropped_values",
+          "dropped_values_hidden",
+          "late_check",
           "completed_at",
           "participants"
         ],
-        "summary": "Get Contact Merge."
+        "summary": "Fetch Contact Merges By ID."
       },
       {
         "app": "crm",
@@ -3500,7 +3776,15 @@
           "survivor_id",
           "loser_id",
           "status",
+          "survivor",
+          "loser",
           "requested_by_id",
+          "requester",
+          "impersonator_user_id",
+          "reason",
+          "dropped_values",
+          "dropped_values_hidden",
+          "late_check",
           "completed_at",
           "participants"
         ],
@@ -4702,6 +4986,7 @@
             },
             "DateValue": {
               "additionalProperties": false,
+              "description": "A calendar date written as YYYY-MM-DD.",
               "properties": {
                 "kind": {
                   "const": "date",
@@ -4720,7 +5005,7 @@
             },
             "DecimalValue": {
               "additionalProperties": false,
-              "description": "DecimalValue holds a decimal in its submitted scale.",
+              "description": "A decimal number written as text, for example \"12.50\", without a trailing point.\nA minus sign is allowed and leading zeros are not: \"-5\" and \"12.50\" are valid,\n\"012\" and \"12.\" are not. The number of fractional digits is preserved.",
               "properties": {
                 "kind": {
                   "const": "decimal",
@@ -4757,7 +5042,7 @@
             },
             "IdentifierInput": {
               "additionalProperties": false,
-              "description": "IdentifierInput holds the sensitive identifiers to set on create. Needs\ncrm.sensitive_field.write; responses never carry the values.",
+              "description": "IdentifierInput holds the sensitive identifiers to set on create. Needs\ncrm.contact_identifier.write; responses never carry the values.",
               "properties": {
                 "my_brn": {
                   "description": "Malaysian business registration number.",
@@ -4781,7 +5066,7 @@
                   ]
                 },
                 "my_passport": {
-                  "description": "Passport number, as COUNTRY:NUMBER.",
+                  "description": "Passport number, or COUNTRY:NUMBER when the issuing country is known.",
                   "type": [
                     "string",
                     "null"
@@ -4818,7 +5103,7 @@
             },
             "MultiChoiceValue": {
               "additionalProperties": false,
-              "description": "MultiChoiceValue is an unordered selection. An explicit empty selection uses\na non-nil empty slice, which encodes as [].",
+              "description": "Order does not matter. Send an empty array for no selections.",
               "properties": {
                 "kind": {
                   "const": "multi_choice",
@@ -4847,7 +5132,7 @@
                   "type": "string"
                 },
                 "value": {
-                  "description": "The phone number with its calling code.",
+                  "description": "The phone number. Include the calling code unless the question has a default region.",
                   "type": "string"
                 }
               },
@@ -4955,7 +5240,7 @@
               ]
             },
             "identifiers": {
-              "description": "Sensitive identifiers by type. Needs crm.sensitive_field.write.",
+              "description": "Sensitive identifiers by type. Needs crm.contact_identifier.write.",
               "oneOf": [
                 {
                   "$ref": "#/$defs/IdentifierInput"
@@ -5124,6 +5409,7 @@
             },
             "DateValue": {
               "additionalProperties": false,
+              "description": "A calendar date written as YYYY-MM-DD.",
               "properties": {
                 "kind": {
                   "const": "date",
@@ -5142,7 +5428,7 @@
             },
             "DecimalValue": {
               "additionalProperties": false,
-              "description": "DecimalValue holds a decimal in its submitted scale.",
+              "description": "A decimal number written as text, for example \"12.50\", without a trailing point.\nA minus sign is allowed and leading zeros are not: \"-5\" and \"12.50\" are valid,\n\"012\" and \"12.\" are not. The number of fractional digits is preserved.",
               "properties": {
                 "kind": {
                   "const": "decimal",
@@ -5205,7 +5491,7 @@
             },
             "MultiChoiceValue": {
               "additionalProperties": false,
-              "description": "MultiChoiceValue is an unordered selection. An explicit empty selection uses\na non-nil empty slice, which encodes as [].",
+              "description": "Order does not matter. Send an empty array for no selections.",
               "properties": {
                 "kind": {
                   "const": "multi_choice",
@@ -5234,7 +5520,7 @@
                   "type": "string"
                 },
                 "value": {
-                  "description": "The phone number with its calling code.",
+                  "description": "The phone number. Include the calling code unless the question has a default region.",
                   "type": "string"
                 }
               },
@@ -5405,6 +5691,84 @@
             "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
           },
           {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Preview the typed request without submitting the write."
+          },
+          {
+            "name": "yes",
+            "type": "bool",
+            "usage": "Explicitly confirm execution of this write."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "description": "Why the account is taken off.",
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "type": "object"
+        },
+        "name": "crm contacts unlink-account",
+        "network": true,
+        "operation": "crm.contacts.unlink_account",
+        "output": "json",
+        "read_only": false,
+        "summary": "Unlink Contact Account."
+      },
+      {
+        "app": "crm",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Contact identifier."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
             "name": "outlet",
             "type": "string",
             "usage": "Outlet id (UUID) within this access's approved write scope."
@@ -5453,6 +5817,7 @@
             },
             "DateValue": {
               "additionalProperties": false,
+              "description": "A calendar date written as YYYY-MM-DD.",
               "properties": {
                 "kind": {
                   "const": "date",
@@ -5471,7 +5836,7 @@
             },
             "DecimalValue": {
               "additionalProperties": false,
-              "description": "DecimalValue holds a decimal in its submitted scale.",
+              "description": "A decimal number written as text, for example \"12.50\", without a trailing point.\nA minus sign is allowed and leading zeros are not: \"-5\" and \"12.50\" are valid,\n\"012\" and \"12.\" are not. The number of fractional digits is preserved.",
               "properties": {
                 "kind": {
                   "const": "decimal",
@@ -5532,7 +5897,7 @@
                   ]
                 },
                 "my_passport": {
-                  "description": "Passport number, as COUNTRY:NUMBER.",
+                  "description": "Passport number, or COUNTRY:NUMBER when the issuing country is known.",
                   "type": [
                     "string",
                     "null"
@@ -5569,7 +5934,7 @@
             },
             "MultiChoiceValue": {
               "additionalProperties": false,
-              "description": "MultiChoiceValue is an unordered selection. An explicit empty selection uses\na non-nil empty slice, which encodes as [].",
+              "description": "Order does not matter. Send an empty array for no selections.",
               "properties": {
                 "kind": {
                   "const": "multi_choice",
@@ -5598,7 +5963,7 @@
                   "type": "string"
                 },
                 "value": {
-                  "description": "The phone number with its calling code.",
+                  "description": "The phone number. Include the calling code unless the question has a default region.",
                   "type": "string"
                 }
               },
@@ -5709,7 +6074,7 @@
               ]
             },
             "identifiers": {
-              "description": "Sensitive identifiers as a JSON Merge Patch: a value sets its type, a\nmember null clears that type, and null clears every type. Needs\ncrm.sensitive_field.write.",
+              "description": "Sensitive identifiers as a JSON Merge Patch: a value sets its type, a\nmember null clears that type, and null clears every type. Needs\ncrm.contact_identifier.write.",
               "oneOf": [
                 {
                   "$ref": "#/$defs/IdentifierPatchInput"
@@ -5934,7 +6299,7 @@
         "input_schema": {
           "$defs": {
             "Currency": {
-              "description": "Currency represents an ISO 4217 currency code.",
+              "description": "ISO 4217 currency code.",
               "enum": [
                 "AED",
                 "AFN",
@@ -6239,6 +6604,7 @@
         "output": "json",
         "read_only": true,
         "record_fields": [
+          "source_lead_id",
           "id",
           "name",
           "pipeline_id",
@@ -6379,6 +6745,7 @@
         "output": "json",
         "read_only": true,
         "record_fields": [
+          "source_lead_id",
           "id",
           "name",
           "pipeline_id",
@@ -6459,7 +6826,7 @@
         "input_schema": {
           "$defs": {
             "Currency": {
-              "description": "Currency represents an ISO 4217 currency code.",
+              "description": "ISO 4217 currency code.",
               "enum": [
                 "AED",
                 "AFN",
@@ -6996,6 +7363,10 @@
             "PhoneFieldSpec": {
               "additionalProperties": false,
               "properties": {
+                "default_region": {
+                  "description": "MY or SG. Omit to require international input.",
+                  "type": "string"
+                },
                 "kind": {
                   "const": "phone",
                   "type": "string"
@@ -7358,6 +7729,449 @@
       },
       {
         "app": "crm",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Lead to claim."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) within this access's approved write scope."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Preview the typed request without submitting the write."
+          },
+          {
+            "name": "yes",
+            "type": "bool",
+            "usage": "Explicitly confirm execution of this write."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "crm leads claim",
+        "network": true,
+        "operation": "crm.leads.claim",
+        "output": "json",
+        "read_only": false,
+        "summary": "Claim Lead."
+      },
+      {
+        "app": "crm",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Qualified lead."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) within this access's approved write scope."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Preview the typed request without submitting the write."
+          },
+          {
+            "name": "yes",
+            "type": "bool",
+            "usage": "Explicitly confirm execution of this write."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "Currency": {
+              "description": "ISO 4217 currency code.",
+              "enum": [
+                "AED",
+                "AFN",
+                "ALL",
+                "AMD",
+                "ANG",
+                "AOA",
+                "ARS",
+                "AUD",
+                "AWG",
+                "AZN",
+                "BAM",
+                "BBD",
+                "BDT",
+                "BGN",
+                "BHD",
+                "BIF",
+                "BMD",
+                "BND",
+                "BOB",
+                "BOV",
+                "BRL",
+                "BSD",
+                "BTN",
+                "BWP",
+                "BYN",
+                "BZD",
+                "CAD",
+                "CDF",
+                "CHE",
+                "CHF",
+                "CHW",
+                "CLF",
+                "CLP",
+                "CNH",
+                "CNY",
+                "COP",
+                "COU",
+                "CRC",
+                "CUC",
+                "CUP",
+                "CVE",
+                "CZK",
+                "DJF",
+                "DKK",
+                "DOP",
+                "DZD",
+                "EGP",
+                "ERN",
+                "ETB",
+                "EUR",
+                "FJD",
+                "FKP",
+                "GBP",
+                "GEL",
+                "GHS",
+                "GIP",
+                "GMD",
+                "GNF",
+                "GTQ",
+                "GYD",
+                "HKD",
+                "HNL",
+                "HTG",
+                "HUF",
+                "IDR",
+                "ILS",
+                "INR",
+                "IQD",
+                "IRR",
+                "ISK",
+                "JMD",
+                "JOD",
+                "JPY",
+                "KES",
+                "KGS",
+                "KHR",
+                "KMF",
+                "KPW",
+                "KRW",
+                "KWD",
+                "KYD",
+                "KZT",
+                "LAK",
+                "LBP",
+                "LKR",
+                "LRD",
+                "LSL",
+                "LYD",
+                "MAD",
+                "MDL",
+                "MGA",
+                "MKD",
+                "MMK",
+                "MNT",
+                "MOP",
+                "MRU",
+                "MUR",
+                "MVR",
+                "MWK",
+                "MXN",
+                "MXV",
+                "MYR",
+                "MZN",
+                "NAD",
+                "NGN",
+                "NIO",
+                "NOK",
+                "NPR",
+                "NZD",
+                "OMR",
+                "PAB",
+                "PEN",
+                "PGK",
+                "PHP",
+                "PKR",
+                "PLN",
+                "PYG",
+                "QAR",
+                "RON",
+                "RSD",
+                "RUB",
+                "RWF",
+                "SAR",
+                "SBD",
+                "SCR",
+                "SDG",
+                "SEK",
+                "SGD",
+                "SHP",
+                "SLE",
+                "SLL",
+                "SOS",
+                "SRD",
+                "SSP",
+                "STN",
+                "SVC",
+                "SYP",
+                "SZL",
+                "THB",
+                "TJS",
+                "TMT",
+                "TND",
+                "TOP",
+                "TRY",
+                "TTD",
+                "TWD",
+                "TZS",
+                "UAH",
+                "UGX",
+                "USD",
+                "USN",
+                "UYI",
+                "UYU",
+                "UYW",
+                "UZS",
+                "VED",
+                "VES",
+                "VND",
+                "VUV",
+                "WST",
+                "XAF",
+                "XAG",
+                "XAU",
+                "XBA",
+                "XBB",
+                "XBC",
+                "XBD",
+                "XCD",
+                "XDR",
+                "XOF",
+                "XPD",
+                "XPF",
+                "XPT",
+                "XSU",
+                "XUA",
+                "XXX",
+                "YER",
+                "ZAR",
+                "ZMW",
+                "ZWL"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "description": "Deal amount.",
+              "format": "decimal",
+              "type": "string"
+            },
+            "close_date": {
+              "description": "Expected close date (YYYY-MM-DD).",
+              "format": "date",
+              "type": "string"
+            },
+            "currency": {
+              "description": "ISO 4217 code. Defaults to the organization currency.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Currency"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "name": {
+              "description": "Deal name.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "owner_id": {
+              "description": "Outlet staff. Defaults to the lead owner, then the caller.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "pipeline_id": {
+              "description": "Destination pipeline.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "stage_id": {
+              "description": "Stage in that pipeline.",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "pipeline_id",
+            "stage_id",
+            "name"
+          ],
+          "type": "object"
+        },
+        "name": "crm leads convert",
+        "network": true,
+        "operation": "crm.leads.convert",
+        "output": "json",
+        "read_only": false,
+        "summary": "Convert Lead."
+      },
+      {
+        "app": "crm",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Lead identifier."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "crm leads get",
+        "network": true,
+        "operation": "crm.leads.get",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "deal_id",
+          "id",
+          "outlet_id",
+          "source_kind",
+          "source_id",
+          "source_definition_id",
+          "source_revision_id",
+          "source_title",
+          "submitted_at",
+          "utm",
+          "resolution",
+          "unresolved_reason",
+          "contact_id",
+          "contact",
+          "submitted_name",
+          "status",
+          "invalid_reason",
+          "owner_id",
+          "is_attention_needed",
+          "phone",
+          "create_at",
+          "update_at",
+          "submitted_contact"
+        ],
+        "summary": "Get Lead."
+      },
+      {
+        "app": "crm",
         "args": [],
         "flags": [
           {
@@ -7393,7 +8207,7 @@
           {
             "name": "page-size",
             "type": "int",
-            "usage": "Lead captures per page (1-100; default 20, or 100 with --all or --limit)."
+            "usage": "Leads per page (1-100; default 20, or 100 with --all or --limit)."
           },
           {
             "name": "after",
@@ -7403,7 +8217,7 @@
           {
             "name": "total",
             "type": "string",
-            "usage": "Whether the server counts matching lead captures (default: exact with --page, none with --after).",
+            "usage": "Whether the server counts matching leads (default: exact with --page, none with --after).",
             "values": [
               "exact",
               "none"
@@ -7412,12 +8226,12 @@
           {
             "name": "all",
             "type": "bool",
-            "usage": "Walk forward through every page with cursors (starting after --after when given) and return all lead captures in one data array, at most 10000 (the hard cap; then meta.page_info.has_next_page is true). A live traversal, not a snapshot: lead captures created, changed or deleted during the walk may be missed or seen out of order."
+            "usage": "Walk forward through every page with cursors (starting after --after when given) and return all leads in one data array, at most 10000 (the hard cap; then meta.page_info.has_next_page is true). A live traversal, not a snapshot: leads created, changed or deleted during the walk may be missed or seen out of order."
           },
           {
             "name": "limit",
             "type": "int",
-            "usage": "Return at most this many lead captures (1-10000), following cursors across pages as needed (a walk like --all; not with --page or --total). meta.page_info.has_next_page is true if more exist; resume with --after \u003cnext_cursor\u003e when present."
+            "usage": "Return at most this many leads (1-10000), following cursors across pages as needed (a walk like --all; not with --page or --total). meta.page_info.has_next_page is true if more exist; resume with --after \u003cnext_cursor\u003e when present."
           },
           {
             "name": "before",
@@ -7425,15 +8239,67 @@
             "usage": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor."
           },
           {
-            "name": "state",
+            "name": "sort",
             "type": "string",
-            "usage": "Filter by capture state. Defaults to needs_review.",
+            "usage": "Comma-separated fields to sort by, from: attention. A field sorts ascending; prefix it with - to sort descending (for example -attention)."
+          },
+          {
+            "name": "is-unassigned",
+            "type": "bool",
+            "usage": "Only leads without an owner."
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "usage": "Filter by work status.",
+            "values": [
+              "new",
+              "contacted",
+              "qualified",
+              "invalid"
+            ]
+          },
+          {
+            "name": "invalid-reason",
+            "type": "string",
+            "usage": "Filter by the reason staff marked a lead invalid.",
+            "values": [
+              "duplicate",
+              "unreachable",
+              "not_interested",
+              "spam",
+              "other"
+            ]
+          },
+          {
+            "name": "resolution",
+            "type": "string",
+            "usage": "Filter by contact resolution.",
             "values": [
               "linked",
               "created",
-              "needs_review",
-              "resolved"
+              "unresolved"
             ]
+          },
+          {
+            "name": "owner-id",
+            "type": "string",
+            "usage": "Filter by owner."
+          },
+          {
+            "name": "outlet-id",
+            "type": "string",
+            "usage": "Filter by outlet."
+          },
+          {
+            "name": "contact-id",
+            "type": "string",
+            "usage": "Filter by contact."
+          },
+          {
+            "name": "source-definition-id",
+            "type": "string",
+            "usage": "Filter by form."
           },
           {
             "name": "fields",
@@ -7446,24 +8312,518 @@
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
           }
         ],
-        "name": "crm lead-captures list",
+        "name": "crm leads list",
         "network": true,
-        "operation": "crm.lead_captures.list",
+        "operation": "crm.leads.list",
         "output": "json",
         "read_only": true,
         "record_fields": [
+          "deal_id",
           "id",
           "outlet_id",
-          "response_id",
-          "mapping_id",
-          "mapping_version",
-          "state",
-          "reason",
-          "masked_phone",
-          "masked_email",
-          "create_at"
+          "source_kind",
+          "source_id",
+          "source_definition_id",
+          "source_revision_id",
+          "source_title",
+          "submitted_at",
+          "utm",
+          "resolution",
+          "unresolved_reason",
+          "contact_id",
+          "contact",
+          "submitted_name",
+          "status",
+          "invalid_reason",
+          "owner_id",
+          "is_attention_needed",
+          "phone",
+          "create_at",
+          "update_at"
         ],
-        "summary": "List Lead Captures."
+        "summary": "List Leads."
+      },
+      {
+        "app": "crm",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Lead to resolve."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) within this access's approved write scope."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Preview the typed request without submitting the write."
+          },
+          {
+            "name": "yes",
+            "type": "bool",
+            "usage": "Explicitly confirm execution of this write."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "BooleanValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "boolean",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The answer.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "CreateLeadContact": {
+              "additionalProperties": false,
+              "properties": {
+                "email": {
+                  "description": "Optional email.",
+                  "type": "string"
+                },
+                "fields": {
+                  "additionalProperties": {
+                    "discriminator": {
+                      "mapping": {
+                        "boolean": "#/$defs/BooleanValue",
+                        "date": "#/$defs/DateValue",
+                        "decimal": "#/$defs/DecimalValue",
+                        "email": "#/$defs/EmailValue",
+                        "integer": "#/$defs/IntegerValue",
+                        "multi_choice": "#/$defs/MultiChoiceValue",
+                        "phone": "#/$defs/PhoneValue",
+                        "single_choice": "#/$defs/SingleChoiceValue",
+                        "text": "#/$defs/TextValue"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/BooleanValue"
+                      },
+                      {
+                        "$ref": "#/$defs/DateValue"
+                      },
+                      {
+                        "$ref": "#/$defs/DecimalValue"
+                      },
+                      {
+                        "$ref": "#/$defs/EmailValue"
+                      },
+                      {
+                        "$ref": "#/$defs/IntegerValue"
+                      },
+                      {
+                        "$ref": "#/$defs/MultiChoiceValue"
+                      },
+                      {
+                        "$ref": "#/$defs/PhoneValue"
+                      },
+                      {
+                        "$ref": "#/$defs/SingleChoiceValue"
+                      },
+                      {
+                        "$ref": "#/$defs/TextValue"
+                      }
+                    ]
+                  },
+                  "description": "Tenant-defined contact fields.",
+                  "maxProperties": 100,
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "description": "Person's name.",
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                "phone": {
+                  "description": "Optional unverified phone.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "DateValue": {
+              "additionalProperties": false,
+              "description": "A calendar date written as YYYY-MM-DD.",
+              "properties": {
+                "kind": {
+                  "const": "date",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The calendar date.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "DecimalValue": {
+              "additionalProperties": false,
+              "description": "A decimal number written as text, for example \"12.50\", without a trailing point.\nA minus sign is allowed and leading zeros are not: \"-5\" and \"12.50\" are valid,\n\"012\" and \"12.\" are not. The number of fractional digits is preserved.",
+              "properties": {
+                "kind": {
+                  "const": "decimal",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The decimal in its submitted scale.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "EmailValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "email",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The email address.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "IntegerValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "integer",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The whole number.",
+                  "format": "int64",
+                  "maximum": 9007199254740991,
+                  "minimum": -9007199254740991,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "LinkLeadContact": {
+              "additionalProperties": false,
+              "properties": {
+                "contact_id": {
+                  "description": "Existing contact at this outlet.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "contact_id"
+              ],
+              "type": "object"
+            },
+            "MultiChoiceValue": {
+              "additionalProperties": false,
+              "description": "Order does not matter. Send an empty array for no selections.",
+              "properties": {
+                "kind": {
+                  "const": "multi_choice",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The selected option IDs, unordered.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "PhoneValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "phone",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The phone number. Include the calling code unless the question has a default region.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "SingleChoiceValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "single_choice",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The selected option ID.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            },
+            "TextValue": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "text",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The text.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "create": {
+              "description": "Create a person at the lead outlet.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/CreateLeadContact"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "link": {
+              "description": "Link a readable contact. Supply exactly one of link and create.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/LinkLeadContact"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "name": "crm leads resolve-contact",
+        "network": true,
+        "operation": "crm.leads.resolve_contact",
+        "output": "json",
+        "read_only": false,
+        "summary": "Resolve Lead Contact."
+      },
+      {
+        "app": "crm",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Lead to update."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) within this access's approved write scope."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Preview the typed request without submitting the write."
+          },
+          {
+            "name": "yes",
+            "type": "bool",
+            "usage": "Explicitly confirm execution of this write."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "LeadInvalidReasonParam": {
+              "enum": [
+                "duplicate",
+                "unreachable",
+                "not_interested",
+                "spam",
+                "other"
+              ],
+              "type": "string"
+            },
+            "LeadStatus": {
+              "enum": [
+                "new",
+                "contacted",
+                "qualified",
+                "invalid"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "invalid_reason": {
+              "description": "Only for invalid leads. Null clears it; reopening clears it automatically.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/LeadInvalidReasonParam"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "owner_id": {
+              "description": "Staff user at this outlet, or null to unassign.",
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "$ref": "#/$defs/LeadStatus",
+              "description": "Next sales status."
+            }
+          },
+          "type": "object"
+        },
+        "name": "crm leads update",
+        "network": true,
+        "operation": "crm.leads.update",
+        "output": "json",
+        "read_only": false,
+        "summary": "Update Lead."
       },
       {
         "app": "crm",

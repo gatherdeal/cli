@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b.
+// Contract: crm v1, bundle digest sha256:4baf7e24599b45866f9aadb06d26d9245afef957f8794ca7d09906323d92035c.
 package crmv1
 
 import (
@@ -109,6 +109,26 @@ func (c *Client) ListContactDuplicatesAll(ctx context.Context, input *ListContac
 			in.After = page.NextCursor
 		}
 	}
+}
+
+// GetContactDuplicate calls GET /v1/contact-duplicates/:id (crm.contact_duplicates.get).
+//
+// GetContactDuplicate retrieves one contact duplicate candidate, resolved ones
+// included.
+func (c *Client) GetContactDuplicate(ctx context.Context, input *GetContactDuplicateInput, opts ...RequestOption) (*GetContactDuplicateOutput, error) {
+	var out GetContactDuplicateOutput
+	if err := c.callGetContactDuplicate(ctx, input, &out, nil, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *Client) callGetContactDuplicate(ctx context.Context, input *GetContactDuplicateInput, out any, raw *jsontext.Value, opts []RequestOption) error {
+	if input == nil {
+		return fmt.Errorf("GetContactDuplicate: %w", ErrNilInput)
+	}
+	path := fmt.Sprintf("/v1/contact-duplicates/%s", url.PathEscape(input.ID))
+	return c.do(ctx, http.MethodGet, path, nil, nil, out, raw, opts)
 }
 
 // DismissContactDuplicate calls POST /v1/contact-duplicates/:id/dismiss (crm.contact_duplicates.dismiss).

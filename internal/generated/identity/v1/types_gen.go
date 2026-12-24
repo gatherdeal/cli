@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:5056e940d958ae30796a67085f12f6910c39f2ebbf18d51fa801c8a635f1e187.
+// Contract: identity v1, bundle digest sha256:52cb2c2105dcf269c19625bae05ccfe483883d44696ded2dcbb12dd26ceaa38f.
 package identityv1
 
 import (
@@ -8,17 +8,15 @@ import (
 	"time"
 )
 
-// DelegatedAccessDeniedDetails are the details of a delegated-access refusal.
+// Details of a delegated access refusal.
 type DelegatedAccessDeniedDetails struct {
 	Reason DelegatedAccessDenyReason `json:"reason"`
-	// MissingPermissions lists the permission keys the access lacks (reason
-	// missing_permissions).
+	// Permission keys the delegated access lacks; set with reason
+	// missing_permissions.
 	MissingPermissions []PermissionKey `json:"missing_permissions,omitzero"`
 }
 
-// DelegatedAccessDenyReason names why the delegated-access gate refused a
-// request. It is the wire reason of every 403 DELEGATED_ACCESS_* code (and of
-// the 401 DELEGATED_ACCESS_CREDENTIAL_LOCATION).
+// Why a request made with delegated access was refused.
 type DelegatedAccessDenyReason string
 
 const (
@@ -79,13 +77,12 @@ func (e DelegatedAccessDenyReason) String() string {
 // ("<service>.<resource>.<action>").
 type PermissionKey string
 
-// DelegatedAccessInactiveDetails are the details of DELEGATED_ACCESS_INACTIVE.
+// Details of the DELEGATED_ACCESS_INACTIVE error.
 type DelegatedAccessInactiveDetails struct {
 	Reason DelegatedAccessInactiveReason `json:"reason"`
 }
 
-// DelegatedAccessInactiveReason names why the server reports a delegated
-// credential inactive.
+// Why a delegated access credential is no longer active.
 type DelegatedAccessInactiveReason string
 
 const (
@@ -118,27 +115,115 @@ func (e DelegatedAccessInactiveReason) String() string {
 	return string(e)
 }
 
-// DelegatedAccessUnsupportedDetails are the details of
-// DELEGATED_ACCESS_UNSUPPORTED: ContractVersion is the minimum
-// delegated_access_contract_version the server requires.
+// Details of the DELEGATED_ACCESS_UNSUPPORTED error: the client supports too old a
+// delegated access version.
 type DelegatedAccessUnsupportedDetails struct {
 	ContractVersion int `json:"contract_version"`
 }
 
-// ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.
+// Details of the CLIENT_UPGRADE_REQUIRED error: the client version is too old.
 type ClientUpgradeRequiredDetails struct {
-	Client         string `json:"client"`          // Client is the user-agent product name, e.g. "gatherdeal-cli".
-	MinVersion     string `json:"min_version"`     // MinVersion is the minimum accepted version (SemVer).
-	CurrentVersion string `json:"current_version"` // CurrentVersion is the version the request presented.
+	Client         string `json:"client"`          // Product name from the user agent, for example "gatherdeal-cli".
+	MinVersion     string `json:"min_version"`     // Minimum accepted version (SemVer).
+	CurrentVersion string `json:"current_version"` // Version the request presented.
 }
 
-// PaginationParamsInvalidDetails are the details of PAGINATION_PARAMS_INVALID.
+// The API rate limit that refused the request. The refused request changed
+// nothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response
+// from any other limit has no details.
+type RateLimitedDetails struct {
+	Budget RateLimitBudget `json:"budget,omitzero"` // The limit that was exceeded.
+	Class  RateClass       `json:"class,omitzero"`  // The class of the refused operation.
+	// What the refused request costs, in the same unit as limit: points for the
+	// sold budget, 1 request for the web budget.
+	Cost int `json:"cost,omitzero"`
+	// The most that can be used per minute: points for the sold budget,
+	// requests for the web budget.
+	Limit int64 `json:"limit,omitzero"`
+}
+
+// The per-minute limit a request counts against. sold: your organization's API
+// allowance (your own if you have no organization), counted in points. web:
+// your use of the GatherDeal web apps, counted as one per request.
+type RateLimitBudget string
+
+const (
+	RateLimitBudgetSold RateLimitBudget = "sold"
+	RateLimitBudgetWeb  RateLimitBudget = "web"
+)
+
+// Values returns the valid RateLimitBudget values.
+func (RateLimitBudget) Values() []string {
+	return []string{
+		string(RateLimitBudgetSold),
+		string(RateLimitBudgetWeb),
+	}
+}
+
+// Validate reports whether e is a defined RateLimitBudget value.
+func (e RateLimitBudget) Validate() error {
+	switch e {
+	case RateLimitBudgetSold, RateLimitBudgetWeb:
+		return nil
+	default:
+		return errors.New("invalid RateLimitBudget: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e RateLimitBudget) String() string {
+	return string(e)
+}
+
+// What one request to an operation costs against the per-minute API rate limit,
+// in points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows
+// its class and points in x-gd-rate. When a request is refused with
+// RATE_LIMITED, wait for retry_after_ms before retrying.
+type RateClass string
+
+const (
+	RateClassRead  RateClass = "read"
+	RateClassWrite RateClass = "write"
+	RateClassSend  RateClass = "send"
+	RateClassHeavy RateClass = "heavy"
+	RateClassBatch RateClass = "batch"
+)
+
+// Values returns the valid RateClass values.
+func (RateClass) Values() []string {
+	return []string{
+		string(RateClassRead),
+		string(RateClassWrite),
+		string(RateClassSend),
+		string(RateClassHeavy),
+		string(RateClassBatch),
+	}
+}
+
+// Validate reports whether e is a defined RateClass value.
+func (e RateClass) Validate() error {
+	switch e {
+	case RateClassRead, RateClassWrite, RateClassSend, RateClassHeavy, RateClassBatch:
+		return nil
+	default:
+		return errors.New("invalid RateClass: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e RateClass) String() string {
+	return string(e)
+}
+
+// Details of the PAGINATION_PARAMS_INVALID error.
 type PaginationParamsInvalidDetails struct {
-	Reason    PaginationParamsReason `json:"reason"`
-	MaxOffset *int                   `json:"max_offset,omitzero"` // MaxOffset is the offset cap, set with reason offset_too_large.
+	Reason PaginationParamsReason `json:"reason"`
+	// Largest number of rows a page request may skip; set with reason
+	// offset_too_large.
+	MaxOffset *int `json:"max_offset,omitzero"`
 }
 
-// PaginationParamsReason refines PAGINATION_PARAMS_INVALID.
+// Why the pagination parameters were refused.
 type PaginationParamsReason string
 
 const (
@@ -160,12 +245,12 @@ func (PaginationParamsReason) Values() []string {
 	}
 }
 
-// PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.
+// Details of the PAGINATION_CURSOR_INVALID error.
 type PaginationCursorInvalidDetails struct {
 	Reason PaginationCursorReason `json:"reason"`
 }
 
-// PaginationCursorReason refines PAGINATION_CURSOR_INVALID.
+// Why the pagination cursor was refused.
 type PaginationCursorReason string
 
 const (
@@ -220,7 +305,8 @@ type FetchOutletsInput struct {
 	Filter *Group `json:"-"`
 }
 
-// TotalMode selects whether a list response counts its rows.
+// Whether a list response counts the matching rows: exact counts them, none
+// does not.
 type TotalMode string
 
 const (
@@ -398,17 +484,23 @@ type FetchOutletsOutput struct {
 	Outlets *ListPageOutlet `json:"outlets,omitzero"` // Page of outlets the caller may read.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageOutlet struct {
-	Data        []Outlet `json:"data"`
-	PageSize    int      `json:"page_size"`
-	HasNextPage bool     `json:"has_next_page"`
-	HasPrevPage bool     `json:"has_prev_page"`
-	NextCursor  string   `json:"next_cursor,omitzero"`
-	PrevCursor  string   `json:"prev_cursor,omitzero"`
-	Page        int      `json:"page,omitzero"`
-	TotalItems  *int     `json:"total_items,omitzero"`
-	TotalPages  *int     `json:"total_pages,omitzero"`
+	Data     []Outlet `json:"data"`      // Items of this page; never null.
+	PageSize int      `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 // An outlet and its organization, owner, and operating settings. Anonymous

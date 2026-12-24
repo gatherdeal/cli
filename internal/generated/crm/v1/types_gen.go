@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b.
+// Contract: crm v1, bundle digest sha256:4baf7e24599b45866f9aadb06d26d9245afef957f8794ca7d09906323d92035c.
 package crmv1
 
 import (
@@ -9,17 +9,15 @@ import (
 	"time"
 )
 
-// DelegatedAccessDeniedDetails are the details of a delegated-access refusal.
+// Details of a delegated access refusal.
 type DelegatedAccessDeniedDetails struct {
 	Reason DelegatedAccessDenyReason `json:"reason"`
-	// MissingPermissions lists the permission keys the access lacks (reason
-	// missing_permissions).
+	// Permission keys the delegated access lacks; set with reason
+	// missing_permissions.
 	MissingPermissions []PermissionKey `json:"missing_permissions,omitzero"`
 }
 
-// DelegatedAccessDenyReason names why the delegated-access gate refused a
-// request. It is the wire reason of every 403 DELEGATED_ACCESS_* code (and of
-// the 401 DELEGATED_ACCESS_CREDENTIAL_LOCATION).
+// Why a request made with delegated access was refused.
 type DelegatedAccessDenyReason string
 
 const (
@@ -80,13 +78,12 @@ func (e DelegatedAccessDenyReason) String() string {
 // ("<service>.<resource>.<action>").
 type PermissionKey string
 
-// DelegatedAccessInactiveDetails are the details of DELEGATED_ACCESS_INACTIVE.
+// Details of the DELEGATED_ACCESS_INACTIVE error.
 type DelegatedAccessInactiveDetails struct {
 	Reason DelegatedAccessInactiveReason `json:"reason"`
 }
 
-// DelegatedAccessInactiveReason names why the server reports a delegated
-// credential inactive.
+// Why a delegated access credential is no longer active.
 type DelegatedAccessInactiveReason string
 
 const (
@@ -119,27 +116,115 @@ func (e DelegatedAccessInactiveReason) String() string {
 	return string(e)
 }
 
-// DelegatedAccessUnsupportedDetails are the details of
-// DELEGATED_ACCESS_UNSUPPORTED: ContractVersion is the minimum
-// delegated_access_contract_version the server requires.
+// Details of the DELEGATED_ACCESS_UNSUPPORTED error: the client supports too old a
+// delegated access version.
 type DelegatedAccessUnsupportedDetails struct {
 	ContractVersion int `json:"contract_version"`
 }
 
-// ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.
+// Details of the CLIENT_UPGRADE_REQUIRED error: the client version is too old.
 type ClientUpgradeRequiredDetails struct {
-	Client         string `json:"client"`          // Client is the user-agent product name, e.g. "gatherdeal-cli".
-	MinVersion     string `json:"min_version"`     // MinVersion is the minimum accepted version (SemVer).
-	CurrentVersion string `json:"current_version"` // CurrentVersion is the version the request presented.
+	Client         string `json:"client"`          // Product name from the user agent, for example "gatherdeal-cli".
+	MinVersion     string `json:"min_version"`     // Minimum accepted version (SemVer).
+	CurrentVersion string `json:"current_version"` // Version the request presented.
 }
 
-// PaginationParamsInvalidDetails are the details of PAGINATION_PARAMS_INVALID.
+// The API rate limit that refused the request. The refused request changed
+// nothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response
+// from any other limit has no details.
+type RateLimitedDetails struct {
+	Budget RateLimitBudget `json:"budget,omitzero"` // The limit that was exceeded.
+	Class  RateClass       `json:"class,omitzero"`  // The class of the refused operation.
+	// What the refused request costs, in the same unit as limit: points for the
+	// sold budget, 1 request for the web budget.
+	Cost int `json:"cost,omitzero"`
+	// The most that can be used per minute: points for the sold budget,
+	// requests for the web budget.
+	Limit int64 `json:"limit,omitzero"`
+}
+
+// The per-minute limit a request counts against. sold: your organization's API
+// allowance (your own if you have no organization), counted in points. web:
+// your use of the GatherDeal web apps, counted as one per request.
+type RateLimitBudget string
+
+const (
+	RateLimitBudgetSold RateLimitBudget = "sold"
+	RateLimitBudgetWeb  RateLimitBudget = "web"
+)
+
+// Values returns the valid RateLimitBudget values.
+func (RateLimitBudget) Values() []string {
+	return []string{
+		string(RateLimitBudgetSold),
+		string(RateLimitBudgetWeb),
+	}
+}
+
+// Validate reports whether e is a defined RateLimitBudget value.
+func (e RateLimitBudget) Validate() error {
+	switch e {
+	case RateLimitBudgetSold, RateLimitBudgetWeb:
+		return nil
+	default:
+		return errors.New("invalid RateLimitBudget: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e RateLimitBudget) String() string {
+	return string(e)
+}
+
+// What one request to an operation costs against the per-minute API rate limit,
+// in points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows
+// its class and points in x-gd-rate. When a request is refused with
+// RATE_LIMITED, wait for retry_after_ms before retrying.
+type RateClass string
+
+const (
+	RateClassRead  RateClass = "read"
+	RateClassWrite RateClass = "write"
+	RateClassSend  RateClass = "send"
+	RateClassHeavy RateClass = "heavy"
+	RateClassBatch RateClass = "batch"
+)
+
+// Values returns the valid RateClass values.
+func (RateClass) Values() []string {
+	return []string{
+		string(RateClassRead),
+		string(RateClassWrite),
+		string(RateClassSend),
+		string(RateClassHeavy),
+		string(RateClassBatch),
+	}
+}
+
+// Validate reports whether e is a defined RateClass value.
+func (e RateClass) Validate() error {
+	switch e {
+	case RateClassRead, RateClassWrite, RateClassSend, RateClassHeavy, RateClassBatch:
+		return nil
+	default:
+		return errors.New("invalid RateClass: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e RateClass) String() string {
+	return string(e)
+}
+
+// Details of the PAGINATION_PARAMS_INVALID error.
 type PaginationParamsInvalidDetails struct {
-	Reason    PaginationParamsReason `json:"reason"`
-	MaxOffset *int                   `json:"max_offset,omitzero"` // MaxOffset is the offset cap, set with reason offset_too_large.
+	Reason PaginationParamsReason `json:"reason"`
+	// Largest number of rows a page request may skip; set with reason
+	// offset_too_large.
+	MaxOffset *int `json:"max_offset,omitzero"`
 }
 
-// PaginationParamsReason refines PAGINATION_PARAMS_INVALID.
+// Why the pagination parameters were refused.
 type PaginationParamsReason string
 
 const (
@@ -161,12 +246,12 @@ func (PaginationParamsReason) Values() []string {
 	}
 }
 
-// PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.
+// Details of the PAGINATION_CURSOR_INVALID error.
 type PaginationCursorInvalidDetails struct {
 	Reason PaginationCursorReason `json:"reason"`
 }
 
-// PaginationCursorReason refines PAGINATION_CURSOR_INVALID.
+// Why the pagination cursor was refused.
 type PaginationCursorReason string
 
 const (
@@ -207,7 +292,8 @@ type ListContactDuplicatesInput struct {
 	SortBy string `json:"-"`
 }
 
-// TotalMode selects whether a list response counts its rows.
+// Whether a list response counts the matching rows: exact counts them, none
+// does not.
 type TotalMode string
 
 const (
@@ -227,17 +313,23 @@ type ListContactDuplicatesOutput struct {
 	ContactDuplicates ListPageContactDuplicate `json:"contact_duplicates"` // Page of open contact duplicate candidates for review.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageContactDuplicate struct {
-	Data        []ContactDuplicate `json:"data"`
-	PageSize    int                `json:"page_size"`
-	HasNextPage bool               `json:"has_next_page"`
-	HasPrevPage bool               `json:"has_prev_page"`
-	NextCursor  string             `json:"next_cursor,omitzero"`
-	PrevCursor  string             `json:"prev_cursor,omitzero"`
-	Page        int                `json:"page,omitzero"`
-	TotalItems  *int               `json:"total_items,omitzero"`
-	TotalPages  *int               `json:"total_pages,omitzero"`
+	Data     []ContactDuplicate `json:"data"`      // Items of this page; never null.
+	PageSize int                `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type ContactDuplicate struct {
@@ -316,6 +408,14 @@ func (e ContactDuplicateStatus) String() string {
 	return string(e)
 }
 
+type GetContactDuplicateInput struct {
+	ID string `json:"-"` // Duplicate candidate identifier.
+}
+
+type GetContactDuplicateOutput struct {
+	ContactDuplicate ContactDuplicate `json:"contact_duplicate"` // Duplicate candidate and its review state.
+}
+
 type DismissContactDuplicateInput struct {
 	ID       string `json:"-"`        // Duplicate candidate identifier.
 	Evidence string `json:"evidence"` // Reason for dismissing this candidate.
@@ -355,17 +455,23 @@ type ListContactExternalEventsOutput struct {
 	ExternalEvents ListPageContactExternalEvent `json:"external_events"` // Page of events recorded for the selected contact.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageContactExternalEvent struct {
-	Data        []ContactExternalEvent `json:"data"`
-	PageSize    int                    `json:"page_size"`
-	HasNextPage bool                   `json:"has_next_page"`
-	HasPrevPage bool                   `json:"has_prev_page"`
-	NextCursor  string                 `json:"next_cursor,omitzero"`
-	PrevCursor  string                 `json:"prev_cursor,omitzero"`
-	Page        int                    `json:"page,omitzero"`
-	TotalItems  *int                   `json:"total_items,omitzero"`
-	TotalPages  *int                   `json:"total_pages,omitzero"`
+	Data     []ContactExternalEvent `json:"data"`      // Items of this page; never null.
+	PageSize int                    `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type ContactExternalEvent struct {
@@ -421,6 +527,154 @@ type RecordContactExternalEventInput struct {
 	ExternalID string                     `json:"external_id"` // Event identifier assigned by the source system.
 	OccurredAt time.Time                  `json:"occurred_at"` // Time the source event occurred, as an RFC 3339 instant.
 	Data       map[string]json.RawMessage `json:"data"`        // Object of source event values, validated against the selected type. Maximum 16 KiB.
+}
+
+type ListContactLinkConflictsInput struct {
+	// Page number (1-based). Selects page mode; mutually exclusive with after
+	// and before.
+	Page int `json:"-"`
+	// Items per page. Defaults to 20, max 100 (larger values are clamped and
+	// echoed as page_size).
+	PageSize int `json:"-"`
+	// Opaque cursor: the page after this position. Pass a previous response's
+	// next_cursor.
+	After string `json:"-"`
+	// Opaque cursor: the page before this position. Pass a previous response's
+	// prev_cursor.
+	Before string `json:"-"`
+	// Whether to count matching rows. Default: exact in page mode, none in
+	// cursor mode.
+	Total TotalMode `json:"-"`
+	// Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+	// sorts ascending unless prefixed with "-" for descending.
+	SortBy string `json:"-"`
+}
+
+type ListContactLinkConflictsOutput struct {
+	ContactLinkConflicts ListPageContactLinkConflict `json:"contact_link_conflicts"` // Page of open link conflicts.
+}
+
+// One page of a list, selected by page number or by cursor.
+type ListPageContactLinkConflict struct {
+	Data     []ContactLinkConflict `json:"data"`      // Items of this page; never null.
+	PageSize int                   `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
+}
+
+// ContactLinkConflict is an account without a contact that waits for staff.
+type ContactLinkConflict struct {
+	ID    string                   `json:"id"`    // Link conflict identifier.
+	Cause ContactLinkConflictCause `json:"cause"` // Why the account has no contact.
+	// Contact that holds the phone's history now, after any merge; absent when
+	// no contact holds the number.
+	ContactID string `json:"contact_id,omitzero"`
+	HasOwner  bool   `json:"has_owner"` // Whether that contact belongs to an account now.
+	// Whether that contact was deleted: same_person then needs
+	// target_contact_id, which only an unlinked conflict takes.
+	IsContactDeleted      bool      `json:"is_contact_deleted"`
+	IsPhoneOnOtherAccount bool      `json:"is_phone_on_other_account"` // Whether the account's phone is on a contact of another account now.
+	LinkRevision          int64     `json:"link_revision"`             // Revision of that contact's account link.
+	IsFormerContact       bool      `json:"is_former_contact"`         // Whether the new account had that contact, or one merged into it, before.
+	UserID                string    `json:"user_id"`                   // Account without a contact.
+	Name                  string    `json:"name"`                      // Name of the account.
+	Phone                 string    `json:"phone,omitzero"`            // Phone of the account.
+	CreateAt              time.Time `json:"create_at"`                 // When the account was left without the contact.
+}
+
+// ContactLinkConflictCause is why an account has no contact.
+type ContactLinkConflictCause string
+
+const (
+	ContactLinkConflictCauseLinkedBefore  ContactLinkConflictCause = "linked_before"
+	ContactLinkConflictCauseFurtherPhone  ContactLinkConflictCause = "further_phone"
+	ContactLinkConflictCausePhoneOccupied ContactLinkConflictCause = "phone_occupied"
+	ContactLinkConflictCauseNoHeadOffice  ContactLinkConflictCause = "no_head_office"
+	ContactLinkConflictCauseNoPhone       ContactLinkConflictCause = "no_phone"
+	ContactLinkConflictCauseUnlinked      ContactLinkConflictCause = "unlinked"
+)
+
+// Values returns the valid ContactLinkConflictCause values.
+func (ContactLinkConflictCause) Values() []string {
+	return []string{
+		string(ContactLinkConflictCauseLinkedBefore),
+		string(ContactLinkConflictCauseFurtherPhone),
+		string(ContactLinkConflictCausePhoneOccupied),
+		string(ContactLinkConflictCauseNoHeadOffice),
+		string(ContactLinkConflictCauseNoPhone),
+		string(ContactLinkConflictCauseUnlinked),
+	}
+}
+
+// String returns e as a plain string.
+func (e ContactLinkConflictCause) String() string {
+	return string(e)
+}
+
+type ResolveContactLinkConflictInput struct {
+	ID           string                `json:"-"`                   // Link conflict identifier.
+	Resolution   ContactLinkResolution `json:"resolution"`          // Whether the new account belongs to the person behind the contact.
+	ContactID    string                `json:"contact_id,omitzero"` // Contact the list showed, if any.
+	LinkRevision int64                 `json:"link_revision"`       // Its revision as the list showed it; 0 without contact.
+	Reason       string                `json:"reason,omitzero"`     // Why; required for same_person.
+	// With same_person on an unlinked conflict: another contact, without an
+	// account, to link instead of contact_id.
+	TargetContactID string `json:"target_contact_id,omitzero"`
+}
+
+// ContactLinkResolution is what staff decided about the person behind the new
+// account.
+type ContactLinkResolution string
+
+const (
+	ContactLinkResolutionSamePerson      ContactLinkResolution = "same_person"
+	ContactLinkResolutionDifferentPerson ContactLinkResolution = "different_person"
+)
+
+// Values returns the valid ContactLinkResolution values.
+func (ContactLinkResolution) Values() []string {
+	return []string{
+		string(ContactLinkResolutionSamePerson),
+		string(ContactLinkResolutionDifferentPerson),
+	}
+}
+
+// Validate reports whether e is a defined ContactLinkResolution value.
+func (e ContactLinkResolution) Validate() error {
+	switch e {
+	case ContactLinkResolutionSamePerson, ContactLinkResolutionDifferentPerson:
+		return nil
+	default:
+		return errors.New("invalid ContactLinkResolution: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e ContactLinkResolution) String() string {
+	return string(e)
+}
+
+// ResolveContactLinkConflictOutput is what a resolution did.
+type ResolveContactLinkConflictOutput struct {
+	ID string `json:"id"` // Link conflict identifier.
+	// Whether this decision left the account's phone on a contact of another
+	// account that still has the number.
+	IsPhoneKept bool `json:"is_phone_kept"`
+	// Whether this decision moved the account's phone from one contact to
+	// another.
+	IsPhoneMoved   bool `json:"is_phone_moved"`
+	IsConsentEnded bool `json:"is_consent_ended"` // Whether this decision ended a granted consent of the number.
 }
 
 type FetchContactLogsInput struct {
@@ -611,17 +865,23 @@ type FetchContactLogsOutput struct {
 	ContactLogs ListPageContactLogBrief `json:"contact_logs"` // Page of notes belonging to the contact.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageContactLogBrief struct {
-	Data        []ContactLogBrief `json:"data"`
-	PageSize    int               `json:"page_size"`
-	HasNextPage bool              `json:"has_next_page"`
-	HasPrevPage bool              `json:"has_prev_page"`
-	NextCursor  string            `json:"next_cursor,omitzero"`
-	PrevCursor  string            `json:"prev_cursor,omitzero"`
-	Page        int               `json:"page,omitzero"`
-	TotalItems  *int              `json:"total_items,omitzero"`
-	TotalPages  *int              `json:"total_pages,omitzero"`
+	Data     []ContactLogBrief `json:"data"`      // Items of this page; never null.
+	PageSize int               `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type ContactLogBrief struct {
@@ -643,11 +903,11 @@ type CreateContactLogInput struct {
 	Content   string `json:"content"`    // Nonblank note text. Whitespace in the submitted text is preserved.
 }
 
-// BatchRejectedDetails are the details of BATCH_REJECTED.
+// Details of the BATCH_REJECTED error.
 type BatchRejectedDetails struct {
-	// Complete is true when errors lists every item the owner found failing,
-	// false when the list is partial (a write-time failure or the size
-	// budget). Every index not listed is uncommitted with validity unknown.
+	// True when errors lists every item found failing, false when the list is
+	// partial. No item was written; whether an unlisted item is valid is then
+	// unknown.
 	Complete bool `json:"complete"`
 }
 
@@ -696,27 +956,41 @@ type ListContactMergesOutput struct {
 	ContactMerges ListPageContactMerge `json:"contact_merges"` // Page of contact merges and their participant acknowledgements.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageContactMerge struct {
-	Data        []ContactMerge `json:"data"`
-	PageSize    int            `json:"page_size"`
-	HasNextPage bool           `json:"has_next_page"`
-	HasPrevPage bool           `json:"has_prev_page"`
-	NextCursor  string         `json:"next_cursor,omitzero"`
-	PrevCursor  string         `json:"prev_cursor,omitzero"`
-	Page        int            `json:"page,omitzero"`
-	TotalItems  *int           `json:"total_items,omitzero"`
-	TotalPages  *int           `json:"total_pages,omitzero"`
+	Data     []ContactMerge `json:"data"`      // Items of this page; never null.
+	PageSize int            `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type ContactMerge struct {
-	ID           string                    `json:"id"`                    // Record identifier.
-	SurvivorID   string                    `json:"survivor_id"`           // Identifier of the surviving contact.
-	LoserID      string                    `json:"loser_id"`              // Identifier of the merged contact.
-	Status       ContactMergeStatus        `json:"status"`                // Current processing state.
-	RequestedBy  string                    `json:"requested_by_id"`       // Identifier of the requesting user.
-	CompletedAt  *time.Time                `json:"completed_at,omitzero"` // Instant when local work and all acknowledgements completed.
-	Participants []ContactMergeParticipant `json:"participants"`          // Acknowledgement state of each registered participant.
+	ID                  string                     `json:"id"`                             // Record identifier.
+	SurvivorID          string                     `json:"survivor_id"`                    // Identifier of the surviving contact.
+	LoserID             string                     `json:"loser_id"`                       // Identifier of the merged contact.
+	Status              ContactMergeStatus         `json:"status"`                         // Current processing state.
+	Survivor            ContactMergeContact        `json:"survivor"`                       // Surviving contact as it is now.
+	Loser               ContactMergeContact        `json:"loser"`                          // Merged contact as it is now.
+	RequestedBy         string                     `json:"requested_by_id"`                // Identifier of the requesting user, or of the organization key.
+	Requester           ContactMergeRequester      `json:"requester"`                      // Who that is.
+	ImpersonatorUserID  string                     `json:"impersonator_user_id,omitzero"`  // Operator who acted as the requesting user.
+	Reason              string                     `json:"reason,omitzero"`                // How the requester knew both are the same person.
+	DroppedValues       []ContactMergeDroppedValue `json:"dropped_values"`                 // Names of the values that were not kept.
+	DroppedValuesHidden int                        `json:"dropped_values_hidden,omitzero"` // Further values that were not kept, whose names need crm.sensitive_field.read.
+	LateCheck           ContactMergeLateCheck      `json:"late_check"`                     // Records found on the merged contact after the merge.
+	CompletedAt         *time.Time                 `json:"completed_at,omitzero"`          // Instant when every participant had finished.
+	Participants        []ContactMergeParticipant  `json:"participants"`                   // Acknowledgement state of each registered participant.
 }
 
 type ContactMergeStatus string
@@ -751,14 +1025,114 @@ func (e ContactMergeStatus) String() string {
 	return string(e)
 }
 
-type ContactMergeParticipant struct {
-	Service   ContactMergeService           `json:"service"`             // Bare name of the participant service.
-	Status    ContactMergeParticipantStatus `json:"status"`              // Current processing state.
-	Attempt   uint32                        `json:"attempt"`             // Current attempt number; a retry increments it.
-	Reason    ContactMergeParticipantReason `json:"reason,omitzero"`     // Why the participant failed or was rejected.
-	Moved     int                           `json:"moved"`               // Number of references moved by the participant.
-	Held      *int64                        `json:"held,omitzero"`       // Messages placed under review by this transfer.
-	AppliedAt *time.Time                    `json:"applied_at,omitzero"` // Instant when the participant applied the merge.
+// ContactMergeContact shows one contact of a merge as it is stored now.
+type ContactMergeContact struct {
+	Name       string `json:"name,omitzero"`          // Current name; absent when the contact is restricted or erased.
+	Restricted bool   `json:"is_restricted,omitzero"` // The caller may not see this contact.
+	Erased     bool   `json:"is_erased,omitzero"`     // The contact was deleted with its data.
+}
+
+// ContactMergeRequester is who asked for a merge.
+type ContactMergeRequester struct {
+	Kind ContactMergeRequesterKind `json:"kind,omitzero"` // User or organization key; absent when an old merge does not tell.
+	Name string                    `json:"name,omitzero"` // Name of the user, or of the key at that time.
+}
+
+// ContactMergeRequesterKind is who asked for a merge.
+type ContactMergeRequesterKind string
+
+const (
+	ContactMergeRequesterKindUser            ContactMergeRequesterKind = "user"
+	ContactMergeRequesterKindOrganizationKey ContactMergeRequesterKind = "organization_key"
+)
+
+// Values returns the valid ContactMergeRequesterKind values.
+func (ContactMergeRequesterKind) Values() []string {
+	return []string{
+		string(ContactMergeRequesterKindUser),
+		string(ContactMergeRequesterKindOrganizationKey),
+	}
+}
+
+// Validate reports whether e is a defined ContactMergeRequesterKind value.
+func (e ContactMergeRequesterKind) Validate() error {
+	switch e {
+	case ContactMergeRequesterKindUser, ContactMergeRequesterKindOrganizationKey:
+		return nil
+	default:
+		return errors.New("invalid ContactMergeRequesterKind: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e ContactMergeRequesterKind) String() string {
+	return string(e)
+}
+
+// ContactMergeDroppedValue names a value a merge does not keep, never the value.
+type ContactMergeDroppedValue struct {
+	Kind      ContactMergeValueKind `json:"kind"`                  // Where the value is kept.
+	Name      string                `json:"name"`                  // Property name, custom field key, identifier type or relation.
+	ContactID string                `json:"contact_id,omitzero"`   // The other contact, for a value that points to one the caller may see.
+	Count     int                   `json:"count,omitzero"`        // How many of them go; absent for a single value.
+	Sensitive bool                  `json:"is_sensitive,omitzero"` // Custom field classified sensitive; only callers who may read it get its name.
+}
+
+// ContactMergeValueKind names where a value is kept on a contact.
+type ContactMergeValueKind string
+
+const (
+	ContactMergeValueKindProfile       ContactMergeValueKind = "profile"
+	ContactMergeValueKindField         ContactMergeValueKind = "field"
+	ContactMergeValueKindIdentifier    ContactMergeValueKind = "identifier"
+	ContactMergeValueKindRelationship  ContactMergeValueKind = "relationship"
+	ContactMergeValueKindCompany       ContactMergeValueKind = "company"
+	ContactMergeValueKindStatementLink ContactMergeValueKind = "statement_link"
+	ContactMergeValueKindCustomerShare ContactMergeValueKind = "customer_share"
+)
+
+// Values returns the valid ContactMergeValueKind values.
+func (ContactMergeValueKind) Values() []string {
+	return []string{
+		string(ContactMergeValueKindProfile),
+		string(ContactMergeValueKindField),
+		string(ContactMergeValueKindIdentifier),
+		string(ContactMergeValueKindRelationship),
+		string(ContactMergeValueKindCompany),
+		string(ContactMergeValueKindStatementLink),
+		string(ContactMergeValueKindCustomerShare),
+	}
+}
+
+// Validate reports whether e is a defined ContactMergeValueKind value.
+func (e ContactMergeValueKind) Validate() error {
+	switch e {
+	case ContactMergeValueKindProfile, ContactMergeValueKindField, ContactMergeValueKindIdentifier, ContactMergeValueKindRelationship, ContactMergeValueKindCompany, ContactMergeValueKindStatementLink, ContactMergeValueKindCustomerShare:
+		return nil
+	default:
+		return errors.New("invalid ContactMergeValueKind: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e ContactMergeValueKind) String() string {
+	return string(e)
+}
+
+// ContactMergeLateCheck tells staff whether records reached the merged contact
+// after the gate looked. It is information, not a safety mechanism.
+type ContactMergeLateCheck struct {
+	DueAt              *time.Time                     `json:"due_at,omitzero"`               // Instant of the one automatic check that is still to run.
+	CheckedAt          *time.Time                     `json:"checked_at,omitzero"`           // Instant of the last check.
+	RequestedBy        string                         `json:"requested_by_id,omitzero"`      // Who asked for the last check; absent when it was the automatic one.
+	ImpersonatorUserID string                         `json:"impersonator_user_id,omitzero"` // Operator who acted as that user.
+	Services           []ContactMergeLateCheckService `json:"services"`                      // Outcome per asked service; empty before the first check.
+}
+
+type ContactMergeLateCheckService struct {
+	Service ContactMergeService         `json:"service"` // Service that was asked.
+	Status  ContactMergeLateCheckStatus `json:"status"`  // Outcome for this service.
+	Count   int64                       `json:"count"`   // Records that stay on the merged contact.
 }
 
 type ContactMergeService string
@@ -801,6 +1175,49 @@ func (e ContactMergeService) Validate() error {
 // String returns e as a plain string.
 func (e ContactMergeService) String() string {
 	return string(e)
+}
+
+// ContactMergeLateCheckStatus is what the late check found in one service.
+type ContactMergeLateCheckStatus string
+
+const (
+	ContactMergeLateCheckStatusClear          ContactMergeLateCheckStatus = "clear"
+	ContactMergeLateCheckStatusNeedsAttention ContactMergeLateCheckStatus = "needs_attention"
+	ContactMergeLateCheckStatusNotChecked     ContactMergeLateCheckStatus = "not_checked"
+)
+
+// Values returns the valid ContactMergeLateCheckStatus values.
+func (ContactMergeLateCheckStatus) Values() []string {
+	return []string{
+		string(ContactMergeLateCheckStatusClear),
+		string(ContactMergeLateCheckStatusNeedsAttention),
+		string(ContactMergeLateCheckStatusNotChecked),
+	}
+}
+
+// Validate reports whether e is a defined ContactMergeLateCheckStatus value.
+func (e ContactMergeLateCheckStatus) Validate() error {
+	switch e {
+	case ContactMergeLateCheckStatusClear, ContactMergeLateCheckStatusNeedsAttention, ContactMergeLateCheckStatusNotChecked:
+		return nil
+	default:
+		return errors.New("invalid ContactMergeLateCheckStatus: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e ContactMergeLateCheckStatus) String() string {
+	return string(e)
+}
+
+type ContactMergeParticipant struct {
+	Service   ContactMergeService           `json:"service"`             // Bare name of the participant service.
+	Status    ContactMergeParticipantStatus `json:"status"`              // Current processing state.
+	Attempt   uint32                        `json:"attempt"`             // Current attempt number; a retry increments it.
+	Reason    ContactMergeParticipantReason `json:"reason,omitzero"`     // Why the participant failed or was rejected.
+	Moved     int                           `json:"moved"`               // Number of references moved by the participant.
+	Held      *int64                        `json:"held,omitzero"`       // Messages placed under review by this transfer.
+	AppliedAt *time.Time                    `json:"applied_at,omitzero"` // Instant when the participant applied the merge.
 }
 
 type ContactMergeParticipantStatus string
@@ -870,6 +1287,63 @@ func (e ContactMergeParticipantReason) Validate() error {
 // String returns e as a plain string.
 func (e ContactMergeParticipantReason) String() string {
 	return string(e)
+}
+
+// ContactMergeContactDetails names the contact a merge refusal is about.
+type ContactMergeContactDetails struct {
+	ContactID string `json:"contact_id"` // Contact of the request that is the reason.
+}
+
+type ContactMergeHoldingDetails struct {
+	Service ContactMergeArea `json:"service"` // Who holds the records or value; crm is this service.
+	Count   int64            `json:"count"`   // How many the contact to merge holds there.
+}
+
+// ContactMergeArea names who holds records of a contact.
+type ContactMergeArea string
+
+const (
+	ContactMergeAreaCRM         ContactMergeArea = "crm"
+	ContactMergeAreaBilling     ContactMergeArea = "billing"
+	ContactMergeAreaMarketing   ContactMergeArea = "marketing"
+	ContactMergeAreaAppointment ContactMergeArea = "appointment"
+	ContactMergeAreaMessaging   ContactMergeArea = "messaging"
+	ContactMergeAreaAgentic     ContactMergeArea = "agentic"
+)
+
+// Values returns the valid ContactMergeArea values.
+func (ContactMergeArea) Values() []string {
+	return []string{
+		string(ContactMergeAreaCRM),
+		string(ContactMergeAreaBilling),
+		string(ContactMergeAreaMarketing),
+		string(ContactMergeAreaAppointment),
+		string(ContactMergeAreaMessaging),
+		string(ContactMergeAreaAgentic),
+	}
+}
+
+// Validate reports whether e is a defined ContactMergeArea value.
+func (e ContactMergeArea) Validate() error {
+	switch e {
+	case ContactMergeAreaCRM, ContactMergeAreaBilling, ContactMergeAreaMarketing, ContactMergeAreaAppointment, ContactMergeAreaMessaging, ContactMergeAreaAgentic:
+		return nil
+	default:
+		return errors.New("invalid ContactMergeArea: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e ContactMergeArea) String() string {
+	return string(e)
+}
+
+type ContactMergeAttributeConflictDetails struct {
+	Attributes []string `json:"attributes"` // Names of the custom attributes; no values.
+}
+
+type ContactMergeUnavailableDetails struct {
+	Service ContactMergeArea `json:"service"` // Service that did not answer or did not report a needed count.
 }
 
 type ContactMergeIdentifierConflictDetails struct {
@@ -950,12 +1424,27 @@ func (e IdentifierState) String() string {
 	return string(e)
 }
 
-type CreateContactMergeInput struct {
+// ContactMergeSubject is the ordered pair a merge finding is about.
+type ContactMergeSubject struct {
+	SurvivorID string `json:"survivor_id"` // Contact to keep.
+	LoserID    string `json:"loser_id"`    // Contact to merge away.
+}
+
+// ContactMergeFindingDetails is what a merge finding shows; its code decides
+// which list is set.
+type ContactMergeFindingDetails struct {
+	OutletIDs   []string                   `json:"outlet_ids,omitzero"`   // Outlets that will newly see the surviving contact, with CRM_CONTACT_MERGE_NEW_OUTLETS.
+	Values      []ContactMergeDroppedValue `json:"values,omitzero"`       // Values that are not kept, with CRM_CONTACT_MERGE_VALUES_DROPPED.
+	HiddenCount int                        `json:"hidden_count,omitzero"` // Sensitive custom fields that both contacts hold, equal or not, for a caller without crm.sensitive_field.read.
+}
+
+type CreateContactMergeRequest struct {
 	SurvivorID     string   `json:"survivor_id"`               // Live contact to keep.
 	LoserID        string   `json:"loser_id"`                  // Live contact to redirect.
 	ShareOutletIDs []string `json:"share_outlet_ids,omitzero"` // Additional authorized outlets from the losing contact.
-	CandidateID    string   `json:"candidate_id,omitzero"`     // CandidateID is the open duplicate candidate under review. Staff send it with PreviewVersion.
-	PreviewVersion string   `json:"preview_version,omitzero"`  // PreviewVersion is the version a merge preview of this pair returned; a local change since then answers 409.
+	CandidateID    string   `json:"candidate_id,omitzero"`     // CandidateID is the open duplicate candidate under review, if there is one. It is the one the preview named.
+	PreviewVersion string   `json:"preview_version,omitzero"`  // PreviewVersion is the version a merge preview of this pair returned, required for staff; a local change since then answers 409.
+	Reason         string   `json:"reason,omitzero"`           // How the requester knows that both are the same person, at most 500 characters. Staff must send it.
 	// IdentifierResolutions picks the side whose value is kept for each identifier
 	// type both contacts hold with different values. It names exactly those types:
 	// a missing one answers 409, an extra one 422.
@@ -1109,17 +1598,23 @@ type FetchContactTagGroupsOutput struct {
 	Groups *ListPageContactTagGroup `json:"groups,omitzero"` // Groups ordered by sort, then by ID.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageContactTagGroup struct {
-	Data        []ContactTagGroup `json:"data"`
-	PageSize    int               `json:"page_size"`
-	HasNextPage bool              `json:"has_next_page"`
-	HasPrevPage bool              `json:"has_prev_page"`
-	NextCursor  string            `json:"next_cursor,omitzero"`
-	PrevCursor  string            `json:"prev_cursor,omitzero"`
-	Page        int               `json:"page,omitzero"`
-	TotalItems  *int              `json:"total_items,omitzero"`
-	TotalPages  *int              `json:"total_pages,omitzero"`
+	Data     []ContactTagGroup `json:"data"`      // Items of this page; never null.
+	PageSize int               `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type ContactTagGroup struct {
@@ -1221,17 +1716,23 @@ type FetchContactTagsOutput struct {
 	Tags ListPageContactTagListBrief `json:"tags"` // Page of contact tag definitions.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageContactTagListBrief struct {
-	Data        []ContactTagListBrief `json:"data"`
-	PageSize    int                   `json:"page_size"`
-	HasNextPage bool                  `json:"has_next_page"`
-	HasPrevPage bool                  `json:"has_prev_page"`
-	NextCursor  string                `json:"next_cursor,omitzero"`
-	PrevCursor  string                `json:"prev_cursor,omitzero"`
-	Page        int                   `json:"page,omitzero"`
-	TotalItems  *int                  `json:"total_items,omitzero"`
-	TotalPages  *int                  `json:"total_pages,omitzero"`
+	Data     []ContactTagListBrief `json:"data"`      // Items of this page; never null.
+	PageSize int                   `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type ContactTagListBrief struct {
@@ -1347,17 +1848,23 @@ type FetchContactsOutput struct {
 	Contacts ListPageContactView `json:"contacts"` // Page of visible contacts.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageContactView struct {
-	Data        []ContactView `json:"data"`
-	PageSize    int           `json:"page_size"`
-	HasNextPage bool          `json:"has_next_page"`
-	HasPrevPage bool          `json:"has_prev_page"`
-	NextCursor  string        `json:"next_cursor,omitzero"`
-	PrevCursor  string        `json:"prev_cursor,omitzero"`
-	Page        int           `json:"page,omitzero"`
-	TotalItems  *int          `json:"total_items,omitzero"`
-	TotalPages  *int          `json:"total_pages,omitzero"`
+	Data     []ContactView `json:"data"`      // Items of this page; never null.
+	PageSize int           `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 // Contact details returned by the contact list and detail endpoints.
@@ -1563,6 +2070,7 @@ type BooleanValue struct {
 // Kind identifies a scalar spec and its corresponding value.
 type Kind string
 
+// A calendar date written as YYYY-MM-DD.
 type DateValue struct {
 	Kind  Kind `json:"kind"`  // Always date.
 	Value Date `json:"value"` // The calendar date.
@@ -1571,7 +2079,9 @@ type DateValue struct {
 // Date is a YYYY-MM-DD calendar date, year 0001 through 9999.
 type Date string
 
-// DecimalValue holds a decimal in its submitted scale.
+// A decimal number written as text, for example "12.50", without a trailing point.
+// A minus sign is allowed and leading zeros are not: "-5" and "12.50" are valid,
+// "012" and "12." are not. The number of fractional digits is preserved.
 type DecimalValue struct {
 	Kind  Kind    `json:"kind"`  // Always decimal.
 	Value Decimal `json:"value"` // The decimal in its submitted scale.
@@ -1592,8 +2102,7 @@ type IntegerValue struct {
 	Value int64 `json:"value"` // The whole number.
 }
 
-// MultiChoiceValue is an unordered selection. An explicit empty selection uses
-// a non-nil empty slice, which encodes as [].
+// Order does not matter. Send an empty array for no selections.
 type MultiChoiceValue struct {
 	Kind  Kind     `json:"kind"`  // Always multi_choice.
 	Value []string `json:"value"` // The selected option IDs, unordered.
@@ -1601,7 +2110,7 @@ type MultiChoiceValue struct {
 
 type PhoneValue struct {
 	Kind  Kind   `json:"kind"`  // Always phone.
-	Value string `json:"value"` // The phone number with its calling code.
+	Value string `json:"value"` // The phone number. Include the calling code unless the question has a default region.
 }
 
 type SingleChoiceValue struct {
@@ -1653,16 +2162,22 @@ type CreateContactInput struct {
 	// Tenant-defined field values by field key. Every active required field
 	// needs a value.
 	Fields      map[string]Value `json:"fields,omitzero"`
-	Identifiers *IdentifierInput `json:"identifiers,omitzero"` // Sensitive identifiers by type. Needs crm.sensitive_field.write.
+	Identifiers *IdentifierInput `json:"identifiers,omitzero"` // Sensitive identifiers by type. Needs crm.contact_identifier.write.
 }
 
 // IdentifierInput holds the sensitive identifiers to set on create. Needs
-// crm.sensitive_field.write; responses never carry the values.
+// crm.contact_identifier.write; responses never carry the values.
 type IdentifierInput struct {
 	MyNRIC     *string `json:"my_nric,omitzero"`     // Malaysian NRIC number.
-	MyPassport *string `json:"my_passport,omitzero"` // Passport number, as COUNTRY:NUMBER.
+	MyPassport *string `json:"my_passport,omitzero"` // Passport number, or COUNTRY:NUMBER when the issuing country is known.
 	MyBRN      *string `json:"my_brn,omitzero"`      // Malaysian business registration number.
 	MyLHDNTIN  *string `json:"my_lhdn_tin,omitzero"` // LHDN tax identification number.
+}
+
+// ContactMergedDetails identifies the surviving contact for CRM_CONTACT_MERGED.
+type ContactMergedDetails struct {
+	MergedInto   string  `json:"merged_into"`             // MergedInto is the stable public field.
+	MergedIntoID *string `json:"merged_into_id,omitzero"` // MergedIntoID is an equivalent alias that the server always populates.
 }
 
 type RemoveContactTagAssignmentInput struct {
@@ -1673,12 +2188,6 @@ type RemoveContactTagAssignmentInput struct {
 type AddContactTagAssignmentInput struct {
 	ContactID string `json:"-"` // Contact to receive the tag.
 	TagID     string `json:"-"` // Organization tag to assign.
-}
-
-// ContactMergedDetails identifies the surviving contact for CRM_CONTACT_MERGED.
-type ContactMergedDetails struct {
-	MergedInto   string  `json:"merged_into"`             // MergedInto is the stable public field.
-	MergedIntoID *string `json:"merged_into_id,omitzero"` // MergedIntoID is an equivalent alias that the server always populates.
 }
 
 type FetchContactByIDInput struct {
@@ -1709,7 +2218,7 @@ type PartialUpdateContactByIDInput struct {
 	UnsetFields Patchable[[]string]         `json:"unset_fields,omitzero"` // Keys of tenant-defined fields to clear. A required field cannot be cleared.
 	// Sensitive identifiers as a JSON Merge Patch: a value sets its type, a
 	// member null clears that type, and null clears every type. Needs
-	// crm.sensitive_field.write.
+	// crm.contact_identifier.write.
 	Identifiers Patchable[*IdentifierPatchInput] `json:"identifiers,omitzero"`
 }
 
@@ -1717,9 +2226,14 @@ type PartialUpdateContactByIDInput struct {
 // type and a member null clears it.
 type IdentifierPatchInput struct {
 	MyNRIC     Patchable[*string] `json:"my_nric,omitzero"`     // Malaysian NRIC number.
-	MyPassport Patchable[*string] `json:"my_passport,omitzero"` // Passport number, as COUNTRY:NUMBER.
+	MyPassport Patchable[*string] `json:"my_passport,omitzero"` // Passport number, or COUNTRY:NUMBER when the issuing country is known.
 	MyBRN      Patchable[*string] `json:"my_brn,omitzero"`      // Malaysian business registration number.
 	MyLHDNTIN  Patchable[*string] `json:"my_lhdn_tin,omitzero"` // LHDN tax identification number.
+}
+
+type UnlinkContactAccountInput struct {
+	ID     string `json:"-"`      // Contact identifier.
+	Reason string `json:"reason"` // Why the account is taken off.
 }
 
 // BatchInput is the request body of an atomic batch write: the items, each
@@ -1775,31 +2289,38 @@ type ListDealsOutput struct {
 	Deals ListPageDealBrief `json:"deals"` // Page of deals in the caller's scope.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageDealBrief struct {
-	Data        []DealBrief `json:"data"`
-	PageSize    int         `json:"page_size"`
-	HasNextPage bool        `json:"has_next_page"`
-	HasPrevPage bool        `json:"has_prev_page"`
-	NextCursor  string      `json:"next_cursor,omitzero"`
-	PrevCursor  string      `json:"prev_cursor,omitzero"`
-	Page        int         `json:"page,omitzero"`
-	TotalItems  *int        `json:"total_items,omitzero"`
-	TotalPages  *int        `json:"total_pages,omitzero"`
+	Data     []DealBrief `json:"data"`      // Items of this page; never null.
+	PageSize int         `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type DealBrief struct {
-	ID         string                    `json:"id"`                // Deal identifier.
-	Name       string                    `json:"name"`              // Deal name.
-	PipelineID string                    `json:"pipeline_id"`       // ID of the pipeline containing the deal.
-	StageID    string                    `json:"stage_id"`          // ID of the deal's current stage.
-	Pipeline   DealPipeline              `json:"pipeline"`          // Current pipeline reference.
-	Stage      DealStage                 `json:"stage"`             // Current stage reference within the pipeline.
-	Type       SalesPipelineDealType     `json:"type,omitzero"`     // New or existing business, when specified.
-	Priority   SalesPipelineDealPriority `json:"priority,omitzero"` // Deal priority, when specified.
-	Currency   *string                   `json:"currency"`          // ISO 4217 currency of the deal.
-	CreateAt   time.Time                 `json:"create_at"`         // Creation time in UTC.
-	UpdateAt   time.Time                 `json:"update_at"`         // Last update time in UTC.
+	SourceLeadID *string                   `json:"source_lead_id,omitzero"` // Source lead, when readable.
+	ID           string                    `json:"id"`                      // Deal identifier.
+	Name         string                    `json:"name"`                    // Deal name.
+	PipelineID   string                    `json:"pipeline_id"`             // ID of the pipeline containing the deal.
+	StageID      string                    `json:"stage_id"`                // ID of the deal's current stage.
+	Pipeline     DealPipeline              `json:"pipeline"`                // Current pipeline reference.
+	Stage        DealStage                 `json:"stage"`                   // Current stage reference within the pipeline.
+	Type         SalesPipelineDealType     `json:"type,omitzero"`           // New or existing business, when specified.
+	Priority     SalesPipelineDealPriority `json:"priority,omitzero"`       // Deal priority, when specified.
+	Currency     *string                   `json:"currency"`                // ISO 4217 currency of the deal.
+	CreateAt     time.Time                 `json:"create_at"`               // Creation time in UTC.
+	UpdateAt     time.Time                 `json:"update_at"`               // Last update time in UTC.
 	// Revision is the deal's opaque strong entity tag, quotes included. Send it
 	// unchanged as If-Match to update the deal; any write to the deal changes
 	// it.
@@ -1902,17 +2423,18 @@ type GetDealOutput struct {
 }
 
 type Deal struct {
-	ID         string                    `json:"id"`                // Deal identifier.
-	Name       string                    `json:"name"`              // Deal name.
-	PipelineID string                    `json:"pipeline_id"`       // ID of the pipeline containing the deal.
-	StageID    string                    `json:"stage_id"`          // ID of the deal's current stage.
-	Pipeline   DealPipeline              `json:"pipeline"`          // Current pipeline reference.
-	Stage      DealStage                 `json:"stage"`             // Current stage reference within the pipeline.
-	Type       SalesPipelineDealType     `json:"type,omitzero"`     // New or existing business, when specified.
-	Priority   SalesPipelineDealPriority `json:"priority,omitzero"` // Deal priority, when specified.
-	Currency   *string                   `json:"currency"`          // ISO 4217 currency of the deal.
-	CreateAt   time.Time                 `json:"create_at"`         // Creation time in UTC.
-	UpdateAt   time.Time                 `json:"update_at"`         // Last update time in UTC.
+	SourceLeadID *string                   `json:"source_lead_id,omitzero"` // Source lead, when readable.
+	ID           string                    `json:"id"`                      // Deal identifier.
+	Name         string                    `json:"name"`                    // Deal name.
+	PipelineID   string                    `json:"pipeline_id"`             // ID of the pipeline containing the deal.
+	StageID      string                    `json:"stage_id"`                // ID of the deal's current stage.
+	Pipeline     DealPipeline              `json:"pipeline"`                // Current pipeline reference.
+	Stage        DealStage                 `json:"stage"`                   // Current stage reference within the pipeline.
+	Type         SalesPipelineDealType     `json:"type,omitzero"`           // New or existing business, when specified.
+	Priority     SalesPipelineDealPriority `json:"priority,omitzero"`       // Deal priority, when specified.
+	Currency     *string                   `json:"currency"`                // ISO 4217 currency of the deal.
+	CreateAt     time.Time                 `json:"create_at"`               // Creation time in UTC.
+	UpdateAt     time.Time                 `json:"update_at"`               // Last update time in UTC.
 	// Revision is the deal's opaque strong entity tag, quotes included. Send it
 	// unchanged as If-Match to update the deal; any write to the deal changes
 	// it.
@@ -2184,17 +2706,23 @@ type FetchContactSnapshotsOutput struct {
 	Contacts *ListPageContactSnapshot `json:"contacts,omitzero"` // Visible contact snapshots in ID order.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageContactSnapshot struct {
-	Data        []ContactSnapshot `json:"data"`
-	PageSize    int               `json:"page_size"`
-	HasNextPage bool              `json:"has_next_page"`
-	HasPrevPage bool              `json:"has_prev_page"`
-	NextCursor  string            `json:"next_cursor,omitzero"`
-	PrevCursor  string            `json:"prev_cursor,omitzero"`
-	Page        int               `json:"page,omitzero"`
-	TotalItems  *int              `json:"total_items,omitzero"`
-	TotalPages  *int              `json:"total_pages,omitzero"`
+	Data     []ContactSnapshot `json:"data"`      // Items of this page; never null.
+	PageSize int               `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type FetchDealSnapshotsInput struct {
@@ -2219,17 +2747,23 @@ type FetchDealSnapshotsOutput struct {
 	Deals *ListPageDealSnapshot `json:"deals,omitzero"` // Visible deal snapshots in ID order.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageDealSnapshot struct {
-	Data        []DealSnapshot `json:"data"`
-	PageSize    int            `json:"page_size"`
-	HasNextPage bool           `json:"has_next_page"`
-	HasPrevPage bool           `json:"has_prev_page"`
-	NextCursor  string         `json:"next_cursor,omitzero"`
-	PrevCursor  string         `json:"prev_cursor,omitzero"`
-	Page        int            `json:"page,omitzero"`
-	TotalItems  *int           `json:"total_items,omitzero"`
-	TotalPages  *int           `json:"total_pages,omitzero"`
+	Data     []DealSnapshot `json:"data"`      // Items of this page; never null.
+	PageSize int            `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type FieldDefinitionLimitDetails struct {
@@ -2297,7 +2831,8 @@ type MultiChoiceFieldSpec struct {
 }
 
 type PhoneFieldSpec struct {
-	Kind Kind `json:"kind"` // Always phone.
+	Kind          Kind   `json:"kind"`                    // Always phone.
+	DefaultRegion string `json:"default_region,omitzero"` // MY or SG. Omit to require international input.
 }
 
 type SingleChoiceFieldSpec struct {
@@ -2379,7 +2914,7 @@ type ChoiceOptionLabel struct {
 	Label  map[string]string `json:"label"`  // Label by locale.
 }
 
-type ListLeadCapturesInput struct {
+type ListLeadsInput struct {
 	// Page number (1-based). Selects page mode; mutually exclusive with after
 	// and before.
 	Page int `json:"-"`
@@ -2394,80 +2929,300 @@ type ListLeadCapturesInput struct {
 	Before string `json:"-"`
 	// Whether to count matching rows. Default: exact in page mode, none in
 	// cursor mode.
-	Total TotalMode        `json:"-"`
-	State LeadCaptureState `json:"-"` // Filter by capture state. Defaults to needs_review.
+	Total TotalMode `json:"-"`
+	// Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+	// sorts ascending unless prefixed with "-" for descending.
+	SortBy             string            `json:"-"`
+	IsUnassigned       bool              `json:"-"` // Only leads without an owner.
+	Status             LeadStatus        `json:"-"` // Filter by work status.
+	InvalidReason      LeadInvalidReason `json:"-"` // Filter by the reason staff marked a lead invalid.
+	Resolution         LeadResolution    `json:"-"` // Filter by contact resolution.
+	OwnerID            *string           `json:"-"` // Filter by owner.
+	OutletID           *string           `json:"-"` // Filter by outlet.
+	ContactID          *string           `json:"-"` // Filter by contact.
+	SourceDefinitionID *string           `json:"-"` // Filter by form.
 }
 
-type LeadCaptureState string
+type LeadStatus string
 
 const (
-	LeadCaptureStateLinked      LeadCaptureState = "linked"
-	LeadCaptureStateCreated     LeadCaptureState = "created"
-	LeadCaptureStateNeedsReview LeadCaptureState = "needs_review"
-	LeadCaptureStateResolved    LeadCaptureState = "resolved"
+	LeadStatusNew       LeadStatus = "new"
+	LeadStatusContacted LeadStatus = "contacted"
+	LeadStatusQualified LeadStatus = "qualified"
+	LeadStatusInvalid   LeadStatus = "invalid"
 )
 
-// Values returns the valid LeadCaptureState values.
-func (LeadCaptureState) Values() []string {
+// Values returns the valid LeadStatus values.
+func (LeadStatus) Values() []string {
 	return []string{
-		string(LeadCaptureStateLinked),
-		string(LeadCaptureStateCreated),
-		string(LeadCaptureStateNeedsReview),
-		string(LeadCaptureStateResolved),
+		string(LeadStatusNew),
+		string(LeadStatusContacted),
+		string(LeadStatusQualified),
+		string(LeadStatusInvalid),
 	}
 }
 
-type ListLeadCapturesOutput struct {
-	LeadCaptures *ListPageLeadCapture `json:"lead_captures,omitzero"` // Captures in ascending ID order.
+// Validate reports whether e is a defined LeadStatus value.
+func (e LeadStatus) Validate() error {
+	switch e {
+	case LeadStatusNew, LeadStatusContacted, LeadStatusQualified, LeadStatusInvalid:
+		return nil
+	default:
+		return errors.New("invalid LeadStatus: " + string(e))
+	}
 }
 
-// ListPage is one page of a list in either mode.
-type ListPageLeadCapture struct {
-	Data        []LeadCapture `json:"data"`
-	PageSize    int           `json:"page_size"`
-	HasNextPage bool          `json:"has_next_page"`
-	HasPrevPage bool          `json:"has_prev_page"`
-	NextCursor  string        `json:"next_cursor,omitzero"`
-	PrevCursor  string        `json:"prev_cursor,omitzero"`
-	Page        int           `json:"page,omitzero"`
-	TotalItems  *int          `json:"total_items,omitzero"`
-	TotalPages  *int          `json:"total_pages,omitzero"`
+// String returns e as a plain string.
+func (e LeadStatus) String() string {
+	return string(e)
 }
 
-type LeadCapture struct {
-	ID             string                   `json:"id"`                    // Capture identifier for manual linking.
-	OutletID       string                   `json:"outlet_id"`             // Outlet that owns this capture.
-	ResponseID     string                   `json:"response_id"`           // Form response identifier.
-	MappingID      string                   `json:"mapping_id"`            // Mapping approved for the submitted revision.
-	MappingVersion int                      `json:"mapping_version"`       // Mapping version used at submission.
-	State          LeadCaptureState         `json:"state"`                 // Current capture state.
-	Reason         *LeadCaptureReviewReason `json:"reason,omitzero"`       // Why this submission needs review.
-	MaskedPhone    string                   `json:"masked_phone,omitzero"` // Masked phone while review data is retained.
-	MaskedEmail    string                   `json:"masked_email,omitzero"` // Masked email while review data is retained.
-	CreateAt       time.Time                `json:"create_at"`             // Time CRM recorded the submission.
-}
-
-type LeadCaptureReviewReason string
+type LeadInvalidReason string
 
 const (
-	LeadCaptureReviewReasonNoPhone           LeadCaptureReviewReason = "no_phone"
-	LeadCaptureReviewReasonEmailOnly         LeadCaptureReviewReason = "email_only"
-	LeadCaptureReviewReasonCrossOutletHolder LeadCaptureReviewReason = "cross_outlet_holder"
-	LeadCaptureReviewReasonTaskInvalid       LeadCaptureReviewReason = "task_invalid"
+	LeadInvalidReasonDuplicate     LeadInvalidReason = "duplicate"
+	LeadInvalidReasonUnreachable   LeadInvalidReason = "unreachable"
+	LeadInvalidReasonNotInterested LeadInvalidReason = "not_interested"
+	LeadInvalidReasonSpam          LeadInvalidReason = "spam"
+	LeadInvalidReasonOther         LeadInvalidReason = "other"
 )
 
-// Values returns the valid LeadCaptureReviewReason values.
-func (LeadCaptureReviewReason) Values() []string {
+// Values returns the valid LeadInvalidReason values.
+func (LeadInvalidReason) Values() []string {
 	return []string{
-		string(LeadCaptureReviewReasonNoPhone),
-		string(LeadCaptureReviewReasonEmailOnly),
-		string(LeadCaptureReviewReasonCrossOutletHolder),
-		string(LeadCaptureReviewReasonTaskInvalid),
+		string(LeadInvalidReasonDuplicate),
+		string(LeadInvalidReasonUnreachable),
+		string(LeadInvalidReasonNotInterested),
+		string(LeadInvalidReasonSpam),
+		string(LeadInvalidReasonOther),
 	}
+}
+
+// String returns e as a plain string.
+func (e LeadInvalidReason) String() string {
+	return string(e)
+}
+
+// LeadResolution is the contact state of a lead, apart from its sales status.
+type LeadResolution string
+
+const (
+	LeadResolutionLinked     LeadResolution = "linked"
+	LeadResolutionCreated    LeadResolution = "created"
+	LeadResolutionUnresolved LeadResolution = "unresolved"
+)
+
+// Values returns the valid LeadResolution values.
+func (LeadResolution) Values() []string {
+	return []string{
+		string(LeadResolutionLinked),
+		string(LeadResolutionCreated),
+		string(LeadResolutionUnresolved),
+	}
+}
+
+// Validate reports whether e is a defined LeadResolution value.
+func (e LeadResolution) Validate() error {
+	switch e {
+	case LeadResolutionLinked, LeadResolutionCreated, LeadResolutionUnresolved:
+		return nil
+	default:
+		return errors.New("invalid LeadResolution: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e LeadResolution) String() string {
+	return string(e)
+}
+
+type ListLeadsOutput struct {
+	Leads *ListPageLead `json:"leads,omitzero"` // Leads, newest first unless sort=attention.
+}
+
+// One page of a list, selected by page number or by cursor.
+type ListPageLead struct {
+	Data     []Lead `json:"data"`      // Items of this page; never null.
+	PageSize int    `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
+}
+
+type Lead struct {
+	DealID             *string               `json:"deal_id,omitzero"`              // Converted deal, when readable.
+	ID                 string                `json:"id"`                            // Lead identifier.
+	OutletID           string                `json:"outlet_id"`                     // Outlet that owns the lead.
+	SourceKind         LeadSourceKind        `json:"source_kind"`                   // Kind of source that produced the lead.
+	SourceID           string                `json:"source_id"`                     // Source record, such as the form response.
+	SourceDefinitionID *string               `json:"source_definition_id,omitzero"` // Form of a form response.
+	SourceRevisionID   *string               `json:"source_revision_id,omitzero"`   // Form revision of a form response.
+	SourceTitle        *string               `json:"source_title,omitzero"`         // Form title at submission.
+	SubmittedAt        time.Time             `json:"submitted_at"`                  // Time of the submission.
+	UTM                *LeadUTM              `json:"utm,omitzero"`                  // Campaign values of the submission.
+	Resolution         LeadResolution        `json:"resolution"`                    // Whether the lead has a contact.
+	UnresolvedReason   *LeadUnresolvedReason `json:"unresolved_reason,omitzero"`    // Why it has no contact.
+	ContactID          *string               `json:"contact_id,omitzero"`           // Set only if the caller sees the contact here.
+	Contact            *LeadContactRef       `json:"contact,omitzero"`              // Same visibility as contact_id.
+	SubmittedName      string                `json:"submitted_name,omitzero"`       // Submitted name while held.
+	Status             LeadStatus            `json:"status"`                        // Work status.
+	InvalidReason      *LeadInvalidReason    `json:"invalid_reason,omitzero"`       // Why staff marked this lead invalid, if recorded.
+	OwnerID            *string               `json:"owner_id,omitzero"`             // Staff member who works the lead.
+	IsAttentionNeeded  bool                  `json:"is_attention_needed"`           // New, and unowned or over 24h old.
+	Phone              string                `json:"phone,omitzero"`                // Held submitted, else contact's primary.
+	CreateAt           time.Time             `json:"create_at"`                     // Time CRM recorded the lead.
+	UpdateAt           time.Time             `json:"update_at"`                     // Time the lead last changed.
+}
+
+type LeadSourceKind string
+
+const (
+	LeadSourceKindFormResponse LeadSourceKind = "form_response"
+)
+
+// Values returns the valid LeadSourceKind values.
+func (LeadSourceKind) Values() []string {
+	return []string{
+		string(LeadSourceKindFormResponse),
+	}
+}
+
+// LeadUTM is the campaign of the submission. It never goes into diagnostics.
+type LeadUTM struct {
+	Source   string `json:"utm_source,omitzero"`   // Campaign source.
+	Medium   string `json:"utm_medium,omitzero"`   // Campaign medium.
+	Campaign string `json:"utm_campaign,omitzero"` // Campaign name.
+	Term     string `json:"utm_term,omitzero"`     // Campaign term.
+	Content  string `json:"utm_content,omitzero"`  // Campaign content.
+}
+
+type LeadUnresolvedReason string
+
+const (
+	LeadUnresolvedReasonNoContactDetails  LeadUnresolvedReason = "no_contact_details"
+	LeadUnresolvedReasonEmailOnly         LeadUnresolvedReason = "email_only"
+	LeadUnresolvedReasonCrossOutletHolder LeadUnresolvedReason = "cross_outlet_holder"
+	LeadUnresolvedReasonAutoCreateLimit   LeadUnresolvedReason = "auto_create_limit"
+	LeadUnresolvedReasonContactDeleted    LeadUnresolvedReason = "contact_deleted"
+)
+
+// Values returns the valid LeadUnresolvedReason values.
+func (LeadUnresolvedReason) Values() []string {
+	return []string{
+		string(LeadUnresolvedReasonNoContactDetails),
+		string(LeadUnresolvedReasonEmailOnly),
+		string(LeadUnresolvedReasonCrossOutletHolder),
+		string(LeadUnresolvedReasonAutoCreateLimit),
+		string(LeadUnresolvedReasonContactDeleted),
+	}
+}
+
+type LeadContactRef struct {
+	ID   string `json:"id"`   // Contact identifier.
+	Name string `json:"name"` // Contact's current name.
+}
+
+type GetLeadInput struct {
+	ID string `json:"-"` // Lead identifier.
+}
+
+type GetLeadOutput struct {
+	Lead LeadDetail `json:"lead"` // The lead.
+}
+
+type LeadDetail struct {
+	DealID             *string               `json:"deal_id,omitzero"`              // Converted deal, when readable.
+	ID                 string                `json:"id"`                            // Lead identifier.
+	OutletID           string                `json:"outlet_id"`                     // Outlet that owns the lead.
+	SourceKind         LeadSourceKind        `json:"source_kind"`                   // Kind of source that produced the lead.
+	SourceID           string                `json:"source_id"`                     // Source record, such as the form response.
+	SourceDefinitionID *string               `json:"source_definition_id,omitzero"` // Form of a form response.
+	SourceRevisionID   *string               `json:"source_revision_id,omitzero"`   // Form revision of a form response.
+	SourceTitle        *string               `json:"source_title,omitzero"`         // Form title at submission.
+	SubmittedAt        time.Time             `json:"submitted_at"`                  // Time of the submission.
+	UTM                *LeadUTM              `json:"utm,omitzero"`                  // Campaign values of the submission.
+	Resolution         LeadResolution        `json:"resolution"`                    // Whether the lead has a contact.
+	UnresolvedReason   *LeadUnresolvedReason `json:"unresolved_reason,omitzero"`    // Why it has no contact.
+	ContactID          *string               `json:"contact_id,omitzero"`           // Set only if the caller sees the contact here.
+	Contact            *LeadContactRef       `json:"contact,omitzero"`              // Same visibility as contact_id.
+	SubmittedName      string                `json:"submitted_name,omitzero"`       // Submitted name while held.
+	Status             LeadStatus            `json:"status"`                        // Work status.
+	InvalidReason      *LeadInvalidReason    `json:"invalid_reason,omitzero"`       // Why staff marked this lead invalid, if recorded.
+	OwnerID            *string               `json:"owner_id,omitzero"`             // Staff member who works the lead.
+	IsAttentionNeeded  bool                  `json:"is_attention_needed"`           // New, and unowned or over 24h old.
+	Phone              string                `json:"phone,omitzero"`                // Held submitted, else contact's primary.
+	CreateAt           time.Time             `json:"create_at"`                     // Time CRM recorded the lead.
+	UpdateAt           time.Time             `json:"update_at"`                     // Time the lead last changed.
+	SubmittedContact   *LeadContact          `json:"submitted_contact,omitzero"`    // Submitted details while held.
+}
+
+// LeadContact is what the visitor submitted. It is unverified.
+type LeadContact struct {
+	Name  string  `json:"name,omitzero"`  // Submitted name.
+	Phone *string `json:"phone,omitzero"` // Submitted phone number.
+	Email string  `json:"email,omitzero"` // Submitted email address.
+}
+
+type LeadTransitionInvalidDetails struct {
+	From LeadStatus `json:"from"` // Current status.
+	To   LeadStatus `json:"to"`   // Requested status.
+}
+
+type UpdateLeadInput struct {
+	ID            string                        `json:"-"`                       // Lead to update.
+	Status        Patchable[LeadStatus]         `json:"status,omitzero"`         // Next sales status.
+	InvalidReason Patchable[*LeadInvalidReason] `json:"invalid_reason,omitzero"` // Only for invalid leads. Null clears it; reopening clears it automatically.
+	OwnerID       Patchable[*string]            `json:"owner_id,omitzero"`       // Staff user at this outlet, or null to unassign.
+}
+
+type LeadAlreadyOwnedDetails struct {
+	OwnerID string `json:"owner_id"` // Current owner of the lead.
+}
+
+type ClaimLeadInput struct {
+	ID string `json:"-"` // Lead to claim.
+}
+
+type ConvertLeadInput struct {
+	ID         string  `json:"-"`                   // Qualified lead.
+	PipelineID string  `json:"pipeline_id"`         // Destination pipeline.
+	StageID    string  `json:"stage_id"`            // Stage in that pipeline.
+	Name       string  `json:"name"`                // Deal name.
+	OwnerID    string  `json:"owner_id,omitzero"`   // Outlet staff. Defaults to the lead owner, then the caller.
+	Amount     string  `json:"amount,omitzero"`     // Deal amount.
+	Currency   *string `json:"currency,omitzero"`   // ISO 4217 code. Defaults to the organization currency.
+	CloseDate  string  `json:"close_date,omitzero"` // Expected close date (YYYY-MM-DD).
 }
 
 type ContactPhoneOccupiedShareAvailableDetails struct {
 	IsOutletShareAvailable bool `json:"is_outlet_share_available"`
+}
+
+type ResolveLeadContactInput struct {
+	ID     string             `json:"-"`               // Lead to resolve.
+	Link   *LinkLeadContact   `json:"link,omitzero"`   // Link a readable contact. Supply exactly one of link and create.
+	Create *CreateLeadContact `json:"create,omitzero"` // Create a person at the lead outlet.
+}
+
+type LinkLeadContact struct {
+	ContactID string `json:"contact_id"` // Existing contact at this outlet.
+}
+
+type CreateLeadContact struct {
+	Name   string           `json:"name"`            // Person's name.
+	Phone  string           `json:"phone,omitzero"`  // Optional unverified phone.
+	Email  string           `json:"email,omitzero"`  // Optional email.
+	Fields map[string]Value `json:"fields,omitzero"` // Tenant-defined contact fields.
 }
 
 type ResolveOutletContactInput struct {
@@ -2560,17 +3315,23 @@ type ListPipelinesOutput struct {
 	SalesPipelines ListPagePipelineBrief `json:"sales_pipelines"` // Page of organization-shared pipelines.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPagePipelineBrief struct {
-	Data        []PipelineBrief `json:"data"`
-	PageSize    int             `json:"page_size"`
-	HasNextPage bool            `json:"has_next_page"`
-	HasPrevPage bool            `json:"has_prev_page"`
-	NextCursor  string          `json:"next_cursor,omitzero"`
-	PrevCursor  string          `json:"prev_cursor,omitzero"`
-	Page        int             `json:"page,omitzero"`
-	TotalItems  *int            `json:"total_items,omitzero"`
-	TotalPages  *int            `json:"total_pages,omitzero"`
+	Data     []PipelineBrief `json:"data"`      // Items of this page; never null.
+	PageSize int             `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type PipelineBrief struct {
@@ -2610,17 +3371,23 @@ type FetchSegmentMembershipsOutput struct {
 	Memberships *ListPageSegmentMembershipSnapshot `json:"memberships,omitzero"` // Memberships in (segment_id, contact_id) order.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageSegmentMembershipSnapshot struct {
-	Data        []SegmentMembershipSnapshot `json:"data"`
-	PageSize    int                         `json:"page_size"`
-	HasNextPage bool                        `json:"has_next_page"`
-	HasPrevPage bool                        `json:"has_prev_page"`
-	NextCursor  string                      `json:"next_cursor,omitzero"`
-	PrevCursor  string                      `json:"prev_cursor,omitzero"`
-	Page        int                         `json:"page,omitzero"`
-	TotalItems  *int                        `json:"total_items,omitzero"`
-	TotalPages  *int                        `json:"total_pages,omitzero"`
+	Data     []SegmentMembershipSnapshot `json:"data"`      // Items of this page; never null.
+	PageSize int                         `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 // BatchInput is the request body of an atomic batch write: the items, each
@@ -2724,17 +3491,23 @@ type FetchSegmentSnapshotsOutput struct {
 	Snapshots *ListPageSegmentSnapshot `json:"snapshots,omitzero"` // Snapshots in ID order.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageSegmentSnapshot struct {
-	Data        []SegmentSnapshot `json:"data"`
-	PageSize    int               `json:"page_size"`
-	HasNextPage bool              `json:"has_next_page"`
-	HasPrevPage bool              `json:"has_prev_page"`
-	NextCursor  string            `json:"next_cursor,omitzero"`
-	PrevCursor  string            `json:"prev_cursor,omitzero"`
-	Page        int               `json:"page,omitzero"`
-	TotalItems  *int              `json:"total_items,omitzero"`
-	TotalPages  *int              `json:"total_pages,omitzero"`
+	Data     []SegmentSnapshot `json:"data"`      // Items of this page; never null.
+	PageSize int               `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type SegmentSnapshot struct {
@@ -2934,17 +3707,23 @@ type FetchSegmentSnapshotMembersOutput struct {
 	Members *ListPageSegmentSnapshotMember `json:"members,omitzero"` // Live members the caller may read.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageSegmentSnapshotMember struct {
-	Data        []SegmentSnapshotMember `json:"data"`
-	PageSize    int                     `json:"page_size"`
-	HasNextPage bool                    `json:"has_next_page"`
-	HasPrevPage bool                    `json:"has_prev_page"`
-	NextCursor  string                  `json:"next_cursor,omitzero"`
-	PrevCursor  string                  `json:"prev_cursor,omitzero"`
-	Page        int                     `json:"page,omitzero"`
-	TotalItems  *int                    `json:"total_items,omitzero"`
-	TotalPages  *int                    `json:"total_pages,omitzero"`
+	Data     []SegmentSnapshotMember `json:"data"`      // Items of this page; never null.
+	PageSize int                     `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type SegmentSnapshotMember struct {
@@ -2973,17 +3752,23 @@ type FetchSegmentsOutput struct {
 	Segments *ListPageSegment `json:"segments,omitzero"` // Segments in ID order.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageSegment struct {
-	Data        []Segment `json:"data"`
-	PageSize    int       `json:"page_size"`
-	HasNextPage bool      `json:"has_next_page"`
-	HasPrevPage bool      `json:"has_prev_page"`
-	NextCursor  string    `json:"next_cursor,omitzero"`
-	PrevCursor  string    `json:"prev_cursor,omitzero"`
-	Page        int       `json:"page,omitzero"`
-	TotalItems  *int      `json:"total_items,omitzero"`
-	TotalPages  *int      `json:"total_pages,omitzero"`
+	Data     []Segment `json:"data"`      // Items of this page; never null.
+	PageSize int       `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type Segment struct {
@@ -3159,17 +3944,23 @@ type FetchTasksOutput struct {
 	Tasks *ListPageTask `json:"tasks,omitzero"` // Tasks default to descending creation time and ID.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageTask struct {
-	Data        []Task `json:"data"`
-	PageSize    int    `json:"page_size"`
-	HasNextPage bool   `json:"has_next_page"`
-	HasPrevPage bool   `json:"has_prev_page"`
-	NextCursor  string `json:"next_cursor,omitzero"`
-	PrevCursor  string `json:"prev_cursor,omitzero"`
-	Page        int    `json:"page,omitzero"`
-	TotalItems  *int   `json:"total_items,omitzero"`
-	TotalPages  *int   `json:"total_pages,omitzero"`
+	Data     []Task `json:"data"`      // Items of this page; never null.
+	PageSize int    `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type Task struct {

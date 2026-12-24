@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: agentic v1, bundle digest sha256:57e5093ed725ca5b67b796aa6cb7bc2adf38d774e8290cf1fbdfeb666aeca2c8.
+// Contract: agentic v1, bundle digest sha256:c77ef93c75a022673f7703451051434e9d0f57ad2427c289699882b4b5afdae0.
 package agenticv1
 
 // The problem runtime of this package: RFC 9457 problem documents with the
@@ -46,6 +46,10 @@ type Problem struct {
 	Retryable bool `json:"retryable"`
 	// RetryAfterMS is the server's retry hint in milliseconds, 0 when none.
 	RetryAfterMS int64 `json:"retry_after_ms,omitempty"`
+	// NotStarted reports that the API limiter refused the request before its
+	// handler, so no business write of that request happened or will happen.
+	// False means unknown.
+	NotStarted bool `json:"not_started,omitempty"`
 	// CorrelationID is the support lookup key of the occurrence (the
 	// response's X-Correlation-Id header when the body carries none).
 	CorrelationID string `json:"correlation_id,omitempty"`
@@ -519,8 +523,9 @@ const (
 type RetryInput struct {
 	// Method is the HTTP method.
 	Method string
-	// Keyed reports an Idempotency-Key on a route that honors it, which
-	// makes any method idempotent.
+	// Idempotency is the operation's declared mode (safe, keyed, none or empty).
+	Idempotency string
+	// Keyed reports whether the request sent an Idempotency-Key.
 	Keyed bool
 	// Attempt is the 1-based number of the attempt that just finished.
 	Attempt int
@@ -534,22 +539,32 @@ type RetryInput struct {
 // ShouldRetry applies the one problem-aware retry policy every GatherDeal
 // client shares:
 //
-//	| Response                                   | Retry?                                   | Delay                          |
-//	| network error or timeout (no response)     | idempotent only                          | backoff 200 ms × 2ⁿ, jittered   |
-//	| 502, 503, 504 without a problem document   | idempotent only                          | backoff                        |
-//	| problem with retryable:true (429, 503)     | idempotent only; 429 also non-idempotent | max(retry_after_ms, backoff)   |
-//	| any other problem (incl. 500), protocol    | never                                    | —                              |
+//	| Response                                   | Retry?                  |
+//	| network error or timeout (no response)     | idempotent only         |
+//	| 502, 503, 504 without a problem document   | idempotent only         |
+//	| problem with retryable:true (429, 503)     | idempotent only         |
+//	| the API limiter's 429 with not_started     | yes, whatever the call  |
+//	| any other problem (incl. 500), protocol    | never                   |
 //
-// Idempotent methods are GET, HEAD, PUT, DELETE and OPTIONS (or any keyed
-// request). Limits: RetryMaxAttempts attempts, RetryBudget per call, delays
-// capped at RetryMaxDelay. It returns whether to retry and the delay.
+// Idempotent: GET, HEAD, declared safe, or keyed and sent with a key; never a
+// declared none. The limiter's mark speaks for its own attempt only.
+//
+// The delay is max(retry_after_ms, backoff) + random(0, 250 ms +
+// retry_after_ms/4), backoff being 200 ms × 2ⁿ, jittered: never before the
+// hint.
+//
+// Limits: RetryMaxAttempts attempts and no attempt started later than
+// RetryBudget after the first. A server's retry_after_ms is never shortened:
+// above RetryMaxDelay, or with a delay beyond the budget, the refusal is
+// returned at once. It returns whether to retry and the delay.
 func ShouldRetry(in RetryInput) (bool, time.Duration) {
 	if in.Err == nil || in.Attempt >= RetryMaxAttempts {
 		return false, 0
 	}
-	idempotent := in.Keyed || isIdempotentMethod(in.Method)
-	delay := retryJitter(RetryBaseDelay << max(in.Attempt-1, 0))
+	idempotent := retryEligible(in.Method, in.Idempotency, in.Keyed)
+	backoff := retryJitter(RetryBaseDelay << max(in.Attempt-1, 0))
 	var retry bool
+	var hint time.Duration
 	var statusErr *StatusError
 	var protocolErr *ProtocolError
 	switch problem, isProblem := asProblem(in.Err); {
@@ -564,30 +579,27 @@ func ShouldRetry(in RetryInput) (bool, time.Duration) {
 		if !problem.Retryable {
 			return false, 0
 		}
-		retry = idempotent || problem.Status == http.StatusTooManyRequests
-		if hint := time.Duration(problem.RetryAfterMS) * time.Millisecond; hint > delay {
-			delay = hint
-		}
+		retry = idempotent || problem.NotStarted && problem.Status == http.StatusTooManyRequests &&
+			problem.Code == "RATE_LIMITED"
+		hint = time.Duration(problem.RetryAfterMS) * time.Millisecond
 	default:
 		// A transport error before any response.
 		retry = idempotent
 	}
-	if !retry {
+	if !retry || hint > RetryMaxDelay {
 		return false, 0
 	}
-	delay = min(delay, RetryMaxDelay)
+	delay := max(backoff, hint) + rand.N(250*time.Millisecond+hint/4)
 	if in.Elapsed+delay > RetryBudget {
 		return false, 0
 	}
 	return true, delay
 }
 
-func isIdempotentMethod(method string) bool {
-	switch method {
-	case http.MethodGet, http.MethodHead, http.MethodPut, http.MethodDelete, http.MethodOptions:
-		return true
-	}
-	return false
+// retryEligible is shared with the standalone public Go SDK.
+func retryEligible(method, idempotency string, keyed bool) bool {
+	return idempotency != "none" && (method == "GET" || method == "HEAD" || idempotency == "safe" ||
+		(idempotency == "keyed" && keyed))
 }
 
 // retryJitter returns d/2 + rand[0, d/2).
@@ -696,6 +708,8 @@ const (
 	CodePaginationParamsInvalid                   = "PAGINATION_PARAMS_INVALID"
 	CodePreconditionFailed                        = "PRECONDITION_FAILED"
 	CodePreconditionRequired                      = "PRECONDITION_REQUIRED"
+	CodeRateLimited                               = "RATE_LIMITED"
+	CodeScopeErased                               = "SCOPE_ERASED"
 	CodeUnauthorized                              = "UNAUTHORIZED"
 	CodeUnavailable                               = "UNAVAILABLE"
 	CodeValidationFailed                          = "VALIDATION_FAILED"
@@ -996,4 +1010,15 @@ func AsPaginationParamsInvalidDetails(err error) (PaginationParamsInvalidDetails
 		return zero, false
 	}
 	return decodeDetails[PaginationParamsInvalidDetails](p.Details, false)
+}
+
+// AsRateLimitedDetails returns the typed details of the RATE_LIMITED problem in err's chain.
+// Absent details decode to the zero value; incompatible details return false.
+func AsRateLimitedDetails(err error) (RateLimitedDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeRateLimited {
+		var zero RateLimitedDetails
+		return zero, false
+	}
+	return decodeDetails[RateLimitedDetails](p.Details, true)
 }

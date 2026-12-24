@@ -186,6 +186,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -681,6 +685,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -740,6 +781,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -1084,6 +1129,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -1259,19 +1341,19 @@
       },
       "ClientUpgradeRequiredDetails": {
         "type": "object",
-        "description": "ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.",
+        "description": "Details of the CLIENT_UPGRADE_REQUIRED error: the client version is too old.",
         "properties": {
           "client": {
             "type": "string",
-            "description": "Client is the user-agent product name, e.g. \"gatherdeal-cli\"."
+            "description": "Product name from the user agent, for example \"gatherdeal-cli\"."
           },
           "min_version": {
             "type": "string",
-            "description": "MinVersion is the minimum accepted version (SemVer)."
+            "description": "Minimum accepted version (SemVer)."
           },
           "current_version": {
             "type": "string",
-            "description": "CurrentVersion is the version the request presented."
+            "description": "Version the request presented."
           }
         },
         "required": [
@@ -1525,7 +1607,7 @@
           "ZMW",
           "ZWL"
         ],
-        "description": "Currency represents an ISO 4217 currency code."
+        "description": "ISO 4217 currency code."
       },
       "DelegatedAccessAudienceMismatchProblem": {
         "type": "object",
@@ -1635,14 +1717,14 @@
       },
       "DelegatedAccessDeniedDetails": {
         "type": "object",
-        "description": "DelegatedAccessDeniedDetails are the details of a delegated-access refusal.",
+        "description": "Details of a delegated access refusal.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/DelegatedAccessDenyReason"
           },
           "missing_permissions": {
             "type": "array",
-            "description": "MissingPermissions lists the permission keys the access lacks (reason\nmissing_permissions).",
+            "description": "Permission keys the delegated access lacks; set with reason\nmissing_permissions.",
             "items": {
               "type": "string",
               "pattern": "^[a-z]+(_[a-z]+)*\\.[a-z]+(_[a-z]+)*\\.[a-z]+(_[a-z]+)*$"
@@ -1672,7 +1754,7 @@
           "principal_inactive",
           "organization_key_not_admitted"
         ],
-        "description": "DelegatedAccessDenyReason names why the delegated-access gate refused a\nrequest. It is the wire reason of every 403 DELEGATED_ACCESS_* code (and of\nthe 401 DELEGATED_ACCESS_CREDENTIAL_LOCATION)."
+        "description": "Why a request made with delegated access was refused."
       },
       "DelegatedAccessEffectNotAllowedProblem": {
         "type": "object",
@@ -1941,7 +2023,7 @@
       },
       "DelegatedAccessInactiveDetails": {
         "type": "object",
-        "description": "DelegatedAccessInactiveDetails are the details of DELEGATED_ACCESS_INACTIVE.",
+        "description": "Details of the DELEGATED_ACCESS_INACTIVE error.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/DelegatedAccessInactiveReason"
@@ -2011,7 +2093,7 @@
           "idle",
           "revoked"
         ],
-        "description": "DelegatedAccessInactiveReason names why the server reports a delegated\ncredential inactive."
+        "description": "Why a delegated access credential is no longer active."
       },
       "DelegatedAccessKindNotAllowedProblem": {
         "type": "object",
@@ -2439,7 +2521,7 @@
       },
       "DelegatedAccessUnsupportedDetails": {
         "type": "object",
-        "description": "DelegatedAccessUnsupportedDetails are the details of\nDELEGATED_ACCESS_UNSUPPORTED: ContractVersion is the minimum\ndelegated_access_contract_version the server requires.",
+        "description": "Details of the DELEGATED_ACCESS_UNSUPPORTED error: the client supports too old a\ndelegated access version.",
         "properties": {
           "contract_version": {
             "type": "integer"
@@ -2914,37 +2996,46 @@
       },
       "ListPageOutlet": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of a list, selected by page number or by cursor.",
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/Outlet"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -3261,7 +3352,7 @@
       },
       "PaginationCursorInvalidDetails": {
         "type": "object",
-        "description": "PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.",
+        "description": "Details of the PAGINATION_CURSOR_INVALID error.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/PaginationCursorReason"
@@ -3332,18 +3423,18 @@
           "sort_mismatch",
           "query_mismatch"
         ],
-        "description": "PaginationCursorReason refines PAGINATION_CURSOR_INVALID."
+        "description": "Why the pagination cursor was refused."
       },
       "PaginationParamsInvalidDetails": {
         "type": "object",
-        "description": "PaginationParamsInvalidDetails are the details of PAGINATION_PARAMS_INVALID.",
+        "description": "Details of the PAGINATION_PARAMS_INVALID error.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/PaginationParamsReason"
           },
           "max_offset": {
             "type": "integer",
-            "description": "MaxOffset is the offset cap, set with reason offset_too_large."
+            "description": "Largest number of rows a page request may skip; set with reason\noffset_too_large."
           }
         },
         "required": [
@@ -3412,7 +3503,7 @@
           "sort_not_seekable",
           "total_invalid"
         ],
-        "description": "PaginationParamsReason refines PAGINATION_PARAMS_INVALID."
+        "description": "Why the pagination parameters were refused."
       },
       "ProblemParameter": {
         "type": "object",
@@ -3589,6 +3680,109 @@
         ],
         "description": "Quantifier controls how a filter group matches related resources when\n`edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`\nfor no matches. Only resources you can read count."
       },
+      "RateClass": {
+        "type": "string",
+        "enum": [
+          "read",
+          "write",
+          "send",
+          "heavy",
+          "batch"
+        ],
+        "description": "What one request to an operation costs against the per-minute API rate limit,\nin points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows\nits class and points in x-gd-rate. When a request is refused with\nRATE_LIMITED, wait for retry_after_ms before retrying."
+      },
+      "RateLimitBudget": {
+        "type": "string",
+        "enum": [
+          "sold",
+          "web"
+        ],
+        "description": "The per-minute limit a request counts against. sold: your organization's API\nallowance (your own if you have no organization), counted in points. web:\nyour use of the GatherDeal web apps, counted as one per request."
+      },
+      "RateLimitedDetails": {
+        "type": "object",
+        "description": "The API rate limit that refused the request. The refused request changed\nnothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response\nfrom any other limit has no details.",
+        "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/RateLimitBudget",
+            "description": "The limit that was exceeded."
+          },
+          "class": {
+            "$ref": "#/components/schemas/RateClass",
+            "description": "The class of the refused operation."
+          },
+          "cost": {
+            "type": "integer",
+            "description": "What the refused request costs, in the same unit as limit: points for the\nsold budget, 1 request for the web budget."
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The most that can be used per minute: points for the sold budget,\nrequests for the web budget."
+          }
+        }
+      },
+      "RateLimitedProblem": {
+        "type": "object",
+        "description": "RATE_LIMITED (429): Too many requests. Try again later. Retryable.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/RATE_LIMITED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"Too many requests. Try again later.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 429
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "RATE_LIMITED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": true
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
+          },
+          "not_started": {
+            "type": "boolean",
+            "description": "Set only by the API limiter: it refused this request before its handler, so no business write of this request happened or will happen; absent means unknown."
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/RateLimitedDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
       "Rule": {
         "type": "object",
         "description": "Rule is a single filter condition. Set `field` to the field name and `op`\nto the comparison operator. Supply a JSON `value` if the operator takes one.",
@@ -3609,7 +3803,7 @@
           "exact",
           "none"
         ],
-        "description": "TotalMode selects whether a list response counts its rows."
+        "description": "Whether a list response counts the matching rows: exact counts them, none\ndoes not."
       },
       "UnauthorizedProblem": {
         "type": "object",
@@ -3795,6 +3989,13 @@
           "type": "string"
         }
       },
+      "RetryAfter": {
+        "description": "Seconds to wait before retrying the request; sent when the response body has retry_after_ms.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
       "Upgrade": {
         "description": "<client>/<min_version> of the client release the server requires (e.g. gatherdeal-cli/1.4.0). No protocol switch is offered; act on code and details.min_version.",
         "schema": {
@@ -3910,6 +4111,19 @@
       },
       "problem": {
         "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+      }
+    },
+    {
+      "code": "RATE_LIMITED",
+      "type": "https://docs.gatherdeal.ai/errors/RATE_LIMITED",
+      "status": 429,
+      "retryable": true,
+      "title": "Too many requests. Try again later.",
+      "details": {
+        "$ref": "#/components/schemas/RateLimitedDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/RateLimitedProblem"
       }
     },
     {

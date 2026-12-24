@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b.
+// Contract: crm v1, bundle digest sha256:4baf7e24599b45866f9aadb06d26d9245afef957f8794ca7d09906323d92035c.
 package crmv1
 
 import (
@@ -117,7 +117,7 @@ func (c *Client) ListContactMergesAll(ctx context.Context, input *ListContactMer
 // Merges two live contacts of the same kind. Keep the linked account as
 // the survivor and use share_outlet_ids for explicit outlet grants. The
 // acknowledgement identifies the merge.
-func (c *Client) CreateContactMerge(ctx context.Context, input *CreateContactMergeInput, opts ...RequestOption) (*KeyedAcknowledgment, error) {
+func (c *Client) CreateContactMerge(ctx context.Context, input *CreateContactMergeRequest, opts ...RequestOption) (*KeyedAcknowledgment, error) {
 	var out KeyedAcknowledgment
 	if err := c.callCreateContactMerge(ctx, input, &out, nil, opts); err != nil {
 		return nil, err
@@ -125,7 +125,7 @@ func (c *Client) CreateContactMerge(ctx context.Context, input *CreateContactMer
 	return &out, nil
 }
 
-func (c *Client) callCreateContactMerge(ctx context.Context, input *CreateContactMergeInput, out any, raw *jsontext.Value, opts []RequestOption) error {
+func (c *Client) callCreateContactMerge(ctx context.Context, input *CreateContactMergeRequest, out any, raw *jsontext.Value, opts []RequestOption) error {
 	opts = append(append([]RequestOption(nil), opts...), withDefaultIdempotencyKey)
 	path := "/v1/contact-merges"
 	var body any
@@ -135,21 +135,21 @@ func (c *Client) callCreateContactMerge(ctx context.Context, input *CreateContac
 	return c.do(ctx, http.MethodPost, path, nil, body, out, raw, opts)
 }
 
-// GetContactMerge calls GET /v1/contact-merges/:id (crm.contact_merges.get).
+// FetchContactMergesByID calls GET /v1/contact-merges/:id (crm.contact_merges.get).
 //
-// GetContactMerge retrieves one contact merge and its participant
+// FetchContactMergesByID retrieves one contact merge and its participant
 // acknowledgements.
-func (c *Client) GetContactMerge(ctx context.Context, input *GetContactMergeInput, opts ...RequestOption) (*GetContactMergeOutput, error) {
+func (c *Client) FetchContactMergesByID(ctx context.Context, input *GetContactMergeInput, opts ...RequestOption) (*GetContactMergeOutput, error) {
 	var out GetContactMergeOutput
-	if err := c.callGetContactMerge(ctx, input, &out, nil, opts); err != nil {
+	if err := c.callFetchContactMergesByID(ctx, input, &out, nil, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-func (c *Client) callGetContactMerge(ctx context.Context, input *GetContactMergeInput, out any, raw *jsontext.Value, opts []RequestOption) error {
+func (c *Client) callFetchContactMergesByID(ctx context.Context, input *GetContactMergeInput, out any, raw *jsontext.Value, opts []RequestOption) error {
 	if input == nil {
-		return fmt.Errorf("GetContactMerge: %w", ErrNilInput)
+		return fmt.Errorf("FetchContactMergesByID: %w", ErrNilInput)
 	}
 	path := fmt.Sprintf("/v1/contact-merges/%s", url.PathEscape(input.ID))
 	return c.do(ctx, http.MethodGet, path, nil, nil, out, raw, opts)

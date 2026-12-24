@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:2bd1425587d878969046b31c1df9ea035ae639a3f8b17daaeabbfe3efe6ccf2a.
+// Contract: whatsapp v1, bundle digest sha256:3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633.
 package whatsappv1
 
 import (
@@ -9,17 +9,15 @@ import (
 	"time"
 )
 
-// DelegatedAccessDeniedDetails are the details of a delegated-access refusal.
+// Details of a delegated access refusal.
 type DelegatedAccessDeniedDetails struct {
 	Reason DelegatedAccessDenyReason `json:"reason"`
-	// MissingPermissions lists the permission keys the access lacks (reason
-	// missing_permissions).
+	// Permission keys the delegated access lacks; set with reason
+	// missing_permissions.
 	MissingPermissions []PermissionKey `json:"missing_permissions,omitzero"`
 }
 
-// DelegatedAccessDenyReason names why the delegated-access gate refused a
-// request. It is the wire reason of every 403 DELEGATED_ACCESS_* code (and of
-// the 401 DELEGATED_ACCESS_CREDENTIAL_LOCATION).
+// Why a request made with delegated access was refused.
 type DelegatedAccessDenyReason string
 
 const (
@@ -80,13 +78,12 @@ func (e DelegatedAccessDenyReason) String() string {
 // ("<service>.<resource>.<action>").
 type PermissionKey string
 
-// DelegatedAccessInactiveDetails are the details of DELEGATED_ACCESS_INACTIVE.
+// Details of the DELEGATED_ACCESS_INACTIVE error.
 type DelegatedAccessInactiveDetails struct {
 	Reason DelegatedAccessInactiveReason `json:"reason"`
 }
 
-// DelegatedAccessInactiveReason names why the server reports a delegated
-// credential inactive.
+// Why a delegated access credential is no longer active.
 type DelegatedAccessInactiveReason string
 
 const (
@@ -119,27 +116,115 @@ func (e DelegatedAccessInactiveReason) String() string {
 	return string(e)
 }
 
-// DelegatedAccessUnsupportedDetails are the details of
-// DELEGATED_ACCESS_UNSUPPORTED: ContractVersion is the minimum
-// delegated_access_contract_version the server requires.
+// Details of the DELEGATED_ACCESS_UNSUPPORTED error: the client supports too old a
+// delegated access version.
 type DelegatedAccessUnsupportedDetails struct {
 	ContractVersion int `json:"contract_version"`
 }
 
-// ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.
+// Details of the CLIENT_UPGRADE_REQUIRED error: the client version is too old.
 type ClientUpgradeRequiredDetails struct {
-	Client         string `json:"client"`          // Client is the user-agent product name, e.g. "gatherdeal-cli".
-	MinVersion     string `json:"min_version"`     // MinVersion is the minimum accepted version (SemVer).
-	CurrentVersion string `json:"current_version"` // CurrentVersion is the version the request presented.
+	Client         string `json:"client"`          // Product name from the user agent, for example "gatherdeal-cli".
+	MinVersion     string `json:"min_version"`     // Minimum accepted version (SemVer).
+	CurrentVersion string `json:"current_version"` // Version the request presented.
 }
 
-// PaginationParamsInvalidDetails are the details of PAGINATION_PARAMS_INVALID.
+// The API rate limit that refused the request. The refused request changed
+// nothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response
+// from any other limit has no details.
+type RateLimitedDetails struct {
+	Budget RateLimitBudget `json:"budget,omitzero"` // The limit that was exceeded.
+	Class  RateClass       `json:"class,omitzero"`  // The class of the refused operation.
+	// What the refused request costs, in the same unit as limit: points for the
+	// sold budget, 1 request for the web budget.
+	Cost int `json:"cost,omitzero"`
+	// The most that can be used per minute: points for the sold budget,
+	// requests for the web budget.
+	Limit int64 `json:"limit,omitzero"`
+}
+
+// The per-minute limit a request counts against. sold: your organization's API
+// allowance (your own if you have no organization), counted in points. web:
+// your use of the GatherDeal web apps, counted as one per request.
+type RateLimitBudget string
+
+const (
+	RateLimitBudgetSold RateLimitBudget = "sold"
+	RateLimitBudgetWeb  RateLimitBudget = "web"
+)
+
+// Values returns the valid RateLimitBudget values.
+func (RateLimitBudget) Values() []string {
+	return []string{
+		string(RateLimitBudgetSold),
+		string(RateLimitBudgetWeb),
+	}
+}
+
+// Validate reports whether e is a defined RateLimitBudget value.
+func (e RateLimitBudget) Validate() error {
+	switch e {
+	case RateLimitBudgetSold, RateLimitBudgetWeb:
+		return nil
+	default:
+		return errors.New("invalid RateLimitBudget: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e RateLimitBudget) String() string {
+	return string(e)
+}
+
+// What one request to an operation costs against the per-minute API rate limit,
+// in points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows
+// its class and points in x-gd-rate. When a request is refused with
+// RATE_LIMITED, wait for retry_after_ms before retrying.
+type RateClass string
+
+const (
+	RateClassRead  RateClass = "read"
+	RateClassWrite RateClass = "write"
+	RateClassSend  RateClass = "send"
+	RateClassHeavy RateClass = "heavy"
+	RateClassBatch RateClass = "batch"
+)
+
+// Values returns the valid RateClass values.
+func (RateClass) Values() []string {
+	return []string{
+		string(RateClassRead),
+		string(RateClassWrite),
+		string(RateClassSend),
+		string(RateClassHeavy),
+		string(RateClassBatch),
+	}
+}
+
+// Validate reports whether e is a defined RateClass value.
+func (e RateClass) Validate() error {
+	switch e {
+	case RateClassRead, RateClassWrite, RateClassSend, RateClassHeavy, RateClassBatch:
+		return nil
+	default:
+		return errors.New("invalid RateClass: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e RateClass) String() string {
+	return string(e)
+}
+
+// Details of the PAGINATION_PARAMS_INVALID error.
 type PaginationParamsInvalidDetails struct {
-	Reason    PaginationParamsReason `json:"reason"`
-	MaxOffset *int                   `json:"max_offset,omitzero"` // MaxOffset is the offset cap, set with reason offset_too_large.
+	Reason PaginationParamsReason `json:"reason"`
+	// Largest number of rows a page request may skip; set with reason
+	// offset_too_large.
+	MaxOffset *int `json:"max_offset,omitzero"`
 }
 
-// PaginationParamsReason refines PAGINATION_PARAMS_INVALID.
+// Why the pagination parameters were refused.
 type PaginationParamsReason string
 
 const (
@@ -161,12 +246,12 @@ func (PaginationParamsReason) Values() []string {
 	}
 }
 
-// PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.
+// Details of the PAGINATION_CURSOR_INVALID error.
 type PaginationCursorInvalidDetails struct {
 	Reason PaginationCursorReason `json:"reason"`
 }
 
-// PaginationCursorReason refines PAGINATION_CURSOR_INVALID.
+// Why the pagination cursor was refused.
 type PaginationCursorReason string
 
 const (
@@ -212,7 +297,8 @@ type FetchAgentsInput struct {
 	Filter *Group `json:"-"`
 }
 
-// TotalMode selects whether a list response counts its rows.
+// Whether a list response counts the matching rows: exact counts them, none
+// does not.
 type TotalMode string
 
 const (
@@ -390,17 +476,23 @@ type FetchAgentsOutput struct {
 	Agents ListPageAgent `json:"agents"` // Page of visible agents.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageAgent struct {
-	Data        []Agent `json:"data"`
-	PageSize    int     `json:"page_size"`
-	HasNextPage bool    `json:"has_next_page"`
-	HasPrevPage bool    `json:"has_prev_page"`
-	NextCursor  string  `json:"next_cursor,omitzero"`
-	PrevCursor  string  `json:"prev_cursor,omitzero"`
-	Page        int     `json:"page,omitzero"`
-	TotalItems  *int    `json:"total_items,omitzero"`
-	TotalPages  *int    `json:"total_pages,omitzero"`
+	Data     []Agent `json:"data"`      // Items of this page; never null.
+	PageSize int     `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 // A WhatsApp connection used to send messages.
@@ -622,7 +714,10 @@ const (
 	AgentStopReasonWhatsAppReconnectionTimeout AgentStopReason = "WHATSAPP_RECONNECTION_TIMEOUT"
 	AgentStopReasonPairingFailed               AgentStopReason = "PAIRING_FAILED"
 	AgentStopReasonPairingTimeout              AgentStopReason = "PAIRING_TIMEOUT"
+	AgentStopReasonWhatsAppTemporaryBan        AgentStopReason = "WHATSAPP_TEMPORARY_BAN"
+	AgentStopReasonPairingAccountMismatch      AgentStopReason = "PAIRING_ACCOUNT_MISMATCH"
 	AgentStopReasonUnknownError                AgentStopReason = "UNKNOWN_ERROR"
+	AgentStopReasonQuotaRevoked                AgentStopReason = "quota_revoked"
 )
 
 // Values returns the valid AgentStopReason values.
@@ -638,14 +733,17 @@ func (AgentStopReason) Values() []string {
 		string(AgentStopReasonWhatsAppReconnectionTimeout),
 		string(AgentStopReasonPairingFailed),
 		string(AgentStopReasonPairingTimeout),
+		string(AgentStopReasonWhatsAppTemporaryBan),
+		string(AgentStopReasonPairingAccountMismatch),
 		string(AgentStopReasonUnknownError),
+		string(AgentStopReasonQuotaRevoked),
 	}
 }
 
 // Validate reports whether e is a defined AgentStopReason value.
 func (e AgentStopReason) Validate() error {
 	switch e {
-	case AgentStopReasonCapacityTimeout, AgentStopReasonShutdown, AgentStopReasonExitCommandReceived, AgentStopReasonLoggedOut, AgentStopReasonWhatsAppTerminalFailure, AgentStopReasonNatsConnectionClosed, AgentStopReasonWhatsAppConnectionTimeout, AgentStopReasonWhatsAppReconnectionTimeout, AgentStopReasonPairingFailed, AgentStopReasonPairingTimeout, AgentStopReasonUnknownError:
+	case AgentStopReasonCapacityTimeout, AgentStopReasonShutdown, AgentStopReasonExitCommandReceived, AgentStopReasonLoggedOut, AgentStopReasonWhatsAppTerminalFailure, AgentStopReasonNatsConnectionClosed, AgentStopReasonWhatsAppConnectionTimeout, AgentStopReasonWhatsAppReconnectionTimeout, AgentStopReasonPairingFailed, AgentStopReasonPairingTimeout, AgentStopReasonWhatsAppTemporaryBan, AgentStopReasonPairingAccountMismatch, AgentStopReasonUnknownError, AgentStopReasonQuotaRevoked:
 		return nil
 	default:
 		return errors.New("invalid AgentStopReason: " + string(e))
@@ -865,17 +963,23 @@ type FetchBroadcastSuppressionsOutput struct {
 	Suppressions ListPageBroadcastSuppression `json:"suppressions"` // Page of suppressed numbers.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageBroadcastSuppression struct {
-	Data        []BroadcastSuppression `json:"data"`
-	PageSize    int                    `json:"page_size"`
-	HasNextPage bool                   `json:"has_next_page"`
-	HasPrevPage bool                   `json:"has_prev_page"`
-	NextCursor  string                 `json:"next_cursor,omitzero"`
-	PrevCursor  string                 `json:"prev_cursor,omitzero"`
-	Page        int                    `json:"page,omitzero"`
-	TotalItems  *int                   `json:"total_items,omitzero"`
-	TotalPages  *int                   `json:"total_pages,omitzero"`
+	Data     []BroadcastSuppression `json:"data"`      // Items of this page; never null.
+	PageSize int                    `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type BroadcastSuppression struct {
@@ -894,11 +998,11 @@ type DeleteBroadcastSuppressionInput struct {
 	SuppressionID string `json:"-"` // The suppression to remove.
 }
 
-// BatchRejectedDetails are the details of BATCH_REJECTED.
+// Details of the BATCH_REJECTED error.
 type BatchRejectedDetails struct {
-	// Complete is true when errors lists every item the owner found failing,
-	// false when the list is partial (a write-time failure or the size
-	// budget). Every index not listed is uncommitted with validity unknown.
+	// True when errors lists every item found failing, false when the list is
+	// partial. No item was written; whether an unlisted item is valid is then
+	// unknown.
 	Complete bool `json:"complete"`
 }
 
@@ -990,17 +1094,23 @@ type FetchBroadcastsOutput struct {
 	Broadcasts ListPageBroadcast `json:"broadcasts"` // Page of broadcasts.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageBroadcast struct {
-	Data        []Broadcast `json:"data"`
-	PageSize    int         `json:"page_size"`
-	HasNextPage bool        `json:"has_next_page"`
-	HasPrevPage bool        `json:"has_prev_page"`
-	NextCursor  string      `json:"next_cursor,omitzero"`
-	PrevCursor  string      `json:"prev_cursor,omitzero"`
-	Page        int         `json:"page,omitzero"`
-	TotalItems  *int        `json:"total_items,omitzero"`
-	TotalPages  *int        `json:"total_pages,omitzero"`
+	Data     []Broadcast `json:"data"`      // Items of this page; never null.
+	PageSize int         `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type Broadcast struct {
@@ -1469,17 +1579,23 @@ type FetchBroadcastRecipientsOutput struct {
 	Recipients ListPageBroadcastRecipient `json:"recipients"` // Page of recipients.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageBroadcastRecipient struct {
-	Data        []BroadcastRecipient `json:"data"`
-	PageSize    int                  `json:"page_size"`
-	HasNextPage bool                 `json:"has_next_page"`
-	HasPrevPage bool                 `json:"has_prev_page"`
-	NextCursor  string               `json:"next_cursor,omitzero"`
-	PrevCursor  string               `json:"prev_cursor,omitzero"`
-	Page        int                  `json:"page,omitzero"`
-	TotalItems  *int                 `json:"total_items,omitzero"`
-	TotalPages  *int                 `json:"total_pages,omitzero"`
+	Data     []BroadcastRecipient `json:"data"`      // Items of this page; never null.
+	PageSize int                  `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type BroadcastRecipient struct {
@@ -1668,9 +1784,10 @@ type ChatMessage struct {
 	AgentID      string     `json:"agent_id,omitzero"`       // The agent whose ledger holds the message; absent on a tombstone.
 	ChatID       string     `json:"chat_id,omitzero"`        // The chat the message belongs to; absent on a tombstone.
 	Sender       *ChatParty `json:"sender,omitzero"`         // The author; absent on a system record without a known actor.
-	// remote: received; device: sent from the account's phone; api: sent
-	// through this API (the message shares its id with the send).
-	// Absent on a tombstone.
+	// remote: received; api: sent through this API (the message shares its id
+	// with the send); device: sent from another device of the account;
+	// unknown: sent by the account, but not provably through this API or from
+	// another device. Absent on a tombstone.
 	Origin     ChatMessageOrigin `json:"origin,omitzero"`
 	Source     ChatMessageSource `json:"source,omitzero"`       // How the message entered the ledger; absent on a tombstone.
 	WID        string            `json:"wid,omitzero"`          // The WhatsApp message ID; absent on a tombstone.
@@ -1699,9 +1816,10 @@ type ChatParty struct {
 type ChatMessageOrigin string
 
 const (
-	ChatMessageOriginRemote ChatMessageOrigin = "remote"
-	ChatMessageOriginDevice ChatMessageOrigin = "device"
-	ChatMessageOriginAPI    ChatMessageOrigin = "api"
+	ChatMessageOriginRemote  ChatMessageOrigin = "remote"
+	ChatMessageOriginDevice  ChatMessageOrigin = "device"
+	ChatMessageOriginAPI     ChatMessageOrigin = "api"
+	ChatMessageOriginUnknown ChatMessageOrigin = "unknown"
 )
 
 // Values returns the valid ChatMessageOrigin values.
@@ -1710,13 +1828,14 @@ func (ChatMessageOrigin) Values() []string {
 		string(ChatMessageOriginRemote),
 		string(ChatMessageOriginDevice),
 		string(ChatMessageOriginAPI),
+		string(ChatMessageOriginUnknown),
 	}
 }
 
 // Validate reports whether e is a defined ChatMessageOrigin value.
 func (e ChatMessageOrigin) Validate() error {
 	switch e {
-	case ChatMessageOriginRemote, ChatMessageOriginDevice, ChatMessageOriginAPI:
+	case ChatMessageOriginRemote, ChatMessageOriginDevice, ChatMessageOriginAPI, ChatMessageOriginUnknown:
 		return nil
 	default:
 		return errors.New("invalid ChatMessageOrigin: " + string(e))
@@ -1980,7 +2099,9 @@ type ChatRef struct {
 }
 
 // Party identifies a WhatsApp user from the receiving account's perspective.
-// Supply at least one of `lid` and `phone` as a device-less JID (`<digits>@<server>`).
+// Both aliases are device-less JIDs (`<digits>@<server>`). `lid` is required
+// except for the account itself and a bot: a phone number can later belong to
+// another person, so it never names one alone.
 //
 //   - `lid` is the canonical identity: server `lid`, or `hosted.lid` for a
 //     Cloud-API-hosted business account (it behaves like a LID).
@@ -1991,7 +2112,7 @@ type ChatRef struct {
 // `self` marks the receiving account itself.
 type Party struct {
 	// The user's LID JID (`<digits>@lid` or `<digits>@hosted.lid`); absent
-	// when unknown. At least one of `lid` and `phone` is present.
+	// only for the account itself or a bot.
 	LID string `json:"lid,omitzero"`
 	// The user's phone JID (`<digits>@s.whatsapp.net`, `@hosted` or
 	// `@bot`); absent when unknown.
@@ -2040,6 +2161,9 @@ type ContentInteractiveReply struct {
 //     An empty topic indicates removal.
 //   - `group_participants_*` uses `participants`, with at least one entry.
 //   - `group_announce_changed` and `group_locked_changed` use `enabled`.
+//   - `encryption_notice` uses no field.
+//   - `block_changed` uses `is_blocked`.
+//   - `unsupported` uses `stub_type` and optionally `stub_parameters`.
 type ContentSystem struct {
 	Event SystemEvent `json:"event"` // The kind of chat event; it determines which other fields are present.
 	// The new disappearing-message timer in seconds for
@@ -2055,7 +2179,15 @@ type ContentSystem struct {
 	// The new setting for `group_announce_changed` (only admins may send)
 	// and `group_locked_changed` (only admins may edit group info); absent
 	// for other events.
-	Enabled *bool `json:"enabled,omitzero"`
+	Enabled   *bool `json:"enabled,omitzero"`
+	IsBlocked *bool `json:"is_blocked,omitzero"` // The new block state for `block_changed`; absent for other events.
+	// The WhatsApp stub type name, such as `CHANGE_EPHEMERAL_SETTING`, for
+	// `unsupported`, at most 256 bytes; absent for other events.
+	StubType string `json:"stub_type,omitzero"`
+	// The stub's parameters in WhatsApp's order for `unsupported`, at most
+	// 16; empty values are kept. Absent for other events and when WhatsApp
+	// sent none.
+	StubParameters []string `json:"stub_parameters,omitzero"`
 }
 
 // SystemEvent identifies the kind of system event that occurred in a chat.
@@ -2095,12 +2227,42 @@ type ContentUnsupported struct {
 type UnsupportedReason string
 
 // ContentContext is the context shared by every content type: the quoted
-// message, mentions and whether the message was forwarded.
+// message, mentions, whether the message was forwarded and the ad or post it
+// came from.
 type ContentContext struct {
-	Quoted    *MessageKey `json:"quoted,omitzero"`    // The message this one quotes; absent when it quotes none.
-	Mentions  []Party     `json:"mentions,omitzero"`  // The mentioned users, at most 1,024; absent when there are none.
-	Forwarded bool        `json:"forwarded,omitzero"` // True when the message was forwarded; absent when false.
+	Quoted    *MessageKey      `json:"quoted,omitzero"`    // The message this one quotes; absent when it quotes none.
+	Mentions  []Party          `json:"mentions,omitzero"`  // The mentioned users, at most 1,024; absent when there are none.
+	Forwarded bool             `json:"forwarded,omitzero"` // True when the message was forwarded; absent when false.
+	Referral  *ContentReferral `json:"referral,omitzero"`  // The ad or post the message came from; absent when there is none.
 }
+
+// ContentReferral describes the ad or post a message came from, such as a
+// click-to-WhatsApp ad. Its texts are written by whoever ran the ad, and its
+// links are never fetched automatically. The sender's client supplies every
+// field, so a referral is the sender's claim, not proof of an ad or a
+// click. Each text and link is the sender's value, cut only to its byte
+// bound; a link is not checked to be a URL, so a consumer judges it before
+// use.
+type ContentReferral struct {
+	// The kind of source, such as `ad` or `post`, as WhatsApp sent it;
+	// absent when WhatsApp sent none.
+	SourceType string `json:"source_type,omitzero"`
+	// The WhatsApp identifier of the source, not a UUID; absent when
+	// WhatsApp sent none.
+	SourceID string `json:"source_id,omitzero"`
+	// The app the source ran in, such as `facebook`; absent when WhatsApp
+	// sent none.
+	SourceApp    string            `json:"source_app,omitzero"`
+	SourceURL    string            `json:"source_url,omitzero"`    // A link to the source; absent when WhatsApp sent none.
+	Title        string            `json:"title,omitzero"`         // The source's title; absent when there is none.
+	Body         string            `json:"body,omitzero"`          // The source's text; absent when there is none.
+	MediaType    ReferralMediaType `json:"media_type,omitzero"`    // The type of the source's preview media; absent when it has none.
+	MediaURL     string            `json:"media_url,omitzero"`     // A link to the source's preview media; absent when there is none.
+	ThumbnailURL string            `json:"thumbnail_url,omitzero"` // A link to the preview media's thumbnail; absent when there is none.
+}
+
+// ReferralMediaType is the kind of a referral's preview media.
+type ReferralMediaType string
 
 // ChatReaction is one user's current reaction to a chat message.
 type ChatReaction struct {
@@ -2190,17 +2352,23 @@ type FetchChatsOutput struct {
 	Chats ListPageChat `json:"chats"` // Page of the agent's chats.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageChat struct {
-	Data        []Chat `json:"data"`
-	PageSize    int    `json:"page_size"`
-	HasNextPage bool   `json:"has_next_page"`
-	HasPrevPage bool   `json:"has_prev_page"`
-	NextCursor  string `json:"next_cursor,omitzero"`
-	PrevCursor  string `json:"prev_cursor,omitzero"`
-	Page        int    `json:"page,omitzero"`
-	TotalItems  *int   `json:"total_items,omitzero"`
-	TotalPages  *int   `json:"total_pages,omitzero"`
+	Data     []Chat `json:"data"`      // Items of this page; never null.
+	PageSize int    `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 // Chat is one WhatsApp conversation of an agent.
@@ -2288,17 +2456,23 @@ type FetchChatMessagesOutput struct {
 	Messages ListPageChatMessage `json:"messages"` // Page of the chat's messages.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageChatMessage struct {
-	Data        []ChatMessage `json:"data"`
-	PageSize    int           `json:"page_size"`
-	HasNextPage bool          `json:"has_next_page"`
-	HasPrevPage bool          `json:"has_prev_page"`
-	NextCursor  string        `json:"next_cursor,omitzero"`
-	PrevCursor  string        `json:"prev_cursor,omitzero"`
-	Page        int           `json:"page,omitzero"`
-	TotalItems  *int          `json:"total_items,omitzero"`
-	TotalPages  *int          `json:"total_pages,omitzero"`
+	Data     []ChatMessage `json:"data"`      // Items of this page; never null.
+	PageSize int           `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type FetchMessageTemplatesInput struct {
@@ -2327,17 +2501,23 @@ type FetchMessageTemplatesOutput struct {
 	Templates ListPageMessageTemplate `json:"templates"` // Page of message templates.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageMessageTemplate struct {
-	Data        []MessageTemplate `json:"data"`
-	PageSize    int               `json:"page_size"`
-	HasNextPage bool              `json:"has_next_page"`
-	HasPrevPage bool              `json:"has_prev_page"`
-	NextCursor  string            `json:"next_cursor,omitzero"`
-	PrevCursor  string            `json:"prev_cursor,omitzero"`
-	Page        int               `json:"page,omitzero"`
-	TotalItems  *int              `json:"total_items,omitzero"`
-	TotalPages  *int              `json:"total_pages,omitzero"`
+	Data     []MessageTemplate `json:"data"`      // Items of this page; never null.
+	PageSize int               `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type MessageTemplate struct {
@@ -2541,17 +2721,23 @@ type FetchMessagesOutput struct {
 	Messages ListPageMessage `json:"messages"` // Page of sent messages.
 }
 
-// ListPage is one page of a list in either mode.
+// One page of a list, selected by page number or by cursor.
 type ListPageMessage struct {
-	Data        []Message `json:"data"`
-	PageSize    int       `json:"page_size"`
-	HasNextPage bool      `json:"has_next_page"`
-	HasPrevPage bool      `json:"has_prev_page"`
-	NextCursor  string    `json:"next_cursor,omitzero"`
-	PrevCursor  string    `json:"prev_cursor,omitzero"`
-	Page        int       `json:"page,omitzero"`
-	TotalItems  *int      `json:"total_items,omitzero"`
-	TotalPages  *int      `json:"total_pages,omitzero"`
+	Data     []Message `json:"data"`      // Items of this page; never null.
+	PageSize int       `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
 type Message struct {

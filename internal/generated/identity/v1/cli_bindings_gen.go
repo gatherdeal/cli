@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:5056e940d958ae30796a67085f12f6910c39f2ebbf18d51fa801c8a635f1e187.
+// Contract: identity v1, bundle digest sha256:52cb2c2105dcf269c19625bae05ccfe483883d44696ded2dcbb12dd26ceaa38f.
 package identityv1
 
 import (
@@ -26,14 +26,15 @@ type CLIArgument struct {
 // Errors retain the generated client's types. A keyed invocation requires the
 // caller's persisted key.
 type CLIBinding struct {
-	PublicID  string
-	Command   string
-	Summary   string
-	Arguments []CLIArgument
-	HasBody   bool
-	Keyed     bool
-	Bind      func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error)
-	Invoke    func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error)
+	PublicID    string
+	Command     string
+	Summary     string
+	Arguments   []CLIArgument
+	HasBody     bool
+	Keyed       bool
+	Idempotency string
+	Bind        func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error)
+	Invoke      func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error)
 
 	// FilterFields maps wire field names to explicit allowed operators in declaration order.
 	// It is nil when the operation has no explicit allowlist.
@@ -58,11 +59,12 @@ type CLIBatch struct {
 func CLIBindings() []CLIBinding {
 	return []CLIBinding{
 		{
-			PublicID: "identity.outlets.get",
-			Command:  "identity outlets get",
-			Summary:  "Fetch Outlet By ID",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "identity.outlets.get",
+			Command:     "identity outlets get",
+			Summary:     "Fetch Outlet By ID",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "with-owner", WireName: "with_owner", In: "query", Required: false},
@@ -97,11 +99,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "identity.outlets.list",
-			Command:  "identity outlets list",
-			Summary:  "Fetch Outlets",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "identity.outlets.list",
+			Command:     "identity outlets list",
+			Summary:     "Fetch Outlets",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "organization-id", WireName: "organization_id", In: "query", Required: false},
 				{Name: "id", WireName: "id", In: "query", Required: false},
