@@ -206,6 +206,13 @@ var appNotes = map[string]string{
 - gatherdeal crm contacts get <id> [--with-phones] [--with-emails]
   [--with-tags] [--with-attributes] adds the related records it names.
 - gatherdeal crm contact-logs list --contact-id <id> lists notes for one contact.
+- gatherdeal crm leads list [--status STATUS] [--is-unassigned] [--outlet-id ID]
+  lists leads; gatherdeal crm leads get <id> shows one.
+- Lead writes (claim, update, resolve-contact, convert) require crm.lead.write;
+  convert also requires crm.deal.read and crm.deal.write. convert and
+  resolve-contact take --idempotency-key; claim and update do not.
+- contacts unlink-account and contact-link-conflicts resolve change which
+  customer account a contact holds. Run them only when the person asked.
 - gatherdeal crm sales-pipelines list --with-stages finds pipeline and stage IDs.
   If CRM_SALES_PIPELINE_STAGE_LIMIT occurs, omit --with-stages to list pipelines.
 - gatherdeal crm deals list [--pipeline-id UUID] [--stage-id UUID] [--search TEXT]

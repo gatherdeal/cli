@@ -393,6 +393,37 @@ a single write) instead of `CLI_WRITE_OUTCOME_UNKNOWN`. To finish the
 earlier run, resend its original file, unedited, with that key; for a new
 import, use a new `--idempotency-key`.
 
+## Leads
+
+Reading leads requires `crm.lead.read`; changing them requires `crm.lead.write`.
+`crm leads list` covers the permitted outlets and filters by `--status`,
+`--invalid-reason`, `--resolution`, `--owner-id`, `--is-unassigned`,
+`--outlet-id`, `--contact-id` and `--source-definition-id`.
+
+```sh
+gatherdeal crm leads list --status new --is-unassigned
+gatherdeal crm leads get <lead-id>
+gatherdeal crm leads claim <lead-id> --yes
+gatherdeal crm leads update <lead-id> --input '{"status":"qualified"}' --yes
+gatherdeal crm leads resolve-contact <lead-id> --input '{"link":{"contact_id":"<contact-id>"}}' --yes
+gatherdeal crm leads convert <lead-id> --input '{"name":"Website enquiry","pipeline_id":"<pipeline-id>","stage_id":"<stage-id>"}' --yes
+```
+
+`convert` creates a deal for a qualified lead, or returns the deal the lead
+already has. It also requires `crm.deal.read` and `crm.deal.write`.
+
+## Duplicate contacts and account links
+
+`crm contact-duplicates get` shows one duplicate candidate.
+`crm contact-link-conflicts list` shows customer accounts without a contact that
+wait for a decision (`crm.contact_merge.read`).
+`crm contact-link-conflicts resolve` and `crm contacts unlink-account` require
+`crm.contact_merge.write`; unlinking needs a reason:
+
+```sh
+gatherdeal crm contacts unlink-account <contact-id> --input '{"reason":"Wrong person"}' --yes
+```
+
 ## Read sales pipelines and deals
 
 Deal reads require `crm.deal.read`. Listing sales pipelines requires
