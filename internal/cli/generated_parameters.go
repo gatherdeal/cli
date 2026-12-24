@@ -3,6 +3,7 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 
@@ -103,6 +104,12 @@ func parameterFor(op contracts.Operation, a bindingArgument) commandParameter {
 		if a.WireName == "filter" {
 			p.flag.Usage = filterUsage
 		}
+	}
+	// An optional list of values is a repeatable flag.
+	var types []string
+	if json.Unmarshal(wire.Schema.Type, &types) == nil && slices.Contains(types, "array") {
+		p.flag.Kind, p.flag.Values = kindStrings, nil
+		p.flag.Usage += " Repeatable."
 	}
 	if a.In != "query" {
 		return p

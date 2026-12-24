@@ -12822,13 +12822,13 @@
           },
           {
             "name": "choices",
-            "type": "string",
-            "usage": "Staff, room or equipment already chosen, at most one per requirement, each as\nrequirement_id:resource_id. Only times with these are returned. Only for on_demand services."
+            "type": "string[]",
+            "usage": "Staff, room or equipment already chosen, at most one per requirement, each as\nrequirement_id:resource_id. Only times with these are returned. Only for on_demand services. Repeatable."
           },
           {
             "name": "additional-staff",
-            "type": "string",
-            "usage": "Staff to serve beside the main one of a new booking of an on_demand service: only times when all\nare free for their part. Each is a resource id (see resources); for one who takes over, the id, a\ncolon and the minutes from the start, for example id:30. At most 9. Needs permission to write\nbookings."
+            "type": "string[]",
+            "usage": "Staff to serve beside the main one of a new booking of an on_demand service: only times when all\nare free for their part. Each is a resource id (see resources); for one who takes over, the id, a\ncolon and the minutes from the start, for example id:30. At most 9. Needs permission to write\nbookings. Repeatable."
           },
           {
             "name": "language",
@@ -13472,8 +13472,8 @@
           },
           {
             "name": "status",
-            "type": "string",
-            "usage": "Only bookings with one of these statuses. Voided bookings are left out unless asked for here."
+            "type": "string[]",
+            "usage": "Only bookings with one of these statuses. Voided bookings are left out unless asked for here. Repeatable."
           },
           {
             "name": "language",
@@ -15212,8 +15212,8 @@
           },
           {
             "name": "resource-id",
-            "type": "string",
-            "usage": "Staff, room or equipment to include. Repeat to ask for up to 50. Without it only the hours of\nthe outlet or organization are returned. Without it, or with more than one, an API key limited\nto certain outlets must name the outlet, with the X-GD-Outlet-ID header or the outlet_id query\nparameter."
+            "type": "string[]",
+            "usage": "Staff, room or equipment to include. Repeat to ask for up to 50. Without it only the hours of\nthe outlet or organization are returned. Without it, or with more than one, an API key limited\nto certain outlets must name the outlet, with the X-GD-Outlet-ID header or the outlet_id query\nparameter. Repeatable."
           },
           {
             "name": "outlet-id",
