@@ -340,7 +340,17 @@ func objectMembers(raw jsontext.Value) []jsonMember {
 // printPreview writes the preview to stderr as readable lines. Times are shown
 // in the review's time_zone, when it names one.
 func (inv *Invocation) printPreview(shown map[string]jsontext.Value) {
-	p := previewPrinter{inv: inv}
+	p := previewPrinter{inv: inv, names: map[string]string{}}
+	// Labels are either facts of their own or names of ids in the review.
+	var names []struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}
+	if json.Unmarshal(shown[previewLabels], &names) == nil {
+		for _, n := range names {
+			p.names[n.ID] = n.Name
+		}
+	}
 	for _, m := range objectMembers(shown[previewReview]) {
 		var name string
 		if m.name == "time_zone" && json.Unmarshal(m.value, &name) == nil && name != "" && name != "Local" {
@@ -362,8 +372,9 @@ func (inv *Invocation) printPreview(shown map[string]jsontext.Value) {
 }
 
 type previewPrinter struct {
-	inv  *Invocation
-	zone *time.Location
+	inv   *Invocation
+	zone  *time.Location
+	names map[string]string // by id
 }
 
 func factName(name string) string {
@@ -411,6 +422,9 @@ func (p previewPrinter) scalar(value jsontext.Value) string {
 	case '"':
 		var s string
 		_ = json.Unmarshal(value, &s)
+		if name := p.names[s]; name != "" {
+			return name + " (" + s + ")"
+		}
 		t, err := time.Parse(time.RFC3339, s)
 		if err != nil {
 			return s

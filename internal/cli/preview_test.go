@@ -123,3 +123,15 @@ func TestPreviewedWrite(t *testing.T) {
 		})
 	}
 }
+
+func TestPreviewNamesLabelledIDs(t *testing.T) {
+	var stderr strings.Builder
+	inv := &Invocation{Env: &Env{Stderr: &stderr}}
+	inv.printPreview(map[string]jsontext.Value{
+		"labels": jsontext.Value(`[{"id":"c1","name":"Amina"}]`),
+		"review": jsontext.Value(`{"contact_id":"c1"}`),
+	})
+	if want := "Preview:\n  Contact id: Amina (c1)\n"; stderr.String() != want {
+		t.Fatalf("preview %q, want %q", stderr.String(), want)
+	}
+}
