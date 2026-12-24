@@ -146,10 +146,10 @@ and check that it shows this code:
 
 Open the page, sign in, check that the code matches, then choose the
 organization, the outlets, what the access may do and how long it lasts (30,
-90, 180 or 365 days, or "never"). The CLI suggests **Read only**. Choose
-**Read and write** to manage WhatsApp agents or to enable individual CRM write
+90, 180 or 365 days, or "never"). The CLI suggests **View only**. Choose
+**View and edit** to manage WhatsApp agents or to enable individual CRM write
 approval. To run CRM writes, also select **Create and edit contacts**. To send
-WhatsApp messages, turn on **Allow sending messages**. Commands outside the
+WhatsApp messages, turn on **Send messages to customers**. Commands outside the
 approved permissions return exit 4. Every access also stops working after 30
 days without use.
 Only approve a code you started yourself; never approve a code someone sent
@@ -446,9 +446,9 @@ of the listed permissions for each command:
 | `bookings create`, `reschedule`, `cancel` and their `preview-*` commands | Create, move and cancel bookings | `appointment.booking.write` |
 | `bookings record`, `preview-record` | Record an appointment that already took place | `appointment.booking.administer` |
 
-To create, move or cancel bookings, choose **Read and write** at login, turn on
-**Allow sending messages** and select **Create and manage bookings**. To record
-past appointments, choose **Read and write** and select **Administer
+To create, move or cancel bookings, choose **View and edit** at login, turn on
+**Send messages to customers** and select **Create and manage bookings**. To record
+past appointments, choose **View and edit** and select **Administer
 bookings**. If a permission is not on the approval page, ask your organization
 administrator.
 

@@ -111,10 +111,10 @@ Logging in
    error.details holds verification_uri, user_code and approval_host.
 2. Show the person the approval page URL and the code exactly as given, and
    ask them to approve it themselves in their browser. Never approve it for
-   them and never ask for their password. The page suggests read-only
-   access: if the task changes data, such as WhatsApp agents, ask them to
-   choose "Read and write"; if it sends messages, to turn on "Allow sending
-   messages".
+   them and never ask for their password. The page suggests "View
+   only": if the task changes data, such as WhatsApp agents, ask them to
+   choose "View and edit"; if it sends messages, to turn on "Send messages to
+   customers".
 3. After they confirm, run ` + "`gatherdeal auth login --continue`" + `.
 4. Run ` + "`gatherdeal auth status`" + ` and tell them which organization,
    outlets and permissions the access covers.
