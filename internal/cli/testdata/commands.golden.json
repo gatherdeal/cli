@@ -6150,6 +6150,106 @@
       },
       {
         "app": "crm",
+        "args": [
+          {
+            "name": "id",
+            "usage": "Deal identifier."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "page",
+            "type": "int",
+            "usage": "Page number (1-based; default 1). Page numbers reach at most 10000 rows deep; continue with --after beyond that."
+          },
+          {
+            "name": "page-size",
+            "type": "int",
+            "usage": "Contacts per page (1-100; default 20, or 100 with --all or --limit)."
+          },
+          {
+            "name": "after",
+            "type": "string",
+            "usage": "Opaque cursor: the page after it (meta.page_info.next_cursor of the previous page). Not with --page; the other flags must stay the same."
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "usage": "Whether the server counts matching contacts (default: exact with --page, none with --after).",
+            "values": [
+              "exact",
+              "none"
+            ]
+          },
+          {
+            "name": "all",
+            "type": "bool",
+            "usage": "Walk forward through every page with cursors (starting after --after when given) and return all contacts in one data array, at most 10000 (the hard cap; then meta.page_info.has_next_page is true). A live traversal, not a snapshot: contacts created, changed or deleted during the walk may be missed or seen out of order."
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "usage": "Return at most this many contacts (1-10000), following cursors across pages as needed (a walk like --all; not with --page or --total). meta.page_info.has_next_page is true if more exist; resume with --after \u003cnext_cursor\u003e when present."
+          },
+          {
+            "name": "before",
+            "type": "string",
+            "usage": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor."
+          },
+          {
+            "name": "sort",
+            "type": "string",
+            "usage": "Comma-separated fields to sort by, from: create_at. A field sorts ascending; prefix it with - to sort descending (for example -create_at)."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "crm deal-contacts list",
+        "network": true,
+        "operation": "crm.deal_contacts.list",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "contact_id",
+          "name"
+        ],
+        "summary": "List Deal Contacts."
+      },
+      {
+        "app": "crm",
         "args": [],
         "flags": [
           {
@@ -6614,6 +6714,13 @@
           "type",
           "priority",
           "currency",
+          "amount",
+          "close_date",
+          "outcome",
+          "lost_reason",
+          "closed_at",
+          "owner_id",
+          "outlet_id",
           "create_at",
           "update_at",
           "revision",
@@ -6755,6 +6862,13 @@
           "type",
           "priority",
           "currency",
+          "amount",
+          "close_date",
+          "outcome",
+          "lost_reason",
+          "closed_at",
+          "owner_id",
+          "outlet_id",
           "create_at",
           "update_at",
           "revision"
@@ -7792,6 +7906,9 @@
             "usage": "Qualified lead."
           }
         ],
+        "conditional_permissions": [
+          "crm.contact.read"
+        ],
         "flags": [
           {
             "name": "profile",
@@ -8069,7 +8186,7 @@
               "type": "string"
             },
             "pipeline_id": {
-              "description": "Destination pipeline.",
+              "description": "Destination pipeline, from the sales pipelines list.",
               "format": "uuid",
               "type": "string"
             },
@@ -8350,6 +8467,10 @@
             "name": "id",
             "usage": "Lead to resolve."
           }
+        ],
+        "conditional_permissions": [
+          "crm.contact.read",
+          "crm.contact.write"
         ],
         "flags": [
           {
@@ -8804,7 +8925,7 @@
               ]
             },
             "owner_id": {
-              "description": "Staff user at this outlet, or null to unassign.",
+              "description": "User ID of a staff member at the lead outlet, or null to unassign.",
               "format": "uuid",
               "type": [
                 "string",

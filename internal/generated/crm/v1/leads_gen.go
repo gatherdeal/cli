@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:4baf7e24599b45866f9aadb06d26d9245afef957f8794ca7d09906323d92035c.
+// Contract: crm v1, bundle digest sha256:069dfaca5f98e586ac3d7c9c5938d708010783796f01dc1d766f7dd1cd61189d.
 package crmv1
 
 import (
@@ -15,7 +15,10 @@ import (
 
 // ListLeads calls GET /v1/leads (crm.leads.list).
 //
-// ListLeads lists leads in the caller's permitted outlets.
+// ListLeads lists leads at the caller's permitted outlets, newest first or by
+// need with sort=attention, with status, owner, contact resolution and phone.
+// A linked contact's ID, name and phone are returned only to a caller who may
+// read that contact. Use when finding leads to work.
 func (c *Client) ListLeads(ctx context.Context, input *ListLeadsInput, opts ...RequestOption) (*ListLeadsOutput, error) {
 	var out ListLeadsOutput
 	if err := c.callListLeads(ctx, input, &out, nil, opts); err != nil {
@@ -137,7 +140,10 @@ func (c *Client) ListLeadsAll(ctx context.Context, input *ListLeadsInput, opts .
 
 // GetLead calls GET /v1/leads/:id (crm.leads.get).
 //
-// GetLead returns one lead with the contact details it still holds.
+// GetLead returns one lead: status, owner, source form, readable deal,
+// and the submitted details while no contact is linked. A linked contact's ID,
+// name and phone are returned only to a caller who may read that contact.
+// Use when the lead ID is known.
 func (c *Client) GetLead(ctx context.Context, input *GetLeadInput, opts ...RequestOption) (*GetLeadOutput, error) {
 	var out GetLeadOutput
 	if err := c.callGetLead(ctx, input, &out, nil, opts); err != nil {
@@ -156,7 +162,11 @@ func (c *Client) callGetLead(ctx context.Context, input *GetLeadInput, out any, 
 
 // UpdateLead calls PATCH /v1/leads/:id (crm.leads.update).
 //
-// UpdateLead changes a lead's owner, sales status or reason for being invalid.
+// UpdateLead changes a lead's status, invalid reason or owner. Status moves:
+// new to contacted, qualified or invalid; contacted to qualified or invalid;
+// qualified to invalid; invalid to new. Qualifying needs a linked contact,
+// and a lead with a deal cannot be marked invalid. owner_id takes the user ID
+// of a staff member at the lead outlet; null unassigns.
 func (c *Client) UpdateLead(ctx context.Context, input *UpdateLeadInput, opts ...RequestOption) error {
 	return c.callUpdateLead(ctx, input, nil, nil, opts)
 }
@@ -175,7 +185,8 @@ func (c *Client) callUpdateLead(ctx context.Context, input *UpdateLeadInput, out
 
 // ClaimLead calls POST /v1/leads/:id/claim (crm.leads.claim).
 //
-// ClaimLead assigns an unowned lead to the signed-in staff member.
+// ClaimLead takes an unowned lead for the caller. Claiming a lead the caller
+// already owns succeeds; a lead owned by someone else is refused.
 func (c *Client) ClaimLead(ctx context.Context, input *ClaimLeadInput, opts ...RequestOption) error {
 	return c.callClaimLead(ctx, input, nil, nil, opts)
 }
@@ -190,7 +201,10 @@ func (c *Client) callClaimLead(ctx context.Context, input *ClaimLeadInput, out a
 
 // ConvertLead calls POST /v1/leads/:id/convert (crm.leads.convert).
 //
-// Creates a deal for a qualified lead or returns the existing readable deal ID.
+// Creates a deal for a lead and returns the deal ID. The lead must be qualified
+// and have a person as its contact (needs crm.contact.read). pipeline_id and
+// stage_id come from the sales pipelines list. A lead that already has a deal
+// returns that deal's ID if the caller can read it, else CRM_LEAD_HAS_DEAL.
 func (c *Client) ConvertLead(ctx context.Context, input *ConvertLeadInput, opts ...RequestOption) (*KeyedAcknowledgment, error) {
 	var out KeyedAcknowledgment
 	if err := c.callConvertLead(ctx, input, &out, nil, opts); err != nil {
@@ -214,8 +228,9 @@ func (c *Client) callConvertLead(ctx context.Context, input *ConvertLeadInput, o
 
 // ResolveLeadContact calls POST /v1/leads/:id/resolve-contact (crm.leads.resolve_contact).
 //
-// Links a readable contact or creates a person at the lead outlet. Use this to
-// resolve or correct a lead. Returns the lead ID.
+// Resolves or corrects a lead's contact and returns the lead ID. Supply exactly
+// one of link, an existing contact at the lead outlet (needs crm.contact.read),
+// and create, a new person there (needs crm.contact.write).
 func (c *Client) ResolveLeadContact(ctx context.Context, input *ResolveLeadContactInput, opts ...RequestOption) (*KeyedAcknowledgment, error) {
 	var out KeyedAcknowledgment
 	if err := c.callResolveLeadContact(ctx, input, &out, nil, opts); err != nil {

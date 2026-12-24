@@ -2173,7 +2173,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (QUOTA_EXCEEDED, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -2193,12 +2193,16 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/QuotaExceededProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "QUOTA_EXCEEDED": "#/components/schemas/QuotaExceededProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -4108,7 +4112,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (QUOTA_EXCEEDED, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -4128,12 +4132,16 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/QuotaExceededProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "QUOTA_EXCEEDED": "#/components/schemas/QuotaExceededProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -4632,7 +4640,7 @@
             "description": "Payload Too Large: the body exceeds the transport limit and nothing was committed. The body may be plain text rather than a problem document; branch on the status."
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (BATCH_REJECTED, VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (BATCH_REJECTED, QUOTA_EXCEEDED, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -4655,6 +4663,9 @@
                       "$ref": "#/components/schemas/BatchCreateContactLogsBatchRejectedProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/QuotaExceededProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     }
                   ],
@@ -4662,6 +4673,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "BATCH_REJECTED": "#/components/schemas/BatchCreateContactLogsBatchRejectedProblem",
+                      "QUOTA_EXCEEDED": "#/components/schemas/QuotaExceededProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -8625,7 +8637,7 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
         "x-gd-rate": {
           "class": "write",
           "points": 5
@@ -12185,7 +12197,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (CRM_CONTACT_CHILD_KIND_MISMATCH, CRM_CONTACT_FIELD_ARCHIVED, CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE, CRM_CONTACT_MASTER_OUTLET_MISSING, CRM_CONTACT_OUTLET_REQUIRED, CRM_CONTACT_REFERRER_NOT_ALLOWED, VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (CRM_CONTACT_CHILD_KIND_MISMATCH, CRM_CONTACT_FIELD_ARCHIVED, CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE, CRM_CONTACT_MASTER_OUTLET_MISSING, CRM_CONTACT_OUTLET_REQUIRED, CRM_CONTACT_REFERRER_NOT_ALLOWED, QUOTA_EXCEEDED, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -12223,6 +12235,9 @@
                       "$ref": "#/components/schemas/CRMContactReferrerNotAllowedProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/QuotaExceededProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     }
                   ],
@@ -12235,6 +12250,7 @@
                       "CRM_CONTACT_MASTER_OUTLET_MISSING": "#/components/schemas/CRMContactMasterOutletMissingProblem",
                       "CRM_CONTACT_OUTLET_REQUIRED": "#/components/schemas/CRMContactOutletRequiredProblem",
                       "CRM_CONTACT_REFERRER_NOT_ALLOWED": "#/components/schemas/CRMContactReferrerNotAllowedProblem",
+                      "QUOTA_EXCEEDED": "#/components/schemas/QuotaExceededProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -12378,7 +12394,7 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
         "x-gd-rate": {
           "class": "write",
           "points": 5
@@ -12845,7 +12861,7 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
         "x-gd-rate": {
           "class": "write",
           "points": 5
@@ -13786,7 +13802,7 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
         "x-gd-rate": {
           "class": "write",
           "points": 5
@@ -15113,7 +15129,7 @@
             "description": "Payload Too Large: the body exceeds the transport limit and nothing was committed. The body may be plain text rather than a problem document; branch on the status."
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (BATCH_REJECTED, CRM_CONTACT_MASTER_OUTLET_MISSING, CRM_CONTACT_OUTLET_REQUIRED, VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (BATCH_REJECTED, CRM_CONTACT_MASTER_OUTLET_MISSING, CRM_CONTACT_OUTLET_REQUIRED, QUOTA_EXCEEDED, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -15142,6 +15158,9 @@
                       "$ref": "#/components/schemas/CRMContactOutletRequiredProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/QuotaExceededProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     }
                   ],
@@ -15151,6 +15170,7 @@
                       "BATCH_REJECTED": "#/components/schemas/BatchCreateContactsBatchRejectedProblem",
                       "CRM_CONTACT_MASTER_OUTLET_MISSING": "#/components/schemas/CRMContactMasterOutletMissingProblem",
                       "CRM_CONTACT_OUTLET_REQUIRED": "#/components/schemas/CRMContactOutletRequiredProblem",
+                      "QUOTA_EXCEEDED": "#/components/schemas/QuotaExceededProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -16153,7 +16173,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (CRM_DEAL_CURRENCY_INVALID, CRM_DEAL_OUTLET_REQUIRED, VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (CRM_DEAL_CURRENCY_INVALID, CRM_DEAL_OUTLET_REQUIRED, QUOTA_EXCEEDED, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -16179,6 +16199,9 @@
                       "$ref": "#/components/schemas/CRMDealOutletRequiredProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/QuotaExceededProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     }
                   ],
@@ -16187,6 +16210,7 @@
                     "mapping": {
                       "CRM_DEAL_CURRENCY_INVALID": "#/components/schemas/CRMDealCurrencyInvalidProblem",
                       "CRM_DEAL_OUTLET_REQUIRED": "#/components/schemas/CRMDealOutletRequiredProblem",
+                      "QUOTA_EXCEEDED": "#/components/schemas/QuotaExceededProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -16736,7 +16760,7 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
         "x-gd-rate": {
           "class": "write",
           "points": 5
@@ -17191,6 +17215,505 @@
                     "propertyName": "code",
                     "mapping": {
                       "PRECONDITION_REQUIRED": "#/components/schemas/PreconditionRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/deals/{id}/contacts": {
+      "get": {
+        "operationId": "listDealContacts",
+        "summary": "List Deal Contacts",
+        "description": "Lists the contacts linked to a deal that the caller may read. Use when the people on a deal are needed; pass contact_id to the contacts operations.",
+        "tags": [
+          "deals"
+        ],
+        "x-sortable-fields": [
+          "create_at"
+        ],
+        "x-gd-public-id": "crm.deal_contacts.list",
+        "x-gd-resource": "DealContact",
+        "x-gd-effect": {
+          "mutation": "none",
+          "interaction": "closed",
+          "risks": []
+        },
+        "x-required-permissions": {
+          "allOf": [
+            "crm.contact.read",
+            "crm.deal.read"
+          ]
+        },
+        "x-gd-organization-keys-admitted": true,
+        "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "x-gd-pagination": {
+          "style": "adaptive",
+          "page_param": "page",
+          "page_size_param": "limit",
+          "after_param": "after",
+          "before_param": "before",
+          "total_param": "total",
+          "default_page_size": 20,
+          "max_page_size": 100,
+          "max_offset": 10000,
+          "result_field": "contacts",
+          "items_field": "data",
+          "page_field": "page",
+          "page_size_field": "page_size",
+          "has_next_page_field": "has_next_page",
+          "has_prev_page_field": "has_prev_page",
+          "next_cursor_field": "next_cursor",
+          "prev_cursor_field": "prev_cursor",
+          "total_items_field": "total_items",
+          "total_pages_field": "total_pages"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Deal identifier.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number (1-based). Selects page mode; mutually exclusive with after\nand before.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per page. Defaults to 20, max 100 (larger values are clamped and\nechoed as page_size).",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "Opaque cursor: the page after this position. Pass a previous response's\nnext_cursor.",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor.",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "name": "total",
+            "in": "query",
+            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "schema": {
+              "$ref": "#/components/schemas/TotalMode"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Comma-separated sort fields, e.g. \"name\" or \"-create_at,name\". Each field\nsorts ascending unless prefixed with \"-\" for descending.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(-?(?:create_at))(,-?(?:create_at))*$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDealContactsOutputEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST, PAGINATION_CURSOR_INVALID, PAGINATION_PARAMS_INVALID)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginationCursorInvalidProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginationParamsInvalidProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "PAGINATION_CURSOR_INVALID": "#/components/schemas/PaginationCursorInvalidProblem",
+                      "PAGINATION_PARAMS_INVALID": "#/components/schemas/PaginationParamsInvalidProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: problem document (CRM_SALES_PIPELINE_DEAL_NOT_FOUND)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CRMSalesPipelineDealNotFoundProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CRM_SALES_PIPELINE_DEAL_NOT_FOUND": "#/components/schemas/CRMSalesPipelineDealNotFoundProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
                     }
                   }
                 }
@@ -19196,7 +19719,7 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
         "x-gd-rate": {
           "class": "write",
           "points": 5
@@ -20080,7 +20603,7 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
         "x-gd-rate": {
           "class": "write",
           "points": 5
@@ -20885,7 +21408,7 @@
       "get": {
         "operationId": "listLeads",
         "summary": "List Leads",
-        "description": "Lists leads in the caller's permitted outlets.",
+        "description": "Lists leads at the caller's permitted outlets, newest first or by need with sort=attention, with status, owner, contact resolution and phone. A linked contact's ID, name and phone are returned only to a caller who may read that contact. Use when finding leads to work.",
         "tags": [
           "leads"
         ],
@@ -20894,6 +21417,28 @@
         ],
         "x-gd-public-id": "crm.leads.list",
         "x-gd-resource": "LeadDetail",
+        "x-gd-projected-disclosures": [
+          {
+            "output": "LeadContactRef",
+            "any_of": [
+              {
+                "allOf": [
+                  "crm.contact.read"
+                ]
+              }
+            ]
+          },
+          {
+            "output": "LeadDealRef",
+            "any_of": [
+              {
+                "allOf": [
+                  "crm.deal.read"
+                ]
+              }
+            ]
+          }
+        ],
         "x-gd-effect": {
           "mutation": "none",
           "interaction": "closed",
@@ -21418,12 +21963,34 @@
       "get": {
         "operationId": "getLead",
         "summary": "Get Lead",
-        "description": "Returns one lead with the contact details it still holds.",
+        "description": "Returns one lead: status, owner, source form, readable deal, and the submitted details while no contact is linked. A linked contact's ID, name and phone are returned only to a caller who may read that contact. Use when the lead ID is known.",
         "tags": [
           "leads"
         ],
         "x-gd-public-id": "crm.leads.get",
         "x-gd-resource": "LeadDetail",
+        "x-gd-projected-disclosures": [
+          {
+            "output": "LeadContactRef",
+            "any_of": [
+              {
+                "allOf": [
+                  "crm.contact.read"
+                ]
+              }
+            ]
+          },
+          {
+            "output": "LeadDealRef",
+            "any_of": [
+              {
+                "allOf": [
+                  "crm.deal.read"
+                ]
+              }
+            ]
+          }
+        ],
         "x-gd-effect": {
           "mutation": "none",
           "interaction": "closed",
@@ -21826,7 +22393,7 @@
       "patch": {
         "operationId": "updateLead",
         "summary": "Update Lead",
-        "description": "Changes a lead's owner, sales status or reason for being invalid.",
+        "description": "Changes a lead's status, invalid reason or owner. Status moves: new to contacted, qualified or invalid; contacted to qualified or invalid; qualified to invalid; invalid to new. Qualifying needs a linked contact, and a lead with a deal cannot be marked invalid. owner_id takes the user ID of a staff member at the lead outlet; null unassigns.",
         "tags": [
           "leads"
         ],
@@ -21842,7 +22409,7 @@
             "crm.lead.write"
           ]
         },
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
         "x-gd-rate": {
           "class": "write",
           "points": 5
@@ -22285,7 +22852,7 @@
       "post": {
         "operationId": "claimLead",
         "summary": "Claim Lead",
-        "description": "Assigns an unowned lead to the signed-in staff member.",
+        "description": "Takes an unowned lead for the caller. Claiming a lead the caller already owns succeeds; a lead owned by someone else is refused.",
         "tags": [
           "leads"
         ],
@@ -22301,7 +22868,7 @@
             "crm.lead.write"
           ]
         },
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
         "x-gd-rate": {
           "class": "write",
           "points": 5
@@ -22726,12 +23293,22 @@
       "post": {
         "operationId": "convertLead",
         "summary": "Convert Lead",
-        "description": "Creates a deal for a qualified lead or returns the existing readable deal ID.",
+        "description": "Creates a deal for a lead and returns the deal ID. The lead must be qualified and have a person as its contact (needs crm.contact.read). pipeline_id and stage_id come from the sales pipelines list. A lead that already has a deal returns that deal's ID if the caller can read it, else CRM_LEAD_HAS_DEAL.",
         "tags": [
           "leads"
         ],
         "x-gd-public-id": "crm.leads.convert",
         "x-gd-resource": "LeadDetail",
+        "x-gd-conditional-actions": [
+          {
+            "id": "lead.contact.read",
+            "permissions": [
+              "crm.contact.read"
+            ],
+            "reach": "same_outlet",
+            "state_id": "lead.contact"
+          }
+        ],
         "x-gd-effect": {
           "mutation": "additive",
           "interaction": "closed",
@@ -23094,7 +23671,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (CRM_DEAL_CURRENCY_INVALID, VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (CRM_DEAL_CURRENCY_INVALID, QUOTA_EXCEEDED, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -23117,6 +23694,9 @@
                       "$ref": "#/components/schemas/CRMDealCurrencyInvalidProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/QuotaExceededProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     }
                   ],
@@ -23124,6 +23704,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "CRM_DEAL_CURRENCY_INVALID": "#/components/schemas/CRMDealCurrencyInvalidProblem",
+                      "QUOTA_EXCEEDED": "#/components/schemas/QuotaExceededProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -23246,14 +23827,32 @@
       "post": {
         "operationId": "resolveLeadContact",
         "summary": "Resolve Lead Contact",
-        "description": "Links a readable contact or creates a person at the lead outlet. Use this to resolve or correct a lead. Returns the lead ID.",
+        "description": "Resolves or corrects a lead's contact and returns the lead ID. Supply exactly one of link, an existing contact at the lead outlet (needs crm.contact.read), and create, a new person there (needs crm.contact.write).",
         "tags": [
           "leads"
         ],
         "x-gd-public-id": "crm.leads.resolve_contact",
         "x-gd-resource": "LeadDetail",
+        "x-gd-conditional-actions": [
+          {
+            "id": "lead.contact.create",
+            "permissions": [
+              "crm.contact.write"
+            ],
+            "reach": "same_outlet",
+            "state_id": "lead.contact"
+          },
+          {
+            "id": "lead.contact.read",
+            "permissions": [
+              "crm.contact.read"
+            ],
+            "reach": "same_outlet",
+            "state_id": "lead.contact"
+          }
+        ],
         "x-gd-effect": {
-          "mutation": "additive",
+          "mutation": "non_additive",
           "interaction": "closed",
           "risks": []
         },
@@ -24088,7 +24687,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (CRM_CONTACT_FIELD_ARCHIVED, CRM_CONTACT_MASTER_OUTLET_MISSING, CRM_CONTACT_OUTLET_REQUIRED, VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (CRM_CONTACT_FIELD_ARCHIVED, CRM_CONTACT_MASTER_OUTLET_MISSING, CRM_CONTACT_OUTLET_REQUIRED, QUOTA_EXCEEDED, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -24117,6 +24716,9 @@
                       "$ref": "#/components/schemas/CRMContactOutletRequiredProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/QuotaExceededProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     }
                   ],
@@ -24126,6 +24728,7 @@
                       "CRM_CONTACT_FIELD_ARCHIVED": "#/components/schemas/CRMContactFieldArchivedProblem",
                       "CRM_CONTACT_MASTER_OUTLET_MISSING": "#/components/schemas/CRMContactMasterOutletMissingProblem",
                       "CRM_CONTACT_OUTLET_REQUIRED": "#/components/schemas/CRMContactOutletRequiredProblem",
+                      "QUOTA_EXCEEDED": "#/components/schemas/QuotaExceededProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -30297,7 +30900,7 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
         "x-gd-rate": {
           "class": "write",
           "points": 5
@@ -32023,7 +32626,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "description": "Unprocessable Entity: problem document (QUOTA_EXCEEDED, VALIDATION_FAILED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -32043,12 +32646,16 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/QuotaExceededProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "QUOTA_EXCEEDED": "#/components/schemas/QuotaExceededProblem",
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
                     }
                   }
@@ -41028,7 +41635,7 @@
           "pipeline_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Destination pipeline."
+            "description": "Destination pipeline, from the sales pipelines list."
           },
           "stage_id": {
             "type": "string",
@@ -42144,6 +42751,39 @@
             "$ref": "#/components/schemas/Currency",
             "description": "ISO 4217 currency of the deal."
           },
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "description": "Amount in the deal's currency, when set."
+          },
+          "close_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Expected close date, when set."
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/SalesPipelineOutcome",
+            "description": "Whether the deal is open, won or lost."
+          },
+          "lost_reason": {
+            "$ref": "#/components/schemas/SalesPipelineDealLostReason",
+            "description": "Why the deal was lost, when recorded."
+          },
+          "closed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time the deal was won or lost, in UTC."
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User ID of the staff member who owns the deal."
+          },
+          "outlet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Home outlet; absent for an organization-wide deal."
+          },
           "create_at": {
             "type": "string",
             "format": "date-time",
@@ -42175,6 +42815,7 @@
           "pipeline",
           "stage",
           "currency",
+          "outcome",
           "create_at",
           "update_at",
           "revision"
@@ -42230,6 +42871,39 @@
             "$ref": "#/components/schemas/Currency",
             "description": "ISO 4217 currency of the deal."
           },
+          "amount": {
+            "type": "string",
+            "format": "decimal",
+            "description": "Amount in the deal's currency, when set."
+          },
+          "close_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Expected close date, when set."
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/SalesPipelineOutcome",
+            "description": "Whether the deal is open, won or lost."
+          },
+          "lost_reason": {
+            "$ref": "#/components/schemas/SalesPipelineDealLostReason",
+            "description": "Why the deal was lost, when recorded."
+          },
+          "closed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time the deal was won or lost, in UTC."
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User ID of the staff member who owns the deal."
+          },
+          "outlet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Home outlet; absent for an organization-wide deal."
+          },
           "create_at": {
             "type": "string",
             "format": "date-time",
@@ -42255,11 +42929,31 @@
           "pipeline",
           "stage",
           "currency",
+          "outcome",
           "create_at",
           "update_at",
           "revision"
         ],
         "x-gd-type-name": "DealSummary"
+      },
+      "DealContact": {
+        "type": "object",
+        "description": "DealContact is a contact linked to a deal.",
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Linked contact."
+          },
+          "name": {
+            "type": "string",
+            "description": "Contact's current name."
+          }
+        },
+        "required": [
+          "contact_id",
+          "name"
+        ]
       },
       "DealCreated": {
         "type": "object",
@@ -45711,6 +46405,37 @@
           }
         ]
       },
+      "ListDealContactsOutput": {
+        "type": "object",
+        "properties": {
+          "contacts": {
+            "$ref": "#/components/schemas/ListPageDealContact",
+            "description": "Linked contacts the caller may read."
+          }
+        },
+        "required": [
+          "contacts"
+        ]
+      },
+      "ListDealContactsOutputEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ListDealContactsOutput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "success"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        ]
+      },
       "ListDealsOutput": {
         "type": "object",
         "properties": {
@@ -46241,6 +46966,57 @@
             "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/DealBrief"
+            }
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
+          },
+          "has_next_page": {
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
+          },
+          "has_prev_page": {
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
+          },
+          "prev_cursor": {
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
+          },
+          "page": {
+            "type": "integer",
+            "description": "1-based page number; page mode only."
+          },
+          "total_items": {
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
+          },
+          "total_pages": {
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
+          }
+        },
+        "required": [
+          "data",
+          "page_size",
+          "has_next_page",
+          "has_prev_page"
+        ]
+      },
+      "ListPageDealContact": {
+        "type": "object",
+        "description": "One page of a list, selected by page number or by cursor.",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "Items of this page; never null.",
+            "items": {
+              "$ref": "#/components/schemas/DealContact"
             }
           },
           "page_size": {
@@ -47751,6 +48527,90 @@
         ],
         "description": "Quantifier controls how a filter group matches related resources when\n`edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`\nfor no matches. Only resources you can read count."
       },
+      "QuotaExceededDetails": {
+        "type": "object",
+        "description": "Details of the QUOTA_EXCEEDED error.",
+        "properties": {
+          "quota": {
+            "type": "string",
+            "description": "Quota code, as the owning service declares it (for example \"contacts\")."
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The organization's limit."
+          },
+          "used": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Usage before this request."
+          },
+          "requested": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Amount this request would have added."
+          }
+        },
+        "required": [
+          "quota",
+          "limit",
+          "used",
+          "requested"
+        ]
+      },
+      "QuotaExceededProblem": {
+        "type": "object",
+        "description": "QUOTA_EXCEEDED (422): Your organization has reached a limit of its plan.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/QUOTA_EXCEEDED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"Your organization has reached a limit of its plan.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 422
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "QUOTA_EXCEEDED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/QuotaExceededDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable",
+          "details"
+        ]
+      },
       "RateClass": {
         "type": "string",
         "enum": [
@@ -47831,6 +48691,10 @@
             "type": "integer",
             "minimum": 1,
             "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
+          },
+          "not_started": {
+            "type": "boolean",
+            "description": "Set only by the API limiter: it refused this request before its handler, so no business write of this request happened or will happen; absent means unknown."
           },
           "correlation_id": {
             "type": "string"
@@ -48114,6 +48978,18 @@
         },
         "additionalProperties": false
       },
+      "SalesPipelineDealLostReason": {
+        "type": "string",
+        "enum": [
+          "price",
+          "competitor",
+          "timing",
+          "no_response",
+          "not_a_fit",
+          "other"
+        ],
+        "description": "SalesPipelineDealLostReason is optional even for lost deals classified in bulk."
+      },
       "SalesPipelineDealPriority": {
         "type": "string",
         "enum": [
@@ -48130,6 +49006,15 @@
           "existing"
         ],
         "description": "SalesPipelineDealType distinguishes new acquisitions from\nexisting-customer expansion deals."
+      },
+      "SalesPipelineOutcome": {
+        "type": "string",
+        "enum": [
+          "open",
+          "won",
+          "lost"
+        ],
+        "description": "SalesPipelineOutcome is set by the stage and copied to each deal on placement."
       },
       "SalesPipelineStageLimitDetails": {
         "type": "object",
@@ -49193,7 +50078,7 @@
               "null"
             ],
             "format": "uuid",
-            "description": "Staff user at this outlet, or null to unassign."
+            "description": "User ID of a staff member at the lead outlet, or null to unassign."
           }
         },
         "additionalProperties": false
@@ -50356,6 +51241,19 @@
       "details": null,
       "problem": {
         "$ref": "#/components/schemas/ForbiddenProblem"
+      }
+    },
+    {
+      "code": "QUOTA_EXCEEDED",
+      "type": "https://docs.gatherdeal.ai/errors/QUOTA_EXCEEDED",
+      "status": 422,
+      "retryable": false,
+      "title": "Your organization has reached a limit of its plan.",
+      "details": {
+        "$ref": "#/components/schemas/QuotaExceededDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/QuotaExceededProblem"
       }
     },
     {

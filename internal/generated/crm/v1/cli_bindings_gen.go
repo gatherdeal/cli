@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:4baf7e24599b45866f9aadb06d26d9245afef957f8794ca7d09906323d92035c.
+// Contract: crm v1, bundle digest sha256:069dfaca5f98e586ac3d7c9c5938d708010783796f01dc1d766f7dd1cd61189d.
 package crmv1
 
 import (
@@ -669,7 +669,7 @@ func CLIBindings() []CLIBinding {
 			Summary:     "Add Contact Tag Assignment",
 			HasBody:     false,
 			Keyed:       false,
-			Idempotency: "safe",
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "contact-id", WireName: "contact_id", In: "path", Required: true},
 				{Name: "tag-id", WireName: "tag_id", In: "path", Required: true},
@@ -780,7 +780,7 @@ func CLIBindings() []CLIBinding {
 			Summary:     "Remove Contact Tag Assignment",
 			HasBody:     false,
 			Keyed:       false,
-			Idempotency: "safe",
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "contact-id", WireName: "contact_id", In: "path", Required: true},
 				{Name: "tag-id", WireName: "tag_id", In: "path", Required: true},
@@ -964,7 +964,7 @@ func CLIBindings() []CLIBinding {
 			Summary:     "Update Contact Tag Group",
 			HasBody:     true,
 			Keyed:       false,
-			Idempotency: "safe",
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1389,7 +1389,7 @@ func CLIBindings() []CLIBinding {
 			Summary:     "Partial Update Contact By ID",
 			HasBody:     true,
 			Keyed:       false,
-			Idempotency: "safe",
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1415,6 +1415,54 @@ func CLIBindings() []CLIBinding {
 				}
 				var raw jsontext.Value
 				err := client.callPartialUpdateContactByID(ctx, request, nil, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "crm.deal_contacts.list",
+			Command:     "crm deal-contacts list",
+			Summary:     "List Deal Contacts",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
+			Arguments: []CLIArgument{
+				{Name: "id", WireName: "id", In: "path", Required: true},
+				{Name: "page", WireName: "page", In: "query", Required: false},
+				{Name: "limit", WireName: "limit", In: "query", Required: false},
+				{Name: "after", WireName: "after", In: "query", Required: false},
+				{Name: "before", WireName: "before", In: "query", Required: false},
+				{Name: "total", WireName: "total", In: "query", Required: false},
+				{Name: "sort", WireName: "sort", In: "query", Required: false},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(ListDealContactsInput)
+				if len(body) != 0 {
+					return nil, fmt.Errorf("crm.deal_contacts.list: unexpected JSON body")
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"id":     {value: &input.ID, required: true},
+					"page":   {value: &input.Page, required: false},
+					"limit":  {value: &input.PageSize, required: false},
+					"after":  {value: &input.After, required: false},
+					"before": {value: &input.Before, required: false},
+					"total":  {value: &input.Total, required: false},
+					"sort":   {value: &input.SortBy, required: false},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*ListDealContactsInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("crm.deal_contacts.list: expected *ListDealContactsInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("crm.deal_contacts.list: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				var output ListDealContactsOutput
+				err := client.callListDealContacts(ctx, request, &output, &raw, opts)
 				return raw, err
 			},
 		},
@@ -1595,7 +1643,7 @@ func CLIBindings() []CLIBinding {
 			Summary:     "Update Deal",
 			HasBody:     true,
 			Keyed:       false,
-			Idempotency: "safe",
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1698,7 +1746,7 @@ func CLIBindings() []CLIBinding {
 			Summary:     "Unarchive Field Definition",
 			HasBody:     false,
 			Keyed:       false,
-			Idempotency: "safe",
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1733,7 +1781,7 @@ func CLIBindings() []CLIBinding {
 			Summary:     "Update Field Definition",
 			HasBody:     true,
 			Keyed:       false,
-			Idempotency: "safe",
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1806,7 +1854,7 @@ func CLIBindings() []CLIBinding {
 			Summary:     "Claim Lead",
 			HasBody:     false,
 			Keyed:       false,
-			Idempotency: "safe",
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -2013,7 +2061,7 @@ func CLIBindings() []CLIBinding {
 			Summary:     "Update Lead",
 			HasBody:     true,
 			Keyed:       false,
-			Idempotency: "safe",
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -2531,7 +2579,7 @@ func CLIBindings() []CLIBinding {
 			Summary:     "Update Segment",
 			HasBody:     true,
 			Keyed:       false,
-			Idempotency: "safe",
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "segment-id", WireName: "segment_id", In: "path", Required: true},
 			},

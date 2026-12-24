@@ -17563,8 +17563,8 @@
       "service_path": "/crm",
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
-      "digest": "sha256:4baf7e24599b45866f9aadb06d26d9245afef957f8794ca7d09906323d92035c",
-      "generated_go_digest": "sha256:1468f02e4da5dd837b64b482907737fef065280889a561417bc1fd65e3f1f98f",
+      "digest": "sha256:069dfaca5f98e586ac3d7c9c5938d708010783796f01dc1d766f7dd1cd61189d",
+      "generated_go_digest": "sha256:84d9717330015c57a85fe1725f830a7c172abc312dd2daae856555a2f1c54870",
       "operations": [
         {
           "public_id": "crm.contact_duplicates.dismiss",
@@ -18208,6 +18208,11 @@
             {
               "code": "INTERNAL_ERROR",
               "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "QUOTA_EXCEEDED",
+              "status": 422,
               "retryable": false
             },
             {
@@ -18937,6 +18942,11 @@
               "retryable": false
             },
             {
+              "code": "QUOTA_EXCEEDED",
+              "status": 422,
+              "retryable": false
+            },
+            {
               "code": "RATE_LIMITED",
               "status": 429,
               "retryable": true
@@ -19118,6 +19128,11 @@
             {
               "code": "INTERNAL_ERROR",
               "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "QUOTA_EXCEEDED",
+              "status": 422,
               "retryable": false
             },
             {
@@ -20289,7 +20304,7 @@
             ]
           },
           "outlet_scope": "filtered",
-          "idempotency": "safe",
+          "idempotency": "none",
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -20852,7 +20867,7 @@
             ]
           },
           "outlet_scope": "filtered",
-          "idempotency": "safe",
+          "idempotency": "none",
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -21674,7 +21689,7 @@
             ]
           },
           "outlet_scope": "organization_level",
-          "idempotency": "safe",
+          "idempotency": "none",
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -22570,6 +22585,11 @@
               "retryable": false
             },
             {
+              "code": "QUOTA_EXCEEDED",
+              "status": 422,
+              "retryable": false
+            },
+            {
               "code": "RATE_LIMITED",
               "status": 429,
               "retryable": true
@@ -22805,6 +22825,11 @@
               "retryable": false
             },
             {
+              "code": "QUOTA_EXCEEDED",
+              "status": 422,
+              "retryable": false
+            },
+            {
               "code": "RATE_LIMITED",
               "status": 429,
               "retryable": true
@@ -22997,6 +23022,11 @@
             {
               "code": "INTERNAL_ERROR",
               "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "QUOTA_EXCEEDED",
+              "status": 422,
               "retryable": false
             },
             {
@@ -23704,7 +23734,7 @@
             ]
           },
           "outlet_scope": "filtered",
-          "idempotency": "safe",
+          "idempotency": "none",
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -23899,6 +23929,190 @@
           ],
           "go_method": "PartialUpdateContactByID",
           "input_type": "PartialUpdateContactByIDInput"
+        },
+        {
+          "public_id": "crm.deal_contacts.list",
+          "command": "crm deal-contacts list",
+          "tool": "crm_deal_contacts_list",
+          "method": "GET",
+          "path": "/v1/deals/:id/contacts",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "crm.contact.read",
+              "crm.deal.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "sortable_fields": [
+            "create_at"
+          ],
+          "pagination": {
+            "style": "adaptive",
+            "page_param": "page",
+            "page_size_param": "limit",
+            "after_param": "after",
+            "before_param": "before",
+            "total_param": "total",
+            "default_page_size": 20,
+            "max_page_size": 100,
+            "max_offset": 10000,
+            "result_field": "contacts",
+            "items_field": "data",
+            "page_field": "page",
+            "page_size_field": "page_size",
+            "has_next_page_field": "has_next_page",
+            "has_prev_page_field": "has_prev_page",
+            "next_cursor_field": "next_cursor",
+            "prev_cursor_field": "prev_cursor",
+            "total_items_field": "total_items",
+            "total_pages_field": "total_pages"
+          },
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_CURSOR_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_PARAMS_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "ListDealContacts",
+          "input_type": "ListDealContactsInput",
+          "output_type": "ListDealContactsOutput"
         },
         {
           "public_id": "crm.deal_snapshots.list",
@@ -24254,6 +24468,11 @@
             {
               "code": "INTERNAL_ERROR",
               "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "QUOTA_EXCEEDED",
+              "status": 422,
               "retryable": false
             },
             {
@@ -24652,7 +24871,7 @@
             ]
           },
           "outlet_scope": "filtered",
-          "idempotency": "safe",
+          "idempotency": "none",
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -25323,7 +25542,7 @@
             ]
           },
           "outlet_scope": "organization_level",
-          "idempotency": "safe",
+          "idempotency": "none",
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -25481,7 +25700,7 @@
             ]
           },
           "outlet_scope": "organization_level",
-          "idempotency": "safe",
+          "idempotency": "none",
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -25782,7 +26001,7 @@
             ]
           },
           "outlet_scope": "filtered",
-          "idempotency": "safe",
+          "idempotency": "none",
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -25929,6 +26148,16 @@
           "tool": "crm_leads_convert",
           "method": "POST",
           "path": "/v1/leads/:id/convert",
+          "conditional_actions": [
+            {
+              "id": "lead.contact.read",
+              "permissions": [
+                "crm.contact.read"
+              ],
+              "reach": "same_outlet",
+              "state_id": "lead.contact"
+            }
+          ],
           "effect": {
             "mutation": "additive",
             "interaction": "closed",
@@ -26125,6 +26354,11 @@
               "retryable": false
             },
             {
+              "code": "QUOTA_EXCEEDED",
+              "status": 422,
+              "retryable": false
+            },
+            {
               "code": "RATE_LIMITED",
               "status": 429,
               "retryable": true
@@ -26150,6 +26384,28 @@
           "tool": "crm_leads_get",
           "method": "GET",
           "path": "/v1/leads/:id",
+          "projected_disclosures": [
+            {
+              "output": "LeadContactRef",
+              "any_of": [
+                {
+                  "allOf": [
+                    "crm.contact.read"
+                  ]
+                }
+              ]
+            },
+            {
+              "output": "LeadDealRef",
+              "any_of": [
+                {
+                  "allOf": [
+                    "crm.deal.read"
+                  ]
+                }
+              ]
+            }
+          ],
           "effect": {
             "mutation": "none",
             "interaction": "closed",
@@ -26299,6 +26555,28 @@
           "tool": "crm_leads_list",
           "method": "GET",
           "path": "/v1/leads",
+          "projected_disclosures": [
+            {
+              "output": "LeadContactRef",
+              "any_of": [
+                {
+                  "allOf": [
+                    "crm.contact.read"
+                  ]
+                }
+              ]
+            },
+            {
+              "output": "LeadDealRef",
+              "any_of": [
+                {
+                  "allOf": [
+                    "crm.deal.read"
+                  ]
+                }
+              ]
+            }
+          ],
           "effect": {
             "mutation": "none",
             "interaction": "closed",
@@ -26477,8 +26755,26 @@
           "tool": "crm_leads_resolve_contact",
           "method": "POST",
           "path": "/v1/leads/:id/resolve-contact",
+          "conditional_actions": [
+            {
+              "id": "lead.contact.create",
+              "permissions": [
+                "crm.contact.write"
+              ],
+              "reach": "same_outlet",
+              "state_id": "lead.contact"
+            },
+            {
+              "id": "lead.contact.read",
+              "permissions": [
+                "crm.contact.read"
+              ],
+              "reach": "same_outlet",
+              "state_id": "lead.contact"
+            }
+          ],
           "effect": {
-            "mutation": "additive",
+            "mutation": "non_additive",
             "interaction": "closed",
             "risks": []
           },
@@ -26687,7 +26983,7 @@
             ]
           },
           "outlet_scope": "filtered",
-          "idempotency": "safe",
+          "idempotency": "none",
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -29139,7 +29435,7 @@
             ]
           },
           "outlet_scope": "organization_level",
-          "idempotency": "safe",
+          "idempotency": "none",
           "delegated_edge_filters": [
             "tags"
           ],
@@ -29897,6 +30193,11 @@
             {
               "code": "INTERNAL_ERROR",
               "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "QUOTA_EXCEEDED",
+              "status": 422,
               "retryable": false
             },
             {
@@ -31383,6 +31684,14 @@
           "retryable": false,
           "title": "This request must be conditional. Send If-Match with the revision from the latest read.",
           "schema": "#/components/schemas/PreconditionRequiredProblem"
+        },
+        {
+          "code": "QUOTA_EXCEEDED",
+          "type": "https://docs.gatherdeal.ai/errors/QUOTA_EXCEEDED",
+          "status": 422,
+          "retryable": false,
+          "title": "Your organization has reached a limit of its plan.",
+          "schema": "#/components/schemas/QuotaExceededProblem"
         },
         {
           "code": "RATE_LIMITED",
