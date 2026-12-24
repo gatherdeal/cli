@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.17.0 (2026-12-24)
 
 - New `appointment` commands read services, staff and other resources, free
   times, opening hours, booking settings and bookings, create, move and cancel
