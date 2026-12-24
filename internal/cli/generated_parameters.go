@@ -3,7 +3,6 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
-	"slices"
 	"strings"
 	"sync"
 
@@ -93,23 +92,23 @@ func parameterFor(op contracts.Operation, a bindingArgument) commandParameter {
 	if p.flag.Usage == "" {
 		p.flag.Usage = strings.ReplaceAll(a.WireName, "_", " ") + "."
 	}
-	switch string(wire.Schema.Type) {
-	case `"integer"`:
+	switch kind, nullable := schemaType(wire.Schema.Type); kind {
+	case "integer":
 		p.flag.Kind = kindInt
-	case `"boolean"`:
+	case "boolean":
 		p.flag.Kind = kindBool
-	case `"object"`, `"array"`:
+	case "array", "object", "number":
+		// An optional list of values is a repeatable flag.
+		if kind == "array" && nullable {
+			p.flag.Kind, p.flag.Values = kindStrings, nil
+			p.flag.Usage += " Repeatable."
+			break
+		}
 		p.jsonValue = true
 		p.flag.Usage = "JSON value for " + a.WireName + "."
 		if a.WireName == "filter" {
 			p.flag.Usage = filterUsage
 		}
-	}
-	// An optional list of values is a repeatable flag.
-	var types []string
-	if json.Unmarshal(wire.Schema.Type, &types) == nil && slices.Contains(types, "array") {
-		p.flag.Kind, p.flag.Values = kindStrings, nil
-		p.flag.Usage += " Repeatable."
 	}
 	if a.In != "query" {
 		return p
@@ -135,6 +134,22 @@ func parameterFor(op contracts.Operation, a bindingArgument) commandParameter {
 	}
 	p.flag.Required = a.Required
 	return p
+}
+
+// schemaType reads a schema's type, which may be a union with "null".
+func schemaType(raw json.RawMessage) (kind string, nullable bool) {
+	var types []string
+	if json.Unmarshal(raw, &kind) == nil || json.Unmarshal(raw, &types) != nil {
+		return kind, false
+	}
+	for _, t := range types {
+		if t == "null" {
+			nullable = true
+		} else {
+			kind = t
+		}
+	}
+	return kind, nullable
 }
 
 // requiresIfMatch reports whether the operation's contract requires an

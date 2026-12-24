@@ -12817,7 +12817,7 @@
           },
           {
             "name": "count",
-            "type": "string",
+            "type": "int",
             "usage": "Most times to return, 1 to 1000; 100 when absent. A longer result is cut off without a next\npage: search fewer dates."
           },
           {
@@ -15384,7 +15384,7 @@
           },
           {
             "name": "is-active",
-            "type": "string",
+            "type": "bool",
             "usage": "Only categories in use (true) or not in use (false). Both when absent."
           },
           {
@@ -15611,7 +15611,7 @@
           },
           {
             "name": "is-active",
-            "type": "string",
+            "type": "bool",
             "usage": "Only active (true) or inactive (false) services. Both when absent."
           },
           {
@@ -15806,7 +15806,7 @@
           },
           {
             "name": "is-active",
-            "type": "string",
+            "type": "bool",
             "usage": "Only active (true) or inactive (false) resources. Both when absent."
           },
           {
