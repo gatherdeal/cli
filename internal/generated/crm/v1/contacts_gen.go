@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b.
+// Contract: crm v1, bundle digest sha256:4baf7e24599b45866f9aadb06d26d9245afef957f8794ca7d09906323d92035c.
 package crmv1
 
 import (
@@ -251,6 +251,32 @@ func (c *Client) callPartialUpdateContactByID(ctx context.Context, input *Partia
 		body = input
 	}
 	return c.do(ctx, http.MethodPatch, path, nil, body, out, raw, opts)
+}
+
+// UnlinkContactAccount calls POST /v1/contacts/:id/unlink-account (crm.contacts.unlink_account).
+//
+// Takes the customer account off a contact, keeps the link history and opens a
+// link conflict for the account. The contact is never given to another account
+// automatically.
+func (c *Client) UnlinkContactAccount(ctx context.Context, input *UnlinkContactAccountInput, opts ...RequestOption) (*KeyedAcknowledgment, error) {
+	var out KeyedAcknowledgment
+	if err := c.callUnlinkContactAccount(ctx, input, &out, nil, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *Client) callUnlinkContactAccount(ctx context.Context, input *UnlinkContactAccountInput, out any, raw *jsontext.Value, opts []RequestOption) error {
+	opts = append(append([]RequestOption(nil), opts...), withDefaultIdempotencyKey)
+	if input == nil {
+		return fmt.Errorf("UnlinkContactAccount: %w", ErrNilInput)
+	}
+	path := fmt.Sprintf("/v1/contacts/%s/unlink-account", url.PathEscape(input.ID))
+	var body any
+	{
+		body = input
+	}
+	return c.do(ctx, http.MethodPost, path, nil, body, out, raw, opts)
 }
 
 // BatchCreateContacts calls POST /v1/contacts/batch-create (crm.contacts.batch_create).

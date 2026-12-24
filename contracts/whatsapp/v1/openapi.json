@@ -160,7 +160,10 @@
               "WHATSAPP_RECONNECTION_TIMEOUT",
               "PAIRING_FAILED",
               "PAIRING_TIMEOUT",
-              "UNKNOWN_ERROR"
+              "WHATSAPP_TEMPORARY_BAN",
+              "PAIRING_ACCOUNT_MISMATCH",
+              "UNKNOWN_ERROR",
+              "quota_revoked"
             ]
           },
           {
@@ -197,6 +200,10 @@
           ]
         },
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -584,6 +591,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -640,6 +684,10 @@
           ]
         },
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -989,6 +1037,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -1092,6 +1177,10 @@
           ]
         },
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -1403,6 +1492,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -1458,7 +1584,11 @@
             "whatsapp.agent.update"
           ]
         },
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -1723,7 +1853,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, WHATSAPP_SYSTEM_AGENT_UNASSIGNABLE)",
+            "description": "Conflict: problem document (CONFLICT, WHATSAPP_AGENT_LINKED, WHATSAPP_SYSTEM_AGENT_UNASSIGNABLE)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -1746,6 +1876,9 @@
                       "$ref": "#/components/schemas/ConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/WhatsAppAgentLinkedProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppSystemAgentUnassignableProblem"
                     }
                   ],
@@ -1753,6 +1886,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "WHATSAPP_AGENT_LINKED": "#/components/schemas/WhatsAppAgentLinkedProblem",
                       "WHATSAPP_SYSTEM_AGENT_UNASSIGNABLE": "#/components/schemas/WhatsAppSystemAgentUnassignableProblem"
                     }
                   }
@@ -1903,6 +2037,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -2002,6 +2173,10 @@
           ]
         },
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -2347,6 +2522,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -2443,6 +2655,10 @@
           ]
         },
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -2754,6 +2970,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -2812,6 +3065,10 @@
           ]
         },
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -3165,6 +3422,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -3229,6 +3523,10 @@
           ]
         },
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "send",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -3621,7 +3919,7 @@
             }
           },
           "429": {
-            "description": "Too Many Requests: problem document (WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED)",
+            "description": "Too Many Requests: problem document (RATE_LIMITED, WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -3644,12 +3942,16 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppAgentPendingMessagesLimitReachedProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem",
                       "WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED": "#/components/schemas/WhatsAppAgentPendingMessagesLimitReachedProblem"
                     }
                   }
@@ -3720,6 +4022,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -4086,6 +4392,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -4144,6 +4487,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -4471,6 +4818,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -4534,7 +4918,11 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -4869,6 +5257,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -4932,6 +5357,10 @@
         "x-gd-batch": {
           "verb": "create",
           "max_items": 100
+        },
+        "x-gd-rate": {
+          "class": "batch",
+          "points": 20
         },
         "x-gd-outlet-scope": "organization_level",
         "security": [
@@ -5314,6 +5743,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -5376,6 +5842,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -5731,6 +6201,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -5794,6 +6301,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "send",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -6173,6 +6684,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -6232,6 +6780,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -6539,6 +7091,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -6601,7 +7190,11 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "send",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -6977,6 +7570,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -7036,6 +7666,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -7383,6 +8017,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -7447,7 +8118,11 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -7795,6 +8470,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -7864,6 +8576,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -8291,6 +9007,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -8348,6 +9101,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "batch",
+          "points": 20
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -8735,6 +9492,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -8793,7 +9587,11 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -9146,6 +9944,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -9212,6 +10047,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "send",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -9573,6 +10412,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -9639,6 +10515,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "send",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -10008,6 +10888,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -10069,6 +10986,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -10400,6 +11321,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -10461,6 +11419,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -10772,6 +11734,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -10835,6 +11834,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -11230,6 +12233,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -11289,6 +12329,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -11600,6 +12644,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -11664,6 +12745,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -12059,6 +13144,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -12122,6 +13244,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -12477,6 +13603,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -12539,6 +13702,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "send",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -12884,6 +14051,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -12944,6 +14148,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -13251,6 +14459,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -13312,7 +14557,11 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "send",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -13668,6 +14917,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -13732,6 +15018,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "send",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -14066,6 +15356,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -14126,6 +15453,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -14447,6 +15778,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -14509,6 +15877,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -14951,6 +16323,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -15013,6 +16422,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "send",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -15425,7 +16838,7 @@
             }
           },
           "429": {
-            "description": "Too Many Requests: problem document (WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED)",
+            "description": "Too Many Requests: problem document (RATE_LIMITED, WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -15448,12 +16861,16 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppAgentPendingMessagesLimitReachedProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem",
                       "WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED": "#/components/schemas/WhatsAppAgentPendingMessagesLimitReachedProblem"
                     }
                   }
@@ -15557,6 +16974,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -15862,6 +17283,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -16312,7 +17770,10 @@
           "WHATSAPP_RECONNECTION_TIMEOUT",
           "PAIRING_FAILED",
           "PAIRING_TIMEOUT",
-          "UNKNOWN_ERROR"
+          "WHATSAPP_TEMPORARY_BAN",
+          "PAIRING_ACCOUNT_MISMATCH",
+          "UNKNOWN_ERROR",
+          "quota_revoked"
         ],
         "description": "The reason the agent last stopped. The capacity_timeout value means\nthe wait for connection capacity expired."
       },
@@ -16454,11 +17915,11 @@
       },
       "BatchRejectedDetails": {
         "type": "object",
-        "description": "BatchRejectedDetails are the details of BATCH_REJECTED.",
+        "description": "Details of the BATCH_REJECTED error.",
         "properties": {
           "complete": {
             "type": "boolean",
-            "description": "Complete is true when errors lists every item the owner found failing,\nfalse when the list is partial (a write-time failure or the size\nbudget). Every index not listed is uncommitted with validity unknown."
+            "description": "True when errors lists every item found failing, false when the list is\npartial. No item was written; whether an unlisted item is valid is then\nunknown."
           }
         },
         "required": [
@@ -17329,7 +18790,7 @@
           },
           "origin": {
             "$ref": "#/components/schemas/ChatMessageOrigin",
-            "description": "remote: received; device: sent from the account's phone; api: sent\nthrough this API (the message shares its id with the send).\nAbsent on a tombstone."
+            "description": "remote: received; api: sent through this API (the message shares its id\nwith the send); device: sent from another device of the account;\nunknown: sent by the account, but not provably through this API or from\nanother device. Absent on a tombstone."
           },
           "source": {
             "$ref": "#/components/schemas/ChatMessageSource",
@@ -17400,7 +18861,8 @@
         "enum": [
           "remote",
           "device",
-          "api"
+          "api",
+          "unknown"
         ]
       },
       "ChatMessageSource": {
@@ -17512,19 +18974,19 @@
       },
       "ClientUpgradeRequiredDetails": {
         "type": "object",
-        "description": "ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.",
+        "description": "Details of the CLIENT_UPGRADE_REQUIRED error: the client version is too old.",
         "properties": {
           "client": {
             "type": "string",
-            "description": "Client is the user-agent product name, e.g. \"gatherdeal-cli\"."
+            "description": "Product name from the user agent, for example \"gatherdeal-cli\"."
           },
           "min_version": {
             "type": "string",
-            "description": "MinVersion is the minimum accepted version (SemVer)."
+            "description": "Minimum accepted version (SemVer)."
           },
           "current_version": {
             "type": "string",
-            "description": "CurrentVersion is the version the request presented."
+            "description": "Version the request presented."
           }
         },
         "required": [
@@ -17882,7 +19344,7 @@
       },
       "ContentContext": {
         "type": "object",
-        "description": "ContentContext is the context shared by every content type: the quoted\nmessage, mentions and whether the message was forwarded.",
+        "description": "ContentContext is the context shared by every content type: the quoted\nmessage, mentions, whether the message was forwarded and the ad or post it\ncame from.",
         "properties": {
           "quoted": {
             "$ref": "#/components/schemas/MessageKey",
@@ -17899,6 +19361,10 @@
           "forwarded": {
             "type": "boolean",
             "description": "True when the message was forwarded; absent when false."
+          },
+          "referral": {
+            "$ref": "#/components/schemas/ContentReferral",
+            "description": "The ad or post the message came from; absent when there is none."
           }
         }
       },
@@ -18089,6 +19555,48 @@
           "target"
         ]
       },
+      "ContentReferral": {
+        "type": "object",
+        "description": "ContentReferral describes the ad or post a message came from, such as a\nclick-to-WhatsApp ad. Its texts are written by whoever ran the ad, and its\nlinks are never fetched automatically. The sender's client supplies every\nfield, so a referral is the sender's claim, not proof of an ad or a\nclick. Each text and link is the sender's value, cut only to its byte\nbound; a link is not checked to be a URL, so a consumer judges it before\nuse.",
+        "properties": {
+          "source_type": {
+            "type": "string",
+            "description": "The kind of source, such as `ad` or `post`, as WhatsApp sent it;\nabsent when WhatsApp sent none."
+          },
+          "source_id": {
+            "type": "string",
+            "description": "The WhatsApp identifier of the source, not a UUID; absent when\nWhatsApp sent none."
+          },
+          "source_app": {
+            "type": "string",
+            "description": "The app the source ran in, such as `facebook`; absent when WhatsApp\nsent none."
+          },
+          "source_url": {
+            "type": "string",
+            "description": "A link to the source; absent when WhatsApp sent none."
+          },
+          "title": {
+            "type": "string",
+            "description": "The source's title; absent when there is none."
+          },
+          "body": {
+            "type": "string",
+            "description": "The source's text; absent when there is none."
+          },
+          "media_type": {
+            "type": "string",
+            "description": "The type of the source's preview media; absent when it has none."
+          },
+          "media_url": {
+            "type": "string",
+            "description": "A link to the source's preview media; absent when there is none."
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "description": "A link to the preview media's thumbnail; absent when there is none."
+          }
+        }
+      },
       "ContentSticker": {
         "type": "object",
         "description": "ContentSticker is a sticker, including Lottie stickers.",
@@ -18108,7 +19616,7 @@
       },
       "ContentSystem": {
         "type": "object",
-        "description": "ContentSystem describes a chat event, such as a group change. The message\nkey's `sender` identifies the actor when WhatsApp reports one. `event`\ndetermines which fields have values.\n\n  - `ephemeral_changed` uses `ephemeral_seconds`. Zero disables the timer.\n  - `group_name_changed` uses `name` and `group_topic_changed` uses `topic`.\n    An empty topic indicates removal.\n  - `group_participants_*` uses `participants`, with at least one entry.\n  - `group_announce_changed` and `group_locked_changed` use `enabled`.",
+        "description": "ContentSystem describes a chat event, such as a group change. The message\nkey's `sender` identifies the actor when WhatsApp reports one. `event`\ndetermines which fields have values.\n\n  - `ephemeral_changed` uses `ephemeral_seconds`. Zero disables the timer.\n  - `group_name_changed` uses `name` and `group_topic_changed` uses `topic`.\n    An empty topic indicates removal.\n  - `group_participants_*` uses `participants`, with at least one entry.\n  - `group_announce_changed` and `group_locked_changed` use `enabled`.\n  - `encryption_notice` uses no field.\n  - `block_changed` uses `is_blocked`.\n  - `unsupported` uses `stub_type` and optionally `stub_parameters`.",
         "properties": {
           "event": {
             "type": "string",
@@ -18137,6 +19645,23 @@
           "enabled": {
             "type": "boolean",
             "description": "The new setting for `group_announce_changed` (only admins may send)\nand `group_locked_changed` (only admins may edit group info); absent\nfor other events."
+          },
+          "is_blocked": {
+            "type": "boolean",
+            "description": "The new block state for `block_changed`; absent for other events."
+          },
+          "stub_type": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The WhatsApp stub type name, such as `CHANGE_EPHEMERAL_SETTING`, for\n`unsupported`, at most 256 bytes; absent for other events."
+          },
+          "stub_parameters": {
+            "type": "array",
+            "description": "The stub's parameters in WhatsApp's order for `unsupported`, at most\n16; empty values are kept. Absent for other events and when WhatsApp\nsent none.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16
           }
         },
         "required": [
@@ -20305,14 +21830,14 @@
       },
       "DelegatedAccessDeniedDetails": {
         "type": "object",
-        "description": "DelegatedAccessDeniedDetails are the details of a delegated-access refusal.",
+        "description": "Details of a delegated access refusal.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/DelegatedAccessDenyReason"
           },
           "missing_permissions": {
             "type": "array",
-            "description": "MissingPermissions lists the permission keys the access lacks (reason\nmissing_permissions).",
+            "description": "Permission keys the delegated access lacks; set with reason\nmissing_permissions.",
             "items": {
               "type": "string",
               "pattern": "^[a-z]+(_[a-z]+)*\\.[a-z]+(_[a-z]+)*\\.[a-z]+(_[a-z]+)*$"
@@ -20342,7 +21867,7 @@
           "principal_inactive",
           "organization_key_not_admitted"
         ],
-        "description": "DelegatedAccessDenyReason names why the delegated-access gate refused a\nrequest. It is the wire reason of every 403 DELEGATED_ACCESS_* code (and of\nthe 401 DELEGATED_ACCESS_CREDENTIAL_LOCATION)."
+        "description": "Why a request made with delegated access was refused."
       },
       "DelegatedAccessEffectNotAllowedProblem": {
         "type": "object",
@@ -20611,7 +22136,7 @@
       },
       "DelegatedAccessInactiveDetails": {
         "type": "object",
-        "description": "DelegatedAccessInactiveDetails are the details of DELEGATED_ACCESS_INACTIVE.",
+        "description": "Details of the DELEGATED_ACCESS_INACTIVE error.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/DelegatedAccessInactiveReason"
@@ -20681,7 +22206,7 @@
           "idle",
           "revoked"
         ],
-        "description": "DelegatedAccessInactiveReason names why the server reports a delegated\ncredential inactive."
+        "description": "Why a delegated access credential is no longer active."
       },
       "DelegatedAccessKindNotAllowedProblem": {
         "type": "object",
@@ -21109,7 +22634,7 @@
       },
       "DelegatedAccessUnsupportedDetails": {
         "type": "object",
-        "description": "DelegatedAccessUnsupportedDetails are the details of\nDELEGATED_ACCESS_UNSUPPORTED: ContractVersion is the minimum\ndelegated_access_contract_version the server requires.",
+        "description": "Details of the DELEGATED_ACCESS_UNSUPPORTED error: the client supports too old a\ndelegated access version.",
         "properties": {
           "contract_version": {
             "type": "integer"
@@ -21891,37 +23416,46 @@
       },
       "ListPageAgent": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of a list, selected by page number or by cursor.",
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/Agent"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -21933,37 +23467,46 @@
       },
       "ListPageBroadcast": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of a list, selected by page number or by cursor.",
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/Broadcast"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -21975,37 +23518,46 @@
       },
       "ListPageBroadcastRecipient": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of a list, selected by page number or by cursor.",
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/BroadcastRecipient"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -22017,37 +23569,46 @@
       },
       "ListPageBroadcastSuppression": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of a list, selected by page number or by cursor.",
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/BroadcastSuppression"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -22059,37 +23620,46 @@
       },
       "ListPageChat": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of a list, selected by page number or by cursor.",
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/Chat"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -22101,37 +23671,46 @@
       },
       "ListPageChatMessage": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of a list, selected by page number or by cursor.",
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/ChatMessage"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -22143,37 +23722,46 @@
       },
       "ListPageMessage": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of a list, selected by page number or by cursor.",
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/Message"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -22185,37 +23773,46 @@
       },
       "ListPageMessageTemplate": {
         "type": "object",
-        "description": "ListPage is one page of a list in either mode.",
+        "description": "One page of a list, selected by page number or by cursor.",
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/MessageTemplate"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -22804,7 +24401,7 @@
       },
       "PaginationCursorInvalidDetails": {
         "type": "object",
-        "description": "PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.",
+        "description": "Details of the PAGINATION_CURSOR_INVALID error.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/PaginationCursorReason"
@@ -22875,18 +24472,18 @@
           "sort_mismatch",
           "query_mismatch"
         ],
-        "description": "PaginationCursorReason refines PAGINATION_CURSOR_INVALID."
+        "description": "Why the pagination cursor was refused."
       },
       "PaginationParamsInvalidDetails": {
         "type": "object",
-        "description": "PaginationParamsInvalidDetails are the details of PAGINATION_PARAMS_INVALID.",
+        "description": "Details of the PAGINATION_PARAMS_INVALID error.",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/PaginationParamsReason"
           },
           "max_offset": {
             "type": "integer",
-            "description": "MaxOffset is the offset cap, set with reason offset_too_large."
+            "description": "Largest number of rows a page request may skip; set with reason\noffset_too_large."
           }
         },
         "required": [
@@ -22955,15 +24552,15 @@
           "sort_not_seekable",
           "total_invalid"
         ],
-        "description": "PaginationParamsReason refines PAGINATION_PARAMS_INVALID."
+        "description": "Why the pagination parameters were refused."
       },
       "Party": {
         "type": "object",
-        "description": "Party identifies a WhatsApp user from the receiving account's perspective.\nSupply at least one of `lid` and `phone` as a device-less JID (`<digits>@<server>`).\n\n  - `lid` is the canonical identity: server `lid`, or `hosted.lid` for a\n    Cloud-API-hosted business account (it behaves like a LID).\n  - `phone` is the non-LID alias: server `s.whatsapp.net`, `hosted` (a hosted\n    account's phone alias) or `bot` (Meta AI and other WhatsApp bots, which\n    have no LID).\n\n`self` marks the receiving account itself.",
+        "description": "Party identifies a WhatsApp user from the receiving account's perspective.\nBoth aliases are device-less JIDs (`<digits>@<server>`). `lid` is required\nexcept for the account itself and a bot: a phone number can later belong to\nanother person, so it never names one alone.\n\n  - `lid` is the canonical identity: server `lid`, or `hosted.lid` for a\n    Cloud-API-hosted business account (it behaves like a LID).\n  - `phone` is the non-LID alias: server `s.whatsapp.net`, `hosted` (a hosted\n    account's phone alias) or `bot` (Meta AI and other WhatsApp bots, which\n    have no LID).\n\n`self` marks the receiving account itself.",
         "properties": {
           "lid": {
             "type": "string",
-            "description": "The user's LID JID (`<digits>@lid` or `<digits>@hosted.lid`); absent\nwhen unknown. At least one of `lid` and `phone` is present."
+            "description": "The user's LID JID (`<digits>@lid` or `<digits>@hosted.lid`); absent\nonly for the account itself or a bot."
           },
           "phone": {
             "type": "string",
@@ -23449,6 +25046,109 @@
           "NONE"
         ],
         "description": "Quantifier controls how a filter group matches related resources when\n`edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`\nfor no matches. Only resources you can read count."
+      },
+      "RateClass": {
+        "type": "string",
+        "enum": [
+          "read",
+          "write",
+          "send",
+          "heavy",
+          "batch"
+        ],
+        "description": "What one request to an operation costs against the per-minute API rate limit,\nin points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows\nits class and points in x-gd-rate. When a request is refused with\nRATE_LIMITED, wait for retry_after_ms before retrying."
+      },
+      "RateLimitBudget": {
+        "type": "string",
+        "enum": [
+          "sold",
+          "web"
+        ],
+        "description": "The per-minute limit a request counts against. sold: your organization's API\nallowance (your own if you have no organization), counted in points. web:\nyour use of the GatherDeal web apps, counted as one per request."
+      },
+      "RateLimitedDetails": {
+        "type": "object",
+        "description": "The API rate limit that refused the request. The refused request changed\nnothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response\nfrom any other limit has no details.",
+        "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/RateLimitBudget",
+            "description": "The limit that was exceeded."
+          },
+          "class": {
+            "$ref": "#/components/schemas/RateClass",
+            "description": "The class of the refused operation."
+          },
+          "cost": {
+            "type": "integer",
+            "description": "What the refused request costs, in the same unit as limit: points for the\nsold budget, 1 request for the web budget."
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The most that can be used per minute: points for the sold budget,\nrequests for the web budget."
+          }
+        }
+      },
+      "RateLimitedProblem": {
+        "type": "object",
+        "description": "RATE_LIMITED (429): Too many requests. Try again later. Retryable.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/RATE_LIMITED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"Too many requests. Try again later.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 429
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "RATE_LIMITED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": true
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
+          },
+          "not_started": {
+            "type": "boolean",
+            "description": "Set only by the API limiter: it refused this request before its handler, so no business write of this request happened or will happen; absent means unknown."
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/RateLimitedDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
       },
       "RenderedTemplateVariant": {
         "type": "object",
@@ -24110,7 +25810,7 @@
           "exact",
           "none"
         ],
-        "description": "TotalMode selects whether a list response counts its rows."
+        "description": "Whether a list response counts the matching rows: exact counts them, none\ndoes not."
       },
       "UnauthorizedProblem": {
         "type": "object",
@@ -24198,7 +25898,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -24421,6 +26121,55 @@
           "sun"
         ],
         "description": "Weekday names the local date on which a send window occurrence opens."
+      },
+      "WhatsAppAgentLinkedProblem": {
+        "type": "object",
+        "description": "WHATSAPP_AGENT_LINKED (409): The agent is linked to a messaging channel; its outlet changes only through messaging.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_AGENT_LINKED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The agent is linked to a messaging channel; its outlet changes only through messaging.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_AGENT_LINKED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
       },
       "WhatsAppAgentLoggedOutProblem": {
         "type": "object",
@@ -24659,7 +26408,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -24766,7 +26515,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -25591,7 +27340,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -25743,7 +27492,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -26023,7 +27772,7 @@
         }
       },
       "RetryAfter": {
-        "description": "Seconds to wait before retrying; sent when the problem carries retry_after_ms.",
+        "description": "Seconds to wait before retrying the request; sent when the response body has retry_after_ms.",
         "schema": {
           "type": "integer",
           "minimum": 1
@@ -26194,6 +27943,17 @@
       "details": null,
       "problem": {
         "$ref": "#/components/schemas/WhatsAppAgentLoggedOutProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_AGENT_LINKED",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_AGENT_LINKED",
+      "status": 409,
+      "retryable": false,
+      "title": "The agent is linked to a messaging channel; its outlet changes only through messaging.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppAgentLinkedProblem"
       }
     },
     {
@@ -26491,6 +28251,19 @@
       },
       "problem": {
         "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+      }
+    },
+    {
+      "code": "RATE_LIMITED",
+      "type": "https://docs.gatherdeal.ai/errors/RATE_LIMITED",
+      "status": 429,
+      "retryable": true,
+      "title": "Too many requests. Try again later.",
+      "details": {
+        "$ref": "#/components/schemas/RateLimitedDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/RateLimitedProblem"
       }
     },
     {

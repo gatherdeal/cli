@@ -39,6 +39,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -398,6 +402,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -463,6 +504,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -931,6 +976,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -1123,6 +1205,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -1498,6 +1584,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -1563,6 +1686,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -1968,6 +2095,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -2037,6 +2201,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -2388,6 +2556,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -2450,6 +2655,10 @@
           ]
         },
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -2762,6 +2971,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -2827,6 +3070,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -2920,6 +3200,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -3235,6 +3519,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -3320,6 +3641,10 @@
           ]
         },
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -3616,6 +3941,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -3681,6 +4040,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -3774,6 +4170,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -4164,6 +4564,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -4251,6 +4688,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -4580,6 +5021,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -4641,7 +5119,11 @@
             "agentic.config.write"
           ]
         },
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -4945,6 +5427,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (AGENTIC_CHANGESET_ITEM_KIND_UNSUPPORTED, VALIDATION_FAILED)",
             "headers": {
@@ -5020,6 +5536,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -5083,7 +5636,11 @@
             "agentic.config.write"
           ]
         },
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -5396,6 +5953,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (AGENTIC_CHANGESET_ITEM_KIND_UNSUPPORTED, VALIDATION_FAILED)",
             "headers": {
@@ -5471,6 +6062,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -5536,7 +6164,11 @@
             "agentic.knowledge.write"
           ]
         },
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -5841,6 +6473,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (AGENTIC_CHANGESET_ITEM_KIND_UNSUPPORTED, VALIDATION_FAILED)",
             "headers": {
@@ -5910,6 +6576,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -6016,7 +6719,11 @@
             "agentic.config.write"
           ]
         },
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -6341,6 +7048,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (AGENTIC_CHANGESET_ITEM_KIND_UNSUPPORTED, VALIDATION_FAILED)",
             "headers": {
@@ -6410,6 +7151,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -6496,6 +7274,10 @@
           ]
         },
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "heavy",
+          "points": 10
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -6804,6 +7586,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (AGENTIC_CHANGESET_ITEM_KIND_UNSUPPORTED, VALIDATION_FAILED)",
             "headers": {
@@ -6873,6 +7689,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -7028,6 +7881,10 @@
           ]
         },
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "heavy",
+          "points": 10
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -7388,6 +8245,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (AGENTIC_CHANGESET_ITEM_KIND_UNSUPPORTED, VALIDATION_FAILED)",
             "headers": {
@@ -7457,6 +8348,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -7620,6 +8548,10 @@
           ]
         },
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "heavy",
+          "points": 10
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -7984,6 +8916,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (AGENTIC_CHANGESET_ITEM_KIND_UNSUPPORTED, VALIDATION_FAILED)",
             "headers": {
@@ -8053,6 +9019,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -8216,6 +9219,10 @@
           ]
         },
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "heavy",
+          "points": 10
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -8570,6 +9577,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (AGENTIC_CHANGESET_ITEM_KIND_UNSUPPORTED, VALIDATION_FAILED)",
             "headers": {
@@ -8639,6 +9680,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -9107,6 +10185,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -9606,6 +10688,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -9703,6 +10822,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -10030,6 +11153,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -10159,6 +11319,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -10500,6 +11664,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -10621,6 +11822,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -11023,6 +12228,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -11235,6 +12477,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -11660,6 +12906,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -11725,6 +13008,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -12093,6 +13380,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -12429,6 +13753,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -12845,6 +14173,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -12937,6 +14302,10 @@
           ]
         },
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -13277,6 +14646,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -13393,6 +14799,10 @@
           ]
         },
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "heavy",
+          "points": 10
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -13769,6 +15179,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (AGENTIC_BUNDLE_UNAVAILABLE, AGENTIC_DAILY_BUDGET_EXHAUSTED, AGENTIC_EXECUTION_NOT_OPERATOR, AGENTIC_IDEMPOTENCY_KEY_RESERVED, AGENTIC_INPUT_EMPTY, AGENTIC_INVOCATION_EXPIRED, AGENTIC_PRERELEASE_FORBIDDEN, AGENTIC_PROFILE_UNAVAILABLE, AGENTIC_SESSION_SOURCE_MISMATCH, AGENTIC_SESSION_SOURCE_RESERVED, AGENTIC_VERSION_NOT_ADMITTED, VALIDATION_FAILED)",
             "headers": {
@@ -13885,7 +15329,7 @@
             }
           },
           "429": {
-            "description": "Too Many Requests: problem document (AGENTIC_SIMULATION_ALLOWANCE_EXHAUSTED)",
+            "description": "Too Many Requests: problem document (AGENTIC_SIMULATION_ALLOWANCE_EXHAUSTED, RATE_LIMITED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -13909,12 +15353,16 @@
                   "oneOf": [
                     {
                       "$ref": "#/components/schemas/AgenticSimulationAllowanceExhaustedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
-                      "AGENTIC_SIMULATION_ALLOWANCE_EXHAUSTED": "#/components/schemas/AgenticSimulationAllowanceExhaustedProblem"
+                      "AGENTIC_SIMULATION_ALLOWANCE_EXHAUSTED": "#/components/schemas/AgenticSimulationAllowanceExhaustedProblem",
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -14022,6 +15470,10 @@
           ]
         },
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -14346,6 +15798,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -14411,6 +15897,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -14521,6 +16044,10 @@
           ]
         },
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -14926,6 +16453,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -15006,6 +16570,10 @@
           ]
         },
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "heavy",
+          "points": 10
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -15372,6 +16940,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (AGENTIC_BUNDLE_UNAVAILABLE, AGENTIC_DAILY_BUDGET_EXHAUSTED, AGENTIC_EXECUTION_NOT_OPERATOR, AGENTIC_IDEMPOTENCY_KEY_RESERVED, AGENTIC_INPUT_EMPTY, AGENTIC_INVOCATION_EXPIRED, AGENTIC_PRERELEASE_FORBIDDEN, AGENTIC_PROFILE_UNAVAILABLE, AGENTIC_SESSION_SOURCE_MISMATCH, AGENTIC_SESSION_SOURCE_RESERVED, AGENTIC_SIMULATION_OUTLET_MISMATCH, AGENTIC_SIMULATION_OUTLET_REQUIRED, AGENTIC_VERSION_NOT_ADMITTED, VALIDATION_FAILED)",
             "headers": {
@@ -15496,7 +17098,7 @@
             }
           },
           "429": {
-            "description": "Too Many Requests: problem document (AGENTIC_SIMULATION_ALLOWANCE_EXHAUSTED)",
+            "description": "Too Many Requests: problem document (AGENTIC_SIMULATION_ALLOWANCE_EXHAUSTED, RATE_LIMITED)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -15520,12 +17122,16 @@
                   "oneOf": [
                     {
                       "$ref": "#/components/schemas/AgenticSimulationAllowanceExhaustedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
-                      "AGENTIC_SIMULATION_ALLOWANCE_EXHAUSTED": "#/components/schemas/AgenticSimulationAllowanceExhaustedProblem"
+                      "AGENTIC_SIMULATION_ALLOWANCE_EXHAUSTED": "#/components/schemas/AgenticSimulationAllowanceExhaustedProblem",
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -15826,6 +17432,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -16285,6 +17895,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -16350,6 +17997,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -16718,6 +18369,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -16888,6 +18576,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -17332,6 +19024,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -17397,6 +19126,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -17765,6 +19498,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -17831,6 +19601,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -18250,6 +20024,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -18310,6 +20121,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -18618,6 +20433,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -18683,6 +20532,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -18788,6 +20674,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -19103,6 +20993,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -19163,6 +21090,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -19464,6 +21395,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "412": {
             "description": "Precondition Failed: problem document (PRECONDITION_FAILED)",
             "headers": {
@@ -19603,6 +21568,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -19705,6 +21707,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -19980,6 +21986,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -20045,6 +22085,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -20158,6 +22235,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -20557,6 +22638,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -20626,6 +22744,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "heavy",
+          "points": 10
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-if-match": {
           "operation": "agentic.knowledge_entries.get",
@@ -20945,6 +23067,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "412": {
             "description": "Precondition Failed: problem document (PRECONDITION_FAILED)",
             "headers": {
@@ -21084,6 +23240,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -21202,6 +23395,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "heavy",
+          "points": 10
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -21508,6 +23705,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -21573,6 +23804,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -21694,6 +23962,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -22093,6 +24365,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -22155,6 +24464,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -22480,6 +24793,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -22542,6 +24892,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -22830,6 +25184,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -22895,6 +25283,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -23000,6 +25425,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -23275,6 +25704,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -23340,6 +25803,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -23455,6 +25955,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "heavy",
+          "points": 10
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -23707,6 +26211,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -23772,6 +26310,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -23881,6 +26456,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -24152,6 +26731,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -24215,6 +26831,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "filtered",
         "x-gd-outlet-selector": {
           "name": "outlet_id",
@@ -24530,6 +27150,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -24596,6 +27253,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "x-gd-pagination": {
           "style": "adaptive",
@@ -24947,6 +27608,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -25007,6 +27705,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -25311,6 +28013,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -25376,6 +28112,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -25481,6 +28254,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -25792,6 +28569,43 @@
               }
             }
           },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
             "headers": {
@@ -25852,6 +28666,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -26129,6 +28947,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -26194,6 +29046,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -26302,6 +29191,10 @@
         },
         "x-gd-organization-keys-admitted": true,
         "x-gd-idempotency": "none",
+        "x-gd-rate": {
+          "class": "write",
+          "points": 5
+        },
         "x-gd-outlet-scope": "organization_level",
         "security": [
           {
@@ -26573,6 +29466,40 @@
               }
             }
           },
+          "410": {
+            "description": "Gone: problem document (SCOPE_ERASED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "SCOPE_ERASED": "#/components/schemas/ScopeErasedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
             "headers": {
@@ -26638,6 +29565,43 @@
                     "propertyName": "code",
                     "mapping": {
                       "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
                     }
                   }
                 }
@@ -28691,7 +31655,9 @@
           "localized_names": {
             "type": "object",
             "description": "Localized display names keyed by BCP 47 language tag. Omitted when unset.",
-            "additionalProperties": true
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "title": {
             "type": "string"
@@ -30704,7 +33670,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -31697,7 +34663,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -31849,7 +34815,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -31903,7 +34869,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -32006,7 +34972,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -32406,7 +35372,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -34736,10 +37702,17 @@
         "enum": [
           "agentic.access",
           "appointment.access",
+          "billing.access",
+          "commission.access",
+          "crm.access",
+          "ecommerce.access",
           "form.access",
           "inference.access",
+          "inventory.access",
           "knowledge.access",
-          "marketing.access"
+          "marketing.access",
+          "messaging.access",
+          "pos.access"
         ],
         "description": "Identifies a feature using <service_code>.<feature_code>."
       },
@@ -37591,33 +40564,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/AgentActivityMetricTurn"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -37633,33 +40615,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/AgentBinding"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -37675,33 +40666,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/AgentExecution"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -37717,33 +40717,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/AgentInstruction"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -37759,33 +40768,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/AgentLayerSkill"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -37801,33 +40819,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/AgentSession"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -37843,33 +40870,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/AgentStaff"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -37885,33 +40921,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/AgentTraceStep"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -37927,33 +40972,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/AgentTraceTurn"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -37969,33 +41023,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/KnowledgeEntryBrief"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -38011,33 +41074,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/KnowledgePublicationReceipt"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -38053,33 +41125,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/KnowledgeRevisionBrief"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -38095,33 +41176,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/KnowledgeTopic"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -38137,33 +41227,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/PublishedChangeset"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -38179,33 +41278,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/PublishedChangesetItem"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -38221,33 +41329,42 @@
         "properties": {
           "data": {
             "type": "array",
+            "description": "Items of this page; never null.",
             "items": {
               "$ref": "#/components/schemas/PublishedSimulationHistoryItem"
             }
           },
           "page_size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
           },
           "has_next_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
           },
           "has_prev_page": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
           },
           "next_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
           },
           "prev_cursor": {
-            "type": "string"
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
           },
           "page": {
-            "type": "integer"
+            "type": "integer",
+            "description": "1-based page number; page mode only."
           },
           "total_items": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
           },
           "total_pages": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
           }
         },
         "required": [
@@ -39685,6 +42802,109 @@
         ],
         "description": "Quantifier controls how a filter group matches related resources when\n`edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`\nfor no matches. Only resources you can read count."
       },
+      "RateClass": {
+        "type": "string",
+        "enum": [
+          "read",
+          "write",
+          "send",
+          "heavy",
+          "batch"
+        ],
+        "description": "What one request to an operation costs against the per-minute API rate limit,\nin points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows\nits class and points in x-gd-rate. When a request is refused with\nRATE_LIMITED, wait for retry_after_ms before retrying."
+      },
+      "RateLimitBudget": {
+        "type": "string",
+        "enum": [
+          "sold",
+          "web"
+        ],
+        "description": "The per-minute limit a request counts against. sold: your organization's API\nallowance (your own if you have no organization), counted in points. web:\nyour use of the GatherDeal web apps, counted as one per request."
+      },
+      "RateLimitedDetails": {
+        "type": "object",
+        "description": "The API rate limit that refused the request. The refused request changed\nnothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response\nfrom any other limit has no details.",
+        "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/RateLimitBudget",
+            "description": "The limit that was exceeded."
+          },
+          "class": {
+            "$ref": "#/components/schemas/RateClass",
+            "description": "The class of the refused operation."
+          },
+          "cost": {
+            "type": "integer",
+            "description": "What the refused request costs, in the same unit as limit: points for the\nsold budget, 1 request for the web budget."
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The most that can be used per minute: points for the sold budget,\nrequests for the web budget."
+          }
+        }
+      },
+      "RateLimitedProblem": {
+        "type": "object",
+        "description": "RATE_LIMITED (429): Too many requests. Try again later. Retryable.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/RATE_LIMITED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"Too many requests. Try again later.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 429
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "RATE_LIMITED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": true
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
+          },
+          "not_started": {
+            "type": "boolean",
+            "description": "Set only by the API limiter: it refused this request before its handler, so no business write of this request happened or will happen; absent means unknown."
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/RateLimitedDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
       "ResumePublicChangesetInput": {
         "type": "object",
         "properties": {
@@ -39962,6 +43182,55 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "ScopeErasedProblem": {
+        "type": "object",
+        "description": "SCOPE_ERASED (410): The requested scope has been erased.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/SCOPE_ERASED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The requested scope has been erased.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 410
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "SCOPE_ERASED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
         ]
       },
       "SearchKnowledgeEntriesInput": {
@@ -40376,7 +43645,7 @@
           "retry_after_ms": {
             "type": "integer",
             "minimum": 1,
-            "description": "Retry delay hint in milliseconds; mirrors the Retry-After header."
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
           },
           "correlation_id": {
             "type": "string"
@@ -40560,7 +43829,7 @@
         }
       },
       "RetryAfter": {
-        "description": "Seconds to wait before retrying; sent when the problem carries retry_after_ms.",
+        "description": "Seconds to wait before retrying the request; sent when the response body has retry_after_ms.",
         "schema": {
           "type": "integer",
           "minimum": 1
@@ -41367,6 +44636,17 @@
       }
     },
     {
+      "code": "SCOPE_ERASED",
+      "type": "https://docs.gatherdeal.ai/errors/SCOPE_ERASED",
+      "status": 410,
+      "retryable": false,
+      "title": "The requested scope has been erased.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/ScopeErasedProblem"
+      }
+    },
+    {
       "code": "CONFLICT",
       "type": "https://docs.gatherdeal.ai/errors/CONFLICT",
       "status": 409,
@@ -41410,6 +44690,19 @@
       },
       "problem": {
         "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+      }
+    },
+    {
+      "code": "RATE_LIMITED",
+      "type": "https://docs.gatherdeal.ai/errors/RATE_LIMITED",
+      "status": 429,
+      "retryable": true,
+      "title": "Too many requests. Try again later.",
+      "details": {
+        "$ref": "#/components/schemas/RateLimitedDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/RateLimitedProblem"
       }
     },
     {

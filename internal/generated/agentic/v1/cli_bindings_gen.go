@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: agentic v1, bundle digest sha256:57e5093ed725ca5b67b796aa6cb7bc2adf38d774e8290cf1fbdfeb666aeca2c8.
+// Contract: agentic v1, bundle digest sha256:c77ef93c75a022673f7703451051434e9d0f57ad2427c289699882b4b5afdae0.
 package agenticv1
 
 import (
@@ -26,14 +26,15 @@ type CLIArgument struct {
 // Errors retain the generated client's types. A keyed invocation requires the
 // caller's persisted key.
 type CLIBinding struct {
-	PublicID  string
-	Command   string
-	Summary   string
-	Arguments []CLIArgument
-	HasBody   bool
-	Keyed     bool
-	Bind      func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error)
-	Invoke    func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error)
+	PublicID    string
+	Command     string
+	Summary     string
+	Arguments   []CLIArgument
+	HasBody     bool
+	Keyed       bool
+	Idempotency string
+	Bind        func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error)
+	Invoke      func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error)
 
 	// FilterFields maps wire field names to explicit allowed operators in declaration order.
 	// It is nil when the operation has no explicit allowlist.
@@ -58,11 +59,12 @@ type CLIBatch struct {
 func CLIBindings() []CLIBinding {
 	return []CLIBinding{
 		{
-			PublicID: "agentic.agent_activity_metrics.get",
-			Command:  "agentic agent-activity-metrics get",
-			Summary:  "Get Agent Activity Metrics",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_activity_metrics.get",
+			Command:     "agentic agent-activity-metrics get",
+			Summary:     "Get Agent Activity Metrics",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "from", WireName: "from", In: "query", Required: true},
 				{Name: "to", WireName: "to", In: "query", Required: true},
@@ -107,11 +109,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_activity_metrics.turns.list",
-			Command:  "agentic agent-activity-metrics turns list",
-			Summary:  "List Agent Activity Metric Turns",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_activity_metrics.turns.list",
+			Command:     "agentic agent-activity-metrics turns list",
+			Summary:     "List Agent Activity Metric Turns",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "from", WireName: "from", In: "query", Required: true},
 				{Name: "to", WireName: "to", In: "query", Required: true},
@@ -174,11 +177,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_bindings.effective_config.get",
-			Command:  "agentic agent-bindings effective-config get",
-			Summary:  "Get Agent Binding Effective Config",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_bindings.effective_config.get",
+			Command:     "agentic agent-bindings effective-config get",
+			Summary:     "Get Agent Binding Effective Config",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "config-ref", WireName: "config_ref", In: "query", Required: false},
@@ -215,11 +219,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_bindings.list",
-			Command:  "agentic agent-bindings list",
-			Summary:  "List Agent Bindings",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_bindings.list",
+			Command:     "agentic agent-bindings list",
+			Summary:     "List Agent Bindings",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "agent-key", WireName: "agent_key", In: "query", Required: false},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -264,11 +269,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.create",
-			Command:  "agentic agent-changesets create",
-			Summary:  "Create Published Changeset",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "agentic.agent_changesets.create",
+			Command:     "agentic agent-changesets create",
+			Summary:     "Create Published Changeset",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreatePublishedChangesetInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -295,11 +301,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.discard",
-			Command:  "agentic agent-changesets discard",
-			Summary:  "Discard Published Changeset",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "agentic.agent_changesets.discard",
+			Command:     "agentic agent-changesets discard",
+			Summary:     "Discard Published Changeset",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -330,11 +337,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.get",
-			Command:  "agentic agent-changesets get",
-			Summary:  "Get Published Changeset",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_changesets.get",
+			Command:     "agentic agent-changesets get",
+			Summary:     "Get Published Changeset",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -365,11 +373,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.items.get",
-			Command:  "agentic agent-changesets items get",
-			Summary:  "Get Published Changeset Item",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_changesets.items.get",
+			Command:     "agentic agent-changesets items get",
+			Summary:     "Get Published Changeset Item",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "item-id", WireName: "item_id", In: "path", Required: true},
@@ -402,11 +411,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.items.list",
-			Command:  "agentic agent-changesets items list",
-			Summary:  "List Published Changeset Items",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_changesets.items.list",
+			Command:     "agentic agent-changesets items list",
+			Summary:     "List Published Changeset Items",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -447,11 +457,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.list",
-			Command:  "agentic agent-changesets list",
-			Summary:  "List Published Changesets",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_changesets.list",
+			Command:     "agentic agent-changesets list",
+			Summary:     "List Published Changesets",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -492,11 +503,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.prepare",
-			Command:  "agentic agent-changesets prepare",
-			Summary:  "Prepare Published Changeset",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "agentic.agent_changesets.prepare",
+			Command:     "agentic agent-changesets prepare",
+			Summary:     "Prepare Published Changeset",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -527,11 +539,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.publish",
-			Command:  "agentic agent-changesets publish",
-			Summary:  "Publish Public Changeset",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "agentic.agent_changesets.publish",
+			Command:     "agentic agent-changesets publish",
+			Summary:     "Publish Public Changeset",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -563,11 +576,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.put_instruction",
-			Command:  "agentic agent-changesets put-instruction",
-			Summary:  "Put Published Changeset Instruction",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "agentic.agent_changesets.put_instruction",
+			Command:     "agentic agent-changesets put-instruction",
+			Summary:     "Put Published Changeset Instruction",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -598,11 +612,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.put_knowledge_entry",
-			Command:  "agentic agent-changesets put-knowledge-entry",
-			Summary:  "Put Published Changeset Knowledge",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "agentic.agent_changesets.put_knowledge_entry",
+			Command:     "agentic agent-changesets put-knowledge-entry",
+			Summary:     "Put Published Changeset Knowledge",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -633,11 +648,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.put_skill",
-			Command:  "agentic agent-changesets put-skill",
-			Summary:  "Put Published Changeset Skill",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "agentic.agent_changesets.put_skill",
+			Command:     "agentic agent-changesets put-skill",
+			Summary:     "Put Published Changeset Skill",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -668,11 +684,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.remove_item",
-			Command:  "agentic agent-changesets remove-item",
-			Summary:  "Remove Published Changeset Item",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_changesets.remove_item",
+			Command:     "agentic agent-changesets remove-item",
+			Summary:     "Remove Published Changeset Item",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "item-id", WireName: "item_id", In: "path", Required: true},
@@ -706,11 +723,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.resume_publish",
-			Command:  "agentic agent-changesets resume-publish",
-			Summary:  "Resume Public Changeset",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "agentic.agent_changesets.resume_publish",
+			Command:     "agentic agent-changesets resume-publish",
+			Summary:     "Resume Public Changeset",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -742,11 +760,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_changesets.rollback",
-			Command:  "agentic agent-changesets rollback",
-			Summary:  "Rollback Public Changeset",
-			HasBody:  false,
-			Keyed:    true,
+			PublicID:    "agentic.agent_changesets.rollback",
+			Command:     "agentic agent-changesets rollback",
+			Summary:     "Rollback Public Changeset",
+			HasBody:     false,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -778,11 +797,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_executions.get",
-			Command:  "agentic agent-executions get",
-			Summary:  "Fetch Agent Execution",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_executions.get",
+			Command:     "agentic agent-executions get",
+			Summary:     "Fetch Agent Execution",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "include", WireName: "include", In: "query", Required: false},
@@ -815,11 +835,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_executions.list",
-			Command:  "agentic agent-executions list",
-			Summary:  "List Agent Executions",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_executions.list",
+			Command:     "agentic agent-executions list",
+			Summary:     "List Agent Executions",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "run-group", WireName: "run_group", In: "query", Required: false},
 				{Name: "changeset-id", WireName: "changeset_id", In: "query", Required: false},
@@ -892,11 +913,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_executions.trace.get",
-			Command:  "agentic agent-executions trace get",
-			Summary:  "Fetch Agent Trace",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_executions.trace.get",
+			Command:     "agentic agent-executions trace get",
+			Summary:     "Fetch Agent Trace",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -943,11 +965,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_instructions.get",
-			Command:  "agentic agent-instructions get",
-			Summary:  "Fetch Agent Instruction",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_instructions.get",
+			Command:     "agentic agent-instructions get",
+			Summary:     "Fetch Agent Instruction",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -978,11 +1001,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_instructions.list",
-			Command:  "agentic agent-instructions list",
-			Summary:  "List Agent Instructions",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_instructions.list",
+			Command:     "agentic agent-instructions list",
+			Summary:     "List Agent Instructions",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -1025,11 +1049,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_sessions.list",
-			Command:  "agentic agent-sessions list",
-			Summary:  "List Agent Sessions",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_sessions.list",
+			Command:     "agentic agent-sessions list",
+			Summary:     "List Agent Sessions",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "contact-id", WireName: "contact_id", In: "query", Required: false},
 				{Name: "binding-id", WireName: "binding_id", In: "query", Required: false},
@@ -1082,11 +1107,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_simulations.cancel_turn",
-			Command:  "agentic agent-simulations cancel-turn",
-			Summary:  "Cancel Published Simulation",
-			HasBody:  false,
-			Keyed:    true,
+			PublicID:    "agentic.agent_simulations.cancel_turn",
+			Command:     "agentic agent-simulations cancel-turn",
+			Summary:     "Cancel Published Simulation",
+			HasBody:     false,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "turn-id", WireName: "turn_id", In: "path", Required: true},
@@ -1120,11 +1146,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_simulations.get",
-			Command:  "agentic agent-simulations get",
-			Summary:  "Get Published Simulation",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_simulations.get",
+			Command:     "agentic agent-simulations get",
+			Summary:     "Get Published Simulation",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "turn-cursor", WireName: "turn_cursor", In: "query", Required: false},
@@ -1159,11 +1186,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_simulations.list",
-			Command:  "agentic agent-simulations list",
-			Summary:  "List Published Simulations",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_simulations.list",
+			Command:     "agentic agent-simulations list",
+			Summary:     "List Published Simulations",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "binding-id", WireName: "binding_id", In: "query", Required: false},
 				{Name: "changeset-id", WireName: "changeset_id", In: "query", Required: false},
@@ -1214,11 +1242,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_simulations.send",
-			Command:  "agentic agent-simulations send",
-			Summary:  "Send Published Simulation",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "agentic.agent_simulations.send",
+			Command:     "agentic agent-simulations send",
+			Summary:     "Send Published Simulation",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "wait-seconds", WireName: "wait_seconds", In: "query", Required: false},
@@ -1252,11 +1281,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_simulations.start",
-			Command:  "agentic agent-simulations start",
-			Summary:  "Start Published Simulation",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "agentic.agent_simulations.start",
+			Command:     "agentic agent-simulations start",
+			Summary:     "Start Published Simulation",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "wait-seconds", WireName: "wait_seconds", In: "query", Required: false},
 			},
@@ -1288,11 +1318,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_skills.get",
-			Command:  "agentic agent-skills get",
-			Summary:  "Fetch Agent Skill",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_skills.get",
+			Command:     "agentic agent-skills get",
+			Summary:     "Fetch Agent Skill",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1323,11 +1354,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_skills.list",
-			Command:  "agentic agent-skills list",
-			Summary:  "List Agent Skills",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_skills.list",
+			Command:     "agentic agent-skills list",
+			Summary:     "List Agent Skills",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "scope", WireName: "scope", In: "query", Required: false},
 				{Name: "agent-key", WireName: "agent_key", In: "query", Required: false},
@@ -1378,11 +1410,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.agent_steps.get",
-			Command:  "agentic agent-steps get",
-			Summary:  "Fetch Agent Step",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.agent_steps.get",
+			Command:     "agentic agent-steps get",
+			Summary:     "Fetch Agent Step",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "step-id", WireName: "step_id", In: "path", Required: true},
@@ -1417,11 +1450,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.ai_staff.get",
-			Command:  "agentic ai-staff get",
-			Summary:  "Fetch AI Staff",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.ai_staff.get",
+			Command:     "agentic ai-staff get",
+			Summary:     "Fetch AI Staff",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1452,11 +1486,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.ai_staff.list",
-			Command:  "agentic ai-staff list",
-			Summary:  "List AI Staff",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.ai_staff.list",
+			Command:     "agentic ai-staff list",
+			Summary:     "List AI Staff",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "on-duty", WireName: "on_duty", In: "query", Required: false},
 				{Name: "q", WireName: "q", In: "query", Required: false},
@@ -1503,11 +1538,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entries.create",
-			Command:  "agentic knowledge-entries create",
-			Summary:  "Create Knowledge Entry",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "agentic.knowledge_entries.create",
+			Command:     "agentic knowledge-entries create",
+			Summary:     "Create Knowledge Entry",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateKnowledgeEntryInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1534,11 +1570,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entries.delete",
-			Command:  "agentic knowledge-entries delete",
-			Summary:  "Delete Knowledge Entry",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_entries.delete",
+			Command:     "agentic knowledge-entries delete",
+			Summary:     "Delete Knowledge Entry",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1568,11 +1605,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entries.get",
-			Command:  "agentic knowledge-entries get",
-			Summary:  "Fetch Knowledge Entry",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_entries.get",
+			Command:     "agentic knowledge-entries get",
+			Summary:     "Fetch Knowledge Entry",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1603,11 +1641,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entries.list",
-			Command:  "agentic knowledge-entries list",
-			Summary:  "List Knowledge Entries",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_entries.list",
+			Command:     "agentic knowledge-entries list",
+			Summary:     "List Knowledge Entries",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -1662,11 +1701,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entries.publish",
-			Command:  "agentic knowledge-entries publish",
-			Summary:  "Publish Knowledge Entry",
-			HasBody:  false,
-			Keyed:    true,
+			PublicID:    "agentic.knowledge_entries.publish",
+			Command:     "agentic knowledge-entries publish",
+			Summary:     "Publish Knowledge Entry",
+			HasBody:     false,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1698,11 +1738,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entries.reindex",
-			Command:  "agentic knowledge-entries reindex",
-			Summary:  "Reindex Knowledge Entry",
-			HasBody:  false,
-			Keyed:    true,
+			PublicID:    "agentic.knowledge_entries.reindex",
+			Command:     "agentic knowledge-entries reindex",
+			Summary:     "Reindex Knowledge Entry",
+			HasBody:     false,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1734,11 +1775,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entries.search",
-			Command:  "agentic knowledge-entries search",
-			Summary:  "Search Knowledge Entries",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_entries.search",
+			Command:     "agentic knowledge-entries search",
+			Summary:     "Search Knowledge Entries",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "none",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(SearchKnowledgeEntriesInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1764,11 +1806,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entries.unpublish",
-			Command:  "agentic knowledge-entries unpublish",
-			Summary:  "Unpublish Knowledge Entry",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_entries.unpublish",
+			Command:     "agentic knowledge-entries unpublish",
+			Summary:     "Unpublish Knowledge Entry",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1798,11 +1841,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entries.update",
-			Command:  "agentic knowledge-entries update",
-			Summary:  "Update Knowledge Entry",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_entries.update",
+			Command:     "agentic knowledge-entries update",
+			Summary:     "Update Knowledge Entry",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1833,11 +1877,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entry_revisions.get",
-			Command:  "agentic knowledge-entry-revisions get",
-			Summary:  "Fetch Entry Revision",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_entry_revisions.get",
+			Command:     "agentic knowledge-entry-revisions get",
+			Summary:     "Fetch Entry Revision",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "revision-id", WireName: "revision_id", In: "path", Required: true},
@@ -1870,11 +1915,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entry_revisions.list",
-			Command:  "agentic knowledge-entry-revisions list",
-			Summary:  "List Entry Revisions",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_entry_revisions.list",
+			Command:     "agentic knowledge-entry-revisions list",
+			Summary:     "List Entry Revisions",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -1917,11 +1963,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_entry_revisions.restore",
-			Command:  "agentic knowledge-entry-revisions restore",
-			Summary:  "Restore Entry Revision",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_entry_revisions.restore",
+			Command:     "agentic knowledge-entry-revisions restore",
+			Summary:     "Restore Entry Revision",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "revision-id", WireName: "revision_id", In: "path", Required: true},
@@ -1954,11 +2001,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_index.get",
-			Command:  "agentic knowledge-index get",
-			Summary:  "Knowledge Index Summary",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_index.get",
+			Command:     "agentic knowledge-index get",
+			Summary:     "Knowledge Index Summary",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				var input any
 				if len(body) != 0 {
@@ -1980,11 +2028,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_publications.get",
-			Command:  "agentic knowledge-publications get",
-			Summary:  "Fetch Knowledge Publication",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_publications.get",
+			Command:     "agentic knowledge-publications get",
+			Summary:     "Fetch Knowledge Publication",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -2015,11 +2064,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_publications.list",
-			Command:  "agentic knowledge-publications list",
-			Summary:  "List Knowledge Publications",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_publications.list",
+			Command:     "agentic knowledge-publications list",
+			Summary:     "List Knowledge Publications",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -2062,11 +2112,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_topics.create",
-			Command:  "agentic knowledge-topics create",
-			Summary:  "Create Knowledge Topic",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "agentic.knowledge_topics.create",
+			Command:     "agentic knowledge-topics create",
+			Summary:     "Create Knowledge Topic",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateKnowledgeTopicInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -2093,11 +2144,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_topics.delete",
-			Command:  "agentic knowledge-topics delete",
-			Summary:  "Delete Knowledge Topic",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_topics.delete",
+			Command:     "agentic knowledge-topics delete",
+			Summary:     "Delete Knowledge Topic",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -2127,11 +2179,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_topics.get",
-			Command:  "agentic knowledge-topics get",
-			Summary:  "Fetch Knowledge Topic",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_topics.get",
+			Command:     "agentic knowledge-topics get",
+			Summary:     "Fetch Knowledge Topic",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -2162,11 +2215,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_topics.list",
-			Command:  "agentic knowledge-topics list",
-			Summary:  "List Knowledge Topics",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_topics.list",
+			Command:     "agentic knowledge-topics list",
+			Summary:     "List Knowledge Topics",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -2207,11 +2261,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "agentic.knowledge_topics.update",
-			Command:  "agentic knowledge-topics update",
-			Summary:  "Update Knowledge Topic",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "agentic.knowledge_topics.update",
+			Command:     "agentic knowledge-topics update",
+			Summary:     "Update Knowledge Topic",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "none",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},

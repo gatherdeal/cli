@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b.
+// Contract: crm v1, bundle digest sha256:4baf7e24599b45866f9aadb06d26d9245afef957f8794ca7d09906323d92035c.
 package crmv1
 
 import (
@@ -26,14 +26,15 @@ type CLIArgument struct {
 // Errors retain the generated client's types. A keyed invocation requires the
 // caller's persisted key.
 type CLIBinding struct {
-	PublicID  string
-	Command   string
-	Summary   string
-	Arguments []CLIArgument
-	HasBody   bool
-	Keyed     bool
-	Bind      func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error)
-	Invoke    func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error)
+	PublicID    string
+	Command     string
+	Summary     string
+	Arguments   []CLIArgument
+	HasBody     bool
+	Keyed       bool
+	Idempotency string
+	Bind        func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error)
+	Invoke      func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error)
 
 	// FilterFields maps wire field names to explicit allowed operators in declaration order.
 	// It is nil when the operation has no explicit allowlist.
@@ -58,11 +59,12 @@ type CLIBatch struct {
 func CLIBindings() []CLIBinding {
 	return []CLIBinding{
 		{
-			PublicID: "crm.contact_duplicates.dismiss",
-			Command:  "crm contact-duplicates dismiss",
-			Summary:  "Dismiss Contact Duplicate",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_duplicates.dismiss",
+			Command:     "crm contact-duplicates dismiss",
+			Summary:     "Dismiss Contact Duplicate",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -94,11 +96,48 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_duplicates.list",
-			Command:  "crm contact-duplicates list",
-			Summary:  "List Contact Duplicates",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_duplicates.get",
+			Command:     "crm contact-duplicates get",
+			Summary:     "Get Contact Duplicate",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
+			Arguments: []CLIArgument{
+				{Name: "id", WireName: "id", In: "path", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(GetContactDuplicateInput)
+				if len(body) != 0 {
+					return nil, fmt.Errorf("crm.contact_duplicates.get: unexpected JSON body")
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"id": {value: &input.ID, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*GetContactDuplicateInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("crm.contact_duplicates.get: expected *GetContactDuplicateInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("crm.contact_duplicates.get: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				var output GetContactDuplicateOutput
+				err := client.callGetContactDuplicate(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "crm.contact_duplicates.list",
+			Command:     "crm contact-duplicates list",
+			Summary:     "List Contact Duplicates",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -139,11 +178,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_external_events.create",
-			Command:  "crm contact-external-events create",
-			Summary:  "Create Contact External Event",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_external_events.create",
+			Command:     "crm contact-external-events create",
+			Summary:     "Create Contact External Event",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(RecordContactExternalEventInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -170,11 +210,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_external_events.list",
-			Command:  "crm contact-external-events list",
-			Summary:  "List Contact External Events",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_external_events.list",
+			Command:     "crm contact-external-events list",
+			Summary:     "List Contact External Events",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -219,11 +260,95 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_logs.batch_create",
-			Command:  "crm contact-logs batch-create",
-			Summary:  "Batch Create Contact Logs",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_link_conflicts.list",
+			Command:     "crm contact-link-conflicts list",
+			Summary:     "List Contact Link Conflicts",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
+			Arguments: []CLIArgument{
+				{Name: "page", WireName: "page", In: "query", Required: false},
+				{Name: "limit", WireName: "limit", In: "query", Required: false},
+				{Name: "after", WireName: "after", In: "query", Required: false},
+				{Name: "before", WireName: "before", In: "query", Required: false},
+				{Name: "total", WireName: "total", In: "query", Required: false},
+				{Name: "sort", WireName: "sort", In: "query", Required: false},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(ListContactLinkConflictsInput)
+				if len(body) != 0 {
+					return nil, fmt.Errorf("crm.contact_link_conflicts.list: unexpected JSON body")
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"page":   {value: &input.Page, required: false},
+					"limit":  {value: &input.PageSize, required: false},
+					"after":  {value: &input.After, required: false},
+					"before": {value: &input.Before, required: false},
+					"total":  {value: &input.Total, required: false},
+					"sort":   {value: &input.SortBy, required: false},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*ListContactLinkConflictsInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("crm.contact_link_conflicts.list: expected *ListContactLinkConflictsInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("crm.contact_link_conflicts.list: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				var output ListContactLinkConflictsOutput
+				err := client.callListContactLinkConflicts(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "crm.contact_link_conflicts.resolve",
+			Command:     "crm contact-link-conflicts resolve",
+			Summary:     "Resolve Contact Link Conflict",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
+			Arguments: []CLIArgument{
+				{Name: "id", WireName: "id", In: "path", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(ResolveContactLinkConflictInput)
+				if err := bindCLIBody(body, &input); err != nil {
+					return nil, err
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"id": {value: &input.ID, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*ResolveContactLinkConflictInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("crm.contact_link_conflicts.resolve: expected *ResolveContactLinkConflictInput input, got %T", input)
+				}
+				if !validCLIKey(key) {
+					return nil, fmt.Errorf("crm.contact_link_conflicts.resolve: idempotency key must contain 1–128 visible ASCII characters")
+				}
+				opts = append(append([]RequestOption(nil), opts...), WithIdempotencyKey(key))
+				var raw jsontext.Value
+				var output ResolveContactLinkConflictOutput
+				err := client.callResolveContactLinkConflict(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "crm.contact_logs.batch_create",
+			Command:     "crm contact-logs batch-create",
+			Summary:     "Batch Create Contact Logs",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(BatchInputBatchCreateContactLogItem)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -255,11 +380,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_logs.create",
-			Command:  "crm contact-logs create",
-			Summary:  "Create Contact Log",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_logs.create",
+			Command:     "crm contact-logs create",
+			Summary:     "Create Contact Log",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateContactLogInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -286,11 +412,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_logs.list",
-			Command:  "crm contact-logs list",
-			Summary:  "Fetch Contact Logs",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_logs.list",
+			Command:     "crm contact-logs list",
+			Summary:     "Fetch Contact Logs",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -342,13 +469,14 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_merges.create",
-			Command:  "crm contact-merges create",
-			Summary:  "Create Contact Merge",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_merges.create",
+			Command:     "crm contact-merges create",
+			Summary:     "Create Contact Merge",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
-				input := new(CreateContactMergeInput)
+				input := new(CreateContactMergeRequest)
 				if err := bindCLIBody(body, &input); err != nil {
 					return nil, err
 				}
@@ -358,9 +486,9 @@ func CLIBindings() []CLIBinding {
 				return input, nil
 			},
 			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
-				request, ok := input.(*CreateContactMergeInput)
+				request, ok := input.(*CreateContactMergeRequest)
 				if !ok || request == nil {
-					return nil, fmt.Errorf("crm.contact_merges.create: expected *CreateContactMergeInput input, got %T", input)
+					return nil, fmt.Errorf("crm.contact_merges.create: expected *CreateContactMergeRequest input, got %T", input)
 				}
 				if !validCLIKey(key) {
 					return nil, fmt.Errorf("crm.contact_merges.create: idempotency key must contain 1–128 visible ASCII characters")
@@ -373,11 +501,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_merges.get",
-			Command:  "crm contact-merges get",
-			Summary:  "Get Contact Merge",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_merges.get",
+			Command:     "crm contact-merges get",
+			Summary:     "Fetch Contact Merges By ID",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -403,16 +532,17 @@ func CLIBindings() []CLIBinding {
 				}
 				var raw jsontext.Value
 				var output GetContactMergeOutput
-				err := client.callGetContactMerge(ctx, request, &output, &raw, opts)
+				err := client.callFetchContactMergesByID(ctx, request, &output, &raw, opts)
 				return raw, err
 			},
 		},
 		{
-			PublicID: "crm.contact_merges.list",
-			Command:  "crm contact-merges list",
-			Summary:  "List Contact Merges",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_merges.list",
+			Command:     "crm contact-merges list",
+			Summary:     "List Contact Merges",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -453,11 +583,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_outlet_shares.grant_access",
-			Command:  "crm contact-outlet-shares grant-access",
-			Summary:  "Share Outlet Contact",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_outlet_shares.grant_access",
+			Command:     "crm contact-outlet-shares grant-access",
+			Summary:     "Share Outlet Contact",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "outlet-id", WireName: "outlet_id", In: "path", Required: true},
 			},
@@ -489,11 +620,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_snapshots.list",
-			Command:  "crm contact-snapshots list",
-			Summary:  "Fetch Contact Snapshots",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_snapshots.list",
+			Command:     "crm contact-snapshots list",
+			Summary:     "Fetch Contact Snapshots",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -532,11 +664,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_tag_assignments.add",
-			Command:  "crm contact-tag-assignments add",
-			Summary:  "Add Contact Tag Assignment",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_tag_assignments.add",
+			Command:     "crm contact-tag-assignments add",
+			Summary:     "Add Contact Tag Assignment",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "contact-id", WireName: "contact_id", In: "path", Required: true},
 				{Name: "tag-id", WireName: "tag_id", In: "path", Required: true},
@@ -568,11 +701,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_tag_assignments.batch_add",
-			Command:  "crm contact-tag-assignments batch-add",
-			Summary:  "Batch Add Contact Tag Assignments",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_tag_assignments.batch_add",
+			Command:     "crm contact-tag-assignments batch-add",
+			Summary:     "Batch Add Contact Tag Assignments",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(BatchInputBatchAddContactTagAssignmentItem)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -600,15 +734,16 @@ func CLIBindings() []CLIBinding {
 			Batch: &CLIBatch{
 				Verb:       "add",
 				MaxItems:   100,
-				ItemErrors: []string{"CRM_CONTACT_NOT_FOUND", "CRM_CONTACT_TAG_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"},
+				ItemErrors: []string{"CRM_CONTACT_NOT_FOUND", "CRM_CONTACT_TAG_GROUP_ARCHIVED", "CRM_CONTACT_TAG_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"},
 			},
 		},
 		{
-			PublicID: "crm.contact_tag_assignments.batch_remove",
-			Command:  "crm contact-tag-assignments batch-remove",
-			Summary:  "Batch Remove Contact Tag Assignments",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_tag_assignments.batch_remove",
+			Command:     "crm contact-tag-assignments batch-remove",
+			Summary:     "Batch Remove Contact Tag Assignments",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(BatchInputBatchRemoveContactTagAssignmentItem)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -640,11 +775,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_tag_assignments.remove",
-			Command:  "crm contact-tag-assignments remove",
-			Summary:  "Remove Contact Tag Assignment",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_tag_assignments.remove",
+			Command:     "crm contact-tag-assignments remove",
+			Summary:     "Remove Contact Tag Assignment",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "contact-id", WireName: "contact_id", In: "path", Required: true},
 				{Name: "tag-id", WireName: "tag_id", In: "path", Required: true},
@@ -676,11 +812,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_tag_groups.create",
-			Command:  "crm contact-tag-groups create",
-			Summary:  "Create Contact Tag Group",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_tag_groups.create",
+			Command:     "crm contact-tag-groups create",
+			Summary:     "Create Contact Tag Group",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateContactTagGroupInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -707,11 +844,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_tag_groups.delete",
-			Command:  "crm contact-tag-groups delete",
-			Summary:  "Archive Contact Tag Group",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_tag_groups.delete",
+			Command:     "crm contact-tag-groups delete",
+			Summary:     "Archive Contact Tag Group",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -741,11 +879,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_tag_groups.get",
-			Command:  "crm contact-tag-groups get",
-			Summary:  "Get Contact Tag Group",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_tag_groups.get",
+			Command:     "crm contact-tag-groups get",
+			Summary:     "Get Contact Tag Group",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -776,11 +915,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_tag_groups.list",
-			Command:  "crm contact-tag-groups list",
-			Summary:  "Fetch Contact Tag Groups",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_tag_groups.list",
+			Command:     "crm contact-tag-groups list",
+			Summary:     "Fetch Contact Tag Groups",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -819,11 +959,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_tag_groups.update",
-			Command:  "crm contact-tag-groups update",
-			Summary:  "Update Contact Tag Group",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "crm.contact_tag_groups.update",
+			Command:     "crm contact-tag-groups update",
+			Summary:     "Update Contact Tag Group",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -853,11 +994,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_tags.batch_create",
-			Command:  "crm contact-tags batch-create",
-			Summary:  "Batch Create Contact Tags",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_tags.batch_create",
+			Command:     "crm contact-tags batch-create",
+			Summary:     "Batch Create Contact Tags",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(BatchInputBatchCreateContactTagItem)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -885,15 +1027,16 @@ func CLIBindings() []CLIBinding {
 			Batch: &CLIBatch{
 				Verb:       "create",
 				MaxItems:   100,
-				ItemErrors: []string{"CRM_CONTACT_TAG_ALREADY_EXISTS", "CRM_CONTACT_TAG_GROUP_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"},
+				ItemErrors: []string{"CRM_CONTACT_TAG_ALREADY_EXISTS", "CRM_CONTACT_TAG_GROUP_ARCHIVED", "CRM_CONTACT_TAG_GROUP_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"},
 			},
 		},
 		{
-			PublicID: "crm.contact_tags.create",
-			Command:  "crm contact-tags create",
-			Summary:  "Create Contact Tag",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contact_tags.create",
+			Command:     "crm contact-tags create",
+			Summary:     "Create Contact Tag",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateContactTagInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -920,11 +1063,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contact_tags.list",
-			Command:  "crm contact-tags list",
-			Summary:  "Fetch Contact Tags",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contact_tags.list",
+			Command:     "crm contact-tags list",
+			Summary:     "Fetch Contact Tags",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -969,11 +1113,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contacts.batch_create",
-			Command:  "crm contacts batch-create",
-			Summary:  "Batch Create Contacts",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contacts.batch_create",
+			Command:     "crm contacts batch-create",
+			Summary:     "Batch Create Contacts",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(BatchInputBatchCreateContactItem)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1001,15 +1146,16 @@ func CLIBindings() []CLIBinding {
 			Batch: &CLIBatch{
 				Verb:       "create",
 				MaxItems:   100,
-				ItemErrors: []string{"CRM_CONTACT_CHILD_KIND_MISMATCH", "CRM_CONTACT_FIELD_ARCHIVED", "CRM_CONTACT_FIELD_VALUE_OCCUPIED", "CRM_CONTACT_NOT_FOUND", "CRM_CONTACT_PHONE_OCCUPIED", "CRM_CONTACT_TAG_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"},
+				ItemErrors: []string{"CRM_CONTACT_CHILD_KIND_MISMATCH", "CRM_CONTACT_FIELD_ARCHIVED", "CRM_CONTACT_FIELD_VALUE_OCCUPIED", "CRM_CONTACT_NOT_FOUND", "CRM_CONTACT_PHONE_OCCUPIED", "CRM_CONTACT_REFERRER_NOT_ALLOWED", "CRM_CONTACT_TAG_GROUP_ARCHIVED", "CRM_CONTACT_TAG_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"},
 			},
 		},
 		{
-			PublicID: "crm.contacts.create",
-			Command:  "crm contacts create",
-			Summary:  "Create Contact",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contacts.create",
+			Command:     "crm contacts create",
+			Summary:     "Create Contact",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateContactInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1036,11 +1182,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contacts.find_or_create",
-			Command:  "crm contacts find-or-create",
-			Summary:  "Resolve Outlet Contact",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.contacts.find_or_create",
+			Command:     "crm contacts find-or-create",
+			Summary:     "Resolve Outlet Contact",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "outlet-id", WireName: "outlet_id", In: "path", Required: true},
 			},
@@ -1072,11 +1219,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contacts.get",
-			Command:  "crm contacts get",
-			Summary:  "Fetch Contact By ID",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contacts.get",
+			Command:     "crm contacts get",
+			Summary:     "Fetch Contact By ID",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 				{Name: "with-phones", WireName: "with_phones", In: "query", Required: false},
@@ -1115,11 +1263,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contacts.list",
-			Command:  "crm contacts list",
-			Summary:  "Fetch Contacts",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.contacts.list",
+			Command:     "crm contacts list",
+			Summary:     "Fetch Contacts",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "query", Required: false},
 				{Name: "exclude-id", WireName: "exclude_id", In: "query", Required: false},
@@ -1198,11 +1347,49 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.contacts.update",
-			Command:  "crm contacts update",
-			Summary:  "Partial Update Contact By ID",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "crm.contacts.unlink_account",
+			Command:     "crm contacts unlink-account",
+			Summary:     "Unlink Contact Account",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
+			Arguments: []CLIArgument{
+				{Name: "id", WireName: "id", In: "path", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(UnlinkContactAccountInput)
+				if err := bindCLIBody(body, &input); err != nil {
+					return nil, err
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"id": {value: &input.ID, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*UnlinkContactAccountInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("crm.contacts.unlink_account: expected *UnlinkContactAccountInput input, got %T", input)
+				}
+				if !validCLIKey(key) {
+					return nil, fmt.Errorf("crm.contacts.unlink_account: idempotency key must contain 1–128 visible ASCII characters")
+				}
+				opts = append(append([]RequestOption(nil), opts...), WithIdempotencyKey(key))
+				var raw jsontext.Value
+				var output KeyedAcknowledgment
+				err := client.callUnlinkContactAccount(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "crm.contacts.update",
+			Command:     "crm contacts update",
+			Summary:     "Partial Update Contact By ID",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1232,11 +1419,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.deal_snapshots.list",
-			Command:  "crm deal-snapshots list",
-			Summary:  "Fetch Deal Snapshots",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.deal_snapshots.list",
+			Command:     "crm deal-snapshots list",
+			Summary:     "Fetch Deal Snapshots",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -1275,11 +1463,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.deals.create",
-			Command:  "crm deals create",
-			Summary:  "Create Sales Pipeline Deal",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.deals.create",
+			Command:     "crm deals create",
+			Summary:     "Create Sales Pipeline Deal",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateSalesPipelineDealInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1306,11 +1495,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.deals.get",
-			Command:  "crm deals get",
-			Summary:  "Get Deal",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.deals.get",
+			Command:     "crm deals get",
+			Summary:     "Get Deal",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1341,11 +1531,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.deals.list",
-			Command:  "crm deals list",
-			Summary:  "List Deals",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.deals.list",
+			Command:     "crm deals list",
+			Summary:     "List Deals",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -1399,11 +1590,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.deals.update",
-			Command:  "crm deals update",
-			Summary:  "Update Deal",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "crm.deals.update",
+			Command:     "crm deals update",
+			Summary:     "Update Deal",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1434,11 +1626,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.field_definitions.archive",
-			Command:  "crm field-definitions archive",
-			Summary:  "Archive Field Definition",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.field_definitions.archive",
+			Command:     "crm field-definitions archive",
+			Summary:     "Archive Field Definition",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1468,11 +1661,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.field_definitions.create",
-			Command:  "crm field-definitions create",
-			Summary:  "Create Field Definition",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.field_definitions.create",
+			Command:     "crm field-definitions create",
+			Summary:     "Create Field Definition",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateFieldDefinitionInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1499,11 +1693,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.field_definitions.unarchive",
-			Command:  "crm field-definitions unarchive",
-			Summary:  "Unarchive Field Definition",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.field_definitions.unarchive",
+			Command:     "crm field-definitions unarchive",
+			Summary:     "Unarchive Field Definition",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1533,11 +1728,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.field_definitions.update",
-			Command:  "crm field-definitions update",
-			Summary:  "Update Field Definition",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "crm.field_definitions.update",
+			Command:     "crm field-definitions update",
+			Summary:     "Update Field Definition",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -1567,11 +1763,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.field_schemas.get",
-			Command:  "crm field-schemas get",
-			Summary:  "Get Field Schema",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.field_schemas.get",
+			Command:     "crm field-schemas get",
+			Summary:     "Get Field Schema",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "object-type", WireName: "object_type", In: "path", Required: true},
 				{Name: "with-archived", WireName: "with_archived", In: "query", Required: false},
@@ -1604,56 +1801,254 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.lead_captures.list",
-			Command:  "crm lead-captures list",
-			Summary:  "List Lead Captures",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.leads.claim",
+			Command:     "crm leads claim",
+			Summary:     "Claim Lead",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
-				{Name: "page", WireName: "page", In: "query", Required: false},
-				{Name: "limit", WireName: "limit", In: "query", Required: false},
-				{Name: "after", WireName: "after", In: "query", Required: false},
-				{Name: "before", WireName: "before", In: "query", Required: false},
-				{Name: "total", WireName: "total", In: "query", Required: false},
-				{Name: "state", WireName: "state", In: "query", Required: false},
+				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
-				input := new(ListLeadCapturesInput)
+				input := new(ClaimLeadInput)
 				if len(body) != 0 {
-					return nil, fmt.Errorf("crm.lead_captures.list: unexpected JSON body")
+					return nil, fmt.Errorf("crm.leads.claim: unexpected JSON body")
 				}
 				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
-					"page":   {value: &input.Page, required: false},
-					"limit":  {value: &input.PageSize, required: false},
-					"after":  {value: &input.After, required: false},
-					"before": {value: &input.Before, required: false},
-					"total":  {value: &input.Total, required: false},
-					"state":  {value: &input.State, required: false},
+					"id": {value: &input.ID, required: true},
 				}); err != nil {
 					return nil, err
 				}
 				return input, nil
 			},
 			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
-				request, ok := input.(*ListLeadCapturesInput)
+				request, ok := input.(*ClaimLeadInput)
 				if !ok || request == nil {
-					return nil, fmt.Errorf("crm.lead_captures.list: expected *ListLeadCapturesInput input, got %T", input)
+					return nil, fmt.Errorf("crm.leads.claim: expected *ClaimLeadInput input, got %T", input)
 				}
 				if key != "" {
-					return nil, fmt.Errorf("crm.lead_captures.list: unexpected idempotency key")
+					return nil, fmt.Errorf("crm.leads.claim: unexpected idempotency key")
 				}
 				var raw jsontext.Value
-				var output ListLeadCapturesOutput
-				err := client.callListLeadCaptures(ctx, request, &output, &raw, opts)
+				err := client.callClaimLead(ctx, request, nil, &raw, opts)
 				return raw, err
 			},
 		},
 		{
-			PublicID: "crm.sales_pipelines.list",
-			Command:  "crm sales-pipelines list",
-			Summary:  "List Pipelines",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.leads.convert",
+			Command:     "crm leads convert",
+			Summary:     "Convert Lead",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
+			Arguments: []CLIArgument{
+				{Name: "id", WireName: "id", In: "path", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(ConvertLeadInput)
+				if err := bindCLIBody(body, &input); err != nil {
+					return nil, err
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"id": {value: &input.ID, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*ConvertLeadInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("crm.leads.convert: expected *ConvertLeadInput input, got %T", input)
+				}
+				if !validCLIKey(key) {
+					return nil, fmt.Errorf("crm.leads.convert: idempotency key must contain 1–128 visible ASCII characters")
+				}
+				opts = append(append([]RequestOption(nil), opts...), WithIdempotencyKey(key))
+				var raw jsontext.Value
+				var output KeyedAcknowledgment
+				err := client.callConvertLead(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "crm.leads.get",
+			Command:     "crm leads get",
+			Summary:     "Get Lead",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
+			Arguments: []CLIArgument{
+				{Name: "id", WireName: "id", In: "path", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(GetLeadInput)
+				if len(body) != 0 {
+					return nil, fmt.Errorf("crm.leads.get: unexpected JSON body")
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"id": {value: &input.ID, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*GetLeadInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("crm.leads.get: expected *GetLeadInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("crm.leads.get: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				var output GetLeadOutput
+				err := client.callGetLead(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "crm.leads.list",
+			Command:     "crm leads list",
+			Summary:     "List Leads",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
+			Arguments: []CLIArgument{
+				{Name: "page", WireName: "page", In: "query", Required: false},
+				{Name: "limit", WireName: "limit", In: "query", Required: false},
+				{Name: "after", WireName: "after", In: "query", Required: false},
+				{Name: "before", WireName: "before", In: "query", Required: false},
+				{Name: "total", WireName: "total", In: "query", Required: false},
+				{Name: "sort", WireName: "sort", In: "query", Required: false},
+				{Name: "is-unassigned", WireName: "is_unassigned", In: "query", Required: false},
+				{Name: "status", WireName: "status", In: "query", Required: false},
+				{Name: "invalid-reason", WireName: "invalid_reason", In: "query", Required: false},
+				{Name: "resolution", WireName: "resolution", In: "query", Required: false},
+				{Name: "owner-id", WireName: "owner_id", In: "query", Required: false},
+				{Name: "outlet-id", WireName: "outlet_id", In: "query", Required: false},
+				{Name: "contact-id", WireName: "contact_id", In: "query", Required: false},
+				{Name: "source-definition-id", WireName: "source_definition_id", In: "query", Required: false},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(ListLeadsInput)
+				if len(body) != 0 {
+					return nil, fmt.Errorf("crm.leads.list: unexpected JSON body")
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"page":                 {value: &input.Page, required: false},
+					"limit":                {value: &input.PageSize, required: false},
+					"after":                {value: &input.After, required: false},
+					"before":               {value: &input.Before, required: false},
+					"total":                {value: &input.Total, required: false},
+					"sort":                 {value: &input.SortBy, required: false},
+					"is-unassigned":        {value: &input.IsUnassigned, required: false},
+					"status":               {value: &input.Status, required: false},
+					"invalid-reason":       {value: &input.InvalidReason, required: false},
+					"resolution":           {value: &input.Resolution, required: false},
+					"owner-id":             {value: &input.OwnerID, required: false},
+					"outlet-id":            {value: &input.OutletID, required: false},
+					"contact-id":           {value: &input.ContactID, required: false},
+					"source-definition-id": {value: &input.SourceDefinitionID, required: false},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*ListLeadsInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("crm.leads.list: expected *ListLeadsInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("crm.leads.list: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				var output ListLeadsOutput
+				err := client.callListLeads(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "crm.leads.resolve_contact",
+			Command:     "crm leads resolve-contact",
+			Summary:     "Resolve Lead Contact",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
+			Arguments: []CLIArgument{
+				{Name: "id", WireName: "id", In: "path", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(ResolveLeadContactInput)
+				if err := bindCLIBody(body, &input); err != nil {
+					return nil, err
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"id": {value: &input.ID, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*ResolveLeadContactInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("crm.leads.resolve_contact: expected *ResolveLeadContactInput input, got %T", input)
+				}
+				if !validCLIKey(key) {
+					return nil, fmt.Errorf("crm.leads.resolve_contact: idempotency key must contain 1–128 visible ASCII characters")
+				}
+				opts = append(append([]RequestOption(nil), opts...), WithIdempotencyKey(key))
+				var raw jsontext.Value
+				var output KeyedAcknowledgment
+				err := client.callResolveLeadContact(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "crm.leads.update",
+			Command:     "crm leads update",
+			Summary:     "Update Lead",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "safe",
+			Arguments: []CLIArgument{
+				{Name: "id", WireName: "id", In: "path", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(UpdateLeadInput)
+				if err := bindCLIBody(body, &input); err != nil {
+					return nil, err
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"id": {value: &input.ID, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*UpdateLeadInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("crm.leads.update: expected *UpdateLeadInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("crm.leads.update: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				err := client.callUpdateLead(ctx, request, nil, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "crm.sales_pipelines.list",
+			Command:     "crm sales-pipelines list",
+			Summary:     "List Pipelines",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -1704,11 +2099,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segment_memberships.batch_add",
-			Command:  "crm segment-memberships batch-add",
-			Summary:  "Batch Add Segment Memberships",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.segment_memberships.batch_add",
+			Command:     "crm segment-memberships batch-add",
+			Summary:     "Batch Add Segment Memberships",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(BatchInputBatchAddSegmentMembershipItem)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1740,11 +2136,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segment_memberships.batch_remove",
-			Command:  "crm segment-memberships batch-remove",
-			Summary:  "Batch Remove Segment Memberships",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.segment_memberships.batch_remove",
+			Command:     "crm segment-memberships batch-remove",
+			Summary:     "Batch Remove Segment Memberships",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(BatchInputBatchRemoveSegmentMembershipItem)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1776,11 +2173,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segment_memberships.list",
-			Command:  "crm segment-memberships list",
-			Summary:  "Fetch Segment Memberships",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.segment_memberships.list",
+			Command:     "crm segment-memberships list",
+			Summary:     "Fetch Segment Memberships",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -1821,11 +2219,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segment_snapshot_members.list",
-			Command:  "crm segment-snapshot-members list",
-			Summary:  "Fetch Segment Snapshot Members",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.segment_snapshot_members.list",
+			Command:     "crm segment-snapshot-members list",
+			Summary:     "Fetch Segment Snapshot Members",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "snapshot-id", WireName: "snapshot_id", In: "path", Required: true},
 				{Name: "page", WireName: "page", In: "query", Required: false},
@@ -1866,11 +2265,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segment_snapshots.create",
-			Command:  "crm segment-snapshots create",
-			Summary:  "Create Segment Snapshot",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.segment_snapshots.create",
+			Command:     "crm segment-snapshots create",
+			Summary:     "Create Segment Snapshot",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateSegmentSnapshotInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -1897,11 +2297,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segment_snapshots.get",
-			Command:  "crm segment-snapshots get",
-			Summary:  "Get Segment Snapshot",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.segment_snapshots.get",
+			Command:     "crm segment-snapshots get",
+			Summary:     "Get Segment Snapshot",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "snapshot-id", WireName: "snapshot_id", In: "path", Required: true},
 			},
@@ -1932,11 +2333,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segment_snapshots.list",
-			Command:  "crm segment-snapshots list",
-			Summary:  "Fetch Segment Snapshots",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.segment_snapshots.list",
+			Command:     "crm segment-snapshots list",
+			Summary:     "Fetch Segment Snapshots",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -1977,11 +2379,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segments.create",
-			Command:  "crm segments create",
-			Summary:  "Create Segment",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.segments.create",
+			Command:     "crm segments create",
+			Summary:     "Create Segment",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateSegmentInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -2008,11 +2411,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segments.delete",
-			Command:  "crm segments delete",
-			Summary:  "Delete Segment",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.segments.delete",
+			Command:     "crm segments delete",
+			Summary:     "Delete Segment",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "segment-id", WireName: "segment_id", In: "path", Required: true},
 			},
@@ -2042,11 +2446,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segments.get",
-			Command:  "crm segments get",
-			Summary:  "Get Segment",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.segments.get",
+			Command:     "crm segments get",
+			Summary:     "Get Segment",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "segment-id", WireName: "segment_id", In: "path", Required: true},
 			},
@@ -2077,11 +2482,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segments.list",
-			Command:  "crm segments list",
-			Summary:  "Fetch Segments",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.segments.list",
+			Command:     "crm segments list",
+			Summary:     "Fetch Segments",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -2120,11 +2526,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.segments.update",
-			Command:  "crm segments update",
-			Summary:  "Update Segment",
-			HasBody:  true,
-			Keyed:    false,
+			PublicID:    "crm.segments.update",
+			Command:     "crm segments update",
+			Summary:     "Update Segment",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "segment-id", WireName: "segment_id", In: "path", Required: true},
 			},
@@ -2154,11 +2561,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.tasks.cancel",
-			Command:  "crm tasks cancel",
-			Summary:  "Cancel Task",
-			HasBody:  false,
-			Keyed:    true,
+			PublicID:    "crm.tasks.cancel",
+			Command:     "crm tasks cancel",
+			Summary:     "Cancel Task",
+			HasBody:     false,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -2190,11 +2598,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.tasks.complete",
-			Command:  "crm tasks complete",
-			Summary:  "Complete Task",
-			HasBody:  false,
-			Keyed:    true,
+			PublicID:    "crm.tasks.complete",
+			Command:     "crm tasks complete",
+			Summary:     "Complete Task",
+			HasBody:     false,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -2226,11 +2635,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.tasks.create",
-			Command:  "crm tasks create",
-			Summary:  "Create Task",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.tasks.create",
+			Command:     "crm tasks create",
+			Summary:     "Create Task",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(CreateTaskInput)
 				if err := bindCLIBody(body, &input); err != nil {
@@ -2257,11 +2667,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.tasks.get",
-			Command:  "crm tasks get",
-			Summary:  "Task ID",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.tasks.get",
+			Command:     "crm tasks get",
+			Summary:     "Task ID",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -2292,11 +2703,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.tasks.list",
-			Command:  "crm tasks list",
-			Summary:  "Fetch Tasks",
-			HasBody:  false,
-			Keyed:    false,
+			PublicID:    "crm.tasks.list",
+			Command:     "crm tasks list",
+			Summary:     "Fetch Tasks",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
 			Arguments: []CLIArgument{
 				{Name: "page", WireName: "page", In: "query", Required: false},
 				{Name: "limit", WireName: "limit", In: "query", Required: false},
@@ -2349,11 +2761,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.tasks.reopen",
-			Command:  "crm tasks reopen",
-			Summary:  "Reopen Task",
-			HasBody:  false,
-			Keyed:    true,
+			PublicID:    "crm.tasks.reopen",
+			Command:     "crm tasks reopen",
+			Summary:     "Reopen Task",
+			HasBody:     false,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
@@ -2385,11 +2798,12 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
-			PublicID: "crm.tasks.update",
-			Command:  "crm tasks update",
-			Summary:  "Update Task",
-			HasBody:  true,
-			Keyed:    true,
+			PublicID:    "crm.tasks.update",
+			Command:     "crm tasks update",
+			Summary:     "Update Task",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "id", WireName: "id", In: "path", Required: true},
 			},
