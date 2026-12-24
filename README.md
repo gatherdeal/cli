@@ -2,7 +2,7 @@
 
 `gatherdeal` lets you, or an AI agent working for you, read and manage your
 GatherDeal business data from a terminal. It reads outlets and manages CRM
-contacts, tags, contact logs, and WhatsApp API agents and messages within the
+contacts, tags, contact logs, appointment bookings, and WhatsApp API agents and messages within the
 outlets and access you approve. Each invocation operates in one organization.
 Use named profiles (`--profile`) for separate organizations.
 
@@ -431,6 +431,87 @@ fails with `PRECONDITION_FAILED` (HTTP 412, exit 6); read the deal again
 before deciding whether to repeat the change. Updates accept `stage_id`,
 `priority`, `type` and `remark`; an omitted member stays unchanged and `null`
 clears it. `stage_id` moves the deal to another stage of its own pipeline.
+
+## Appointments
+
+Use `gatherdeal commands appointment` to list the commands. An access needs one
+of the listed permissions for each command:
+
+| Command (`gatherdeal appointment …`) | What it does | Permission |
+|---|---|---|
+| `offerings list/get`, `offering-categories list/get`, `resources list/get` | Services, their categories, and staff, rooms and equipment | `appointment.booking.read`, `appointment.schedule.read`, or `appointment.offering.read`, `appointment.offering_category.read` or `appointment.resource.read` for that kind of record |
+| `availability get`, `effective-weeks get` | Free times, and the opening hours of a week | `appointment.availability.read`, `appointment.booking.read` or `appointment.schedule.read` |
+| `settings get` | The booking rules in effect | `appointment.settings.read` or `appointment.booking.read` |
+| `bookings list/get` | Bookings | `appointment.booking.read` |
+| `bookings create`, `reschedule`, `cancel` and their `preview-*` commands | Create, move and cancel bookings | `appointment.booking.write` |
+| `bookings record`, `preview-record` | Record an appointment that already took place | `appointment.booking.administer` |
+
+To create, move or cancel bookings, choose **Read and write** at login, turn on
+**Allow sending messages** and select **Create and manage bookings**. To record
+past appointments, choose **Read and write** and select **Administer
+bookings**. If a permission is not on the approval page, ask your organization
+administrator.
+
+```sh
+gatherdeal appointment offerings list --fields id,name
+gatherdeal appointment availability get --offering-id <offering-id> \
+  --from-date 2027-01-05 --until-date 2027-01-09 --duration-minutes 60 --place-count 1
+gatherdeal appointment bookings list --status confirmed --status pending --limit 50
+gatherdeal appointment bookings get <booking-id> --with-allocations
+```
+
+### Create, move and cancel bookings
+
+**Customers may be sent a message** when a booking is created, moved or
+cancelled. The preview lists the messages that will be queued.
+
+Each of these commands takes only your own inputs, shows the server's preview
+on stderr and asks before it writes. Without a terminal it writes only with
+`--send`; `--dry-run` stops after the preview.
+
+```sh
+gatherdeal appointment bookings create --input booking.json
+gatherdeal appointment bookings reschedule <booking-id> --input move.json
+gatherdeal appointment bookings cancel <booking-id> \
+  --input '{"requested_by":"customer","reason":"Cannot make it"}'
+```
+
+`booking.json`, with an example service and time:
+
+```json
+{"contact_id":"11111111-1111-4111-8111-111111111111","places":[{"quantity":1}],
+ "destination":{"kind":"on_demand","offering_id":"22222222-2222-4222-8222-222222222222",
+                "start_at":"2027-01-05T10:00:00+08:00","duration_minutes":60}}
+```
+
+`move.json` has the new `destination` in the same form and `requested_by`
+(`customer` or `business`).
+
+### Record a past appointment
+
+Recording takes two steps. Put the appointment in `visit.json`:
+
+```json
+{"contact_id":"11111111-1111-4111-8111-111111111111","places":[{"quantity":1}],
+ "destination":{"kind":"on_demand","offering_id":"22222222-2222-4222-8222-222222222222",
+                "start_at":"2026-12-01T10:00:00+08:00","duration_minutes":60,
+                "is_staff_unknown":true}}
+```
+
+`is_staff_unknown` records that nobody knows who served. When you do know,
+leave it out and name the staff in `destination.choices`.
+
+```sh
+gatherdeal appointment bookings preview-record --input visit.json --jq .write_inputs.accepted_terms
+```
+
+Copy the file to `record.json` and add what it printed as `accepted_terms`, with
+`outcome` (`attended` or `no_show`) and a `note` saying why it is recorded
+afterwards. Then record it:
+
+```sh
+gatherdeal appointment bookings record --input record.json --yes
+```
 
 ## Stream CRM events
 

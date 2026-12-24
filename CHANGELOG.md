@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- New `appointment` commands read services, staff and other resources, free
+  times, opening hours, booking settings and bookings, create, move and cancel
+  bookings, and record appointments that already took place, including ones
+  where it is not known who served. See the README for the permission each
+  needs.
+- `appointment bookings create`, `reschedule` and `cancel` show the server's
+  preview and ask before they write. **Customers may be sent a message.**
+  Without a terminal they write only with `--send`.
 - A batch command never resends a chunk before the server's retry hint, and
   adds a random spread to the wait. A hint above 10 seconds ends the chunk at
   once with a message saying so (it was cut to 10 seconds before). A

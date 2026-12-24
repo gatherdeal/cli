@@ -1,6 +1,6 @@
 # Use multiple GatherDeal services
 
-Log in once, then use the same profile for CRM, Identity, and WhatsApp
+Log in once, then use the same profile for CRM, Appointment, Identity, and WhatsApp
 commands. Your granted permissions determine which commands and outlets you
 can access.
 
@@ -9,6 +9,7 @@ gatherdeal auth login --profile company-a
 gatherdeal outlets list --profile company-a
 gatherdeal crm contacts list --profile company-a
 gatherdeal whatsapp agents list --profile company-a
+gatherdeal appointment bookings list --profile company-a
 ```
 
 For a profile on a custom server, pass `--server <url>` when you log in. The
