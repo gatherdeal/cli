@@ -27,6 +27,7 @@ import (
 	"github.com/gatherdeal/cli/internal/cli"
 	"github.com/gatherdeal/cli/internal/crm"
 	agenticv1 "github.com/gatherdeal/cli/internal/generated/agentic/v1"
+	appointmentv1 "github.com/gatherdeal/cli/internal/generated/appointment/v1"
 	crmv1 "github.com/gatherdeal/cli/internal/generated/crm/v1"
 	identityv1 "github.com/gatherdeal/cli/internal/generated/identity/v1"
 	whatsappv1 "github.com/gatherdeal/cli/internal/generated/whatsapp/v1"
@@ -333,6 +334,9 @@ func TestBindingCommandPaths(t *testing.T) {
 		bindings[id] = path
 	}
 	for _, b := range agenticv1.CLIBindings() {
+		recordBinding(b.PublicID, b.Command)
+	}
+	for _, b := range appointmentv1.CLIBindings() {
 		recordBinding(b.PublicID, b.Command)
 	}
 	for _, b := range crmv1.CLIBindings() {

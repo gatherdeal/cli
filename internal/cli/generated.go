@@ -95,7 +95,7 @@ func generatedCommands(existing []*Command) []*Command {
 			commands = append(commands, c)
 		}
 	}
-	return append(commands, agenticCommands()...)
+	return append(append(commands, agenticCommands()...), appointmentCommands()...)
 }
 
 func crmConnect(b crmv1.CLIBinding, op contracts.Operation) func(*Invocation) (invokeInput, error) {
@@ -389,6 +389,8 @@ func (inv *Invocation) bindingArguments(params []commandParameter) (map[string]j
 				return nil, usageError("--%s must be a UUID", p.flag.Name)
 			}
 			switch {
+			case p.flag.Kind == kindStrings:
+				raw, _ = json.Marshal(inv.list(p.flag.Name))
 			case p.flag.Kind == kindBool:
 				raw = jsontext.Value(strconv.FormatBool(inv.boolean(p.flag.Name)))
 			case p.flag.Kind == kindInt:
