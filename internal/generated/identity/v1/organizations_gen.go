@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:70c381b90ad218179e6ff3c9dfeedd8579ac380342aa13079488b50465781c48.
+// Contract: identity v1, bundle digest sha256:d1ddbd515059295b1d0e1b3654cbd96aefcc564526a155d948d864c49b7289ef.
 package identityv1
 
 import (
@@ -13,14 +13,14 @@ import (
 // FetchOrganizationOpeningDays calls GET /v1/organizations/:id/opening-days (identity.organizations.opening_days.get).
 //
 // FetchOrganizationOpeningDays returns the hours that apply to the organization
-// on each local date from from to to, at most 62 days. Precedence is
-// already applied: the organization's special day covering a date, else its
-// normal week. A closed day has empty intervals and a level; special_day,
-// when present, is the reason, with its name and the public holiday it answers.
-// Without special_day the normal week closes it. A public holiday nobody
-// decided is open as normal. No level means no hours are stated, which differs
-// from closed. Outlets can differ: ask the outlet's opening days for one
-// outlet.
+// on each local date from from to to, both included, at most 62 dates.
+// Precedence is already applied: the organization's special day covering a
+// date, else its normal week. A closed day has empty intervals and a level;
+// special_day, when present, is the reason, with its name and the public
+// holiday it answers. Without special_day the normal week closes it. A public
+// holiday nobody decided is open as normal. No level means no hours are stated,
+// which differs from closed. Outlets can differ: ask the outlet's opening days
+// for one outlet.
 func (c *Client) FetchOrganizationOpeningDays(ctx context.Context, input *FetchOrganizationOpeningDaysInput, opts ...RequestOption) (*FetchOpeningDaysOutput, error) {
 	var out FetchOpeningDaysOutput
 	if err := c.callFetchOrganizationOpeningDays(ctx, input, &out, nil, opts); err != nil {

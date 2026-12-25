@@ -17339,7 +17339,7 @@
             "name": "to",
             "required": true,
             "type": "string",
-            "usage": "Last local date, included; at most 62 days from from."
+            "usage": "Last local date, included; at most 62 dates, both ends included."
           },
           {
             "name": "fields",
@@ -17407,7 +17407,7 @@
             "name": "to",
             "required": true,
             "type": "string",
-            "usage": "Last local date, included; at most 62 days from from."
+            "usage": "Last local date, included; at most 62 dates, both ends included."
           },
           {
             "name": "fields",

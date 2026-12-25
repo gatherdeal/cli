@@ -31733,8 +31733,8 @@
       "service_path": "/identity",
       "contract": "contracts/identity/v1/openapi.json",
       "go_package": "internal/generated/identity/v1",
-      "digest": "sha256:70c381b90ad218179e6ff3c9dfeedd8579ac380342aa13079488b50465781c48",
-      "generated_go_digest": "sha256:592b9c5f1bae57492bf5362d994cbc3f43441524e66f156e65aec276768121f0",
+      "digest": "sha256:d1ddbd515059295b1d0e1b3654cbd96aefcc564526a155d948d864c49b7289ef",
+      "generated_go_digest": "sha256:65e271a140f93f0910f60cb7916e5a6ef34c541de1154c37d7d7b2621a648636",
       "operations": [
         {
           "public_id": "identity.organizations.opening_days.get",

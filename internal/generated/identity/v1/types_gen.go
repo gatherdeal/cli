@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:70c381b90ad218179e6ff3c9dfeedd8579ac380342aa13079488b50465781c48.
+// Contract: identity v1, bundle digest sha256:d1ddbd515059295b1d0e1b3654cbd96aefcc564526a155d948d864c49b7289ef.
 package identityv1
 
 import (
@@ -218,7 +218,7 @@ func (e RateClass) String() string {
 type FetchOrganizationOpeningDaysInput struct {
 	OrganizationID string `json:"-"` // UUID of the organization.
 	From           string `json:"-"` // First local date, included.
-	To             string `json:"-"` // Last local date, included; at most 62 days from from.
+	To             string `json:"-"` // Last local date, included; at most 62 dates, both ends included.
 }
 
 type FetchOpeningDaysOutput struct {
@@ -680,5 +680,5 @@ type FetchOutletByIDOutput struct {
 type FetchOutletOpeningDaysInput struct {
 	OutletID string `json:"-"` // UUID of the outlet.
 	From     string `json:"-"` // First local date, included.
-	To       string `json:"-"` // Last local date, included; at most 62 days from from.
+	To       string `json:"-"` // Last local date, included; at most 62 dates, both ends included.
 }
