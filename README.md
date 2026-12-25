@@ -288,9 +288,9 @@ runs may be missed or returned out of order. If a page fails, the command
 fails and returns no contacts.
 
 `crm contacts list` and `crm contacts get` accept `--outlet <id>` to read from one of
-the approved outlets, and `--with-phones`, `--with-emails`, `--with-tags` and
-`--with-attributes` to include those details. A contact outside your
-approved outlets is reported as not found.
+the approved outlets, and `--with-phones`, `--with-emails` and `--with-tags` to
+include those details. A contact outside your approved outlets is reported as
+not found.
 
 Use `--contact-id` to list notes for one contact. CRM writes use `--yes` to
 execute or `--dry-run` to preview the request.
@@ -326,7 +326,7 @@ Batch commands write many records from a file:
 
 | Command | One item |
 | --- | --- |
-| `gatherdeal crm contacts batch-create` | a contact, as for `contacts create` (no profile image or attributes) |
+| `gatherdeal crm contacts batch-create` | a contact, as for `contacts create` (no profile image) |
 | `gatherdeal crm contact-logs batch-create` | `{"contact_id":"…","content":"…"}` (no attachments) |
 | `gatherdeal crm contact-tags batch-create` | `{"name":"…","description":"…"}` |
 | `gatherdeal crm contact-tag-assignments batch-add` | `{"contact_id":"…","tag_id":"…"}` |

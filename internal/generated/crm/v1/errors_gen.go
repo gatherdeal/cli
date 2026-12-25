@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad.
+// Contract: crm v1, bundle digest sha256:72cba12e07da418fa989b9c44511659803becadc95bcbbad450198a51ea624c9.
 package crmv1
 
 // The problem runtime of this package: RFC 9457 problem documents with the
@@ -198,6 +198,8 @@ const (
 type ViolationParams struct {
 	Min       *float64 `json:"min,omitempty"`
 	Max       *float64 `json:"max,omitempty"`
+	MinDate   string   `json:"min_date,omitempty"`
+	MaxDate   string   `json:"max_date,omitempty"`
 	MinLength *int     `json:"min_length,omitempty"`
 	MaxLength *int     `json:"max_length,omitempty"`
 	Allowed   []string `json:"allowed,omitempty"`
@@ -258,7 +260,7 @@ type violationWire struct {
 	Pointer   *string             `json:"pointer,omitempty"`
 	Parameter *violationParameter `json:"parameter,omitempty"`
 	Rule      ViolationRule       `json:"rule"`
-	Params    *ViolationParams    `json:"params,omitempty"`
+	Params    ViolationParams     `json:"params,omitzero"`
 	Detail    string              `json:"detail"`
 }
 
@@ -270,10 +272,8 @@ func (v *Violation) UnmarshalJSON(data []byte) error {
 	}
 	out := Violation{
 		Rule:   wire.Rule,
+		Params: wire.Params,
 		Detail: wire.Detail,
-	}
-	if wire.Params != nil {
-		out.Params = *wire.Params
 	}
 	switch {
 	case (wire.Pointer == nil) == (wire.Parameter == nil):
@@ -291,12 +291,8 @@ func (v *Violation) UnmarshalJSON(data []byte) error {
 func (v Violation) MarshalJSON() ([]byte, error) {
 	wire := violationWire{
 		Rule:   v.Rule,
+		Params: v.Params,
 		Detail: v.Detail,
-	}
-	if v.Params.Min != nil || v.Params.Max != nil || v.Params.MinLength != nil || v.Params.MaxLength != nil ||
-		len(v.Params.Allowed) > 0 || v.Params.Format != "" {
-		params := v.Params
-		wire.Params = &params
 	}
 	switch loc := v.location.(type) {
 	case PointerLocation:
@@ -631,7 +627,6 @@ const (
 	CodeCRMContactMasterOutletMissing             = "CRM_CONTACT_MASTER_OUTLET_MISSING"
 	CodeCRMContactMerged                          = "CRM_CONTACT_MERGED"
 	CodeCRMContactMergeAccountConflict            = "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT"
-	CodeCRMContactMergeAttributeConflict          = "CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT"
 	CodeCRMContactMergeHoldsValue                 = "CRM_CONTACT_MERGE_HOLDS_VALUE"
 	CodeCRMContactMergeIdentifierConflict         = "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT"
 	CodeCRMContactMergeInProgress                 = "CRM_CONTACT_MERGE_IN_PROGRESS"
@@ -795,17 +790,6 @@ func AsCRMContactMergedDetails(err error) (ContactMergedDetails, bool) {
 		return zero, false
 	}
 	return decodeDetails[ContactMergedDetails](p.Details, false)
-}
-
-// AsCRMContactMergeAttributeConflictDetails returns the typed details of the CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT problem in err's chain.
-// Missing or incompatible details return false.
-func AsCRMContactMergeAttributeConflictDetails(err error) (ContactMergeAttributeConflictDetails, bool) {
-	p, ok := asProblem(err)
-	if !ok || p.Code != CodeCRMContactMergeAttributeConflict {
-		var zero ContactMergeAttributeConflictDetails
-		return zero, false
-	}
-	return decodeDetails[ContactMergeAttributeConflictDetails](p.Details, false)
 }
 
 // AsCRMContactMergeHoldsValueDetails returns the typed details of the CRM_CONTACT_MERGE_HOLDS_VALUE problem in err's chain.

@@ -204,7 +204,7 @@ var appNotes = map[string]string{
   [--page-size N] [--tag NAME] returns contacts with the general paging rules.
 - gatherdeal crm contact-tags list --search <name> --fields id,name finds tag IDs.
 - gatherdeal crm contacts get <id> [--with-phones] [--with-emails]
-  [--with-tags] [--with-attributes] adds the related records it names.
+  [--with-tags] adds the related records it names.
 - gatherdeal crm contact-logs list --contact-id <id> lists notes for one contact.
 - gatherdeal crm leads list [--status STATUS] [--is-unassigned] [--outlet-id ID]
   lists leads; gatherdeal crm leads get <id> shows one.

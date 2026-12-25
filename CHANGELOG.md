@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.19.0 (2026-12-25)
+
+- **Breaking:** `--with-attributes` is removed from `crm contacts list` and
+  `get`, and contacts no longer include `attributes`. Custom field values are
+  in `fields`.
+- `crm field-definitions create` and `update` take names for the options of a
+  choice field, and `update` can add options, in `--input`.
+- `crm deals list` can filter by outcome and sort by amount.
+- Refreshed the published `crm` contract.
+
 ## 0.18.0 (2026-12-25)
 
 - **Breaking:** `crm lead-captures list` is removed. Use `crm leads list`, which

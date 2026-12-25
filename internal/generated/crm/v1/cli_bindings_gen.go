@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad.
+// Contract: crm v1, bundle digest sha256:72cba12e07da418fa989b9c44511659803becadc95bcbbad450198a51ea624c9.
 package crmv1
 
 import (
@@ -1230,7 +1230,6 @@ func CLIBindings() []CLIBinding {
 				{Name: "with-phones", WireName: "with_phones", In: "query", Required: false},
 				{Name: "with-emails", WireName: "with_emails", In: "query", Required: false},
 				{Name: "with-tags", WireName: "with_tags", In: "query", Required: false},
-				{Name: "with-attributes", WireName: "with_attributes", In: "query", Required: false},
 			},
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(FetchContactByIDInput)
@@ -1238,11 +1237,10 @@ func CLIBindings() []CLIBinding {
 					return nil, fmt.Errorf("crm.contacts.get: unexpected JSON body")
 				}
 				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
-					"id":              {value: &input.ID, required: true},
-					"with-phones":     {value: &input.WithPhones, required: false},
-					"with-emails":     {value: &input.WithEmails, required: false},
-					"with-tags":       {value: &input.WithTags, required: false},
-					"with-attributes": {value: &input.WithAttributes, required: false},
+					"id":          {value: &input.ID, required: true},
+					"with-phones": {value: &input.WithPhones, required: false},
+					"with-emails": {value: &input.WithEmails, required: false},
+					"with-tags":   {value: &input.WithTags, required: false},
 				}); err != nil {
 					return nil, err
 				}
@@ -1294,7 +1292,6 @@ func CLIBindings() []CLIBinding {
 				{Name: "with-phones", WireName: "with_phones", In: "query", Required: false},
 				{Name: "with-emails", WireName: "with_emails", In: "query", Required: false},
 				{Name: "with-tags", WireName: "with_tags", In: "query", Required: false},
-				{Name: "with-attributes", WireName: "with_attributes", In: "query", Required: false},
 			},
 			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
 				input := new(FetchContactsInput)
@@ -1326,7 +1323,6 @@ func CLIBindings() []CLIBinding {
 					"with-phones":        {value: &input.WithPhones, required: false},
 					"with-emails":        {value: &input.WithEmails, required: false},
 					"with-tags":          {value: &input.WithTags, required: false},
-					"with-attributes":    {value: &input.WithAttributes, required: false},
 				}); err != nil {
 					return nil, err
 				}
@@ -1633,6 +1629,7 @@ func CLIBindings() []CLIBinding {
 			},
 			FilterFields: map[string][]string{
 				"id":          {"EQ", "IN"},
+				"outcome":     {"EQ", "IN"},
 				"pipeline_id": {"EQ", "IN"},
 				"stage_id":    {"EQ", "IN"},
 			},
