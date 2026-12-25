@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:52cb2c2105dcf269c19625bae05ccfe483883d44696ded2dcbb12dd26ceaa38f.
+// Contract: identity v1, bundle digest sha256:70c381b90ad218179e6ff3c9dfeedd8579ac380342aa13079488b50465781c48.
 package identityv1
 
 import (
@@ -213,6 +213,79 @@ func (e RateClass) Validate() error {
 // String returns e as a plain string.
 func (e RateClass) String() string {
 	return string(e)
+}
+
+type FetchOrganizationOpeningDaysInput struct {
+	OrganizationID string `json:"-"` // UUID of the organization.
+	From           string `json:"-"` // First local date, included.
+	To             string `json:"-"` // Last local date, included; at most 62 days from from.
+}
+
+type FetchOpeningDaysOutput struct {
+	OpeningDays *OpeningDays `json:"opening_days,omitzero"` // The resolved days of the requested range.
+}
+
+// OpeningDays is what applies on each date of a requested range.
+type OpeningDays struct {
+	// IANA time zone of the intervals; empty when neither the outlet nor the
+	// organization has one.
+	Timezone string       `json:"timezone"`
+	Days     []OpeningDay `json:"days"` // What applies on each requested date, in date order.
+}
+
+// OpeningDay is what applies on one local date.
+type OpeningDay struct {
+	Date      string                  `json:"date"`
+	Intervals []BusinessHoursInterval `json:"intervals"` // Local intervals; empty when closed or when nothing is stated.
+	// Whose statement decided the date: organization or outlet. Absent when no
+	// hours are stated, which differs from closed.
+	Level      Level                   `json:"level,omitzero"`
+	SpecialDay *OpeningHoursSpecialDay `json:"special_day,omitzero"` // The special day that applies; absent when the normal week does by itself.
+}
+
+// BusinessHoursInterval is a half-open local-time interval within one day.
+// Midnight-crossing openings are split into intervals on consecutive days.
+type BusinessHoursInterval struct {
+	Start string `json:"start"` // Opening time in local HH:mm, e.g. "09:00".
+	End   string `json:"end"`   // Closing time in local HH:mm, after start; "24:00" closes at midnight.
+}
+
+// Level names whose statement decides.
+type Level string
+
+// OpeningHoursSpecialDay is a dated statement that replaces the normal week.
+type OpeningHoursSpecialDay struct {
+	ID        string                  `json:"id"`                 // ID of the special day.
+	StartDate string                  `json:"start_date"`         // First local date, included.
+	EndDate   string                  `json:"end_date"`           // Last local date, included.
+	Kind      SpecialDayKind          `json:"kind"`               // Closed, its own hours, or the normal week.
+	Intervals []BusinessHoursInterval `json:"intervals,omitzero"` // Set only for kind hours.
+	Name      LocalizedText           `json:"name,omitzero"`      // The merchant's own name; without one, show the holiday's.
+	Holiday   *OpeningHoursHoliday    `json:"holiday,omitzero"`   // The public holiday this special day is for, if any.
+}
+
+// SpecialDayKind says what a special day does to its dates.
+type SpecialDayKind string
+
+const (
+	SpecialDayKindClosed  SpecialDayKind = "closed"
+	SpecialDayKindHours   SpecialDayKind = "hours"
+	SpecialDayKindRegular SpecialDayKind = "regular"
+)
+
+// Values returns the valid SpecialDayKind values.
+func (SpecialDayKind) Values() []string {
+	return []string{
+		string(SpecialDayKindClosed),
+		string(SpecialDayKindHours),
+		string(SpecialDayKindRegular),
+	}
+}
+
+// OpeningHoursHoliday names the public holiday a special day answers.
+type OpeningHoursHoliday struct {
+	ID   string        `json:"id"`            // ID of the public holiday.
+	Name LocalizedText `json:"name,omitzero"` // Name of the public holiday.
 }
 
 // Details of the PAGINATION_PARAMS_INVALID error.
@@ -561,13 +634,6 @@ type BusinessHoursDay struct {
 	Revision  int64                   `json:"revision"`  // Revision of this day, changed only when the day is edited or reset.
 }
 
-// BusinessHoursInterval is a half-open local-time interval within one day.
-// Midnight-crossing openings are split into intervals on consecutive days.
-type BusinessHoursInterval struct {
-	Start string `json:"start"` // Opening time in local HH:mm, e.g. "09:00".
-	End   string `json:"end"`   // Closing time in local HH:mm, after start; "24:00" closes at midnight.
-}
-
 // Organization details included in an outlet response. The contact fields
 // (phone, address, email, website) appear only in the basic directory
 // projection.
@@ -609,4 +675,10 @@ type FetchOutletByIDOutput struct {
 	// TierUser, customer, and anonymous viewers receive only basic outlet fields;
 	// organization members and system viewers receive their richer projection.
 	Outlet *Outlet `json:"outlet,omitzero"`
+}
+
+type FetchOutletOpeningDaysInput struct {
+	OutletID string `json:"-"` // UUID of the outlet.
+	From     string `json:"-"` // First local date, included.
+	To       string `json:"-"` // Last local date, included; at most 62 days from from.
 }

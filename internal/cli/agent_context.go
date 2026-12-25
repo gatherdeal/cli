@@ -256,6 +256,14 @@ var appNotes = map[string]string{
 - gatherdeal outlets get <id-or-code> reads one outlet by UUID; a code is
   looked up with the list's exact code selector first.
   Exit 5 means absent or out of scope; never retry in another profile.
+- gatherdeal outlets opening-days get <outlet_id> --from <date> --to <date>
+  reads the hours that apply to one outlet on each date. It takes the outlet's
+  UUID, not its code.
+`,
+	"organizations": `- gatherdeal organizations opening-days get <organization_id> --from <date>
+  --to <date> reads the organization's hours on each date, at most 62 dates.
+  gatherdeal auth status shows the organization id. Outlets can differ: use
+  outlets opening-days get for one outlet.
 `,
 	"whatsapp": `- These agents serve the WhatsApp API. They do not appear as messaging inbox
   channels; messaging channels are a separate system.

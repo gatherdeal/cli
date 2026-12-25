@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:52cb2c2105dcf269c19625bae05ccfe483883d44696ded2dcbb12dd26ceaa38f.
+// Contract: identity v1, bundle digest sha256:70c381b90ad218179e6ff3c9dfeedd8579ac380342aa13079488b50465781c48.
 package identityv1
 
 import (
@@ -169,6 +169,35 @@ func (c *Client) callFetchOutletByID(ctx context.Context, input *FetchOutletByID
 		}
 		if input.WithOrganization {
 			q.Set("with_organization", "true")
+		}
+	}
+	return c.do(ctx, http.MethodGet, path, q, nil, out, raw, opts)
+}
+
+// FetchOutletOpeningDays calls GET /v1/outlets/:id/opening-days (identity.outlets.opening_days.get).
+//
+// FetchOutletOpeningDays returns the hours that apply to the outlet on each
+// date, its own or the organization's.
+func (c *Client) FetchOutletOpeningDays(ctx context.Context, input *FetchOutletOpeningDaysInput, opts ...RequestOption) (*FetchOpeningDaysOutput, error) {
+	var out FetchOpeningDaysOutput
+	if err := c.callFetchOutletOpeningDays(ctx, input, &out, nil, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *Client) callFetchOutletOpeningDays(ctx context.Context, input *FetchOutletOpeningDaysInput, out any, raw *jsontext.Value, opts []RequestOption) error {
+	if input == nil {
+		return fmt.Errorf("FetchOutletOpeningDays: %w", ErrNilInput)
+	}
+	path := fmt.Sprintf("/v1/outlets/%s/opening-days", url.PathEscape(input.OutletID))
+	q := url.Values{}
+	{
+		if input.From != "" {
+			q.Set("from", input.From)
+		}
+		if input.To != "" {
+			q.Set("to", input.To)
 		}
 	}
 	return c.do(ctx, http.MethodGet, path, q, nil, out, raw, opts)

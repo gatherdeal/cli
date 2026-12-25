@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New `outlets opening-days get` shows the opening hours that apply to an outlet
+  on each date of a range. It requires `identity.outlet.read`.
+- New `organizations opening-days get` shows the organization's hours on each
+  date. It requires `identity.organization.read`.
+
 ## 0.19.0 (2026-12-25)
 
 - **Breaking:** `--with-attributes` is removed from `crm contacts list` and

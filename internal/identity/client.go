@@ -4,6 +4,7 @@ package identity
 import (
 	"context"
 	"encoding/json"
+	"encoding/json/jsontext"
 	"errors"
 	"net/http"
 	"strings"
@@ -18,6 +19,9 @@ import (
 const (
 	ListOperation = identityv1.Service + ".outlets.list"
 	GetOperation  = identityv1.Service + ".outlets.get"
+
+	OrganizationOpeningDaysOperation = identityv1.Service + ".organizations.opening_days.get"
+	OutletOpeningDaysOperation       = identityv1.Service + ".outlets.opening_days.get"
 )
 
 type Client struct {
@@ -116,4 +120,19 @@ func (c *Client) FindOutlet(ctx context.Context, in identityv1.FetchOutletsInput
 		return nil, correlation, output.Errorf(output.ExitNotFound, output.CodeOutletNotFound, "Outlet not found.").WithHint("The outlet does not exist or is outside the outlets this access may read.")
 	}
 	return items[0], correlation, nil
+}
+
+// Invoke sends one read through its generated binding. outlet is the selected
+// outlet, or "".
+func (c *Client) Invoke(ctx context.Context, binding identityv1.CLIBinding, input any, outlet string) (jsontext.Value, string, error) {
+	d := &httpx.ResponseDoer{Next: c.http, OutletID: outlet}
+	api, err := identityv1.NewClient(c.root, d)
+	if err != nil {
+		return nil, "", output.Errorf(output.ExitUnclassified, output.CodeDiscoveryInvalid, "invalid identity base URL").WithCause(err)
+	}
+	raw, err := binding.Invoke(ctx, api, input, "")
+	if err != nil {
+		err = d.WithRetryAfter(call{api, d}.apiError(ctx, err))
+	}
+	return raw, d.CorrelationID, err
 }
