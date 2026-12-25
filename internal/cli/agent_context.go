@@ -257,8 +257,8 @@ var appNotes = map[string]string{
   looked up with the list's exact code selector first.
   Exit 5 means absent or out of scope; never retry in another profile.
 - gatherdeal outlets opening-days get <outlet_id> --from <date> --to <date>
-  reads the hours that apply to one outlet on each date. It takes the outlet's
-  UUID, not its code.
+  reads the hours that apply to one outlet on each date, at most 62 dates. It
+  takes the outlet's UUID, not its code.
 `,
 	"organizations": `- gatherdeal organizations opening-days get <organization_id> --from <date>
   --to <date> reads the organization's hours on each date, at most 62 dates.

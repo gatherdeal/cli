@@ -239,6 +239,8 @@ gatherdeal organizations opening-days get <organization-id> --from 2027-01-01 --
 ```
 
 Each date of the range (at most 62 days) comes back with its opening times.
+An outlet's special day goes before the organization's, and both go before the
+weekly hours.
 `gatherdeal auth status` shows the organization id.
 
 ## CRM contacts, tags and logs
