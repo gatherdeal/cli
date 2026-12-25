@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.18.0 (2026-12-24)
+## 0.18.0 (2026-12-25)
 
 - **Breaking:** `crm lead-captures list` is removed. Use `crm leads list`, which
   requires `crm.lead.read`.
