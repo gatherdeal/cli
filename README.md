@@ -460,10 +460,11 @@ If a pipeline has more than 50 stages, `--with-stages` returns HTTP 422
 ## Create and update deals
 
 These commands require `crm.deal.write`. Creation needs a pipeline and one of
-its stages; CRM names the deal and returns its `id`. The deal belongs to the
-outlet given with `--outlet`, or to the access's only deal-write outlet when
-the flag is omitted (otherwise `CRM_DEAL_OUTLET_REQUIRED`). Creation uses an
-idempotency key like the other CRM creates.
+its stages; CRM names the deal and returns its `id`. Name the deal's outlet
+with `--outlet` or `outlet_id` in the input; if you give both, they must not
+differ. With neither, the deal belongs to the access's only deal-write outlet
+(otherwise `CRM_DEAL_OUTLET_REQUIRED`). Creation uses an idempotency key like
+the other CRM creates.
 
 ```sh
 gatherdeal crm deals create --outlet <outlet-id> --input '{"pipeline_id":"<pipeline-id>","stage_id":"<stage-id>","priority":"high"}' --yes

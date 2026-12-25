@@ -236,7 +236,8 @@ var appNotes = map[string]string{
   batch-add or batch-remove.
 - gatherdeal crm deals create --outlet <id> --input <json> --yes creates a deal
   in that outlet from {"pipeline_id":"…","stage_id":"…"} plus optional type,
-  priority and remark; CRM names it and returns data.id. Without --outlet, CRM
+  priority and remark; CRM names it and returns data.id. The outlet can be
+  --outlet or outlet_id in the input, which must not differ; with neither, CRM
   uses the access's only deal-write outlet or fails with
   CRM_DEAL_OUTLET_REQUIRED.
 - deals update needs the deal's current revision. Read data.revision with
