@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:4baf7e24599b45866f9aadb06d26d9245afef957f8794ca7d09906323d92035c.
+// Contract: crm v1, bundle digest sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad.
 package crmv1
 
 import (
@@ -519,6 +519,14 @@ func (ExternalEventActorKind) Values() []string {
 		string(ExternalEventActorKindUser),
 		string(ExternalEventActorKindOrganization),
 	}
+}
+
+// Details of the QUOTA_EXCEEDED error.
+type QuotaExceededDetails struct {
+	Quota     string `json:"quota"`     // Quota code, as the owning service declares it (for example "contacts").
+	Limit     int64  `json:"limit"`     // The organization's limit.
+	Used      int64  `json:"used"`      // Usage before this request.
+	Requested int64  `json:"requested"` // Amount this request would have added.
 }
 
 type RecordContactExternalEventInput struct {
@@ -2309,18 +2317,25 @@ type ListPageDealBrief struct {
 }
 
 type DealBrief struct {
-	SourceLeadID *string                   `json:"source_lead_id,omitzero"` // Source lead, when readable.
-	ID           string                    `json:"id"`                      // Deal identifier.
-	Name         string                    `json:"name"`                    // Deal name.
-	PipelineID   string                    `json:"pipeline_id"`             // ID of the pipeline containing the deal.
-	StageID      string                    `json:"stage_id"`                // ID of the deal's current stage.
-	Pipeline     DealPipeline              `json:"pipeline"`                // Current pipeline reference.
-	Stage        DealStage                 `json:"stage"`                   // Current stage reference within the pipeline.
-	Type         SalesPipelineDealType     `json:"type,omitzero"`           // New or existing business, when specified.
-	Priority     SalesPipelineDealPriority `json:"priority,omitzero"`       // Deal priority, when specified.
-	Currency     *string                   `json:"currency"`                // ISO 4217 currency of the deal.
-	CreateAt     time.Time                 `json:"create_at"`               // Creation time in UTC.
-	UpdateAt     time.Time                 `json:"update_at"`               // Last update time in UTC.
+	SourceLeadID *string                      `json:"source_lead_id,omitzero"` // Source lead, when readable.
+	ID           string                       `json:"id"`                      // Deal identifier.
+	Name         string                       `json:"name"`                    // Deal name.
+	PipelineID   string                       `json:"pipeline_id"`             // ID of the pipeline containing the deal.
+	StageID      string                       `json:"stage_id"`                // ID of the deal's current stage.
+	Pipeline     DealPipeline                 `json:"pipeline"`                // Current pipeline reference.
+	Stage        DealStage                    `json:"stage"`                   // Current stage reference within the pipeline.
+	Type         SalesPipelineDealType        `json:"type,omitzero"`           // New or existing business, when specified.
+	Priority     SalesPipelineDealPriority    `json:"priority,omitzero"`       // Deal priority, when specified.
+	Currency     *string                      `json:"currency"`                // ISO 4217 currency of the deal.
+	Amount       string                       `json:"amount,omitzero"`         // Amount in the deal's currency, when set.
+	CloseDate    string                       `json:"close_date,omitzero"`     // Expected close date, when set.
+	Outcome      SalesPipelineOutcome         `json:"outcome"`                 // Whether the deal is open, won or lost.
+	LostReason   *SalesPipelineDealLostReason `json:"lost_reason,omitzero"`    // Why the deal was lost, when recorded.
+	ClosedAt     *time.Time                   `json:"closed_at,omitzero"`      // Time the deal was won or lost, in UTC.
+	OwnerID      string                       `json:"owner_id,omitzero"`       // User ID of the staff member who owns the deal.
+	OutletID     string                       `json:"outlet_id,omitzero"`      // Home outlet; absent for an organization-wide deal.
+	CreateAt     time.Time                    `json:"create_at"`               // Creation time in UTC.
+	UpdateAt     time.Time                    `json:"update_at"`               // Last update time in UTC.
 	// Revision is the deal's opaque strong entity tag, quotes included. Send it
 	// unchanged as If-Match to update the deal; any write to the deal changes
 	// it.
@@ -2403,6 +2418,83 @@ func (e SalesPipelineDealPriority) String() string {
 	return string(e)
 }
 
+// SalesPipelineOutcome is set by the stage and copied to each deal on placement.
+type SalesPipelineOutcome string
+
+const (
+	SalesPipelineOutcomeOpen SalesPipelineOutcome = "open"
+	SalesPipelineOutcomeWon  SalesPipelineOutcome = "won"
+	SalesPipelineOutcomeLost SalesPipelineOutcome = "lost"
+)
+
+// Values returns the valid SalesPipelineOutcome values.
+func (SalesPipelineOutcome) Values() []string {
+	return []string{
+		string(SalesPipelineOutcomeOpen),
+		string(SalesPipelineOutcomeWon),
+		string(SalesPipelineOutcomeLost),
+	}
+}
+
+// Validate reports whether e is a defined SalesPipelineOutcome value.
+func (e SalesPipelineOutcome) Validate() error {
+	switch e {
+	case SalesPipelineOutcomeOpen, SalesPipelineOutcomeWon, SalesPipelineOutcomeLost:
+		return nil
+	default:
+		return errors.New("invalid SalesPipelineOutcome: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e SalesPipelineOutcome) String() string {
+	return string(e)
+}
+
+// SalesPipelineDealLostReason is optional even for lost deals classified in bulk.
+type SalesPipelineDealLostReason string
+
+const (
+	SalesPipelineDealLostReasonPrice      SalesPipelineDealLostReason = "price"
+	SalesPipelineDealLostReasonCompetitor SalesPipelineDealLostReason = "competitor"
+	SalesPipelineDealLostReasonTiming     SalesPipelineDealLostReason = "timing"
+	SalesPipelineDealLostReasonNoResponse SalesPipelineDealLostReason = "no_response"
+	SalesPipelineDealLostReasonNotAFit    SalesPipelineDealLostReason = "not_a_fit"
+	SalesPipelineDealLostReasonOther      SalesPipelineDealLostReason = "other"
+)
+
+// Values returns the valid SalesPipelineDealLostReason values.
+func (SalesPipelineDealLostReason) Values() []string {
+	return []string{
+		string(SalesPipelineDealLostReasonPrice),
+		string(SalesPipelineDealLostReasonCompetitor),
+		string(SalesPipelineDealLostReasonTiming),
+		string(SalesPipelineDealLostReasonNoResponse),
+		string(SalesPipelineDealLostReasonNotAFit),
+		string(SalesPipelineDealLostReasonOther),
+	}
+}
+
+// Validate reports whether e is a defined SalesPipelineDealLostReason value.
+func (e SalesPipelineDealLostReason) Validate() error {
+	switch e {
+	case SalesPipelineDealLostReasonPrice, SalesPipelineDealLostReasonCompetitor, SalesPipelineDealLostReasonTiming, SalesPipelineDealLostReasonNoResponse, SalesPipelineDealLostReasonNotAFit, SalesPipelineDealLostReasonOther:
+		return nil
+	default:
+		return errors.New("invalid SalesPipelineDealLostReason: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e SalesPipelineDealLostReason) String() string {
+	return string(e)
+}
+
+// OutletRequiredDetails locates the outlet a request must name.
+type OutletRequiredDetails struct {
+	Pointer *string `json:"pointer,omitzero"`
+}
+
 // The deal is homed at the selected outlet, or at the caller's only deal-write
 // outlet when none is selected.
 type CreateSalesPipelineDealInput struct {
@@ -2412,6 +2504,9 @@ type CreateSalesPipelineDealInput struct {
 	Type       SalesPipelineDealType     `json:"type,omitzero"`     // New or existing business.
 	Priority   SalesPipelineDealPriority `json:"priority,omitzero"` // Deal priority.
 	Remark     string                    `json:"remark,omitzero"`   // Deal remark of at most 500 characters.
+	// The deal's home outlet. Required if the caller can write deals at several
+	// outlets and has not selected one.
+	OutletID string `json:"outlet_id,omitzero"`
 }
 
 type GetDealInput struct {
@@ -2423,18 +2518,25 @@ type GetDealOutput struct {
 }
 
 type Deal struct {
-	SourceLeadID *string                   `json:"source_lead_id,omitzero"` // Source lead, when readable.
-	ID           string                    `json:"id"`                      // Deal identifier.
-	Name         string                    `json:"name"`                    // Deal name.
-	PipelineID   string                    `json:"pipeline_id"`             // ID of the pipeline containing the deal.
-	StageID      string                    `json:"stage_id"`                // ID of the deal's current stage.
-	Pipeline     DealPipeline              `json:"pipeline"`                // Current pipeline reference.
-	Stage        DealStage                 `json:"stage"`                   // Current stage reference within the pipeline.
-	Type         SalesPipelineDealType     `json:"type,omitzero"`           // New or existing business, when specified.
-	Priority     SalesPipelineDealPriority `json:"priority,omitzero"`       // Deal priority, when specified.
-	Currency     *string                   `json:"currency"`                // ISO 4217 currency of the deal.
-	CreateAt     time.Time                 `json:"create_at"`               // Creation time in UTC.
-	UpdateAt     time.Time                 `json:"update_at"`               // Last update time in UTC.
+	SourceLeadID *string                      `json:"source_lead_id,omitzero"` // Source lead, when readable.
+	ID           string                       `json:"id"`                      // Deal identifier.
+	Name         string                       `json:"name"`                    // Deal name.
+	PipelineID   string                       `json:"pipeline_id"`             // ID of the pipeline containing the deal.
+	StageID      string                       `json:"stage_id"`                // ID of the deal's current stage.
+	Pipeline     DealPipeline                 `json:"pipeline"`                // Current pipeline reference.
+	Stage        DealStage                    `json:"stage"`                   // Current stage reference within the pipeline.
+	Type         SalesPipelineDealType        `json:"type,omitzero"`           // New or existing business, when specified.
+	Priority     SalesPipelineDealPriority    `json:"priority,omitzero"`       // Deal priority, when specified.
+	Currency     *string                      `json:"currency"`                // ISO 4217 currency of the deal.
+	Amount       string                       `json:"amount,omitzero"`         // Amount in the deal's currency, when set.
+	CloseDate    string                       `json:"close_date,omitzero"`     // Expected close date, when set.
+	Outcome      SalesPipelineOutcome         `json:"outcome"`                 // Whether the deal is open, won or lost.
+	LostReason   *SalesPipelineDealLostReason `json:"lost_reason,omitzero"`    // Why the deal was lost, when recorded.
+	ClosedAt     *time.Time                   `json:"closed_at,omitzero"`      // Time the deal was won or lost, in UTC.
+	OwnerID      string                       `json:"owner_id,omitzero"`       // User ID of the staff member who owns the deal.
+	OutletID     string                       `json:"outlet_id,omitzero"`      // Home outlet; absent for an organization-wide deal.
+	CreateAt     time.Time                    `json:"create_at"`               // Creation time in UTC.
+	UpdateAt     time.Time                    `json:"update_at"`               // Last update time in UTC.
 	// Revision is the deal's opaque strong entity tag, quotes included. Send it
 	// unchanged as If-Match to update the deal; any write to the deal changes
 	// it.
@@ -2455,6 +2557,57 @@ type UpdateDealInput struct {
 
 type DealRevisionOutput struct {
 	Revision string `json:"revision"` // The deal's revision after the request, for the next If-Match.
+}
+
+type ListDealContactsInput struct {
+	// Page number (1-based). Selects page mode; mutually exclusive with after
+	// and before.
+	Page int `json:"-"`
+	// Items per page. Defaults to 20, max 100 (larger values are clamped and
+	// echoed as page_size).
+	PageSize int `json:"-"`
+	// Opaque cursor: the page after this position. Pass a previous response's
+	// next_cursor.
+	After string `json:"-"`
+	// Opaque cursor: the page before this position. Pass a previous response's
+	// prev_cursor.
+	Before string `json:"-"`
+	// Whether to count matching rows. Default: exact in page mode, none in
+	// cursor mode.
+	Total TotalMode `json:"-"`
+	// Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+	// sorts ascending unless prefixed with "-" for descending.
+	SortBy string `json:"-"`
+	ID     string `json:"-"` // Deal identifier.
+}
+
+type ListDealContactsOutput struct {
+	Contacts *ListPageDealContact `json:"contacts,omitzero"` // Linked contacts the caller may read.
+}
+
+// One page of a list, selected by page number or by cursor.
+type ListPageDealContact struct {
+	Data     []DealContact `json:"data"`      // Items of this page; never null.
+	PageSize int           `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
+}
+
+// DealContact is a contact linked to a deal.
+type DealContact struct {
+	ContactID string `json:"contact_id"` // Linked contact.
+	Name      string `json:"name"`       // Contact's current name.
 }
 
 // FeedParams is the input of a feed route: the selected types, by exact name. Repeat the parameter or separate names with commas. A run route's
@@ -3182,7 +3335,7 @@ type UpdateLeadInput struct {
 	ID            string                        `json:"-"`                       // Lead to update.
 	Status        Patchable[LeadStatus]         `json:"status,omitzero"`         // Next sales status.
 	InvalidReason Patchable[*LeadInvalidReason] `json:"invalid_reason,omitzero"` // Only for invalid leads. Null clears it; reopening clears it automatically.
-	OwnerID       Patchable[*string]            `json:"owner_id,omitzero"`       // Staff user at this outlet, or null to unassign.
+	OwnerID       Patchable[*string]            `json:"owner_id,omitzero"`       // User ID of a staff member at the lead outlet, or null to unassign.
 }
 
 type LeadAlreadyOwnedDetails struct {
@@ -3195,7 +3348,7 @@ type ClaimLeadInput struct {
 
 type ConvertLeadInput struct {
 	ID         string  `json:"-"`                   // Qualified lead.
-	PipelineID string  `json:"pipeline_id"`         // Destination pipeline.
+	PipelineID string  `json:"pipeline_id"`         // Destination pipeline, from the sales pipelines list.
 	StageID    string  `json:"stage_id"`            // Stage in that pipeline.
 	Name       string  `json:"name"`                // Deal name.
 	OwnerID    string  `json:"owner_id,omitzero"`   // Outlet staff. Defaults to the lead owner, then the caller.

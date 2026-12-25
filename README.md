@@ -68,7 +68,7 @@ npm install -g @gatherdeal/cli@<version> --ignore-scripts
   your `PATH`);
 - Windows: `%LOCALAPPDATA%\Programs\gatherdeal\gatherdeal.exe`.
 
-**From source** (Go 1.27.4 or newer):
+**From source** (Go 1.27.5 or newer):
 
 ```sh
 go install github.com/gatherdeal/cli/cmd/gatherdeal@<version>
@@ -317,7 +317,8 @@ and take both IDs in the order shown above.
 Contact, contact-log and tag creation generate an idempotency key and
 report it in `meta.write.idempotency_key`. When retrying the same request,
 pass its original key with `--idempotency-key`. Tag assignment and removal
-take no key: repeating them leaves the same result.
+take no key, and a late repeat can undo a newer change: read the contact's
+tags (`crm contacts get <contact-id> --with-tags`) before repeating one.
 
 ### Batch writes
 
@@ -409,8 +410,18 @@ gatherdeal crm leads resolve-contact <lead-id> --input '{"link":{"contact_id":"<
 gatherdeal crm leads convert <lead-id> --input '{"name":"Website enquiry","pipeline_id":"<pipeline-id>","stage_id":"<stage-id>"}' --yes
 ```
 
+To change leads, choose **View and edit** at login and add `crm.lead.write`
+under **Allow more**; **View and edit** alone does not include it.
+
+`leads get` and `leads list` show a linked contact's ID, name and phone only
+with `crm.contact.read`, and the linked deal only with `crm.deal.read`.
+`resolve-contact` with `link` also needs `crm.contact.read`, and with `create`
+also needs `crm.contact.write`.
+
 `convert` creates a deal for a qualified lead, or returns the deal the lead
-already has. It also requires `crm.deal.read` and `crm.deal.write`.
+already has. It also requires `crm.deal.read` and `crm.deal.write`, so add
+`crm.deal.write` too; creating the deal also needs read access to the lead's
+contact.
 
 ## Duplicate contacts and account links
 
@@ -434,7 +445,14 @@ and `--outlet` on deal reads to select one approved outlet.
 gatherdeal crm sales-pipelines list --with-stages
 gatherdeal crm deals list --pipeline-id <pipeline-id> --stage-id <stage-id>
 gatherdeal crm deals get <deal-id>
+gatherdeal crm deal-contacts list <deal-id>
 ```
+
+`deals get` and `deals list` show a deal's outcome (open, won or lost) and,
+when set, its amount, expected close date, lost reason, close time, owner and
+outlet. The amount is a decimal string in the deal's `currency`.
+`deal-contacts list` shows the contacts linked to a deal that the access may
+read; it requires `crm.deal.read` and `crm.contact.read`.
 
 If a pipeline has more than 50 stages, `--with-stages` returns HTTP 422
 (`CRM_SALES_PIPELINE_STAGE_LIMIT`). Omit the flag to read the pipeline list.
@@ -442,10 +460,11 @@ If a pipeline has more than 50 stages, `--with-stages` returns HTTP 422
 ## Create and update deals
 
 These commands require `crm.deal.write`. Creation needs a pipeline and one of
-its stages; CRM names the deal and returns its `id`. The deal belongs to the
-outlet given with `--outlet`, or to the access's only deal-write outlet when
-the flag is omitted (otherwise `CRM_DEAL_OUTLET_REQUIRED`). Creation uses an
-idempotency key like the other CRM creates.
+its stages; CRM names the deal and returns its `id`. Name the deal's outlet
+with `--outlet` or `outlet_id` in the input; if you give both, they must not
+differ. With neither, the deal belongs to the access's only deal-write outlet
+(otherwise `CRM_DEAL_OUTLET_REQUIRED`). Creation uses an idempotency key like
+the other CRM creates.
 
 ```sh
 gatherdeal crm deals create --outlet <outlet-id> --input '{"pipeline_id":"<pipeline-id>","stage_id":"<stage-id>","priority":"high"}' --yes

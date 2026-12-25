@@ -1,15 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.18.0 (2026-12-25)
 
 - **Breaking:** `crm lead-captures list` is removed. Use `crm leads list`, which
   requires `crm.lead.read`.
 - New `crm leads` commands list, show, claim, update and convert leads, and
-  resolve a lead's contact.
+  resolve a lead's contact. To change leads, add the permission under
+  **Allow more** at login.
 - New `crm contact-duplicates get`, `crm contact-link-conflicts list` and
   `resolve`, and `crm contacts unlink-account`.
-- `crm contacts create` and `batch-create` can return
-  `CRM_CONTACT_REFERRER_NOT_ALLOWED` (422).
+- `crm deals get` and `crm deals list` now show a deal's outcome, amount,
+  expected close date, lost reason, close time, owner and outlet.
+- New `crm deal-contacts list` shows the contacts linked to a deal. It requires
+  `crm.deal.read` and `crm.contact.read`.
+- `crm deals create` also takes the deal's outlet as `outlet_id` in `--input`.
+- **Breaking:** the published contracts no longer mark several writes as safe
+  to repeat, among them CRM tag assignment and removal, updates such as
+  `crm contacts update` and `crm deals update`, and some `agentic` changeset
+  and `whatsapp` writes. Read the record before repeating one.
 - Refreshed the published contracts for `agentic`, `crm`, `identity` and
   `whatsapp`.
 
