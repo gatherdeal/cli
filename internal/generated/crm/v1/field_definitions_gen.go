@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad.
+// Contract: crm v1, bundle digest sha256:72cba12e07da418fa989b9c44511659803becadc95bcbbad450198a51ea624c9.
 package crmv1
 
 import (
@@ -34,8 +34,9 @@ func (c *Client) callCreateFieldDefinition(ctx context.Context, input *CreateFie
 
 // UpdateFieldDefinition calls PATCH /v1/field-definitions/:id (crm.field_definitions.update).
 //
-// UpdateFieldDefinition changes a definition's label or turns requiredness or
-// uniqueness off.
+// UpdateFieldDefinition changes a definition's label, appends or renames a
+// choice field's options, or turns requiredness or uniqueness off. Options
+// cannot be removed or reordered.
 func (c *Client) UpdateFieldDefinition(ctx context.Context, input *UpdateFieldDefinitionInput, opts ...RequestOption) error {
 	return c.callUpdateFieldDefinition(ctx, input, nil, nil, opts)
 }
@@ -55,7 +56,8 @@ func (c *Client) callUpdateFieldDefinition(ctx context.Context, input *UpdateFie
 // ArchiveFieldDefinition calls POST /v1/field-definitions/:id/archive (crm.field_definitions.archive).
 //
 // ArchiveFieldDefinition hides a definition from records and filters. Its key,
-// identity and reserved unique values are kept.
+// identity and reserved unique values are kept. Requiredness is turned off,
+// and restoring the definition does not turn it back on.
 func (c *Client) ArchiveFieldDefinition(ctx context.Context, input *ArchiveFieldDefinitionInput, opts ...RequestOption) error {
 	return c.callArchiveFieldDefinition(ctx, input, nil, nil, opts)
 }

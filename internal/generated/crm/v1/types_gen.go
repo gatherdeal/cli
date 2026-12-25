@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad.
+// Contract: crm v1, bundle digest sha256:72cba12e07da418fa989b9c44511659803becadc95bcbbad450198a51ea624c9.
 package crmv1
 
 import (
@@ -1149,7 +1149,6 @@ const (
 	ContactMergeServiceMessaging   ContactMergeService = "messaging"
 	ContactMergeServiceAppointment ContactMergeService = "appointment"
 	ContactMergeServiceMarketing   ContactMergeService = "marketing"
-	ContactMergeServiceECommerce   ContactMergeService = "ecommerce"
 	ContactMergeServiceBilling     ContactMergeService = "billing"
 	ContactMergeServicePOS         ContactMergeService = "pos"
 	ContactMergeServiceCommission  ContactMergeService = "commission"
@@ -1162,7 +1161,6 @@ func (ContactMergeService) Values() []string {
 		string(ContactMergeServiceMessaging),
 		string(ContactMergeServiceAppointment),
 		string(ContactMergeServiceMarketing),
-		string(ContactMergeServiceECommerce),
 		string(ContactMergeServiceBilling),
 		string(ContactMergeServicePOS),
 		string(ContactMergeServiceCommission),
@@ -1173,7 +1171,7 @@ func (ContactMergeService) Values() []string {
 // Validate reports whether e is a defined ContactMergeService value.
 func (e ContactMergeService) Validate() error {
 	switch e {
-	case ContactMergeServiceMessaging, ContactMergeServiceAppointment, ContactMergeServiceMarketing, ContactMergeServiceECommerce, ContactMergeServiceBilling, ContactMergeServicePOS, ContactMergeServiceCommission, ContactMergeServiceAgentic:
+	case ContactMergeServiceMessaging, ContactMergeServiceAppointment, ContactMergeServiceMarketing, ContactMergeServiceBilling, ContactMergeServicePOS, ContactMergeServiceCommission, ContactMergeServiceAgentic:
 		return nil
 	default:
 		return errors.New("invalid ContactMergeService: " + string(e))
@@ -1344,10 +1342,6 @@ func (e ContactMergeArea) Validate() error {
 // String returns e as a plain string.
 func (e ContactMergeArea) String() string {
 	return string(e)
-}
-
-type ContactMergeAttributeConflictDetails struct {
-	Attributes []string `json:"attributes"` // Names of the custom attributes; no values.
 }
 
 type ContactMergeUnavailableDetails struct {
@@ -1814,11 +1808,10 @@ type FetchContactsInput struct {
 	Before string `json:"-"`
 	// Whether to count matching rows. Default: exact in page mode, none in
 	// cursor mode.
-	Total          TotalMode `json:"-"`
-	WithPhones     bool      `json:"-"` // Include each contact's primary phone.
-	WithEmails     bool      `json:"-"` // Include each contact's primary email.
-	WithTags       bool      `json:"-"` // Include each contact's tags and assignment details.
-	WithAttributes bool      `json:"-"` // Include each contact's attributes.
+	Total      TotalMode `json:"-"`
+	WithPhones bool      `json:"-"` // Include each contact's primary phone.
+	WithEmails bool      `json:"-"` // Include each contact's primary email.
+	WithTags   bool      `json:"-"` // Include each contact's tags and assignment details.
 }
 
 // ContactKind represents the kind of contact (personal vs company).
@@ -1889,20 +1882,19 @@ type ContactView struct {
 	UserName       string      `json:"user_name,omitzero"`         // Linked account's name, synced from identity; read-only.
 	// Name to address the customer by: the account name of a verified
 	// contact; absent otherwise, never the organization's label.
-	AddressingName    string                  `json:"addressing_name,omitzero"`
-	ProfileImage      string                  `json:"profile_image,omitzero"` // Reference to the contact's profile image, when set.
-	Remark            string                  `json:"remark"`                 // Contact remark.
-	LhdnMsic          string                  `json:"lhdn_msic,omitzero"`     // Five-digit MSIC code; company contacts only, absent when unset.
-	PreferredLanguage string                  `json:"preferred_language"`     // Preferred language code, or empty when unset.
-	IsVerified        bool                    `json:"is_verified"`            // Whether the contact is linked to a verified account.
-	UserID            string                  `json:"user_id,omitzero"`       // Linked user account, when present.
-	ReferrerID        string                  `json:"referrer_id,omitzero"`   // Referring contact, when present.
-	Tags              []ContactTagAssignment  `json:"tags,omitzero"`          // Up to 100 visible tag assignments.
-	Phones            []ContactPhoneBrief     `json:"phones,omitzero"`        // Primary phone, when present.
-	Emails            []ContactEmailBrief     `json:"emails,omitzero"`        // Primary email, when present.
-	Attributes        []ContactAttributeBrief `json:"attributes,omitzero"`    // Up to 100 visible attribute associations and definitions.
-	Person            *ContactPersonProfile   `json:"person,omitzero"`        // Profile of a personal contact.
-	Company           *ContactCompanyProfile  `json:"company,omitzero"`       // Profile of a company contact.
+	AddressingName    string                 `json:"addressing_name,omitzero"`
+	ProfileImage      string                 `json:"profile_image,omitzero"` // Reference to the contact's profile image, when set.
+	Remark            string                 `json:"remark"`                 // Contact remark.
+	LhdnMsic          string                 `json:"lhdn_msic,omitzero"`     // Five-digit MSIC code; company contacts only, absent when unset.
+	PreferredLanguage string                 `json:"preferred_language"`     // Preferred language code, or empty when unset.
+	IsVerified        bool                   `json:"is_verified"`            // Whether the contact is linked to a verified account.
+	UserID            string                 `json:"user_id,omitzero"`       // Linked user account, when present.
+	ReferrerID        string                 `json:"referrer_id,omitzero"`   // Referring contact, when present.
+	Tags              []ContactTagAssignment `json:"tags,omitzero"`          // Up to 100 visible tag assignments.
+	Phones            []ContactPhoneBrief    `json:"phones,omitzero"`        // Primary phone, when present.
+	Emails            []ContactEmailBrief    `json:"emails,omitzero"`        // Primary email, when present.
+	Person            *ContactPersonProfile  `json:"person,omitzero"`        // Profile of a personal contact.
+	Company           *ContactCompanyProfile `json:"company,omitzero"`       // Profile of a company contact.
 	// Tenant-defined field values by field key. Archived fields are omitted,
 	// and sensitive fields appear only with crm.sensitive_field.read on the
 	// contact's outlets.
@@ -1932,93 +1924,6 @@ type ContactEmailBrief struct {
 	Email     string    `json:"email"`      // Email address.
 	IsPrimary bool      `json:"is_primary"` // Whether this is the primary email.
 	ContactID string    `json:"contact_id"` // Contact that owns the email record.
-}
-
-type ContactAttributeBrief struct {
-	ID          string                     `json:"id"`           // Attribute association identifier.
-	CreateAt    time.Time                  `json:"create_at"`    // When the attribute was assigned.
-	UpdateAt    time.Time                  `json:"update_at"`    // When the association was last updated.
-	ContactID   string                     `json:"contact_id"`   // Contact holding the attribute.
-	AttributeID string                     `json:"attribute_id"` // Attribute definition identifier.
-	Attribute   ContactAttributeDefinition `json:"attribute"`    // Definition of the assigned attribute.
-}
-
-type ContactAttributeDefinition struct {
-	ID             string                    `json:"id"`              // Definition identifier.
-	CreateAt       time.Time                 `json:"create_at"`       // When the definition was created.
-	UpdateAt       time.Time                 `json:"update_at"`       // When the definition was last updated.
-	OrganizationID string                    `json:"organization_id"` // Organization that owns the definition.
-	Namespace      ContactAttributeNamespace `json:"namespace"`       // Namespace governing the definition.
-	Kind           ContactAttributeKind      `json:"kind"`            // Attribute value kind.
-	Name           string                    `json:"name"`            // Definition display name.
-	IsEnabled      bool                      `json:"is_enabled"`      // Whether the definition is enabled.
-	IsRequired     bool                      `json:"is_required"`     // Whether the definition is required.
-	IsUnique       bool                      `json:"is_unique"`       // Whether values must be unique.
-}
-
-// ContactAttributeNamespace partitions attributes between built-in
-// system attributes and tenant-defined custom attributes.
-type ContactAttributeNamespace string
-
-const (
-	ContactAttributeNamespaceSystem ContactAttributeNamespace = "system"
-	ContactAttributeNamespaceCustom ContactAttributeNamespace = "custom"
-)
-
-// Values returns the valid ContactAttributeNamespace values.
-func (ContactAttributeNamespace) Values() []string {
-	return []string{
-		string(ContactAttributeNamespaceSystem),
-		string(ContactAttributeNamespaceCustom),
-	}
-}
-
-// Validate reports whether e is a defined ContactAttributeNamespace value.
-func (e ContactAttributeNamespace) Validate() error {
-	switch e {
-	case ContactAttributeNamespaceSystem, ContactAttributeNamespaceCustom:
-		return nil
-	default:
-		return errors.New("invalid ContactAttributeNamespace: " + string(e))
-	}
-}
-
-// String returns e as a plain string.
-func (e ContactAttributeNamespace) String() string {
-	return string(e)
-}
-
-// The kind of value an attribute accepts: text, number, or a selection.
-type ContactAttributeKind string
-
-const (
-	ContactAttributeKindText   ContactAttributeKind = "text"
-	ContactAttributeKindNumber ContactAttributeKind = "number"
-	ContactAttributeKindSelect ContactAttributeKind = "select"
-)
-
-// Values returns the valid ContactAttributeKind values.
-func (ContactAttributeKind) Values() []string {
-	return []string{
-		string(ContactAttributeKindText),
-		string(ContactAttributeKindNumber),
-		string(ContactAttributeKindSelect),
-	}
-}
-
-// Validate reports whether e is a defined ContactAttributeKind value.
-func (e ContactAttributeKind) Validate() error {
-	switch e {
-	case ContactAttributeKindText, ContactAttributeKindNumber, ContactAttributeKindSelect:
-		return nil
-	default:
-		return errors.New("invalid ContactAttributeKind: " + string(e))
-	}
-}
-
-// String returns e as a plain string.
-func (e ContactAttributeKind) String() string {
-	return string(e)
 }
 
 type ContactPersonProfile struct {
@@ -2199,11 +2104,10 @@ type AddContactTagAssignmentInput struct {
 }
 
 type FetchContactByIDInput struct {
-	ID             string `json:"-"` // Contact identifier.
-	WithPhones     bool   `json:"-"` // Include the contact's primary phone.
-	WithEmails     bool   `json:"-"` // Include the contact's primary email.
-	WithTags       bool   `json:"-"` // Include the contact's tags and assignment details.
-	WithAttributes bool   `json:"-"` // Include the contact's attributes.
+	ID         string `json:"-"` // Contact identifier.
+	WithPhones bool   `json:"-"` // Include the contact's primary phone.
+	WithEmails bool   `json:"-"` // Include the contact's primary email.
+	WithTags   bool   `json:"-"` // Include the contact's tags and assignment details.
 }
 
 type FetchContactByIDOutput struct {
@@ -2924,14 +2828,21 @@ type FieldDefinitionLimitDetails struct {
 }
 
 type CreateFieldDefinitionInput struct {
-	ObjectType   FieldObjectType   `json:"object_type"`   // Object type the field belongs to. Immutable.
-	Key          string            `json:"key"`           // Lowercase snake_case key, unique per object type including archived fields. Immutable.
-	Label        map[string]string `json:"label"`         // Field label by locale.
-	Spec         FieldSpec         `json:"spec"`          // Value constraints.
-	IsRequired   bool              `json:"is_required"`   // Require a value when a user creates a record. Can be turned off later, never on.
-	IsUnique     bool              `json:"is_unique"`     // Reserve each value for one record. Can be turned off later, never on.
-	IsFilterable bool              `json:"is_filterable"` // Allow list filters on the field. Fixed at creation.
-	Sensitivity  Sensitivity       `json:"sensitivity"`   // Sensitive fields need the sensitive field keys and cannot be required or filterable. Fixed at creation.
+	ObjectType FieldObjectType   `json:"object_type"` // Object type the field belongs to. Immutable.
+	Key        string            `json:"key"`         // Lowercase snake_case key, unique per object type including archived fields. Immutable.
+	Label      map[string]string `json:"label"`       // Field label by locale, at most 100 characters in each language.
+	// Value constraints. A text field's max_length is at most 16384. A choice
+	// field lists at most 200 option ids, each lowercase snake_case of at most 63
+	// characters.
+	Spec FieldSpec `json:"spec"`
+	// Names of a choice field's options, one for every option of the spec, and
+	// none for another kind. A name holds at most 100 characters and no
+	// semicolon, and no two options share one in any language.
+	OptionLabels []ChoiceOptionLabel `json:"option_labels,omitzero"`
+	IsRequired   bool                `json:"is_required"`   // Require a value when a user creates a record. Cannot be set for now: true is refused.
+	IsUnique     bool                `json:"is_unique"`     // Reserve each value for one record. Can be turned off later, never on.
+	IsFilterable bool                `json:"is_filterable"` // Allow list filters on the field. For now it is set at creation, on text fields only.
+	Sensitivity  Sensitivity         `json:"sensitivity"`   // Sensitive fields need the sensitive field keys and cannot be required or filterable. Fixed at creation.
 }
 
 // FieldObjectType names an object type that carries tenant-defined fields.
@@ -2999,6 +2910,12 @@ type TextFieldSpec struct {
 	MaxLength int  `json:"max_length"`          // Most code points allowed.
 }
 
+// ChoiceOptionLabel is the label of one option of a choice field.
+type ChoiceOptionLabel struct {
+	Option OptionID          `json:"option"` // Option the label names, as listed in the spec.
+	Label  map[string]string `json:"label"`  // Label by locale.
+}
+
 // Sensitivity classifies how a field's values are exposed.
 type Sensitivity string
 
@@ -3017,9 +2934,13 @@ func (Sensitivity) Values() []string {
 
 type UpdateFieldDefinitionInput struct {
 	ID         string                       `json:"-"`                    // Definition to update.
-	Label      Patchable[map[string]string] `json:"label,omitzero"`       // New label by locale.
+	Label      Patchable[map[string]string] `json:"label,omitzero"`       // New label by locale; a changed language holds at most 100 characters.
 	IsRequired Patchable[bool]              `json:"is_required,omitzero"` // Set false to stop requiring a value; true is refused unless already set.
 	IsUnique   Patchable[bool]              `json:"is_unique,omitzero"`   // Set false to stop reserving values; true is refused unless already set.
+	// Options to append to a choice field, in order. Adding an existing option
+	// with the same label changes nothing. A field holds at most 200 options.
+	AddOptions   Patchable[[]ChoiceOptionLabel] `json:"add_options,omitzero"`
+	OptionLabels Patchable[[]ChoiceOptionLabel] `json:"option_labels,omitzero"` // New labels of existing options; each replaces that option's whole label.
 }
 
 type ArchiveFieldDefinitionInput struct {
@@ -3059,12 +2980,6 @@ type FieldDefinition struct {
 	IsFilterable bool                `json:"is_filterable"`          // Records can be filtered on the field.
 	Sensitivity  Sensitivity         `json:"sensitivity"`            // Sensitive values need separate read and write permission.
 	IsArchive    bool                `json:"is_archive"`             // Archived definitions keep their key and identity and are hidden from records.
-}
-
-// ChoiceOptionLabel is the label of one option of a choice field.
-type ChoiceOptionLabel struct {
-	Option OptionID          `json:"option"` // Option the label names, as listed in the spec.
-	Label  map[string]string `json:"label"`  // Label by locale.
 }
 
 type ListLeadsInput struct {

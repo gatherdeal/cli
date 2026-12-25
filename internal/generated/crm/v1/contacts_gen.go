@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad.
+// Contract: crm v1, bundle digest sha256:72cba12e07da418fa989b9c44511659803becadc95bcbbad450198a51ea624c9.
 package crmv1
 
 import (
@@ -107,9 +107,6 @@ func (c *Client) callFetchContacts(ctx context.Context, input *FetchContactsInpu
 		}
 		if input.WithTags {
 			q.Set("with_tags", "true")
-		}
-		if input.WithAttributes {
-			q.Set("with_attributes", "true")
 		}
 	}
 	return c.do(ctx, http.MethodGet, path, q, nil, out, raw, opts)
@@ -225,9 +222,6 @@ func (c *Client) callFetchContactByID(ctx context.Context, input *FetchContactBy
 		}
 		if input.WithTags {
 			q.Set("with_tags", "true")
-		}
-		if input.WithAttributes {
-			q.Set("with_attributes", "true")
 		}
 	}
 	return c.do(ctx, http.MethodGet, path, q, nil, out, raw, opts)

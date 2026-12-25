@@ -5545,7 +5545,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFIRMATION_REQUIRED, CONFLICT, CRM_CONTACT_MERGE_ACCOUNT_CONFLICT, CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT, CRM_CONTACT_MERGE_HOLDS_VALUE, CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT, CRM_CONTACT_MERGE_IN_PROGRESS, CRM_CONTACT_MERGE_KIND_MISMATCH, CRM_CONTACT_MERGE_OWN_CONTACT, CRM_CONTACT_MERGE_PREVIEW_STALE, CRM_CONTACT_MERGE_RECORDS_STAY, CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED, FINDINGS_BLOCKED, IDEMPOTENCY_KEY_CONFLICT)",
+            "description": "Conflict: problem document (CONFIRMATION_REQUIRED, CONFLICT, CRM_CONTACT_MERGE_ACCOUNT_CONFLICT, CRM_CONTACT_MERGE_HOLDS_VALUE, CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT, CRM_CONTACT_MERGE_IN_PROGRESS, CRM_CONTACT_MERGE_KIND_MISMATCH, CRM_CONTACT_MERGE_OWN_CONTACT, CRM_CONTACT_MERGE_PREVIEW_STALE, CRM_CONTACT_MERGE_RECORDS_STAY, CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED, FINDINGS_BLOCKED, IDEMPOTENCY_KEY_CONFLICT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -5572,9 +5572,6 @@
                     },
                     {
                       "$ref": "#/components/schemas/CRMContactMergeAccountConflictProblem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/CRMContactMergeAttributeConflictProblem"
                     },
                     {
                       "$ref": "#/components/schemas/CRMContactMergeHoldsValueProblem"
@@ -5613,7 +5610,6 @@
                       "CONFIRMATION_REQUIRED": "#/components/schemas/CreateContactMergeConfirmationRequiredProblem",
                       "CONFLICT": "#/components/schemas/ConflictProblem",
                       "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT": "#/components/schemas/CRMContactMergeAccountConflictProblem",
-                      "CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT": "#/components/schemas/CRMContactMergeAttributeConflictProblem",
                       "CRM_CONTACT_MERGE_HOLDS_VALUE": "#/components/schemas/CRMContactMergeHoldsValueProblem",
                       "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT": "#/components/schemas/CRMContactMergeIdentifierConflictProblem",
                       "CRM_CONTACT_MERGE_IN_PROGRESS": "#/components/schemas/CRMContactMergeInProgressProblem",
@@ -11203,7 +11199,6 @@
           "tags"
         ],
         "x-gd-delegated-expansions": [
-          "with_attributes",
           "with_emails",
           "with_phones",
           "with_tags"
@@ -11494,14 +11489,6 @@
             "name": "with_tags",
             "in": "query",
             "description": "Include each contact's tags and assignment details.",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "with_attributes",
-            "in": "query",
-            "description": "Include each contact's attributes.",
             "schema": {
               "type": "boolean"
             }
@@ -11873,6 +11860,7 @@
           "points": 5
         },
         "x-gd-outlet-scope": "filtered",
+        "x-gd-strict-body": true,
         "x-gd-outlet-selector": {
           "name": "outlet_id",
           "in": "query"
@@ -13328,7 +13316,6 @@
           "in": "query"
         },
         "x-gd-delegated-expansions": [
-          "with_attributes",
           "with_emails",
           "with_phones",
           "with_tags"
@@ -13369,14 +13356,6 @@
             "name": "with_tags",
             "in": "query",
             "description": "Include the contact's tags and assignment details.",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "with_attributes",
-            "in": "query",
-            "description": "Include the contact's attributes.",
             "schema": {
               "type": "boolean"
             }
@@ -15312,6 +15291,19 @@
             ]
           },
           {
+            "name": "outcome",
+            "kind": "enum",
+            "ops": [
+              "EQ",
+              "IN"
+            ],
+            "enumValues": [
+              "open",
+              "won",
+              "lost"
+            ]
+          },
+          {
             "name": "pipeline_id",
             "kind": "uuid",
             "ops": [
@@ -15329,7 +15321,8 @@
           }
         ],
         "x-sortable-fields": [
-          "create_at"
+          "create_at",
+          "amount"
         ],
         "x-gd-public-id": "crm.deals.list",
         "x-gd-resource": "Deal",
@@ -15433,7 +15426,7 @@
             "description": "Comma-separated sort fields, e.g. \"name\" or \"-create_at,name\". Each field\nsorts ascending unless prefixed with \"-\" for descending.",
             "schema": {
               "type": "string",
-              "pattern": "^(-?(?:create_at))(,-?(?:create_at))*$"
+              "pattern": "^(-?(?:create_at|amount))(,-?(?:create_at|amount))*$"
             }
           },
           {
@@ -19702,7 +19695,7 @@
       "patch": {
         "operationId": "updateFieldDefinition",
         "summary": "Update Field Definition",
-        "description": "Changes a definition's label or turns requiredness or uniqueness off.",
+        "description": "Changes a definition's label, appends or renames a choice field's options, or turns requiredness or uniqueness off. Options cannot be removed or reordered.",
         "tags": [
           "field-definitions"
         ],
@@ -20146,7 +20139,7 @@
       "post": {
         "operationId": "archiveFieldDefinition",
         "summary": "Archive Field Definition",
-        "description": "Hides a definition from records and filters. Its key, identity and reserved unique values are kept.",
+        "description": "Hides a definition from records and filters. Its key, identity and reserved unique values are kept. Requiredness is turned off, and restoring the definition does not turn it back on.",
         "tags": [
           "field-definitions"
         ],
@@ -36761,59 +36754,6 @@
           "retryable"
         ]
       },
-      "CRMContactMergeAttributeConflictProblem": {
-        "type": "object",
-        "description": "CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT (409): Both contacts hold different values of the same custom attribute.",
-        "properties": {
-          "type": {
-            "type": "string",
-            "format": "uri",
-            "const": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT",
-            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
-          },
-          "title": {
-            "type": "string",
-            "description": "Localized by Accept-Language; English: \"Both contacts hold different values of the same custom attribute.\""
-          },
-          "status": {
-            "type": "integer",
-            "const": 409
-          },
-          "detail": {
-            "type": "string",
-            "description": "Localized instance-specific text."
-          },
-          "instance": {
-            "type": "string",
-            "description": "urn:gatherdeal:request:<correlation_id>"
-          },
-          "code": {
-            "type": "string",
-            "const": "CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT"
-          },
-          "retryable": {
-            "type": "boolean",
-            "const": false
-          },
-          "correlation_id": {
-            "type": "string"
-          },
-          "record": {
-            "$ref": "#/components/schemas/ProblemRecord"
-          },
-          "details": {
-            "$ref": "#/components/schemas/ContactMergeAttributeConflictDetails"
-          }
-        },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code",
-          "retryable",
-          "details"
-        ]
-      },
       "CRMContactMergeHoldsValueProblem": {
         "type": "object",
         "description": "CRM_CONTACT_MERGE_HOLDS_VALUE (409): The contact to merge still has points, prepaid units or redeemable assets. Keep that contact instead.",
@@ -39667,6 +39607,31 @@
         "required": [
           "option",
           "label"
+        ],
+        "additionalProperties": false
+      },
+      "ChoiceOptionLabelOutput": {
+        "type": "object",
+        "description": "ChoiceOptionLabel is the label of one option of a choice field.",
+        "properties": {
+          "option": {
+            "type": "string",
+            "description": "Option the label names, as listed in the spec."
+          },
+          "label": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Label by locale.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "option",
+          "label"
         ]
       },
       "ClientUpgradeRequiredDetails": {
@@ -39863,126 +39828,6 @@
           "marketing",
           "utility"
         ]
-      },
-      "ContactAttributeBrief": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Attribute association identifier."
-          },
-          "create_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the attribute was assigned."
-          },
-          "update_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the association was last updated."
-          },
-          "contact_id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Contact holding the attribute."
-          },
-          "attribute_id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Attribute definition identifier."
-          },
-          "attribute": {
-            "$ref": "#/components/schemas/ContactAttributeDefinition",
-            "description": "Definition of the assigned attribute."
-          }
-        },
-        "required": [
-          "id",
-          "create_at",
-          "update_at",
-          "contact_id",
-          "attribute_id",
-          "attribute"
-        ]
-      },
-      "ContactAttributeDefinition": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Definition identifier."
-          },
-          "create_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the definition was created."
-          },
-          "update_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the definition was last updated."
-          },
-          "organization_id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Organization that owns the definition."
-          },
-          "namespace": {
-            "$ref": "#/components/schemas/ContactAttributeNamespace",
-            "description": "Namespace governing the definition."
-          },
-          "kind": {
-            "$ref": "#/components/schemas/ContactAttributeKind",
-            "description": "Attribute value kind."
-          },
-          "name": {
-            "type": "string",
-            "description": "Definition display name."
-          },
-          "is_enabled": {
-            "type": "boolean",
-            "description": "Whether the definition is enabled."
-          },
-          "is_required": {
-            "type": "boolean",
-            "description": "Whether the definition is required."
-          },
-          "is_unique": {
-            "type": "boolean",
-            "description": "Whether values must be unique."
-          }
-        },
-        "required": [
-          "id",
-          "create_at",
-          "update_at",
-          "organization_id",
-          "namespace",
-          "kind",
-          "name",
-          "is_enabled",
-          "is_required",
-          "is_unique"
-        ]
-      },
-      "ContactAttributeKind": {
-        "type": "string",
-        "enum": [
-          "text",
-          "number",
-          "select"
-        ],
-        "description": "The kind of value an attribute accepts: text, number, or a selection."
-      },
-      "ContactAttributeNamespace": {
-        "type": "string",
-        "enum": [
-          "system",
-          "custom"
-        ],
-        "description": "ContactAttributeNamespace partitions attributes between built-in\nsystem attributes and tenant-defined custom attributes."
       },
       "ContactAuditActorKind": {
         "type": "string",
@@ -40569,22 +40414,6 @@
         ],
         "description": "ContactMergeArea names who holds records of a contact."
       },
-      "ContactMergeAttributeConflictDetails": {
-        "type": "object",
-        "properties": {
-          "attributes": {
-            "type": "array",
-            "description": "Names of the custom attributes; no values.",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 500
-          }
-        },
-        "required": [
-          "attributes"
-        ]
-      },
       "ContactMergeContact": {
         "type": "object",
         "description": "ContactMergeContact shows one contact of a merge as it is stored now.",
@@ -40867,7 +40696,6 @@
           "messaging",
           "appointment",
           "marketing",
-          "ecommerce",
           "billing",
           "pos",
           "commission",
@@ -41483,14 +41311,6 @@
             },
             "maxItems": 1
           },
-          "attributes": {
-            "type": "array",
-            "description": "Up to 100 visible attribute associations and definitions.",
-            "items": {
-              "$ref": "#/components/schemas/ContactAttributeBrief"
-            },
-            "maxItems": 100
-          },
           "person": {
             "$ref": "#/components/schemas/ContactPersonProfile",
             "description": "Profile of a personal contact."
@@ -42094,13 +41914,13 @@
               "object",
               "null"
             ],
-            "description": "Field label by locale.",
+            "description": "Field label by locale, at most 100 characters in each language.",
             "additionalProperties": {
               "type": "string"
             }
           },
           "spec": {
-            "description": "Value constraints.",
+            "description": "Value constraints. A text field's max_length is at most 16384. A choice\nfield lists at most 200 option ids, each lowercase snake_case of at most 63\ncharacters.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/BooleanFieldSpec"
@@ -42145,9 +41965,19 @@
               }
             }
           },
+          "option_labels": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Names of a choice field's options, one for every option of the spec, and\nnone for another kind. A name holds at most 100 characters and no\nsemicolon, and no two options share one in any language.",
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOptionLabel"
+            }
+          },
           "is_required": {
             "type": "boolean",
-            "description": "Require a value when a user creates a record. Can be turned off later, never on."
+            "description": "Require a value when a user creates a record. Cannot be set for now: true is refused."
           },
           "is_unique": {
             "type": "boolean",
@@ -42155,7 +41985,7 @@
           },
           "is_filterable": {
             "type": "boolean",
-            "description": "Allow list filters on the field. Fixed at creation."
+            "description": "Allow list filters on the field. For now it is set at creation, on text fields only."
           },
           "sensitivity": {
             "$ref": "#/components/schemas/Sensitivity",
@@ -44931,7 +44761,7 @@
             "type": "array",
             "description": "Option labels in the spec's option order. Present for choice fields.",
             "items": {
-              "$ref": "#/components/schemas/ChoiceOptionLabel"
+              "$ref": "#/components/schemas/ChoiceOptionLabelOutput"
             },
             "maxItems": 200
           },
@@ -48494,6 +48324,16 @@
             "type": "number",
             "description": "Upper bound of a number (max) or item count (max_items)."
           },
+          "min_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Earliest allowed date (min)."
+          },
+          "max_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Latest allowed date (max)."
+          },
           "min_length": {
             "type": "integer"
           },
@@ -50056,7 +49896,7 @@
               "object",
               "null"
             ],
-            "description": "New label by locale.",
+            "description": "New label by locale; a changed language holds at most 100 characters.",
             "additionalProperties": {
               "type": "string"
             }
@@ -50068,6 +49908,26 @@
           "is_unique": {
             "type": "boolean",
             "description": "Set false to stop reserving values; true is refused unless already set."
+          },
+          "add_options": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Options to append to a choice field, in order. Adding an existing option\nwith the same label changes nothing. A field holds at most 200 options.",
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOptionLabel"
+            }
+          },
+          "option_labels": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "New labels of existing options; each replaces that option's whole label.",
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOptionLabel"
+            }
           }
         },
         "additionalProperties": false
@@ -50725,19 +50585,6 @@
       },
       "problem": {
         "$ref": "#/components/schemas/CRMContactMergeOwnContactProblem"
-      }
-    },
-    {
-      "code": "CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT",
-      "type": "https://docs.gatherdeal.ai/errors/CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT",
-      "status": 409,
-      "retryable": false,
-      "title": "Both contacts hold different values of the same custom attribute.",
-      "details": {
-        "$ref": "#/components/schemas/ContactMergeAttributeConflictDetails"
-      },
-      "problem": {
-        "$ref": "#/components/schemas/CRMContactMergeAttributeConflictProblem"
       }
     },
     {

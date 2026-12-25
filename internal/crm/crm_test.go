@@ -101,7 +101,7 @@ func TestListContactsPage(t *testing.T) {
 			t.Errorf("query %s = %q, want %q", k, got, want)
 		}
 	}
-	for _, k := range []string{"with_emails", "with_attributes", "with_referrer"} {
+	for _, k := range []string{"with_emails", "with_referrer"} {
 		if f.query.Has(k) {
 			t.Errorf("unexpected query %s", k)
 		}

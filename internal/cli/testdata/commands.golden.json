@@ -247,11 +247,6 @@
             "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
           },
           {
-            "name": "with-attributes",
-            "type": "bool",
-            "usage": "Include the contact's attributes."
-          },
-          {
             "name": "with-emails",
             "type": "bool",
             "usage": "Include the contact's emails."
@@ -304,7 +299,6 @@
           "tags",
           "phones",
           "emails",
-          "attributes",
           "person",
           "company",
           "fields",
@@ -345,11 +339,6 @@
             "name": "outlet",
             "type": "string",
             "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
-          },
-          {
-            "name": "with-attributes",
-            "type": "bool",
-            "usage": "Include the contact's attributes."
           },
           {
             "name": "with-emails",
@@ -404,7 +393,6 @@
           "tags",
           "phones",
           "emails",
-          "attributes",
           "person",
           "company",
           "fields",
@@ -6741,6 +6729,10 @@
             "EQ",
             "IN"
           ],
+          "outcome": [
+            "EQ",
+            "IN"
+          ],
           "pipeline_id": [
             "EQ",
             "IN"
@@ -6818,7 +6810,7 @@
           {
             "name": "sort",
             "type": "string",
-            "usage": "Comma-separated fields to sort by, from: create_at. A field sorts ascending; prefix it with - to sort descending (for example -create_at)."
+            "usage": "Comma-separated fields to sort by, from: create_at, amount. A field sorts ascending; prefix it with - to sort descending (for example -create_at)."
           },
           {
             "name": "filter",
@@ -7329,6 +7321,31 @@
               ],
               "type": "object"
             },
+            "ChoiceOptionLabel": {
+              "additionalProperties": false,
+              "description": "ChoiceOptionLabel is the label of one option of a choice field.",
+              "properties": {
+                "label": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "Label by locale.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "option": {
+                  "description": "Option the label names, as listed in the spec.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "option",
+                "label"
+              ],
+              "type": "object"
+            },
             "DateFieldSpec": {
               "additionalProperties": false,
               "properties": {
@@ -7555,11 +7572,11 @@
           "additionalProperties": false,
           "properties": {
             "is_filterable": {
-              "description": "Allow list filters on the field. Fixed at creation.",
+              "description": "Allow list filters on the field. For now it is set at creation, on text fields only.",
               "type": "boolean"
             },
             "is_required": {
-              "description": "Require a value when a user creates a record. Can be turned off later, never on.",
+              "description": "Require a value when a user creates a record. Cannot be set for now: true is refused.",
               "type": "boolean"
             },
             "is_unique": {
@@ -7575,7 +7592,7 @@
               "additionalProperties": {
                 "type": "string"
               },
-              "description": "Field label by locale.",
+              "description": "Field label by locale, at most 100 characters in each language.",
               "type": [
                 "object",
                 "null"
@@ -7585,12 +7602,22 @@
               "$ref": "#/$defs/FieldObjectType",
               "description": "Object type the field belongs to. Immutable."
             },
+            "option_labels": {
+              "description": "Names of a choice field's options, one for every option of the spec, and\nnone for another kind. A name holds at most 100 characters and no\nsemicolon, and no two options share one in any language.",
+              "items": {
+                "$ref": "#/$defs/ChoiceOptionLabel"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
             "sensitivity": {
               "$ref": "#/$defs/Sensitivity",
               "description": "Sensitive fields need the sensitive field keys and cannot be required or filterable. Fixed at creation."
             },
             "spec": {
-              "description": "Value constraints.",
+              "description": "Value constraints. A text field's max_length is at most 16384. A choice\nfield lists at most 200 option ids, each lowercase snake_case of at most 63\ncharacters.",
               "discriminator": {
                 "mapping": {
                   "boolean": "#/$defs/BooleanFieldSpec",
@@ -7759,8 +7786,45 @@
           }
         ],
         "input_schema": {
+          "$defs": {
+            "ChoiceOptionLabel": {
+              "additionalProperties": false,
+              "description": "ChoiceOptionLabel is the label of one option of a choice field.",
+              "properties": {
+                "label": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "Label by locale.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "option": {
+                  "description": "Option the label names, as listed in the spec.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "option",
+                "label"
+              ],
+              "type": "object"
+            }
+          },
           "additionalProperties": false,
           "properties": {
+            "add_options": {
+              "description": "Options to append to a choice field, in order. Adding an existing option\nwith the same label changes nothing. A field holds at most 200 options.",
+              "items": {
+                "$ref": "#/$defs/ChoiceOptionLabel"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
             "is_required": {
               "description": "Set false to stop requiring a value; true is refused unless already set.",
               "type": "boolean"
@@ -7773,9 +7837,19 @@
               "additionalProperties": {
                 "type": "string"
               },
-              "description": "New label by locale.",
+              "description": "New label by locale; a changed language holds at most 100 characters.",
               "type": [
                 "object",
+                "null"
+              ]
+            },
+            "option_labels": {
+              "description": "New labels of existing options; each replaces that option's whole label.",
+              "items": {
+                "$ref": "#/$defs/ChoiceOptionLabel"
+              },
+              "type": [
+                "array",
                 "null"
               ]
             }

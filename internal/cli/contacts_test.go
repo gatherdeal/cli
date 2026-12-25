@@ -43,7 +43,7 @@ func TestContactsList(t *testing.T) {
 			t.Errorf("query %s = %q, want %q", k, q.Get(k), want)
 		}
 	}
-	for _, k := range []string{"with_emails", "with_attributes", "with_referrer", "with_relationships", "with_addresses", "with_sales_persons"} {
+	for _, k := range []string{"with_emails", "with_referrer", "with_relationships", "with_addresses", "with_sales_persons"} {
 		if q.Has(k) {
 			t.Errorf("unexpected query %s", k)
 		}
