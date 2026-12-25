@@ -14,8 +14,10 @@
 - New `crm deal-contacts list` shows the contacts linked to a deal. It requires
   `crm.deal.read` and `crm.contact.read`.
 - `crm deals create` also takes the deal's outlet as `outlet_id` in `--input`.
-- Tag assignment and removal, and several updates, such as `crm contacts
-  update` and `crm deals update`, are no longer listed as safe to repeat.
+- **Breaking:** the published contracts no longer mark several writes as safe
+  to repeat, among them CRM tag assignment and removal, updates such as
+  `crm contacts update` and `crm deals update`, and some `agentic` changeset
+  and `whatsapp` writes. Read the record before repeating one.
 - Refreshed the published contracts for `agentic`, `crm`, `identity` and
   `whatsapp`.
 
