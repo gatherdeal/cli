@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.19.0 (2026-12-25)
 
 - **Breaking:** `--with-attributes` is removed from `crm contacts list` and
   `get`, and contacts no longer include `attributes`. Custom field values are
