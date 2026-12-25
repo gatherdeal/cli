@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:52cb2c2105dcf269c19625bae05ccfe483883d44696ded2dcbb12dd26ceaa38f.
+// Contract: identity v1, bundle digest sha256:d1ddbd515059295b1d0e1b3654cbd96aefcc564526a155d948d864c49b7289ef.
 package identityv1
 
 // The problem runtime of this package: RFC 9457 problem documents with the
@@ -198,6 +198,8 @@ const (
 type ViolationParams struct {
 	Min       *float64 `json:"min,omitempty"`
 	Max       *float64 `json:"max,omitempty"`
+	MinDate   string   `json:"min_date,omitempty"`
+	MaxDate   string   `json:"max_date,omitempty"`
 	MinLength *int     `json:"min_length,omitempty"`
 	MaxLength *int     `json:"max_length,omitempty"`
 	Allowed   []string `json:"allowed,omitempty"`
@@ -258,7 +260,7 @@ type violationWire struct {
 	Pointer   *string             `json:"pointer,omitempty"`
 	Parameter *violationParameter `json:"parameter,omitempty"`
 	Rule      ViolationRule       `json:"rule"`
-	Params    *ViolationParams    `json:"params,omitempty"`
+	Params    ViolationParams     `json:"params,omitzero"`
 	Detail    string              `json:"detail"`
 }
 
@@ -270,10 +272,8 @@ func (v *Violation) UnmarshalJSON(data []byte) error {
 	}
 	out := Violation{
 		Rule:   wire.Rule,
+		Params: wire.Params,
 		Detail: wire.Detail,
-	}
-	if wire.Params != nil {
-		out.Params = *wire.Params
 	}
 	switch {
 	case (wire.Pointer == nil) == (wire.Parameter == nil):
@@ -291,12 +291,8 @@ func (v *Violation) UnmarshalJSON(data []byte) error {
 func (v Violation) MarshalJSON() ([]byte, error) {
 	wire := violationWire{
 		Rule:   v.Rule,
+		Params: v.Params,
 		Detail: v.Detail,
-	}
-	if v.Params.Min != nil || v.Params.Max != nil || v.Params.MinLength != nil || v.Params.MaxLength != nil ||
-		len(v.Params.Allowed) > 0 || v.Params.Format != "" {
-		params := v.Params
-		wire.Params = &params
 	}
 	switch loc := v.location.(type) {
 	case PointerLocation:

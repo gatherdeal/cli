@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:52cb2c2105dcf269c19625bae05ccfe483883d44696ded2dcbb12dd26ceaa38f.
+// Contract: identity v1, bundle digest sha256:d1ddbd515059295b1d0e1b3654cbd96aefcc564526a155d948d864c49b7289ef.
 package identityv1
 
 import (
@@ -58,6 +58,46 @@ type CLIBatch struct {
 // CLIBindings returns a fresh descriptor for each published operation.
 func CLIBindings() []CLIBinding {
 	return []CLIBinding{
+		{
+			PublicID:    "identity.organizations.opening_days.get",
+			Command:     "identity organizations opening-days get",
+			Summary:     "Fetch Organization Opening Days",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
+			Arguments: []CLIArgument{
+				{Name: "id", WireName: "id", In: "path", Required: true},
+				{Name: "from", WireName: "from", In: "query", Required: true},
+				{Name: "to", WireName: "to", In: "query", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(FetchOrganizationOpeningDaysInput)
+				if len(body) != 0 {
+					return nil, fmt.Errorf("identity.organizations.opening_days.get: unexpected JSON body")
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"id":   {value: &input.OrganizationID, required: true},
+					"from": {value: &input.From, required: true},
+					"to":   {value: &input.To, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*FetchOrganizationOpeningDaysInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("identity.organizations.opening_days.get: expected *FetchOrganizationOpeningDaysInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("identity.organizations.opening_days.get: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				var output FetchOpeningDaysOutput
+				err := client.callFetchOrganizationOpeningDays(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
 		{
 			PublicID:    "identity.outlets.get",
 			Command:     "identity outlets get",
@@ -159,6 +199,46 @@ func CLIBindings() []CLIBinding {
 				var raw jsontext.Value
 				var output FetchOutletsOutput
 				err := client.callFetchOutlets(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "identity.outlets.opening_days.get",
+			Command:     "identity outlets opening-days get",
+			Summary:     "Fetch Outlet Opening Days",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
+			Arguments: []CLIArgument{
+				{Name: "id", WireName: "id", In: "path", Required: true},
+				{Name: "from", WireName: "from", In: "query", Required: true},
+				{Name: "to", WireName: "to", In: "query", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(FetchOutletOpeningDaysInput)
+				if len(body) != 0 {
+					return nil, fmt.Errorf("identity.outlets.opening_days.get: unexpected JSON body")
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"id":   {value: &input.OutletID, required: true},
+					"from": {value: &input.From, required: true},
+					"to":   {value: &input.To, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*FetchOutletOpeningDaysInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("identity.outlets.opening_days.get: expected *FetchOutletOpeningDaysInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("identity.outlets.opening_days.get: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				var output FetchOpeningDaysOutput
+				err := client.callFetchOutletOpeningDays(ctx, request, &output, &raw, opts)
 				return raw, err
 			},
 		},

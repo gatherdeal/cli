@@ -1,7 +1,7 @@
 # gatherdeal CLI
 
 `gatherdeal` lets you, or an AI agent working for you, read and manage your
-GatherDeal business data from a terminal. It reads outlets and manages CRM
+GatherDeal business data from a terminal. It reads outlets and opening hours and manages CRM
 contacts, tags, contact logs, appointment bookings, and WhatsApp API agents and messages within the
 outlets and access you approve. Each invocation operates in one organization.
 Use named profiles (`--profile`) for separate organizations.
@@ -231,11 +231,23 @@ says for your install:
 | Release archive | Delete `~/.local/bin/gatherdeal` or `%LOCALAPPDATA%\Programs\gatherdeal\gatherdeal.exe`. |
 | `go install` | Delete `gatherdeal` from `$(go env GOPATH)/bin` (or `GOBIN`). |
 
+## Opening hours
+
+```sh
+gatherdeal outlets opening-days get <outlet-id> --from 2027-01-01 --to 2027-01-31
+gatherdeal organizations opening-days get <organization-id> --from 2027-01-01 --to 2027-01-31
+```
+
+Each date of the range (at most 62 days) comes back with its opening times.
+An outlet's special day goes before the organization's, and both go before the
+weekly hours.
+`gatherdeal auth status` shows the organization id.
+
 ## CRM contacts, tags and logs
 
 App API commands follow `gatherdeal <app> <resource> <verb>`. CRM contacts
 live under `crm`; `auth`, `commands`, `agent-context`, `skills`, `update`, `uninstall` and `version`
-stay top-level, as do `outlets list/get`. Use `gatherdeal --help`, `gatherdeal crm --help`, or
+stay top-level, as do the `outlets` and `organizations` commands. Use `gatherdeal --help`, `gatherdeal crm --help`, or
 `gatherdeal crm contacts --help` to explore each level. The `commands` JSON
 includes an `app` field for API commands, and `gatherdeal commands crm contacts`
 limits it to one resource (see [Command catalog](#command-catalog)).

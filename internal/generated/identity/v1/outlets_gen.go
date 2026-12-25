@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:52cb2c2105dcf269c19625bae05ccfe483883d44696ded2dcbb12dd26ceaa38f.
+// Contract: identity v1, bundle digest sha256:d1ddbd515059295b1d0e1b3654cbd96aefcc564526a155d948d864c49b7289ef.
 package identityv1
 
 import (
@@ -169,6 +169,41 @@ func (c *Client) callFetchOutletByID(ctx context.Context, input *FetchOutletByID
 		}
 		if input.WithOrganization {
 			q.Set("with_organization", "true")
+		}
+	}
+	return c.do(ctx, http.MethodGet, path, q, nil, out, raw, opts)
+}
+
+// FetchOutletOpeningDays calls GET /v1/outlets/:id/opening-days (identity.outlets.opening_days.get).
+//
+// FetchOutletOpeningDays returns the hours that apply to the outlet on each
+// local date from from to to, both included, at most 62 dates. Precedence
+// is already applied: the outlet's special day covering a date, else the
+// organization's, else the outlet's own week, else the organization's week. A
+// closed day has empty intervals and a level; special_day, when present, is the
+// reason, with its name and the public holiday it answers. Without special_day
+// the normal week closes it. A public holiday nobody decided is open as normal.
+// No level means no hours are stated, which differs from closed.
+func (c *Client) FetchOutletOpeningDays(ctx context.Context, input *FetchOutletOpeningDaysInput, opts ...RequestOption) (*FetchOpeningDaysOutput, error) {
+	var out FetchOpeningDaysOutput
+	if err := c.callFetchOutletOpeningDays(ctx, input, &out, nil, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *Client) callFetchOutletOpeningDays(ctx context.Context, input *FetchOutletOpeningDaysInput, out any, raw *jsontext.Value, opts []RequestOption) error {
+	if input == nil {
+		return fmt.Errorf("FetchOutletOpeningDays: %w", ErrNilInput)
+	}
+	path := fmt.Sprintf("/v1/outlets/%s/opening-days", url.PathEscape(input.OutletID))
+	q := url.Values{}
+	{
+		if input.From != "" {
+			q.Set("from", input.From)
+		}
+		if input.To != "" {
+			q.Set("to", input.To)
 		}
 	}
 	return c.do(ctx, http.MethodGet, path, q, nil, out, raw, opts)
