@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:069dfaca5f98e586ac3d7c9c5938d708010783796f01dc1d766f7dd1cd61189d.
+// Contract: crm v1, bundle digest sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad.
 
 // Package crmv1 calls the published crm v1 operations
 // described by contracts/crm/v1/openapi.json. It imports the
@@ -36,7 +36,7 @@ const (
 	Version = "v1"
 	// BundleDigest is the digest of the public contract this package was
 	// generated from (see contracts/manifest.json).
-	BundleDigest = "sha256:069dfaca5f98e586ac3d7c9c5938d708010783796f01dc1d766f7dd1cd61189d"
+	BundleDigest = "sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad"
 	// DefaultBaseURL is the production service root; request paths
 	// ("/v1/...") are appended to it.
 	DefaultBaseURL = "https://api.gatherdeal.ai/crm"

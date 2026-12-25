@@ -6616,6 +6616,11 @@
                 }
               ]
             },
+            "outlet_id": {
+              "description": "The deal's home outlet. Required if the caller can write deals at several\noutlets and has not selected one.",
+              "format": "uuid",
+              "type": "string"
+            },
             "pipeline_id": {
               "description": "Pipeline that holds the deal.",
               "format": "uuid",

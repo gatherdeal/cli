@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:069dfaca5f98e586ac3d7c9c5938d708010783796f01dc1d766f7dd1cd61189d.
+// Contract: crm v1, bundle digest sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad.
 package crmv1
 
 // The problem runtime of this package: RFC 9457 problem documents with the
@@ -905,6 +905,17 @@ func AsCRMDealContactNotFoundDetails(err error) (ReferenceNotFoundDetails, bool)
 		return zero, false
 	}
 	return decodeDetails[ReferenceNotFoundDetails](p.Details, true)
+}
+
+// AsCRMDealOutletRequiredDetails returns the typed details of the CRM_DEAL_OUTLET_REQUIRED problem in err's chain.
+// Absent details decode to the zero value; incompatible details return false.
+func AsCRMDealOutletRequiredDetails(err error) (OutletRequiredDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeCRMDealOutletRequired {
+		var zero OutletRequiredDetails
+		return zero, false
+	}
+	return decodeDetails[OutletRequiredDetails](p.Details, true)
 }
 
 // AsCRMFieldDefinitionLimitDetails returns the typed details of the CRM_FIELD_DEFINITION_LIMIT problem in err's chain.

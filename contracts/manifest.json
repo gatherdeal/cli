@@ -17563,8 +17563,8 @@
       "service_path": "/crm",
       "contract": "contracts/crm/v1/openapi.json",
       "go_package": "internal/generated/crm/v1",
-      "digest": "sha256:069dfaca5f98e586ac3d7c9c5938d708010783796f01dc1d766f7dd1cd61189d",
-      "generated_go_digest": "sha256:84d9717330015c57a85fe1725f830a7c172abc312dd2daae856555a2f1c54870",
+      "digest": "sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad",
+      "generated_go_digest": "sha256:c5986a2b6cec0234da9b57c5fe4390b39bf1817f62debcfa8ab1ae8ba99d4394",
       "operations": [
         {
           "public_id": "crm.contact_duplicates.dismiss",
@@ -31250,7 +31250,7 @@
           "type": "https://docs.gatherdeal.ai/errors/CRM_DEAL_OUTLET_REQUIRED",
           "status": 422,
           "retryable": false,
-          "title": "Select an outlet for the new deal.",
+          "title": "Select an outlet for the new deal: set outlet_id.",
           "schema": "#/components/schemas/CRMDealOutletRequiredProblem"
         },
         {

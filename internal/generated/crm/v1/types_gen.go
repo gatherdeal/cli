@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: crm v1, bundle digest sha256:069dfaca5f98e586ac3d7c9c5938d708010783796f01dc1d766f7dd1cd61189d.
+// Contract: crm v1, bundle digest sha256:cf2e43e19f083b0ce1bd88c9072cae77bdfdb669c87eeddf8946678b547103ad.
 package crmv1
 
 import (
@@ -2490,6 +2490,11 @@ func (e SalesPipelineDealLostReason) String() string {
 	return string(e)
 }
 
+// OutletRequiredDetails locates the outlet a request must name.
+type OutletRequiredDetails struct {
+	Pointer *string `json:"pointer,omitzero"`
+}
+
 // The deal is homed at the selected outlet, or at the caller's only deal-write
 // outlet when none is selected.
 type CreateSalesPipelineDealInput struct {
@@ -2499,6 +2504,9 @@ type CreateSalesPipelineDealInput struct {
 	Type       SalesPipelineDealType     `json:"type,omitzero"`     // New or existing business.
 	Priority   SalesPipelineDealPriority `json:"priority,omitzero"` // Deal priority.
 	Remark     string                    `json:"remark,omitzero"`   // Deal remark of at most 500 characters.
+	// The deal's home outlet. Required if the caller can write deals at several
+	// outlets and has not selected one.
+	OutletID string `json:"outlet_id,omitzero"`
 }
 
 type GetDealInput struct {

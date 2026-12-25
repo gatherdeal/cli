@@ -38249,7 +38249,7 @@
       },
       "CRMDealOutletRequiredProblem": {
         "type": "object",
-        "description": "CRM_DEAL_OUTLET_REQUIRED (422): Select an outlet for the new deal.",
+        "description": "CRM_DEAL_OUTLET_REQUIRED (422): Select an outlet for the new deal: set outlet_id.",
         "properties": {
           "type": {
             "type": "string",
@@ -38259,7 +38259,7 @@
           },
           "title": {
             "type": "string",
-            "description": "Localized by Accept-Language; English: \"Select an outlet for the new deal.\""
+            "description": "Localized by Accept-Language; English: \"Select an outlet for the new deal: set outlet_id.\""
           },
           "status": {
             "type": "integer",
@@ -38286,6 +38286,9 @@
           },
           "record": {
             "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/OutletRequiredDetails"
           }
         },
         "required": [
@@ -42293,6 +42296,11 @@
             "type": "string",
             "maxLength": 500,
             "description": "Deal remark of at most 500 characters."
+          },
+          "outlet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The deal's home outlet. Required if the caller can write deals at several\noutlets and has not selected one."
           }
         },
         "required": [
@@ -47684,6 +47692,16 @@
         ],
         "description": "Operator represents a comparison operator used in a filter Rule."
       },
+      "OutletRequiredDetails": {
+        "type": "object",
+        "description": "OutletRequiredDetails locates the outlet a request must name.",
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "description": "JSON pointer fragment of the request body field that names the outlet."
+          }
+        }
+      },
       "PaginationCursorInvalidDetails": {
         "type": "object",
         "description": "Details of the PAGINATION_CURSOR_INVALID error.",
@@ -51099,8 +51117,10 @@
       "type": "https://docs.gatherdeal.ai/errors/CRM_DEAL_OUTLET_REQUIRED",
       "status": 422,
       "retryable": false,
-      "title": "Select an outlet for the new deal.",
-      "details": null,
+      "title": "Select an outlet for the new deal: set outlet_id.",
+      "details": {
+        "$ref": "#/components/schemas/OutletRequiredDetails"
+      },
       "problem": {
         "$ref": "#/components/schemas/CRMDealOutletRequiredProblem"
       }
