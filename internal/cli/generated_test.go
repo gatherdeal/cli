@@ -644,3 +644,16 @@ func TestGeneratedCRMDealCreate(t *testing.T) {
 		t.Fatal(r.stdout, keys)
 	}
 }
+
+func TestBroadcastResumeKey(t *testing.T) {
+	f, te := loggedIn(t)
+	var key string
+	f.whatsapp = func(w http.ResponseWriter, r *http.Request) {
+		key = r.Header.Get("Idempotency-Key")
+		w.WriteHeader(http.StatusBadGateway)
+	}
+	r := te.run("whatsapp", "broadcasts", "resume", waAgentID, "--send")
+	if r.exit != 8 || key == "" || r.env["meta"].(map[string]any)["write"].(map[string]any)["idempotency_key"] != key {
+		t.Fatalf("key %q: %s", key, r.stdout)
+	}
+}

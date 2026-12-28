@@ -236,7 +236,11 @@ func whatsappInput(inv *Invocation) (any, error) {
 		if !direct && in.ReplyToID != "" {
 			return nil, usageError("reply_to_id requires a text or template message")
 		}
-		if direct && in.ReplyToID == "" {
+		if in.ChatID != "" {
+			if in.ChatID == zeroUUID || !direct || in.To != "" || in.ReplyToID != "" || in.Strategy != "" {
+				return nil, usageError("chat_id requires a nonzero UUID and a text or template without to, reply_to_id or strategy")
+			}
+		} else if direct && in.ReplyToID == "" {
 			if in.AgentID == "" || in.To == "" {
 				return nil, usageError("input agent_id and to are required for a new chat message")
 			}

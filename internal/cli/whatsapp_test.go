@@ -256,6 +256,7 @@ func TestMessageCreateVariants(t *testing.T) {
 		writeJSON(w, 200, `{"status":"success","message":{"id":"`+waAgentID+`"}}`)
 	}
 	const address = `"agent_id":"` + waAgentID + `","to":"+60 12-345 6789",`
+	const chat = `"chat_id":"` + waAgentID + `",`
 	const reply = `"reply_to_id":"` + waAgentID + `",`
 	const target = `"target_id":"` + waAgentID + `"`
 	const zeroReply = `"reply_to_id":"00000000-0000-0000-0000-000000000000",`
@@ -267,6 +268,7 @@ func TestMessageCreateVariants(t *testing.T) {
 		members string
 		valid   bool
 	}{
+		{chat + text, true}, {chat + address + text, false},
 		{address + text, true}, {address + template, true}, {reply + text, true}, {reply + template, true}, {reaction, true},
 		{`"type":"edit","edit":{` + target + `,"body":"fixed"}`, true}, {`"type":"revoke","revoke":{` + target + `}`, true},
 		{address + zeroReply + text, false}, {address + zeroReply + template, false},
