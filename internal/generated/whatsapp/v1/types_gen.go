@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633.
+// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
 package whatsappv1
 
 import (
@@ -503,22 +503,23 @@ type Agent struct {
 	Egress            *AgentEgress     `json:"egress,omitzero"`             // The agent's egress assignment; visible only to platform operators.
 	ID                string           `json:"id"`                          // Agent ID.
 	// The agent's revision, an opaque quoted entity tag. Send it in If-Match
-	// to update the agent; it changes when the outlet assignment changes.
-	Revision        string             `json:"revision"`
-	Phone           string             `json:"phone,omitzero"`              // The WhatsApp phone number the agent is linked to; absent until paired.
-	Status          AgentStatus        `json:"status"`                      // Connection status.
-	CreateAt        time.Time          `json:"create_at"`                   // When the agent was created.
-	UpdateAt        time.Time          `json:"update_at"`                   // When the agent was last changed.
-	DistributionID  string             `json:"distribution_id,omitzero"`    // Distribution the agent belongs to.
-	OutletID        *string            `json:"outlet_id,omitzero"`          // Outlet the agent is assigned to; null when it is not assigned to an outlet.
-	OrganizationID  string             `json:"organization_id,omitzero"`    // Organization that owns the agent.
-	IsSystem        bool               `json:"is_system,omitzero"`          // Whether the agent is reserved for platform use; visible only to platform operators.
-	Name            string             `json:"name"`                        // Display name; empty when none was set.
-	Description     string             `json:"description"`                 // Free-text description; empty when none was set.
-	ErrorReason     AgentFailureReason `json:"error_reason,omitzero"`       // Stable reason for the agent's last failure; absent when there is none.
-	ErrorMessage    string             `json:"error_message,omitzero"`      // Safe explanation of the agent's last failure; absent when there is none.
-	WAVersion       string             `json:"wa_version,omitzero"`         // Last reported WhatsApp web client version; visible only to platform operators.
-	PhoneLastSeenAt *time.Time         `json:"phone_last_seen_at,omitzero"` // When the primary phone was last seen. Omitted until first seen.
+	// to update the agent; it changes when the outlet or group inbox override changes.
+	Revision            string             `json:"revision"`
+	Phone               string             `json:"phone,omitzero"`                  // The WhatsApp phone number the agent is linked to; absent until paired.
+	Status              AgentStatus        `json:"status"`                          // Connection status.
+	CreateAt            time.Time          `json:"create_at"`                       // When the agent was created.
+	UpdateAt            time.Time          `json:"update_at"`                       // When the agent was last changed.
+	DistributionID      string             `json:"distribution_id,omitzero"`        // Distribution the agent belongs to.
+	OutletID            *string            `json:"outlet_id,omitzero"`              // Outlet the agent is assigned to; null when it is not assigned to an outlet.
+	IsGroupInboxEnabled *bool              `json:"is_group_inbox_enabled,omitzero"` // Whether to keep group messages. Null inherits the outlet or organization setting.
+	OrganizationID      string             `json:"organization_id,omitzero"`        // Organization that owns the agent.
+	IsSystem            bool               `json:"is_system,omitzero"`              // Whether the agent is reserved for platform use; visible only to platform operators.
+	Name                string             `json:"name"`                            // Display name; empty when none was set.
+	Description         string             `json:"description"`                     // Free-text description; empty when none was set.
+	ErrorReason         AgentFailureReason `json:"error_reason,omitzero"`           // Stable reason for the agent's last failure; absent when there is none.
+	ErrorMessage        string             `json:"error_message,omitzero"`          // Safe explanation of the agent's last failure; absent when there is none.
+	WAVersion           string             `json:"wa_version,omitzero"`             // Last reported WhatsApp web client version; visible only to platform operators.
+	PhoneLastSeenAt     *time.Time         `json:"phone_last_seen_at,omitzero"`     // When the primary phone was last seen. Omitted until first seen.
 	// Time of the last attempt to check the primary phone. Visible only to
 	// platform operators.
 	PhoneLastPingedAt *time.Time `json:"phone_last_pinged_at,omitzero"`
@@ -840,8 +841,9 @@ type FetchAgentOutput struct {
 }
 
 type UpdateAgentInput struct {
-	AgentID  string             `json:"-"`                  // The agent to update.
-	OutletID Patchable[*string] `json:"outlet_id,omitzero"` // Outlet to assign the agent to; null removes the assignment.
+	AgentID             string             `json:"-"`                               // The agent to update.
+	OutletID            Patchable[*string] `json:"outlet_id,omitzero"`              // Outlet to assign the agent to; null removes the assignment.
+	IsGroupInboxEnabled Patchable[*bool]   `json:"is_group_inbox_enabled,omitzero"` // Whether to keep group messages. Null inherits the outlet or organization setting.
 }
 
 type UpdateAgentOutput struct {
@@ -2373,6 +2375,7 @@ type ListPageChat struct {
 
 // Chat is one WhatsApp conversation of an agent.
 type Chat struct {
+	Group            *ChatGroup `json:"group,omitzero"`           // Group details and inbox settings. Absent for direct chats.
 	ID               string     `json:"id"`                       // Chat ID.
 	AgentID          string     `json:"agent_id"`                 // The agent whose chat this is.
 	Type             ChatType   `json:"type"`                     // Direct or group chat.
@@ -2386,6 +2389,119 @@ type Chat struct {
 	MergedIntoID *string   `json:"merged_into_id,omitzero"`
 	CreateAt     time.Time `json:"create_at"` // When the chat was first seen.
 	UpdateAt     time.Time `json:"update_at"` // When the chat last changed.
+}
+
+type ChatGroup struct {
+	Description    string          `json:"description,omitzero"`      // The group's WhatsApp description. Absent when empty or unknown.
+	IsAnnounceOnly *bool           `json:"is_announce_only,omitzero"` // Whether only admins can send messages. Absent when unknown.
+	IsLocked       *bool           `json:"is_locked,omitzero"`        // Whether only admins can edit group information. Absent when unknown.
+	Membership     GroupMembership `json:"membership,omitzero"`       // The agent account's membership status. Absent before the first group sync.
+	Role           GroupRole       `json:"role,omitzero"`             // The agent account's role in the group. Absent when the account has left or its role is unknown.
+	CommunityJID   string          `json:"community_jid,omitzero"`    // The WhatsApp JID of the parent community. Absent when the group has no known parent community.
+	CreateAt       *time.Time      `json:"create_at,omitzero"`        // When the group was created on WhatsApp. Absent when WhatsApp supplies no creation time.
+	SyncedAt       *time.Time      `json:"synced_at,omitzero"`        // When the service last synced the group. Absent before the first sync.
+	Inbox          GroupInbox      `json:"inbox"`                     // The effective group inbox setting and its source, even before the first group sync.
+}
+
+type GroupMembership string
+
+const (
+	GroupMembershipJoined GroupMembership = "joined"
+	GroupMembershipLeft   GroupMembership = "left"
+)
+
+// Values returns the valid GroupMembership values.
+func (GroupMembership) Values() []string {
+	return []string{
+		string(GroupMembershipJoined),
+		string(GroupMembershipLeft),
+	}
+}
+
+// Validate reports whether e is a defined GroupMembership value.
+func (e GroupMembership) Validate() error {
+	switch e {
+	case GroupMembershipJoined, GroupMembershipLeft:
+		return nil
+	default:
+		return errors.New("invalid GroupMembership: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e GroupMembership) String() string {
+	return string(e)
+}
+
+type GroupRole string
+
+const (
+	GroupRoleMember     GroupRole = "member"
+	GroupRoleAdmin      GroupRole = "admin"
+	GroupRoleSuperadmin GroupRole = "superadmin"
+)
+
+// Values returns the valid GroupRole values.
+func (GroupRole) Values() []string {
+	return []string{
+		string(GroupRoleMember),
+		string(GroupRoleAdmin),
+		string(GroupRoleSuperadmin),
+	}
+}
+
+// Validate reports whether e is a defined GroupRole value.
+func (e GroupRole) Validate() error {
+	switch e {
+	case GroupRoleMember, GroupRoleAdmin, GroupRoleSuperadmin:
+		return nil
+	default:
+		return errors.New("invalid GroupRole: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e GroupRole) String() string {
+	return string(e)
+}
+
+type GroupInbox struct {
+	IsEnabled bool             `json:"is_enabled"` // Whether the inbox records group messages.
+	Source    GroupInboxSource `json:"source"`     // The level that sets the effective value, or default when no level overrides it.
+}
+
+type GroupInboxSource string
+
+const (
+	GroupInboxSourceAgent        GroupInboxSource = "agent"
+	GroupInboxSourceOutlet       GroupInboxSource = "outlet"
+	GroupInboxSourceOrganization GroupInboxSource = "organization"
+	GroupInboxSourceDefault      GroupInboxSource = "default"
+)
+
+// Values returns the valid GroupInboxSource values.
+func (GroupInboxSource) Values() []string {
+	return []string{
+		string(GroupInboxSourceAgent),
+		string(GroupInboxSourceOutlet),
+		string(GroupInboxSourceOrganization),
+		string(GroupInboxSourceDefault),
+	}
+}
+
+// Validate reports whether e is a defined GroupInboxSource value.
+func (e GroupInboxSource) Validate() error {
+	switch e {
+	case GroupInboxSourceAgent, GroupInboxSourceOutlet, GroupInboxSourceOrganization, GroupInboxSourceDefault:
+		return nil
+	default:
+		return errors.New("invalid GroupInboxSource: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e GroupInboxSource) String() string {
+	return string(e)
 }
 
 type ChatType string
@@ -2428,6 +2544,61 @@ type ChatPathInput struct {
 
 type FetchChatOutput struct {
 	Chat *Chat `json:"chat,omitzero"` // The chat.
+}
+
+type FetchChatMembersInput struct {
+	ChatID string `json:"-"` // The chat whose members to list.
+	// Page number (1-based). Selects page mode; mutually exclusive with after
+	// and before.
+	Page int `json:"-"`
+	// Items per page. Defaults to 20, max 100 (larger values are clamped and
+	// echoed as page_size).
+	PageSize int `json:"-"`
+	// Opaque cursor: the page after this position. Pass a previous response's
+	// next_cursor.
+	After string `json:"-"`
+	// Opaque cursor: the page before this position. Pass a previous response's
+	// prev_cursor.
+	Before string `json:"-"`
+	// Whether to count matching rows. Default: exact in page mode, none in
+	// cursor mode.
+	Total TotalMode `json:"-"`
+	// Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+	// sorts ascending unless prefixed with "-" for descending.
+	SortBy string `json:"-"`
+}
+
+type FetchChatMembersOutput struct {
+	Members ListPageChatMember `json:"members"` // Page of the chat's members.
+}
+
+// One page of a list, selected by page number or by cursor.
+type ListPageChatMember struct {
+	Data     []ChatMember `json:"data"`      // Items of this page; never null.
+	PageSize int          `json:"page_size"` // Effective page size after defaults and clamping.
+	// Whether a following page may exist. Advisory: the next request can be
+	// empty. Clients stop on false, never on a short or empty page.
+	HasNextPage bool `json:"has_next_page"`
+	HasPrevPage bool `json:"has_prev_page"` // Whether a preceding page may exist.
+	// Cursor for the following page; set when has_next_page and the sort is
+	// seekable.
+	NextCursor string `json:"next_cursor,omitzero"`
+	// Cursor for the preceding page; set when has_prev_page, the sort is
+	// seekable and data is non-empty.
+	PrevCursor string `json:"prev_cursor,omitzero"`
+	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
+	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
+	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
+}
+
+type ChatMember struct {
+	ID       string    `json:"id"`                 // The ID of this membership in the group.
+	UserID   *string   `json:"user_id,omitzero"`   // The WhatsApp user ID that appears as sender.id on messages. Absent when no user matches the member's LID.
+	LID      string    `json:"lid,omitzero"`       // The member's WhatsApp privacy ID (LID). Absent when WhatsApp supplies only a phone JID.
+	Phone    string    `json:"phone,omitzero"`     // The member's WhatsApp phone JID. Absent when WhatsApp supplies only a LID.
+	PushName string    `json:"push_name,omitzero"` // The name the member sets on WhatsApp. Absent when unknown.
+	Role     GroupRole `json:"role"`               // The member's role in the group.
+	IsSelf   bool      `json:"is_self"`            // Whether the member is the agent's own WhatsApp account.
 }
 
 type FetchChatMessagesInput struct {
@@ -2473,6 +2644,257 @@ type ListPageChatMessage struct {
 	Page       int    `json:"page,omitzero"`        // 1-based page number; page mode only.
 	TotalItems *int   `json:"total_items,omitzero"` // Matching rows; present only when counted (total=exact).
 	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
+}
+
+type ChatOperationNotAllowedDetails struct {
+	ChatID string               `json:"chat_id"` // The chat the operation names.
+	Reason ChatOperationRefusal `json:"reason"`  // Why the operation is refused.
+}
+
+// Why an operation on a chat is refused.
+type ChatOperationRefusal string
+
+const (
+	ChatOperationRefusalNotMember     ChatOperationRefusal = "not_member"
+	ChatOperationRefusalAnnounceOnly  ChatOperationRefusal = "announce_only"
+	ChatOperationRefusalNoMessages    ChatOperationRefusal = "no_messages"
+	ChatOperationRefusalPhoneInactive ChatOperationRefusal = "phone_inactive"
+	ChatOperationRefusalUnaddressable ChatOperationRefusal = "unaddressable"
+)
+
+// Values returns the valid ChatOperationRefusal values.
+func (ChatOperationRefusal) Values() []string {
+	return []string{
+		string(ChatOperationRefusalNotMember),
+		string(ChatOperationRefusalAnnounceOnly),
+		string(ChatOperationRefusalNoMessages),
+		string(ChatOperationRefusalPhoneInactive),
+		string(ChatOperationRefusalUnaddressable),
+	}
+}
+
+// Validate reports whether e is a defined ChatOperationRefusal value.
+func (e ChatOperationRefusal) Validate() error {
+	switch e {
+	case ChatOperationRefusalNotMember, ChatOperationRefusalAnnounceOnly, ChatOperationRefusalNoMessages, ChatOperationRefusalPhoneInactive, ChatOperationRefusalUnaddressable:
+		return nil
+	default:
+		return errors.New("invalid ChatOperationRefusal: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e ChatOperationRefusal) String() string {
+	return string(e)
+}
+
+type GroupRequestLimitDetails struct {
+	Limit     int `json:"limit"`     // Maximum number of members, creates or renames in 24 hours.
+	Used      int `json:"used"`      // Units accepted during the previous 24 hours.
+	Requested int `json:"requested"` // Units this request would consume.
+}
+
+type CreateGroupRequestInput struct {
+	Type                 GroupRequestType `json:"type"`                            // Operation to perform. Supply only the matching object.
+	Create               *GroupCreate     `json:"create,omitzero"`                 // Agent, name and initial members for a new group.
+	AddMembers           *GroupAddMembers `json:"add_members,omitzero"`            // Members to add to an existing group.
+	Rename               *GroupRename     `json:"rename,omitzero"`                 // New name for an existing group.
+	ExpectedReviewDigest string           `json:"expected_review_digest,omitzero"` // Digest returned by preview. If supplied, changed facts prevent the write.
+}
+
+type GroupRequestType string
+
+const (
+	GroupRequestTypeCreate     GroupRequestType = "create"
+	GroupRequestTypeAddMembers GroupRequestType = "add_members"
+	GroupRequestTypeRename     GroupRequestType = "rename"
+)
+
+// Values returns the valid GroupRequestType values.
+func (GroupRequestType) Values() []string {
+	return []string{
+		string(GroupRequestTypeCreate),
+		string(GroupRequestTypeAddMembers),
+		string(GroupRequestTypeRename),
+	}
+}
+
+// Validate reports whether e is a defined GroupRequestType value.
+func (e GroupRequestType) Validate() error {
+	switch e {
+	case GroupRequestTypeCreate, GroupRequestTypeAddMembers, GroupRequestTypeRename:
+		return nil
+	default:
+		return errors.New("invalid GroupRequestType: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e GroupRequestType) String() string {
+	return string(e)
+}
+
+type GroupCreate struct {
+	AgentID string   `json:"agent_id"` // Agent that will create the group.
+	Name    string   `json:"name"`     // Group name, 1 to 25 characters after trimming.
+	Members []string `json:"members"`  // One to 20 distinct E.164 numbers, excluding the agent's own number.
+}
+
+type GroupAddMembers struct {
+	ChatID  string   `json:"chat_id"` // Existing group to receive the members.
+	Members []string `json:"members"` // One to 20 distinct E.164 numbers, excluding the agent's own number.
+}
+
+type GroupRename struct {
+	ChatID string `json:"chat_id"` // Existing group to rename.
+	Name   string `json:"name"`    // New name, 1 to 25 characters after trimming.
+}
+
+type CreateGroupRequestOutput struct {
+	GroupRequest GroupRequestReceipt `json:"group_request"` // Current acknowledgment, including on replay.
+}
+
+type GroupRequestReceipt struct {
+	ID     string             `json:"id"`     // Request ID to use when polling for the result.
+	Status GroupRequestStatus `json:"status"` // Current status. Poll while pending. After unknown, check chats first. A new key can create a duplicate group.
+}
+
+type GroupRequestStatus string
+
+const (
+	GroupRequestStatusPending   GroupRequestStatus = "pending"
+	GroupRequestStatusCompleted GroupRequestStatus = "completed"
+	GroupRequestStatusFailed    GroupRequestStatus = "failed"
+	GroupRequestStatusUnknown   GroupRequestStatus = "unknown"
+)
+
+// Values returns the valid GroupRequestStatus values.
+func (GroupRequestStatus) Values() []string {
+	return []string{
+		string(GroupRequestStatusPending),
+		string(GroupRequestStatusCompleted),
+		string(GroupRequestStatusFailed),
+		string(GroupRequestStatusUnknown),
+	}
+}
+
+// Validate reports whether e is a defined GroupRequestStatus value.
+func (e GroupRequestStatus) Validate() error {
+	switch e {
+	case GroupRequestStatusPending, GroupRequestStatusCompleted, GroupRequestStatusFailed, GroupRequestStatusUnknown:
+		return nil
+	default:
+		return errors.New("invalid GroupRequestStatus: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e GroupRequestStatus) String() string {
+	return string(e)
+}
+
+type GetGroupRequestInput struct {
+	GroupRequestID string `json:"-"` // Request ID returned by the write.
+}
+
+type GetGroupRequestOutput struct {
+	GroupRequest GroupRequest `json:"group_request"` // The requested change and its latest outcome.
+}
+
+type GroupRequest struct {
+	ID      string           `json:"id"`               // ID returned when the request was accepted.
+	AgentID string           `json:"agent_id"`         // Agent that received the request.
+	Type    GroupRequestType `json:"type"`             // Operation requested on the group.
+	ChatID  *string          `json:"chat_id,omitzero"` // Target chat. For a create, available only after confirmed success.
+	Name    string           `json:"name,omitzero"`    // Requested group name. Read the chat for its current name.
+	// Poll while pending. Completed means WhatsApp accepted the operation, even if no member joined.
+	// Failed means nothing changed. Unknown may still settle. Check the app or list the agent's chats before trying again. A new key can create a duplicate group.
+	Status   GroupRequestStatus   `json:"status"`
+	Error    *GroupRequestError   `json:"error,omitzero"` // Reason the request failed or could not be confirmed.
+	Members  []GroupRequestMember `json:"members"`        // Individual outcomes in request order. Empty for a rename.
+	CreateAt time.Time            `json:"create_at"`      // Time the service accepted this request.
+	UpdateAt time.Time            `json:"update_at"`      // Time of the last request update.
+}
+
+type GroupRequestError struct {
+	Code         string `json:"code"`                   // Stable reason code. New codes may appear.
+	Detail       string `json:"detail"`                 // Explanation of the outcome.
+	ProviderCode int    `json:"provider_code,omitzero"` // Numeric refusal returned by WhatsApp, when supplied.
+}
+
+type GroupRequestMember struct {
+	Phone  string             `json:"phone"`          // Requested phone number in compact E.164 form.
+	Status GroupMemberStatus  `json:"status"`         // Whether the member was added. Unknown means there is no confirmation for this number.
+	Error  *GroupRequestError `json:"error,omitzero"` // Reason the member was skipped, refused or unconfirmed.
+}
+
+type GroupMemberStatus string
+
+const (
+	GroupMemberStatusPending  GroupMemberStatus = "pending"
+	GroupMemberStatusAdded    GroupMemberStatus = "added"
+	GroupMemberStatusNotAdded GroupMemberStatus = "not_added"
+	GroupMemberStatusUnknown  GroupMemberStatus = "unknown"
+)
+
+// Values returns the valid GroupMemberStatus values.
+func (GroupMemberStatus) Values() []string {
+	return []string{
+		string(GroupMemberStatusPending),
+		string(GroupMemberStatusAdded),
+		string(GroupMemberStatusNotAdded),
+		string(GroupMemberStatusUnknown),
+	}
+}
+
+// Validate reports whether e is a defined GroupMemberStatus value.
+func (e GroupMemberStatus) Validate() error {
+	switch e {
+	case GroupMemberStatusPending, GroupMemberStatusAdded, GroupMemberStatusNotAdded, GroupMemberStatusUnknown:
+		return nil
+	default:
+		return errors.New("invalid GroupMemberStatus: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e GroupMemberStatus) String() string {
+	return string(e)
+}
+
+type PreviewCreateGroupRequestInput struct {
+	Type       GroupRequestType `json:"type"`                 // Operation to perform. Supply only the matching object.
+	Create     *GroupCreate     `json:"create,omitzero"`      // Agent, name and initial members for a new group.
+	AddMembers *GroupAddMembers `json:"add_members,omitzero"` // Members to add to an existing group.
+	Rename     *GroupRename     `json:"rename,omitzero"`      // New name for an existing group.
+}
+
+type PreviewCreateGroupRequestOutput struct {
+	Review      GroupRequestReview      `json:"review"`       // Facts to confirm before performing the operation.
+	Labels      GroupRequestLabels      `json:"labels"`       // Display labels excluded from the digest.
+	WriteInputs GroupRequestWriteInputs `json:"write_inputs"` // Additional fields to include with the confirmed write.
+}
+
+type GroupRequestReview struct {
+	Type    GroupRequestType    `json:"type"`             // Operation that will run on the account.
+	AgentID string              `json:"agent_id"`         // Agent that will perform the operation.
+	ChatID  string              `json:"chat_id,omitzero"` // Existing group for an add or rename.
+	Members []GroupMemberReview `json:"members"`          // Requested numbers and their eligibility. Empty for a rename.
+}
+
+type GroupMemberReview struct {
+	Phone        string `json:"phone"`         // Requested phone number in compact E.164 form.
+	IsSuppressed bool   `json:"is_suppressed"` // True when the organization blocks contact with this number. The agent will skip it.
+}
+
+type GroupRequestLabels struct {
+	AgentName     string `json:"agent_name"`              // Display name of the agent.
+	ChatName      string `json:"chat_name,omitzero"`      // Current group name when known.
+	RequestedName string `json:"requested_name,omitzero"` // Name requested for a create or rename.
+}
+
+type GroupRequestWriteInputs struct {
+	ExpectedReviewDigest string `json:"expected_review_digest"` // Pass this digest with the write to require the reviewed facts.
 }
 
 type FetchMessageTemplatesInput struct {
@@ -2746,16 +3168,15 @@ type Message struct {
 	AgentID        string                    `json:"agent_id"`                 // The agent sending the message.
 	OrganizationID string                    `json:"organization_id,omitzero"` // Organization of the sending agent; absent when the agent is hidden.
 	From           string                    `json:"from,omitzero"`            // The agent's current phone number, which may differ from its number when the message was sent.
-	// The recipient phone; absent for an operation in a chat whose
-	// counterpart has no known phone.
-	To         string                `json:"to,omitzero"`
-	Type       MessageKind           `json:"type"`                 // What the message does: a text or template send, or a reaction, edit or revoke.
-	Purpose    SendPurpose           `json:"purpose"`              // The purpose recorded when the message was accepted.
-	Text       *MessageText          `json:"text,omitzero"`        // The body of a text send, or the new body of an edit.
-	ReplyToID  *string               `json:"reply_to_id,omitzero"` // The chat message a reply quotes.
-	TargetID   *string               `json:"target_id,omitzero"`   // The chat message a reaction, edit or revoke changes.
-	Reaction   *MessageReactionEmoji `json:"reaction,omitzero"`    // The emoji a reaction send sets.
-	IsRedacted bool                  `json:"is_redacted"`          // Whether the message text is withheld from this response.
+	ChatID         *string                   `json:"chat_id,omitzero"`         // The destination of a chat-addressed send.
+	To             string                    `json:"to,omitzero"`              // The recipient phone, absent for groups and phone-less direct chats.
+	Type           MessageKind               `json:"type"`                     // What the message does: a text or template send, or a reaction, edit or revoke.
+	Purpose        SendPurpose               `json:"purpose"`                  // The purpose recorded when the message was accepted.
+	Text           *MessageText              `json:"text,omitzero"`            // The body of a text send, or the new body of an edit.
+	ReplyToID      *string                   `json:"reply_to_id,omitzero"`     // The chat message a reply quotes.
+	TargetID       *string                   `json:"target_id,omitzero"`       // The chat message a reaction, edit or revoke changes.
+	Reaction       *MessageReactionEmoji     `json:"reaction,omitzero"`        // The emoji a reaction send sets.
+	IsRedacted     bool                      `json:"is_redacted"`              // Whether the message text is withheld from this response.
 	// Message sending status; delivered does not confirm receipt by the recipient.
 	// expired means the service stopped scheduling the message at not_after
 	// before it could confirm a send. It is not proof the message was not sent:
@@ -2882,7 +3303,7 @@ func (e SendPriorityClass) String() string {
 type MessageError struct {
 	Code   string            `json:"code"`            // Stable failure code.
 	Detail string            `json:"detail"`          // Human-readable failure description.
-	Reason SendFailureReason `json:"reason,omitzero"` // Dispatch authority refusal, when applicable.
+	Reason SendFailureReason `json:"reason,omitzero"` // Dispatch refusal, when applicable.
 }
 
 type SendFailureReason string
@@ -2929,7 +3350,8 @@ type MessageOperationNotAllowedDetails struct {
 type MessageOperationRefusal string
 
 const (
-	MessageOperationRefusalGroupChat     MessageOperationRefusal = "group_chat"
+	MessageOperationRefusalNotMember     MessageOperationRefusal = "not_member"
+	MessageOperationRefusalAnnounceOnly  MessageOperationRefusal = "announce_only"
 	MessageOperationRefusalNotOwn        MessageOperationRefusal = "not_own"
 	MessageOperationRefusalRevoked       MessageOperationRefusal = "revoked"
 	MessageOperationRefusalNotText       MessageOperationRefusal = "not_text"
@@ -2940,7 +3362,8 @@ const (
 // Values returns the valid MessageOperationRefusal values.
 func (MessageOperationRefusal) Values() []string {
 	return []string{
-		string(MessageOperationRefusalGroupChat),
+		string(MessageOperationRefusalNotMember),
+		string(MessageOperationRefusalAnnounceOnly),
 		string(MessageOperationRefusalNotOwn),
 		string(MessageOperationRefusalRevoked),
 		string(MessageOperationRefusalNotText),
@@ -2952,7 +3375,7 @@ func (MessageOperationRefusal) Values() []string {
 // Validate reports whether e is a defined MessageOperationRefusal value.
 func (e MessageOperationRefusal) Validate() error {
 	switch e {
-	case MessageOperationRefusalGroupChat, MessageOperationRefusalNotOwn, MessageOperationRefusalRevoked, MessageOperationRefusalNotText, MessageOperationRefusalWindowClosed, MessageOperationRefusalUnaddressable:
+	case MessageOperationRefusalNotMember, MessageOperationRefusalAnnounceOnly, MessageOperationRefusalNotOwn, MessageOperationRefusalRevoked, MessageOperationRefusalNotText, MessageOperationRefusalWindowClosed, MessageOperationRefusalUnaddressable:
 		return nil
 	default:
 		return errors.New("invalid MessageOperationRefusal: " + string(e))
@@ -2964,31 +3387,34 @@ func (e MessageOperationRefusal) String() string {
 	return string(e)
 }
 
+type GroupInboxOffDetails struct {
+	ChatID string           `json:"chat_id"` // The ID of the group chat whose inbox is disabled.
+	Level  GroupInboxSource `json:"level"`   // The level that disables the inbox for this chat (agent, outlet or organization).
+}
+
 type CreateMessageInput struct {
-	// The agent to send from. Required for organization-scoped requests
-	// unless reply_to_id or an operation names a chat message, whose agent
-	// it then must be. Authorized requests without an organization may omit
-	// it to select an available sender.
+	// The sending agent. When a chat or message determines the agent,
+	// an optional agent_id must match. Organization phone sends require it.
 	AgentID string `json:"agent_id,omitzero"`
-	// The recipient. Required unless reply_to_id or an operation (reaction,
-	// edit, revoke) names a chat message: the send then goes to that
-	// message's chat, and to, if given, must be that chat's phone.
+	ChatID  string `json:"chat_id,omitzero"` // The destination for a text or template. Excludes to, strategy and reply_to_id.
+	// Required for phone sends. For replies and operations an optional
+	// phone must match the chat. Omit it when specifying chat_id.
 	To       string                 `json:"to,omitzero"`
 	Type     CreateMessageType      `json:"type"`              // What to send: text, template, reaction, edit or revoke; the member of the same name carries its content.
 	Purpose  Patchable[SendPurpose] `json:"purpose,omitzero"`  // The purpose of the send. Set it explicitly; defaults to service when omitted.
 	Text     *MessageText           `json:"text,omitzero"`     // The text to send, for a text message.
 	Template *SendMessageTemplate   `json:"template,omitzero"` // Template sends render server-side; replies may use them too.
-	// Reaction, edit and revoke change an earlier message in a direct
+	// Reaction, edit and revoke change an earlier message in a
 	// chat. Edit and revoke apply to the agent's own messages and require
 	// whatsapp.message.write.
 	Reaction *MessageReaction `json:"reaction,omitzero"`
 	Edit     *MessageEdit     `json:"edit,omitzero"`   // The edit, for an edit operation.
 	Revoke   *MessageRevoke   `json:"revoke,omitzero"` // The message to delete for everyone, for a revoke operation.
-	// Makes a text or template send a reply quoting that chat message (a
-	// direct chat only); quoting a received message also requires
+	// Makes a text or template send a reply quoting that chat message.
+	// Quoting a received message also requires
 	// whatsapp.chat.read.
 	ReplyToID string `json:"reply_to_id,omitzero"`
-	// How the recipient phone is resolved; not allowed with reply_to_id or
+	// How the recipient phone is resolved; not allowed with chat_id, reply_to_id or
 	// an operation, which send to the message's chat.
 	Strategy SendMessageStrategy `json:"strategy,omitzero"`
 	// Send priority class. Defaults to normal.

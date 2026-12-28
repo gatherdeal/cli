@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633.
+// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
 package whatsappv1
 
 // The problem runtime of this package: RFC 9457 problem documents with the
@@ -198,6 +198,8 @@ const (
 type ViolationParams struct {
 	Min       *float64 `json:"min,omitempty"`
 	Max       *float64 `json:"max,omitempty"`
+	MinDate   string   `json:"min_date,omitempty"`
+	MaxDate   string   `json:"max_date,omitempty"`
 	MinLength *int     `json:"min_length,omitempty"`
 	MaxLength *int     `json:"max_length,omitempty"`
 	Allowed   []string `json:"allowed,omitempty"`
@@ -258,7 +260,7 @@ type violationWire struct {
 	Pointer   *string             `json:"pointer,omitempty"`
 	Parameter *violationParameter `json:"parameter,omitempty"`
 	Rule      ViolationRule       `json:"rule"`
-	Params    *ViolationParams    `json:"params,omitempty"`
+	Params    ViolationParams     `json:"params,omitzero"`
 	Detail    string              `json:"detail"`
 }
 
@@ -270,10 +272,8 @@ func (v *Violation) UnmarshalJSON(data []byte) error {
 	}
 	out := Violation{
 		Rule:   wire.Rule,
+		Params: wire.Params,
 		Detail: wire.Detail,
-	}
-	if wire.Params != nil {
-		out.Params = *wire.Params
 	}
 	switch {
 	case (wire.Pointer == nil) == (wire.Parameter == nil):
@@ -291,12 +291,8 @@ func (v *Violation) UnmarshalJSON(data []byte) error {
 func (v Violation) MarshalJSON() ([]byte, error) {
 	wire := violationWire{
 		Rule:   v.Rule,
+		Params: v.Params,
 		Detail: v.Detail,
-	}
-	if v.Params.Min != nil || v.Params.Max != nil || v.Params.MinLength != nil || v.Params.MaxLength != nil ||
-		len(v.Params.Allowed) > 0 || v.Params.Format != "" {
-		params := v.Params
-		wire.Params = &params
 	}
 	switch loc := v.location.(type) {
 	case PointerLocation:
@@ -644,6 +640,7 @@ const (
 	CodePreconditionFailed                        = "PRECONDITION_FAILED"
 	CodePreconditionRequired                      = "PRECONDITION_REQUIRED"
 	CodeRateLimited                               = "RATE_LIMITED"
+	CodeReviewChanged                             = "REVIEW_CHANGED"
 	CodeUnauthorized                              = "UNAUTHORIZED"
 	CodeUnavailable                               = "UNAVAILABLE"
 	CodeValidationFailed                          = "VALIDATION_FAILED"
@@ -663,6 +660,13 @@ const (
 	CodeWhatsAppBroadcastStateConflict            = "WHATSAPP_BROADCAST_STATE_CONFLICT"
 	CodeWhatsAppBroadcastSuppressionNotFound      = "WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND"
 	CodeWhatsAppChatNotFound                      = "WHATSAPP_CHAT_NOT_FOUND"
+	CodeWhatsAppChatOperationNotAllowed           = "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED"
+	CodeWhatsAppGroupAdminRequired                = "WHATSAPP_GROUP_ADMIN_REQUIRED"
+	CodeWhatsAppGroupInboxOff                     = "WHATSAPP_GROUP_INBOX_OFF"
+	CodeWhatsAppGroupRequestsUnsupported          = "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED"
+	CodeWhatsAppGroupRequestBusy                  = "WHATSAPP_GROUP_REQUEST_BUSY"
+	CodeWhatsAppGroupRequestLimitReached          = "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED"
+	CodeWhatsAppGroupRequestNotFound              = "WHATSAPP_GROUP_REQUEST_NOT_FOUND"
 	CodeWhatsAppMessageNotFound                   = "WHATSAPP_MESSAGE_NOT_FOUND"
 	CodeWhatsAppMessageOperationNotAllowed        = "WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED"
 	CodeWhatsAppMessagePriorityNotAllowed         = "WHATSAPP_MESSAGE_PRIORITY_NOT_ALLOWED"
@@ -1008,6 +1012,39 @@ func AsWhatsAppChatNotFoundDetails(err error) (ChatNotFoundDetails, bool) {
 		return zero, false
 	}
 	return decodeDetails[ChatNotFoundDetails](p.Details, false)
+}
+
+// AsWhatsAppChatOperationNotAllowedDetails returns the typed details of the WHATSAPP_CHAT_OPERATION_NOT_ALLOWED problem in err's chain.
+// Missing or incompatible details return false.
+func AsWhatsAppChatOperationNotAllowedDetails(err error) (ChatOperationNotAllowedDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeWhatsAppChatOperationNotAllowed {
+		var zero ChatOperationNotAllowedDetails
+		return zero, false
+	}
+	return decodeDetails[ChatOperationNotAllowedDetails](p.Details, false)
+}
+
+// AsWhatsAppGroupInboxOffDetails returns the typed details of the WHATSAPP_GROUP_INBOX_OFF problem in err's chain.
+// Missing or incompatible details return false.
+func AsWhatsAppGroupInboxOffDetails(err error) (GroupInboxOffDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeWhatsAppGroupInboxOff {
+		var zero GroupInboxOffDetails
+		return zero, false
+	}
+	return decodeDetails[GroupInboxOffDetails](p.Details, false)
+}
+
+// AsWhatsAppGroupRequestLimitReachedDetails returns the typed details of the WHATSAPP_GROUP_REQUEST_LIMIT_REACHED problem in err's chain.
+// Missing or incompatible details return false.
+func AsWhatsAppGroupRequestLimitReachedDetails(err error) (GroupRequestLimitDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeWhatsAppGroupRequestLimitReached {
+		var zero GroupRequestLimitDetails
+		return zero, false
+	}
+	return decodeDetails[GroupRequestLimitDetails](p.Details, false)
 }
 
 // AsWhatsAppMessageOperationNotAllowedDetails returns the typed details of the WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED problem in err's chain.

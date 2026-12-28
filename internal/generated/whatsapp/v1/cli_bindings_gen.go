@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633.
+// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
 package whatsappv1
 
 import (
@@ -759,8 +759,8 @@ func CLIBindings() []CLIBinding {
 			Command:     "whatsapp broadcasts resume",
 			Summary:     "Resume Broadcast",
 			HasBody:     false,
-			Keyed:       false,
-			Idempotency: "safe",
+			Keyed:       true,
+			Idempotency: "keyed",
 			Arguments: []CLIArgument{
 				{Name: "broadcast-id", WireName: "broadcast_id", In: "path", Required: true},
 			},
@@ -781,9 +781,10 @@ func CLIBindings() []CLIBinding {
 				if !ok || request == nil {
 					return nil, fmt.Errorf("whatsapp.broadcasts.resume: expected *ResumeBroadcastInput input, got %T", input)
 				}
-				if key != "" {
-					return nil, fmt.Errorf("whatsapp.broadcasts.resume: unexpected idempotency key")
+				if !validCLIKey(key) {
+					return nil, fmt.Errorf("whatsapp.broadcasts.resume: idempotency key must contain 1–128 visible ASCII characters")
 				}
+				opts = append(append([]RequestOption(nil), opts...), WithIdempotencyKey(key))
 				var raw jsontext.Value
 				var output BroadcastOutput
 				err := client.callResumeBroadcast(ctx, request, &output, &raw, opts)
@@ -1023,6 +1024,54 @@ func CLIBindings() []CLIBinding {
 			},
 		},
 		{
+			PublicID:    "whatsapp.chats.members.list",
+			Command:     "whatsapp chats members list",
+			Summary:     "Fetch Chat Members",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
+			Arguments: []CLIArgument{
+				{Name: "chat-id", WireName: "chat_id", In: "path", Required: true},
+				{Name: "page", WireName: "page", In: "query", Required: false},
+				{Name: "limit", WireName: "limit", In: "query", Required: false},
+				{Name: "after", WireName: "after", In: "query", Required: false},
+				{Name: "before", WireName: "before", In: "query", Required: false},
+				{Name: "total", WireName: "total", In: "query", Required: false},
+				{Name: "sort", WireName: "sort", In: "query", Required: false},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(FetchChatMembersInput)
+				if len(body) != 0 {
+					return nil, fmt.Errorf("whatsapp.chats.members.list: unexpected JSON body")
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"chat-id": {value: &input.ChatID, required: true},
+					"page":    {value: &input.Page, required: false},
+					"limit":   {value: &input.PageSize, required: false},
+					"after":   {value: &input.After, required: false},
+					"before":  {value: &input.Before, required: false},
+					"total":   {value: &input.Total, required: false},
+					"sort":    {value: &input.SortBy, required: false},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*FetchChatMembersInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("whatsapp.chats.members.list: expected *FetchChatMembersInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("whatsapp.chats.members.list: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				var output FetchChatMembersOutput
+				err := client.callFetchChatMembers(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
 			PublicID:    "whatsapp.chats.messages.list",
 			Command:     "whatsapp chats messages list",
 			Summary:     "Fetch Chat Messages",
@@ -1067,6 +1116,105 @@ func CLIBindings() []CLIBinding {
 				var raw jsontext.Value
 				var output FetchChatMessagesOutput
 				err := client.callFetchChatMessages(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "whatsapp.group_requests.create",
+			Command:     "whatsapp group-requests create",
+			Summary:     "Create Group Request",
+			HasBody:     true,
+			Keyed:       true,
+			Idempotency: "keyed",
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(CreateGroupRequestInput)
+				if err := bindCLIBody(body, &input); err != nil {
+					return nil, err
+				}
+				if err := bindCLIArguments(arguments, nil); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*CreateGroupRequestInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("whatsapp.group_requests.create: expected *CreateGroupRequestInput input, got %T", input)
+				}
+				if !validCLIKey(key) {
+					return nil, fmt.Errorf("whatsapp.group_requests.create: idempotency key must contain 1–128 visible ASCII characters")
+				}
+				opts = append(append([]RequestOption(nil), opts...), WithIdempotencyKey(key))
+				var raw jsontext.Value
+				var output CreateGroupRequestOutput
+				err := client.callCreateGroupRequest(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "whatsapp.group_requests.get",
+			Command:     "whatsapp group-requests get",
+			Summary:     "Get Group Request",
+			HasBody:     false,
+			Keyed:       false,
+			Idempotency: "safe",
+			Arguments: []CLIArgument{
+				{Name: "group-request-id", WireName: "group_request_id", In: "path", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(GetGroupRequestInput)
+				if len(body) != 0 {
+					return nil, fmt.Errorf("whatsapp.group_requests.get: unexpected JSON body")
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"group-request-id": {value: &input.GroupRequestID, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*GetGroupRequestInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("whatsapp.group_requests.get: expected *GetGroupRequestInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("whatsapp.group_requests.get: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				var output GetGroupRequestOutput
+				err := client.callGetGroupRequest(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "whatsapp.group_requests.preview_create",
+			Command:     "whatsapp group-requests preview-create",
+			Summary:     "Preview Create Group Request",
+			HasBody:     true,
+			Keyed:       false,
+			Idempotency: "safe",
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(PreviewCreateGroupRequestInput)
+				if err := bindCLIBody(body, &input); err != nil {
+					return nil, err
+				}
+				if err := bindCLIArguments(arguments, nil); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*PreviewCreateGroupRequestInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("whatsapp.group_requests.preview_create: expected *PreviewCreateGroupRequestInput input, got %T", input)
+				}
+				if key != "" {
+					return nil, fmt.Errorf("whatsapp.group_requests.preview_create: unexpected idempotency key")
+				}
+				var raw jsontext.Value
+				var output PreviewCreateGroupRequestOutput
+				err := client.callPreviewCreateGroupRequest(ctx, request, &output, &raw, opts)
 				return raw, err
 			},
 		},
