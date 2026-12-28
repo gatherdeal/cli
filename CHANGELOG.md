@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.20.0 (2026-12-28)
 
 - `whatsapp group-requests create` creates groups, adds members and renames
   groups. Use `preview-create` to check the change and `get` for member
