@@ -648,7 +648,10 @@ with an optional `--note` to add one number and return its suppression ID.
 For several numbers, use `whatsapp broadcast-suppressions batch-create --file
 <items.jsonl>` with `to` and optional `note` in each item.
 Write commands accept `--dry-run`. Starting or resuming a broadcast requires
-`--send`.
+`--send`. Resume now sends an idempotency key automatically and no longer
+fails for a missing key. You can supply `--idempotency-key`.
+
+### WhatsApp agents and messages
 
 These commands manage WhatsApp API agents. They do not create messaging inbox
 channels; those are a separate system. Registered agents consume paid quota
@@ -684,8 +687,10 @@ stops creation before dispatch; log in to establish the profile. Environment
 tokens have no cached profile binding.
 
 An update takes `--if-match` with the agent's `revision` from the latest
-`agents get`, passed unchanged with its double quotes, and a body with
-`outlet_id` (UUID, or null to remove the assignment). If the agent changed in
+`agents get`, passed unchanged with its double quotes. Set `outlet_id` to a
+UUID or null to remove the assignment. Set `is_group_inbox_enabled` to true
+or false to keep or discard group messages, or null to inherit the outlet
+or organization setting. Either change updates the revision. If the agent changed in
 between, the update fails with `PRECONDITION_FAILED` (exit 6). For example:
 
 ```json
@@ -697,7 +702,14 @@ variant carries an `id`: an existing variant's ID keeps it, a new UUID you
 generate adds one, and variants left out are removed. Template creation takes
 an idempotency key like the other creates.
 
-A new text or template message names an agent and recipient. A reply can use
+A new text or template message takes `agent_id` and `to` for a phone send,
+or `chat_id` for a direct or group chat. With `chat_id`, omit `to`, `strategy`
+and `reply_to_id`. A group message can have no `to` field.
+Replies, reactions, edits and revocations also work in groups.
+**Breaking** — message operation refusals no longer use `group_chat`.
+Handle `not_member` and `announce_only` instead.
+
+A reply can use
 `reply_to_id` for its chat, and a reaction, edit, or revoke uses its payload’s
 `target_id`. For example, this body sends a new text message.
 
@@ -709,7 +721,7 @@ Message status describes runtime acceptance, not recipient delivery.
 `--input` accepts inline JSON (starting with `{` or `[` after whitespace), a file path, or `-` for stdin. Writes accept `--dry-run` for a validated
 preview without dispatch. Configuration writes require `--yes`; message
 creation requires `--send` and the `whatsapp.message.send` permission.
-Agent, message and template creation accept `--idempotency-key`.
+Agent, message, group request and template creation accept `--idempotency-key`.
 Keys must match `^[A-Za-z0-9._:-]{8,128}$` and may
 not contain a credential, even within a longer key or with different casing.
 When the key is omitted the CLI generates one and reports it in
@@ -725,6 +737,48 @@ write retries.
 
 Paginated record lists support `--all`, `--limit`, and `--after`. Keep the same
 profile, outlet, and filters when continuing a list.
+
+### WhatsApp groups
+
+Group chats and their messages now appear alongside direct chats and messages.
+Check `group.inbox` on a group chat for the effective setting and its source.
+Listing members requires `whatsapp.chat.read`. To preview or change groups,
+choose **View and edit** and add `whatsapp.chat.write` under **Allow more**
+at login. Login suggests **View only** by default. Either permission lets
+you read a request.
+
+```sh
+gatherdeal whatsapp chats list --agent-id <agent-id>
+gatherdeal whatsapp chats members list <chat-id> --all
+gatherdeal whatsapp group-requests preview-create --agent <agent-id> --name Team --member +60123456789
+gatherdeal whatsapp group-requests create --agent <agent-id> --name Team --member +60123456789 --member +60123456780
+gatherdeal whatsapp group-requests create --chat <chat-id> --member +60123456789
+gatherdeal whatsapp group-requests create --chat <chat-id> --name "Sales team"
+gatherdeal whatsapp group-requests get <request-id>
+```
+
+Supply 1 to 20 distinct numbers in E.164 format, excluding the agent's
+number. Names take 1 to 25 characters. You can also use `--input` alone.
+
+```sh
+gatherdeal whatsapp group-requests create --input '{"type":"rename","rename":{"chat_id":"<chat-id>","name":"Sales"}}' --dry-run
+```
+
+Create shows the operation, agent, current and requested names where
+applicable, and every number. It marks opted-out numbers that will be
+skipped. Check the preview before confirming. Use `--dry-run` to stop
+after the preview. Scripts need `--yes`. If the details change before
+confirmation, `REVIEW_CHANGED` stops the write. Check a fresh preview.
+
+Create waits up to five minutes. Use `--no-wait` to return the receipt
+immediately. While pending (exit 9), use `group-requests get` with
+`data.id`. Check each entry in `data.members` even when `data.status` is
+`completed`. A member can still be `not_added`. A failed request changes
+nothing (create exits 6). For `unknown` (create exits 8), the group may
+already exist or the change may be complete. **Check the WhatsApp app
+before trying again.** A new key can create a duplicate group.
+
+### Read WhatsApp chats
 
 `whatsapp chats list` and `whatsapp chat-messages list` require
 `--agent-id <uuid>`. Use `gatherdeal whatsapp agents list` to find the agent ID.
