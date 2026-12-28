@@ -22,11 +22,11 @@ var whatsappSummaries = map[string]string{
 	"agents.get":         "Show one WhatsApp agent.",
 	"agents.pairing.get": "Check a WhatsApp agent's pairing once, without requesting a new code.",
 	"agents.create":      "Create a WhatsApp agent and return its pairing instructions.",
-	"agents.update":      "Change a WhatsApp agent's outlet.",
+	"agents.update":      "Change a WhatsApp agent's outlet or group inbox setting.",
 	"agents.delete":      "Delete a WhatsApp agent and unlink its device.",
 	"messages.list":      "List WhatsApp messages in the outlets this access may read.",
 	"messages.get":       "Show one WhatsApp message and its status.",
-	"messages.create":    "Send a WhatsApp message to one recipient.",
+	"messages.create":    "Send a WhatsApp message to a recipient or group.",
 }
 
 func whatsappCommands() []*Command {
@@ -261,10 +261,10 @@ func previewWhatsAppWrite(_ context.Context, inv *Invocation) (any, error) {
 	}
 	if update, ok := in.(*wa.UpdateAgentInput); ok {
 		return struct {
-			AgentID  string                `json:"agent_id"`
-			OutletID wa.Patchable[*string] `json:"outlet_id,omitzero"`
-			IfMatch  string                `json:"if_match"`
-		}{update.AgentID, update.OutletID, inv.str("if-match")}, nil
+			AgentID string `json:"agent_id"`
+			*wa.UpdateAgentInput
+			IfMatch string `json:"if_match"`
+		}{update.AgentID, update, inv.str("if-match")}, nil
 	}
 	if create, ok := in.(*wa.CreateAgentInput); ok {
 		if _, err = pairingPage(inv, "preview"); err != nil {

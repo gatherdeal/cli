@@ -308,6 +308,10 @@ func TestWhatsAppAgentUpdateIfMatch(t *testing.T) {
 		}
 		writeJSON(w, 200, `{"status":"success","agent":{"id":"`+waAgentID+`","revision":"\"r2\""}}`)
 	}
+	r := te.run("whatsapp", "agents", "update", waAgentID, "--input", `{"is_group_inbox_enabled":false}`, "--dry-run", "--if-match", `"r1"`)
+	if r.exit != 0 || r.data()["is_group_inbox_enabled"] != false {
+		t.Fatal(r.stdout)
+	}
 	base := []string{"whatsapp", "agents", "update", waAgentID, "--input", `{"outlet_id":null}`}
 	for _, tc := range []struct {
 		args []string
