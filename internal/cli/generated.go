@@ -343,6 +343,9 @@ func generatedCommand[A ~struct {
 			if err == nil && receipt.Status == wa.GroupRequestStatusUnknown {
 				inv.Env.stderrf("%s\n", groupWarning)
 			}
+			if err == nil && receipt.Status == wa.GroupRequestStatusFailed {
+				inv.Env.stderrf("%s\n", groupFailure(receipt))
+			}
 			return record, err
 		}
 		if result != "" {
@@ -393,6 +396,15 @@ func (inv *Invocation) commandBody(id string) (jsontext.Value, error) {
 	raw, err := ReadBody[json.RawMessage](inv.str("input"), inv.Env.Stdin)
 	if err != nil {
 		return nil, err
+	}
+	if id == groupPreview {
+		var in wa.PreviewCreateGroupRequestInput
+		if err := json.Unmarshal(*raw, &in); err != nil {
+			return nil, decodeError("--input", err)
+		}
+		if err := validateGroupInput(&in); err != nil {
+			return nil, err
+		}
 	}
 	return *raw, nil
 }

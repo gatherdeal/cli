@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"encoding/json/jsontext"
+	"strings"
 	"time"
 
 	"github.com/gatherdeal/cli/internal/auth"
@@ -35,19 +36,33 @@ func (inv *Invocation) groupBody() (jsontext.Value, error) {
 	}
 	var in wa.PreviewCreateGroupRequestInput
 	switch {
-	case uuidRE.MatchString(agent) && !inv.isSet("chat") && name != "" && len(members) > 0:
+	case uuidRE.MatchString(agent) && !inv.isSet("chat") && len(members) > 0:
 		in.Type = wa.GroupRequestTypeCreate
 		in.Create = &wa.GroupCreate{AgentID: agent, Name: name, Members: members}
 	case !inv.isSet("agent") && uuidRE.MatchString(chat) && !inv.isSet("name") && len(members) > 0:
 		in.Type = wa.GroupRequestTypeAddMembers
 		in.AddMembers = &wa.GroupAddMembers{ChatID: chat, Members: members}
-	case !inv.isSet("agent") && uuidRE.MatchString(chat) && name != "" && len(members) == 0:
+	case !inv.isSet("agent") && uuidRE.MatchString(chat) && len(members) == 0:
 		in.Type = wa.GroupRequestTypeRename
 		in.Rename = &wa.GroupRename{ChatID: chat, Name: name}
 	default:
 		return nil, usageError("use --agent --name --member, --chat --member, or --chat --name")
 	}
+	if err := validateGroupInput(&in); err != nil {
+		return nil, err
+	}
 	return json.Marshal(in)
+}
+
+func validateGroupInput(in *wa.PreviewCreateGroupRequestInput) error {
+	if in.Type == wa.GroupRequestTypeCreate && (in.Create == nil || strings.TrimSpace(in.Create.Name) == "") ||
+		in.Type == wa.GroupRequestTypeRename && (in.Rename == nil || strings.TrimSpace(in.Rename.Name) == "") {
+		return usageError("Enter a group name.")
+	}
+	if in.Create != nil && len(in.Create.Members) > 20 || in.AddMembers != nil && len(in.AddMembers.Members) > 20 {
+		return usageError("Supply at most 20 members per request.")
+	}
+	return nil
 }
 
 func (inv *Invocation) printGroupPreview(raw jsontext.Value) bool {
@@ -80,8 +95,15 @@ func (inv *Invocation) printGroupPreview(raw jsontext.Value) bool {
 	return true
 }
 
-func groupResult(raw jsontext.Value, correlation string) (json.RawMessage, wa.GroupRequestReceipt, error) {
-	var receipt wa.GroupRequestReceipt
+func groupFailure(r wa.GroupRequest) string {
+	if r.Error != nil && r.Error.Code != "" {
+		return "WhatsApp group request failed: " + r.Error.Code
+	}
+	return "WhatsApp group request failed"
+}
+
+func groupResult(raw jsontext.Value, correlation string) (json.RawMessage, wa.GroupRequest, error) {
+	var receipt wa.GroupRequest
 	record, err := httpx.ResultMember(raw, "group_request", correlation)
 	if err != nil {
 		return nil, receipt, err
@@ -98,6 +120,7 @@ func (inv *Invocation) awaitGroupRequest(ctx context.Context, raw jsontext.Value
 		return nil, err
 	}
 	id := receipt.ID
+	hint := "Check the request with gatherdeal whatsapp group-requests get " + id
 	if !inv.boolean("no-wait") {
 		get, err := waOperation(groupGet).connect(inv)
 		if err != nil {
@@ -107,13 +130,12 @@ func (inv *Invocation) awaitGroupRequest(ctx context.Context, raw jsontext.Value
 		for i := 0; i < 150 && inv.Env.now().Before(deadline); i++ {
 			if i > 0 {
 				if err := inv.sleep(ctx, 2*time.Second); err != nil {
-					return data, err
+					return data, output.Errorf(output.ExitInterrupted, output.CodeInterrupted, "interrupted").WithCause(err).WithHint(hint)
 				}
 			}
 			answer, corr, err := get(ctx, &wa.GetGroupRequestInput{GroupRequestID: id}, "")
 			inv.Meta.CorrelationID = corr
 			if err != nil {
-				hint := "Check the request with gatherdeal whatsapp group-requests get " + id
 				if receipt.Status == wa.GroupRequestStatusUnknown {
 					hint = groupWarning + " " + hint
 				}
@@ -133,7 +155,7 @@ func (inv *Invocation) awaitGroupRequest(ctx context.Context, raw jsontext.Value
 	case wa.GroupRequestStatusPending:
 		return data, output.Errorf(output.ExitActionRequired, "CLI_GROUP_REQUEST_PENDING", "request pending. Check with gatherdeal whatsapp group-requests get %s", id)
 	case wa.GroupRequestStatusFailed:
-		return data, output.Errorf(output.ExitConflict, "CLI_GROUP_REQUEST_FAILED", "WhatsApp group request failed")
+		return data, output.Errorf(output.ExitConflict, "CLI_GROUP_REQUEST_FAILED", "%s", groupFailure(receipt))
 	case wa.GroupRequestStatusUnknown:
 		return data, output.Errorf(output.ExitUnavailable, output.CodeWriteOutcomeUnknown, groupWarning)
 	}

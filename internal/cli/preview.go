@@ -247,7 +247,7 @@ func previewedCommand(summary string, write, preview boundOperation) *Command {
 			}
 		}
 		if err != nil {
-			return nil, previewedWriteError(auth.Explain(err), key)
+			return nil, previewedWriteError(auth.Explain(err), key, op.PublicID)
 		}
 		if op.PublicID == groupCreate {
 			return inv.awaitGroupRequest(ctx, raw)
@@ -272,7 +272,7 @@ func previewedCommand(summary string, write, preview boundOperation) *Command {
 
 // previewedWriteError adds what to do next to a failed write. The CLI never
 // previews and writes again by itself.
-func previewedWriteError(err error, key string) error {
+func previewedWriteError(err error, key, operation string) error {
 	var e *output.Error
 	if !errors.As(err, &e) {
 		return err
@@ -281,6 +281,10 @@ func previewedWriteError(err error, key string) error {
 	case e.Code == codeReviewChanged:
 		e.Hint = "The details changed since the preview, so nothing was written. Run the command again to see the new preview."
 	case key != "" && (e.Code == output.CodeWriteOutcomeUnknown || e.Exit == output.ExitUnavailable):
+		if operation == groupCreate {
+			e.Hint = groupWarning + " It is safe to repeat the same request with --idempotency-key " + key + "."
+			break
+		}
 		e.Hint = "Read the record before doing anything else. A repeat with --idempotency-key " + key +
 			" never acts twice, but may answer with a conflict because the preview has changed."
 	}

@@ -706,7 +706,7 @@ A new text or template message takes `agent_id` and `to` for a phone send,
 or `chat_id` for a direct or group chat. With `chat_id`, omit `to`, `strategy`
 and `reply_to_id`. A group message can have no `to` field.
 Replies, reactions, edits and revocations also work in groups.
-**Breaking** — message operation refusals no longer use `group_chat`.
+**Breaking:** Message operation refusals no longer use `group_chat`.
 Handle `not_member` and `announce_only` instead.
 
 A reply can use
@@ -740,7 +740,9 @@ profile, outlet, and filters when continuing a list.
 
 ### WhatsApp groups
 
-Group chats and their messages now appear alongside direct chats and messages.
+**Breaking:** Chat lists now include groups. Group chats have no phone number.
+Scripts must allow for a missing phone number. Group messages now appear
+alongside direct messages.
 Check `group.inbox` on a group chat for the effective setting and its source.
 Listing members requires `whatsapp.chat.read`. To preview or change groups,
 choose **View and edit** and add `whatsapp.chat.write` under **Allow more**
@@ -767,8 +769,9 @@ gatherdeal whatsapp group-requests create --input '{"type":"rename","rename":{"c
 Create shows the operation, agent, current and requested names where
 applicable, and every number. It marks opted-out numbers that will be
 skipped. Check the preview before confirming. Use `--dry-run` to stop
-after the preview. Scripts need `--yes`. If the details change before
-confirmation, `REVIEW_CHANGED` stops the write. Check a fresh preview.
+after the preview. Scripts need `--yes`. If the members or their opt-out
+status change between preview and write, `REVIEW_CHANGED` stops the write.
+A change to the group name does not trigger this check.
 
 Create waits up to five minutes. Use `--no-wait` to return the receipt
 immediately. While pending (exit 9), use `group-requests get` with
@@ -953,7 +956,7 @@ filtered output keeps the same envelope and schema, including the complete
 | 6 | Conflict or other business error; `CLI_SKILL_CONFLICT` for differing skill files without `--force` (`error.details.paths`: all relative conflicting file paths; `error.details.dir`: absolute install directory). Re-run with `--force` to overwrite only if the person agrees. |
 | 7 | Rate limited; try again later |
 | 8 | Network, TLS or timeout failure, or a server error |
-| 9 | A person must act first: approve the login, confirm a server, choose a credential store, pair WhatsApp, confirm a write or an uninstall, or install an update |
+| 9 | A person must act first: approve the login, confirm a server, choose a credential store, pair WhatsApp, confirm a write or an uninstall, or install an update. A group request also exits 9 if still pending after the wait or with `--no-wait`. |
 | 10 | Partial completion: a batch command committed some chunks and not others (`CLI_BATCH_INCOMPLETE`); `data` lists each item's state |
 | 130 | Interrupted |
 

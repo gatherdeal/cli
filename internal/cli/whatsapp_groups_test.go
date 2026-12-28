@@ -1,10 +1,14 @@
 package cli
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	wa "github.com/gatherdeal/cli/internal/generated/whatsapp/v1"
 )
@@ -95,13 +99,15 @@ func TestGroupAddNoWait(t *testing.T) {
 	}
 }
 
+const renamePreview = `{"status":"success","review":{"type":"rename","agent_id":"` + waAgentID + `","chat_id":"` + waOutletID + `","members":[]},"labels":{"agent_name":"Sales","chat_name":"Old","requested_name":"Team"},"write_inputs":{"expected_review_digest":"facts"}}`
+
 func TestGroupUnknown(t *testing.T) {
 	f, te := loggedIn(t)
 	calls := 0
 	f.whatsapp = func(w http.ResponseWriter, r *http.Request) {
 		calls++
 		if r.URL.Path == groupPath+"/preview" {
-			writeJSON(w, 200, `{"status":"success","review":{"type":"rename","agent_id":"`+waAgentID+`","chat_id":"`+waOutletID+`","members":[]},"labels":{"agent_name":"Sales","chat_name":"Old","requested_name":"Team"},"write_inputs":{"expected_review_digest":"facts"}}`)
+			writeJSON(w, 200, renamePreview)
 			return
 		}
 		writeJSON(w, 201, `{"status":"success","group_request":{"id":"`+waAgentID+`","status":"unknown"}}`)
@@ -109,5 +115,73 @@ func TestGroupUnknown(t *testing.T) {
 	r := te.run("whatsapp", "group-requests", "create", "--input", `{"type":"rename","rename":{"chat_id":"`+waOutletID+`","name":"Team"}}`, "--yes", "--no-wait")
 	if r.exit != 8 || calls != 2 || r.data()["status"] != "unknown" || !strings.Contains(r.stderr, "Check the WhatsApp app") {
 		t.Fatal(r.stderr, r.stdout)
+	}
+}
+
+func TestGroupLostAnswer(t *testing.T) {
+	f, te := loggedIn(t)
+	f.whatsapp = func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == groupPath+"/preview" {
+			writeJSON(w, 200, renamePreview)
+			return
+		}
+		w.WriteHeader(http.StatusBadGateway)
+	}
+	r := te.run("whatsapp", "group-requests", "create", "--chat", waOutletID, "--name", "Team", "--yes", "--idempotency-key", "rename-key")
+	if r.exit != 8 || !strings.Contains(r.stderr, groupWarning) || !strings.Contains(r.stderr, "safe to repeat the same request with --idempotency-key rename-key") {
+		t.Fatal(r.stderr, r.stdout)
+	}
+}
+
+func TestGroupInterruptedWait(t *testing.T) {
+	f, te := loggedIn(t)
+	f.whatsapp = func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case groupPath + "/preview":
+			writeJSON(w, 200, renamePreview)
+		case groupPath:
+			writeJSON(w, 201, groupPending)
+		default:
+			writeJSON(w, 200, groupPending)
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var stdout, stderr bytes.Buffer
+	env := &Env{
+		Stdout: &stdout, Stderr: &stderr, Keyring: te.keyring, HTTPBase: f.transport(),
+		Getenv: func(k string) string { return te.vars[k] }, Now: te.now,
+		Sleep: func(ctx context.Context, _ time.Duration) error { cancel(); return ctx.Err() },
+	}
+	exit := Run(ctx, env, []string{"whatsapp", "group-requests", "create", "--chat", waOutletID, "--name", "Team", "--yes"})
+	if exit != 130 || !strings.Contains(stderr.String(), "Check the request with gatherdeal whatsapp group-requests get "+waAgentID) {
+		t.Fatal(stderr.String(), stdout.String())
+	}
+}
+
+func TestGroupInputBeforePreview(t *testing.T) {
+	f, te := loggedIn(t)
+	before := f.requests.Load()
+	flags := []string{"--chat", waOutletID}
+	var phones []string
+	for i := range 21 {
+		phone := fmt.Sprintf("+601234567%02d", i)
+		flags = append(flags, "--member", phone)
+		phones = append(phones, phone)
+	}
+	members, _ := json.Marshal(phones)
+	for _, tc := range []struct {
+		args    []string
+		message string
+	}{
+		{flags, "Supply at most 20 members per request."},
+		{[]string{"--input", `{"type":"create","create":{"agent_id":"` + waAgentID + `","name":"Team","members":` + string(members) + `}}`}, "Supply at most 20 members per request."},
+		{[]string{"--agent", waAgentID, "--member", phones[0]}, "Enter a group name."},
+		{[]string{"--input", `{"type":"rename","rename":{"chat_id":"` + waOutletID + `","name":"  "}}`}, "Enter a group name."},
+	} {
+		r := te.run(append([]string{"whatsapp", "group-requests", "create", "--yes"}, tc.args...)...)
+		if r.exit != 2 || !strings.Contains(r.stderr, tc.message) || f.requests.Load() != before {
+			t.Fatal(r.stderr, r.stdout)
+		}
 	}
 }
