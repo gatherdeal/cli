@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633.
+// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
 
 // Package whatsappv1 calls the published whatsapp v1 operations
 // described by contracts/whatsapp/v1/openapi.json. It imports the
@@ -35,7 +35,7 @@ const (
 	Version = "v1"
 	// BundleDigest is the digest of the public contract this package was
 	// generated from (see contracts/manifest.json).
-	BundleDigest = "sha256:3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633"
+	BundleDigest = "sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc"
 	// DefaultBaseURL is the production service root; request paths
 	// ("/v1/...") are appended to it.
 	DefaultBaseURL = "https://api.gatherdeal.ai/whatsapp"

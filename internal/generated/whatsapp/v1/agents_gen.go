@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633.
+// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
 package whatsappv1
 
 import (
@@ -193,9 +193,9 @@ func (c *Client) callFetchAgent(ctx context.Context, input *FetchAgentInput, out
 
 // UpdateAgent calls PATCH /v1/agents/:agent_id (whatsapp.agents.update).
 //
-// UpdateAgent changes or clears a WhatsApp agent's outlet assignment and
-// returns the updated agent. Use when reassigning an agent or removing its
-// outlet assignment.
+// UpdateAgent updates the outlet assignment or group inbox override of a
+// WhatsApp agent. Use null to clear an assignment or inherit the group inbox
+// setting.
 func (c *Client) UpdateAgent(ctx context.Context, input *UpdateAgentInput, opts ...RequestOption) (*UpdateAgentOutput, error) {
 	var out UpdateAgentOutput
 	if err := c.callUpdateAgent(ctx, input, &out, nil, opts); err != nil {

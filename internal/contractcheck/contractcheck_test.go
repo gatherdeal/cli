@@ -537,7 +537,11 @@ func TestRequestFlagsMatchContracts(t *testing.T) {
 						t.Errorf("%s: expected a request body supplied by required --to and optional --note", c.Name())
 					}
 				}
-				if hasInput && input.Required != (route.ID != "whatsapp.agents.create") {
+				groupBody := route.ID == "whatsapp.group_requests.create" || route.ID == "whatsapp.group_requests.preview_create"
+				if groupBody && (flags["agent"].Kind != "string" || flags["chat"].Kind != "string" || flags["name"].Kind != "string" || flags["member"].Kind != "string[]") {
+					t.Errorf("%s: expected --agent, --chat, --name and repeatable --member", c.Name())
+				}
+				if hasInput && input.Required != (route.ID != "whatsapp.agents.create" && !groupBody) {
 					t.Errorf("%s: unexpected --input required=%v", c.Name(), input.Required)
 				}
 				_, hasKey := flags["idempotency-key"]

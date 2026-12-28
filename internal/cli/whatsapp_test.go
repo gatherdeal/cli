@@ -256,6 +256,7 @@ func TestMessageCreateVariants(t *testing.T) {
 		writeJSON(w, 200, `{"status":"success","message":{"id":"`+waAgentID+`"}}`)
 	}
 	const address = `"agent_id":"` + waAgentID + `","to":"+60 12-345 6789",`
+	const chat = `"chat_id":"` + waAgentID + `",`
 	const reply = `"reply_to_id":"` + waAgentID + `",`
 	const target = `"target_id":"` + waAgentID + `"`
 	const zeroReply = `"reply_to_id":"00000000-0000-0000-0000-000000000000",`
@@ -267,6 +268,7 @@ func TestMessageCreateVariants(t *testing.T) {
 		members string
 		valid   bool
 	}{
+		{chat + text, true}, {chat + address + text, false},
 		{address + text, true}, {address + template, true}, {reply + text, true}, {reply + template, true}, {reaction, true},
 		{`"type":"edit","edit":{` + target + `,"body":"fixed"}`, true}, {`"type":"revoke","revoke":{` + target + `}`, true},
 		{address + zeroReply + text, false}, {address + zeroReply + template, false},
@@ -305,6 +307,10 @@ func TestWhatsAppAgentUpdateIfMatch(t *testing.T) {
 			t.Errorf("unexpected request %s %s If-Match=%q body=%s", r.Method, r.URL, r.Header.Get("If-Match"), body)
 		}
 		writeJSON(w, 200, `{"status":"success","agent":{"id":"`+waAgentID+`","revision":"\"r2\""}}`)
+	}
+	r := te.run("whatsapp", "agents", "update", waAgentID, "--input", `{"is_group_inbox_enabled":false}`, "--dry-run", "--if-match", `"r1"`)
+	if r.exit != 0 || r.data()["is_group_inbox_enabled"] != false {
+		t.Fatal(r.stdout)
 	}
 	base := []string{"whatsapp", "agents", "update", waAgentID, "--input", `{"outlet_id":null}`}
 	for _, tc := range []struct {

@@ -257,11 +257,10 @@ func generatedCommand[A ~struct {
 			}
 			input = &wa.CreateBroadcastSuppressionInput{To: to, Note: inv.str("note")}
 		} else if hasBody {
-			v, err := ReadBody[json.RawMessage](inv.str("input"), inv.Env.Stdin)
+			body, err = inv.commandBody(op.PublicID)
 			if err != nil {
 				return nil, err
 			}
-			body = *v
 			if !op.ReadOnly() {
 				if err := validateJSON(body, writeContracts()[op.PublicID].request); err != nil {
 					return nil, usageError("invalid --input: %v", err)
@@ -339,6 +338,16 @@ func generatedCommand[A ~struct {
 		if len(raw) == 0 {
 			return nil, nil
 		}
+		if op.PublicID == groupGet {
+			record, receipt, err := groupResult(raw, inv.Meta.CorrelationID)
+			if err == nil && receipt.Status == wa.GroupRequestStatusUnknown {
+				inv.Env.stderrf("%s\n", groupWarning)
+			}
+			if err == nil && receipt.Status == wa.GroupRequestStatusFailed {
+				inv.Env.stderrf("%s\n", groupFailure(receipt))
+			}
+			return record, err
+		}
 		if result != "" {
 			return httpx.ResultMember(raw, result, inv.Meta.CorrelationID)
 		}
@@ -359,11 +368,45 @@ func generatedCommand[A ~struct {
 			FlagSpec{Name: "note", Kind: kindString, Usage: "Note recorded when the number is first added."},
 		)
 	} else if hasBody {
-		input := flagInput
-		input.Required = true
-		c.Flags = append(c.Flags, input)
+		c.addBodyFlags(op.PublicID)
 	}
 	return c
+}
+
+func (c *Command) addBodyFlags(id string) {
+	input := flagInput
+	input.Required = id != groupPreview
+	c.Flags = append(c.Flags, input)
+	if id == groupPreview {
+		c.Flags = append(c.Flags, groupFlags...)
+	}
+}
+
+func (inv *Invocation) commandBody(id string) (jsontext.Value, error) {
+	if id == groupPreview {
+		for _, f := range groupFlags {
+			if inv.isSet(f.Name) {
+				if inv.isSet("input") {
+					return nil, usageError("use --input or group flags, not both")
+				}
+				return inv.groupBody()
+			}
+		}
+	}
+	raw, err := ReadBody[json.RawMessage](inv.str("input"), inv.Env.Stdin)
+	if err != nil {
+		return nil, err
+	}
+	if id == groupPreview {
+		var in wa.PreviewCreateGroupRequestInput
+		if err := json.Unmarshal(*raw, &in); err != nil {
+			return nil, decodeError("--input", err)
+		}
+		if err := validateGroupInput(&in); err != nil {
+			return nil, err
+		}
+	}
+	return *raw, nil
 }
 
 func (inv *Invocation) bindingArguments(params []commandParameter) (map[string]jsontext.Value, error) {

@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633.
+// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
 package whatsappv1
 
 import (
@@ -133,6 +133,108 @@ func (c *Client) callChatPath(ctx context.Context, input *ChatPathInput, out any
 	}
 	path := fmt.Sprintf("/v1/chats/%s", url.PathEscape(input.ChatID))
 	return c.do(ctx, http.MethodGet, path, nil, nil, out, raw, opts)
+}
+
+// FetchChatMembers calls GET /v1/chats/:chat_id/members (whatsapp.chats.members.list).
+//
+// FetchChatMembers lists members visible to the caller in one WhatsApp chat.
+// Use when reviewing the group membership of a known conversation.
+func (c *Client) FetchChatMembers(ctx context.Context, input *FetchChatMembersInput, opts ...RequestOption) (*FetchChatMembersOutput, error) {
+	var out FetchChatMembersOutput
+	if err := c.callFetchChatMembers(ctx, input, &out, nil, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *Client) callFetchChatMembers(ctx context.Context, input *FetchChatMembersInput, out any, raw *jsontext.Value, opts []RequestOption) error {
+	if input == nil {
+		return fmt.Errorf("FetchChatMembers: %w", ErrNilInput)
+	}
+	path := fmt.Sprintf("/v1/chats/%s/members", url.PathEscape(input.ChatID))
+	q := url.Values{}
+	{
+		if input.Page != 0 {
+			q.Set("page", strconv.FormatInt(int64(input.Page), 10))
+		}
+		if input.PageSize != 0 {
+			q.Set("limit", strconv.FormatInt(int64(input.PageSize), 10))
+		}
+		if input.After != "" {
+			q.Set("after", input.After)
+		}
+		if input.Before != "" {
+			q.Set("before", input.Before)
+		}
+		if input.Total != "" {
+			q.Set("total", string(input.Total))
+		}
+		if input.SortBy != "" {
+			q.Set("sort", input.SortBy)
+		}
+	}
+	return c.do(ctx, http.MethodGet, path, q, nil, out, raw, opts)
+}
+
+// FetchChatMembersAll walks forward through every page of FetchChatMembers with cursors
+// (total=none, limit=100 when unset), starting at input.After when set
+// (resume) and at the first row otherwise. It is a live traversal, not a
+// snapshot: rows changed during the walk may be missed or seen out of order.
+// opts apply to every page request. Stop early by breaking out of the loop. A non-empty input.Before is an
+// error; the walk also stops with an error when a page reports more rows
+// without a next cursor (a non-seekable sort) or a cursor repeats.
+func (c *Client) FetchChatMembersAll(ctx context.Context, input *FetchChatMembersInput, opts ...RequestOption) iter.Seq2[ChatMember, error] {
+	return func(yield func(ChatMember, error) bool) {
+		var zero ChatMember
+		var in FetchChatMembersInput
+		if input != nil {
+			in = *input
+		}
+		if in.Before != "" {
+			yield(zero, errors.New("FetchChatMembersAll: before is not supported; the iterator walks forward only"))
+			return
+		}
+		in.Page = 0
+		in.Total = "none"
+		if in.PageSize == 0 {
+			in.PageSize = 100
+		}
+		seen := map[string]struct{}{}
+		for {
+			if err := ctx.Err(); err != nil {
+				yield(zero, err)
+				return
+			}
+			out, err := c.FetchChatMembers(ctx, &in, opts...)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			page := out.Members
+			if page.Data == nil {
+				yield(zero, errors.New("FetchChatMembersAll: response has no page"))
+				return
+			}
+			for _, item := range page.Data {
+				if !yield(item, nil) {
+					return
+				}
+			}
+			if !page.HasNextPage {
+				return
+			}
+			if page.NextCursor == "" {
+				yield(zero, errors.New("FetchChatMembersAll: more rows but no next cursor; the sort does not support cursors"))
+				return
+			}
+			if _, dup := seen[page.NextCursor]; dup {
+				yield(zero, errors.New("FetchChatMembersAll: the server repeated a cursor"))
+				return
+			}
+			seen[page.NextCursor] = struct{}{}
+			in.After = page.NextCursor
+		}
+	}
 }
 
 // FetchChatMessages calls GET /v1/chats/:chat_id/messages (whatsapp.chats.messages.list).

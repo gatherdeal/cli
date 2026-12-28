@@ -15,7 +15,7 @@ func TestGroupHelp(t *testing.T) {
 		{nil, "Install or print the GatherDeal agent skill."},
 		{[]string{"skills", "--help"}, "install"},
 		{[]string{"skills", "install", "--help"}, "--scope"},
-		{[]string{"--help"}, "Manage WhatsApp agents and send WhatsApp messages."},
+		{[]string{"--help"}, "Manage WhatsApp agents, groups and messages."},
 		{[]string{"whatsapp"}, "List, create, pair, update and delete WhatsApp agents."},
 		{[]string{"crm"}, "Usage: gatherdeal crm <command>"},
 		{[]string{"crm", "--help"}, "contacts"},

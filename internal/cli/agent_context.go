@@ -268,7 +268,17 @@ var appNotes = map[string]string{
 	"whatsapp": `- These agents serve the WhatsApp API. They do not appear as messaging inbox
   channels; messaging channels are a separate system.
 - Pass the required --agent-id UUID to whatsapp chats list and
-  whatsapp chat-messages list.
+  whatsapp chat-messages list. Both include groups. Use whatsapp chats
+  members list <chat_id> for group members (whatsapp.chat.read).
+- For whatsapp group-requests create and preview-create, turn on "Send messages
+  to customers" at login; it includes whatsapp.chat.write. Use --agent ID --name NAME --member PHONE to
+  create, --chat ID --member PHONE to add, or --chat ID --name NAME to rename.
+  Repeat --member for each number. Run create with --dry-run and show the
+  person the agent, group, every number and which will be skipped. Use --yes
+  only after approval. If the preview changes, ask again.
+- With --no-wait, check whatsapp group-requests get <id> for status and
+  member outcomes. For unknown, the group may exist or the change may be
+  complete. Check the WhatsApp app before trying again. Never retry with a new key.
 - Use whatsapp broadcast-suppressions delete <suppression_id> to remove
   a suppression.
 - gatherdeal whatsapp chat-messages list --agent-id UUID --after-rev 0 --count 100
@@ -298,7 +308,7 @@ var appNotes = map[string]string{
 - message-templates replace sends the whole template: every variant carries
   an id, the existing variant's id to keep it or a new UUID you generate to
   add one. Variants left out are removed.
-- messages create sends to one recipient. Message status describes runtime
+- messages create takes chat_id for a direct or group chat. Status describes runtime
   acceptance, not recipient delivery.
 `,
 }

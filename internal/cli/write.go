@@ -88,6 +88,13 @@ func (inv *Invocation) writeOptions(policy WritePolicy) WriteOptions {
 
 var idempotencyKeyRE = regexp.MustCompile(`^[A-Za-z0-9._:-]{8,128}$`)
 
+func requiresSend(op contracts.Operation) bool {
+	if op.PublicID == groupCreate && op.ConfirmsPreview() {
+		return false
+	}
+	return op.Effect.Interaction == "external"
+}
+
 // PrepareWrite does not make a request. Call before executing a write; dry-run
 // callers must return a typed preview and never invoke the mutation endpoint.
 func PrepareWrite(op contracts.Operation, policy WritePolicy, opts WriteOptions, meta *output.Meta, red *output.Redactor) error {
@@ -97,7 +104,7 @@ func PrepareWrite(op contracts.Operation, policy WritePolicy, opts WriteOptions,
 	if op.ReadOnly() || op.Effect.Mutation == "" {
 		return usageError("operation %s is not a declared write", op.PublicID)
 	}
-	if op.Effect.Interaction == "external" && policy.Confirmation != ConfirmSend {
+	if requiresSend(op) && policy.Confirmation != ConfirmSend {
 		return usageError("external writes require --send")
 	}
 	key := opts.IdempotencyKey

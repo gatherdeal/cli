@@ -32825,8 +32825,8 @@
       "service_path": "/whatsapp",
       "contract": "contracts/whatsapp/v1/openapi.json",
       "go_package": "internal/generated/whatsapp/v1",
-      "digest": "sha256:3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633",
-      "generated_go_digest": "sha256:0455eff34d502b00069333edabfdb1413948526cd8c8dcb302c8fb0e9b2b9ddf",
+      "digest": "sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc",
+      "generated_go_digest": "sha256:51620ff0e0917de664874a2ed12aa972aa36338fa20f9b3f31b200d2b2bae564",
       "operations": [
         {
           "public_id": "whatsapp.agents.create",
@@ -36068,7 +36068,7 @@
             ]
           },
           "outlet_scope": "filtered",
-          "idempotency": "safe",
+          "idempotency": "keyed",
           "errors": [
             {
               "code": "BAD_REQUEST",
@@ -37237,6 +37237,189 @@
           "output_type": "FetchChatsOutput"
         },
         {
+          "public_id": "whatsapp.chats.members.list",
+          "command": "whatsapp chats members list",
+          "tool": "whatsapp_chats_members_list",
+          "method": "GET",
+          "path": "/v1/chats/:chat_id/members",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "whatsapp.chat.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "sortable_fields": [
+            "create_at"
+          ],
+          "pagination": {
+            "style": "adaptive",
+            "page_param": "page",
+            "page_size_param": "limit",
+            "after_param": "after",
+            "before_param": "before",
+            "total_param": "total",
+            "default_page_size": 20,
+            "max_page_size": 100,
+            "max_offset": 10000,
+            "result_field": "members",
+            "items_field": "data",
+            "page_field": "page",
+            "page_size_field": "page_size",
+            "has_next_page_field": "has_next_page",
+            "has_prev_page_field": "has_prev_page",
+            "next_cursor_field": "next_cursor",
+            "prev_cursor_field": "prev_cursor",
+            "total_items_field": "total_items",
+            "total_pages_field": "total_pages"
+          },
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_CURSOR_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "PAGINATION_PARAMS_INVALID",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_CHAT_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            }
+          ],
+          "go_method": "FetchChatMembers",
+          "input_type": "FetchChatMembersInput",
+          "output_type": "FetchChatMembersOutput"
+        },
+        {
           "public_id": "whatsapp.chats.messages.list",
           "command": "whatsapp chats messages list",
           "tool": "whatsapp_chats_messages_list",
@@ -37420,6 +37603,585 @@
           "go_method": "FetchChatMessages",
           "input_type": "FetchChatMessagesInput",
           "output_type": "FetchChatMessagesOutput"
+        },
+        {
+          "public_id": "whatsapp.group_requests.create",
+          "command": "whatsapp group-requests create",
+          "tool": "whatsapp_group_requests_create",
+          "method": "POST",
+          "path": "/v1/group-requests",
+          "elicitation": {
+            "kind": "confirm_preview",
+            "reason": "external_communication",
+            "preview": "whatsapp.group_requests.preview_create",
+            "caller_inputs": [
+              "type",
+              "create",
+              "add_members",
+              "rename"
+            ],
+            "write_inputs": [
+              "expected_review_digest"
+            ]
+          },
+          "effect": {
+            "mutation": "non_additive",
+            "interaction": "external",
+            "risks": [
+              "external_communication"
+            ]
+          },
+          "permissions": {
+            "allOf": [
+              "whatsapp.chat.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "REVIEW_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_AGENT_LOGGED_OUT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_AGENT_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_AGENT_NOT_READY",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_CHAT_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_GROUP_ADMIN_REQUIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_GROUP_REQUEST_BUSY",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED",
+              "status": 409,
+              "retryable": false
+            }
+          ],
+          "go_method": "CreateGroupRequest",
+          "input_type": "CreateGroupRequestInput",
+          "output_type": "CreateGroupRequestOutput"
+        },
+        {
+          "public_id": "whatsapp.group_requests.get",
+          "command": "whatsapp group-requests get",
+          "tool": "whatsapp_group_requests_get",
+          "method": "GET",
+          "path": "/v1/group-requests/:group_request_id",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "anyOf": [
+              "whatsapp.chat.read",
+              "whatsapp.chat.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_GROUP_REQUEST_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            }
+          ],
+          "go_method": "GetGroupRequest",
+          "input_type": "GetGroupRequestInput",
+          "output_type": "GetGroupRequestOutput"
+        },
+        {
+          "public_id": "whatsapp.group_requests.preview_create",
+          "command": "whatsapp group-requests preview-create",
+          "tool": "whatsapp_group_requests_preview_create",
+          "method": "POST",
+          "path": "/v1/group-requests/preview",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "whatsapp.chat.write"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "REVIEW_CHANGED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_AGENT_LOGGED_OUT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_AGENT_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_AGENT_NOT_READY",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_CHAT_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_GROUP_ADMIN_REQUIRED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_GROUP_REQUEST_BUSY",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED",
+              "status": 409,
+              "retryable": false
+            }
+          ],
+          "go_method": "PreviewCreateGroupRequest",
+          "input_type": "PreviewCreateGroupRequestInput",
+          "output_type": "PreviewCreateGroupRequestOutput"
         },
         {
           "public_id": "whatsapp.message_templates.create",
@@ -38578,6 +39340,21 @@
               "retryable": true
             },
             {
+              "code": "WHATSAPP_CHAT_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_GROUP_INBOX_OFF",
+              "status": 409,
+              "retryable": false
+            },
+            {
               "code": "WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED",
               "status": 409,
               "retryable": false
@@ -39556,6 +40333,14 @@
           "schema": "#/components/schemas/RateLimitedProblem"
         },
         {
+          "code": "REVIEW_CHANGED",
+          "type": "https://docs.gatherdeal.ai/errors/REVIEW_CHANGED",
+          "status": 409,
+          "retryable": false,
+          "title": "The details changed since the preview. Preview again before you continue.",
+          "schema": "#/components/schemas/ReviewChangedProblem"
+        },
+        {
           "code": "UNAUTHORIZED",
           "type": "https://docs.gatherdeal.ai/errors/UNAUTHORIZED",
           "status": 401,
@@ -39706,6 +40491,62 @@
           "retryable": false,
           "title": "Chat not found.",
           "schema": "#/components/schemas/WhatsAppChatNotFoundProblem"
+        },
+        {
+          "code": "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+          "status": 409,
+          "retryable": false,
+          "title": "This operation is not allowed on the chat.",
+          "schema": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem"
+        },
+        {
+          "code": "WHATSAPP_GROUP_ADMIN_REQUIRED",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_ADMIN_REQUIRED",
+          "status": 409,
+          "retryable": false,
+          "title": "Only a group admin can rename this group.",
+          "schema": "#/components/schemas/WhatsAppGroupAdminRequiredProblem"
+        },
+        {
+          "code": "WHATSAPP_GROUP_INBOX_OFF",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_INBOX_OFF",
+          "status": 409,
+          "retryable": false,
+          "title": "The inbox is off for this group.",
+          "schema": "#/components/schemas/WhatsAppGroupInboxOffProblem"
+        },
+        {
+          "code": "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUESTS_UNSUPPORTED",
+          "status": 409,
+          "retryable": false,
+          "title": "This agent runs an older version. Restart it, then try again.",
+          "schema": "#/components/schemas/WhatsAppGroupRequestsUnsupportedProblem"
+        },
+        {
+          "code": "WHATSAPP_GROUP_REQUEST_BUSY",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUEST_BUSY",
+          "status": 429,
+          "retryable": true,
+          "title": "A group request is pending or was accepted within the last minute.",
+          "schema": "#/components/schemas/WhatsAppGroupRequestBusyProblem"
+        },
+        {
+          "code": "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUEST_LIMIT_REACHED",
+          "status": 429,
+          "retryable": true,
+          "title": "This request exceeds the agent’s 24-hour group limit.",
+          "schema": "#/components/schemas/WhatsAppGroupRequestLimitReachedProblem"
+        },
+        {
+          "code": "WHATSAPP_GROUP_REQUEST_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUEST_NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "Group request not found.",
+          "schema": "#/components/schemas/WhatsAppGroupRequestNotFoundProblem"
         },
         {
           "code": "WHATSAPP_MESSAGE_NOT_FOUND",

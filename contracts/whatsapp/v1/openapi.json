@@ -1568,7 +1568,7 @@
       "patch": {
         "operationId": "updateAgent",
         "summary": "Update Agent",
-        "description": "Changes or clears a WhatsApp agent's outlet assignment and returns the updated agent. Use when reassigning an agent or removing its outlet assignment.",
+        "description": "Updates the outlet assignment or group inbox override of a WhatsApp agent. Use null to clear an assignment or inherit the group inbox setting.",
         "tags": [
           "agents"
         ],
@@ -10046,7 +10046,7 @@
           ]
         },
         "x-gd-organization-keys-admitted": true,
-        "x-gd-idempotency": "safe",
+        "x-gd-idempotency": "keyed",
         "x-gd-rate": {
           "class": "send",
           "points": 5
@@ -10062,6 +10062,18 @@
           }
         ],
         "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Reuse the key when retrying the same logical operation.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
           {
             "name": "broadcast_id",
             "in": "path",
@@ -12718,6 +12730,504 @@
         }
       }
     },
+    "/v1/chats/{chat_id}/members": {
+      "get": {
+        "operationId": "fetchChatMembers",
+        "summary": "Fetch Chat Members",
+        "description": "Lists members visible to the caller in one WhatsApp chat. Use when reviewing the group membership of a known conversation.",
+        "tags": [
+          "chats"
+        ],
+        "x-sortable-fields": [
+          "create_at"
+        ],
+        "x-gd-public-id": "whatsapp.chats.members.list",
+        "x-gd-resource": "ChatMember",
+        "x-gd-effect": {
+          "mutation": "none",
+          "interaction": "closed",
+          "risks": []
+        },
+        "x-required-permissions": {
+          "allOf": [
+            "whatsapp.chat.read"
+          ]
+        },
+        "x-gd-organization-keys-admitted": true,
+        "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "x-gd-pagination": {
+          "style": "adaptive",
+          "page_param": "page",
+          "page_size_param": "limit",
+          "after_param": "after",
+          "before_param": "before",
+          "total_param": "total",
+          "default_page_size": 20,
+          "max_page_size": 100,
+          "max_offset": 10000,
+          "result_field": "members",
+          "items_field": "data",
+          "page_field": "page",
+          "page_size_field": "page_size",
+          "has_next_page_field": "has_next_page",
+          "has_prev_page_field": "has_prev_page",
+          "next_cursor_field": "next_cursor",
+          "prev_cursor_field": "prev_cursor",
+          "total_items_field": "total_items",
+          "total_pages_field": "total_pages"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chat_id",
+            "in": "path",
+            "required": true,
+            "description": "The chat whose members to list.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number (1-based). Selects page mode; mutually exclusive with after\nand before.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per page. Defaults to 20, max 100 (larger values are clamped and\nechoed as page_size).",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "Opaque cursor: the page after this position. Pass a previous response's\nnext_cursor.",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor.",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "name": "total",
+            "in": "query",
+            "description": "Whether to count matching rows. Default: exact in page mode, none in\ncursor mode.",
+            "schema": {
+              "$ref": "#/components/schemas/TotalMode"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Comma-separated sort fields, e.g. \"name\" or \"-create_at,name\". Each field\nsorts ascending unless prefixed with \"-\" for descending.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(-?(?:create_at))(,-?(?:create_at))*$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FetchChatMembersOutputEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST, PAGINATION_CURSOR_INVALID, PAGINATION_PARAMS_INVALID)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginationCursorInvalidProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PaginationParamsInvalidProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "PAGINATION_CURSOR_INVALID": "#/components/schemas/PaginationCursorInvalidProblem",
+                      "PAGINATION_PARAMS_INVALID": "#/components/schemas/PaginationParamsInvalidProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: problem document (WHATSAPP_CHAT_NOT_FOUND)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppChatNotFoundProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "WHATSAPP_CHAT_NOT_FOUND": "#/components/schemas/WhatsAppChatNotFoundProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/chats/{chat_id}/messages": {
       "get": {
         "operationId": "fetchChatMessages",
@@ -13175,6 +13685,1430 @@
                     "propertyName": "code",
                     "mapping": {
                       "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/group-requests": {
+      "post": {
+        "operationId": "createGroupRequest",
+        "summary": "Create Group Request",
+        "description": "Create a WhatsApp group, add members or rename a group. Use a unique idempotency key for each intended change. Reuse the same key to retrieve its current status without repeating the operation.\n\nA retry returns the current state of the same resource.",
+        "tags": [
+          "group-requests"
+        ],
+        "x-gd-public-id": "whatsapp.group_requests.create",
+        "x-gd-resource": "GroupRequest",
+        "x-gd-elicitation": {
+          "kind": "confirm_preview",
+          "reason": "external_communication",
+          "preview": "whatsapp.group_requests.preview_create",
+          "caller_inputs": [
+            "type",
+            "create",
+            "add_members",
+            "rename"
+          ],
+          "write_inputs": [
+            "expected_review_digest"
+          ]
+        },
+        "x-gd-effect": {
+          "mutation": "non_additive",
+          "interaction": "external",
+          "risks": [
+            "external_communication"
+          ]
+        },
+        "x-required-permissions": {
+          "allOf": [
+            "whatsapp.chat.write"
+          ]
+        },
+        "x-gd-organization-keys-admitted": true,
+        "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "send",
+          "points": 5
+        },
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Reuse the key when retrying the same logical operation.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGroupRequestInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created; `Location` names the new resource (`whatsapp.group_requests.get`). Success envelope (`status: \"success\"`)",
+            "headers": {
+              "Location": {
+                "description": "Relative reference to the created resource at `whatsapp.group_requests.get`, resolved against the request URI (RFC 3986, section 5.2).",
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateGroupRequestOutputEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: problem document (WHATSAPP_AGENT_NOT_FOUND, WHATSAPP_CHAT_NOT_FOUND)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentNotFoundProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppChatNotFoundProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "WHATSAPP_AGENT_NOT_FOUND": "#/components/schemas/WhatsAppAgentNotFoundProblem",
+                      "WHATSAPP_CHAT_NOT_FOUND": "#/components/schemas/WhatsAppChatNotFoundProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, REVIEW_CHANGED, WHATSAPP_AGENT_LOGGED_OUT, WHATSAPP_AGENT_NOT_READY, WHATSAPP_CHAT_OPERATION_NOT_ALLOWED, WHATSAPP_GROUP_ADMIN_REQUIRED, WHATSAPP_GROUP_REQUESTS_UNSUPPORTED, WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ConflictProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReviewChangedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentLoggedOutProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentNotReadyProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupAdminRequiredProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupRequestsUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CONFLICT": "#/components/schemas/ConflictProblem",
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
+                      "REVIEW_CHANGED": "#/components/schemas/ReviewChangedProblem",
+                      "WHATSAPP_AGENT_LOGGED_OUT": "#/components/schemas/WhatsAppAgentLoggedOutProblem",
+                      "WHATSAPP_AGENT_NOT_READY": "#/components/schemas/WhatsAppAgentNotReadyProblem",
+                      "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem",
+                      "WHATSAPP_GROUP_ADMIN_REQUIRED": "#/components/schemas/WhatsAppGroupAdminRequiredProblem",
+                      "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED": "#/components/schemas/WhatsAppGroupRequestsUnsupportedProblem",
+                      "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED, WHATSAPP_GROUP_REQUEST_BUSY, WHATSAPP_GROUP_REQUEST_LIMIT_REACHED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupRequestBusyProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupRequestLimitReachedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem",
+                      "WHATSAPP_GROUP_REQUEST_BUSY": "#/components/schemas/WhatsAppGroupRequestBusyProblem",
+                      "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED": "#/components/schemas/WhatsAppGroupRequestLimitReachedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/group-requests/{group_request_id}": {
+      "get": {
+        "operationId": "getGroupRequest",
+        "summary": "Get Group Request",
+        "description": "Returns the current request and each member's outcome. Poll while pending.",
+        "tags": [
+          "group-requests"
+        ],
+        "x-gd-public-id": "whatsapp.group_requests.get",
+        "x-gd-resource": "GroupRequest",
+        "x-gd-effect": {
+          "mutation": "none",
+          "interaction": "closed",
+          "risks": []
+        },
+        "x-required-permissions": {
+          "anyOf": [
+            "whatsapp.chat.read",
+            "whatsapp.chat.write"
+          ]
+        },
+        "x-gd-organization-keys-admitted": true,
+        "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group_request_id",
+            "in": "path",
+            "required": true,
+            "description": "Request ID returned by the write.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetGroupRequestOutputEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: problem document (WHATSAPP_GROUP_REQUEST_NOT_FOUND)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupRequestNotFoundProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "WHATSAPP_GROUP_REQUEST_NOT_FOUND": "#/components/schemas/WhatsAppGroupRequestNotFoundProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/group-requests/preview": {
+      "post": {
+        "operationId": "previewCreateGroupRequest",
+        "summary": "Preview Create Group Request",
+        "description": "Checks the group change and identifies suppressed members without contacting WhatsApp.",
+        "tags": [
+          "group-requests"
+        ],
+        "x-gd-public-id": "whatsapp.group_requests.preview_create",
+        "x-gd-resource": "GroupRequest",
+        "x-gd-effect": {
+          "mutation": "none",
+          "interaction": "closed",
+          "risks": []
+        },
+        "x-required-permissions": {
+          "allOf": [
+            "whatsapp.chat.write"
+          ]
+        },
+        "x-gd-organization-keys-admitted": true,
+        "x-gd-idempotency": "safe",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewCreateGroupRequestInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewCreateGroupRequestOutputEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: problem document (WHATSAPP_AGENT_NOT_FOUND, WHATSAPP_CHAT_NOT_FOUND)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentNotFoundProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppChatNotFoundProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "WHATSAPP_AGENT_NOT_FOUND": "#/components/schemas/WhatsAppAgentNotFoundProblem",
+                      "WHATSAPP_CHAT_NOT_FOUND": "#/components/schemas/WhatsAppChatNotFoundProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: problem document (REVIEW_CHANGED, WHATSAPP_AGENT_LOGGED_OUT, WHATSAPP_AGENT_NOT_READY, WHATSAPP_CHAT_OPERATION_NOT_ALLOWED, WHATSAPP_GROUP_ADMIN_REQUIRED, WHATSAPP_GROUP_REQUESTS_UNSUPPORTED, WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ReviewChangedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentLoggedOutProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentNotReadyProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupAdminRequiredProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupRequestsUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "REVIEW_CHANGED": "#/components/schemas/ReviewChangedProblem",
+                      "WHATSAPP_AGENT_LOGGED_OUT": "#/components/schemas/WhatsAppAgentLoggedOutProblem",
+                      "WHATSAPP_AGENT_NOT_READY": "#/components/schemas/WhatsAppAgentNotReadyProblem",
+                      "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem",
+                      "WHATSAPP_GROUP_ADMIN_REQUIRED": "#/components/schemas/WhatsAppGroupAdminRequiredProblem",
+                      "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED": "#/components/schemas/WhatsAppGroupRequestsUnsupportedProblem",
+                      "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED, WHATSAPP_GROUP_REQUEST_BUSY, WHATSAPP_GROUP_REQUEST_LIMIT_REACHED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupRequestBusyProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupRequestLimitReachedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem",
+                      "WHATSAPP_GROUP_REQUEST_BUSY": "#/components/schemas/WhatsAppGroupRequestBusyProblem",
+                      "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED": "#/components/schemas/WhatsAppGroupRequestLimitReachedProblem"
                     }
                   }
                 }
@@ -16663,7 +18597,7 @@
             }
           },
           "404": {
-            "description": "Not Found: problem document (WHATSAPP_MESSAGE_TARGET_NOT_FOUND, WHATSAPP_SENDER_AGENT_NOT_FOUND, WHATSAPP_TEMPLATE_NOT_FOUND)",
+            "description": "Not Found: problem document (WHATSAPP_CHAT_NOT_FOUND, WHATSAPP_MESSAGE_TARGET_NOT_FOUND, WHATSAPP_SENDER_AGENT_NOT_FOUND, WHATSAPP_TEMPLATE_NOT_FOUND)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -16683,6 +18617,9 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/WhatsAppChatNotFoundProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppMessageTargetNotFoundProblem"
                     },
                     {
@@ -16695,6 +18632,7 @@
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "WHATSAPP_CHAT_NOT_FOUND": "#/components/schemas/WhatsAppChatNotFoundProblem",
                       "WHATSAPP_MESSAGE_TARGET_NOT_FOUND": "#/components/schemas/WhatsAppMessageTargetNotFoundProblem",
                       "WHATSAPP_SENDER_AGENT_NOT_FOUND": "#/components/schemas/WhatsAppSenderAgentNotFoundProblem",
                       "WHATSAPP_TEMPLATE_NOT_FOUND": "#/components/schemas/WhatsAppTemplateNotFoundProblem"
@@ -16705,7 +18643,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_AGENT_LOGGED_OUT, WHATSAPP_AGENT_NOT_READY, WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED, WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED, WHATSAPP_MESSAGE_TARGET_NOT_SENT)",
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_AGENT_LOGGED_OUT, WHATSAPP_AGENT_NOT_READY, WHATSAPP_CHAT_OPERATION_NOT_ALLOWED, WHATSAPP_GROUP_INBOX_OFF, WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED, WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED, WHATSAPP_MESSAGE_TARGET_NOT_SENT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -16737,6 +18675,12 @@
                       "$ref": "#/components/schemas/WhatsAppAgentNotReadyProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupInboxOffProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppMessageOperationNotAllowedProblem"
                     },
                     {
@@ -16753,6 +18697,8 @@
                       "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
                       "WHATSAPP_AGENT_LOGGED_OUT": "#/components/schemas/WhatsAppAgentLoggedOutProblem",
                       "WHATSAPP_AGENT_NOT_READY": "#/components/schemas/WhatsAppAgentNotReadyProblem",
+                      "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem",
+                      "WHATSAPP_GROUP_INBOX_OFF": "#/components/schemas/WhatsAppGroupInboxOffProblem",
                       "WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED": "#/components/schemas/WhatsAppMessageOperationNotAllowedProblem",
                       "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem",
                       "WHATSAPP_MESSAGE_TARGET_NOT_SENT": "#/components/schemas/WhatsAppMessageTargetNotSentProblem"
@@ -17451,7 +19397,7 @@
           },
           "revision": {
             "type": "string",
-            "description": "The agent's revision, an opaque quoted entity tag. Send it in If-Match\nto update the agent; it changes when the outlet assignment changes."
+            "description": "The agent's revision, an opaque quoted entity tag. Send it in If-Match\nto update the agent; it changes when the outlet or group inbox override changes."
           },
           "phone": {
             "type": "string",
@@ -17490,6 +19436,13 @@
             ],
             "format": "uuid",
             "description": "Outlet the agent is assigned to; null when it is not assigned to an outlet."
+          },
+          "is_group_inbox_enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether to keep group messages. Null inherits the outlet or organization setting."
           },
           "organization_id": {
             "type": "string",
@@ -17560,6 +19513,7 @@
           "create_at",
           "update_at",
           "outlet_id",
+          "is_group_inbox_enabled",
           "name",
           "description"
         ]
@@ -18695,6 +20649,10 @@
         "type": "object",
         "description": "Chat is one WhatsApp conversation of an agent.",
         "properties": {
+          "group": {
+            "$ref": "#/components/schemas/ChatGroup",
+            "description": "Group details and inbox settings. Absent for direct chats."
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -18753,6 +20711,92 @@
           "ephemeral_seconds",
           "create_at",
           "update_at"
+        ]
+      },
+      "ChatGroup": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "The group's WhatsApp description. Absent when empty or unknown."
+          },
+          "is_announce_only": {
+            "type": "boolean",
+            "description": "Whether only admins can send messages. Absent when unknown."
+          },
+          "is_locked": {
+            "type": "boolean",
+            "description": "Whether only admins can edit group information. Absent when unknown."
+          },
+          "membership": {
+            "$ref": "#/components/schemas/GroupMembership",
+            "description": "The agent account's membership status. Absent before the first group sync."
+          },
+          "role": {
+            "$ref": "#/components/schemas/GroupRole",
+            "description": "The agent account's role in the group. Absent when the account has left or its role is unknown."
+          },
+          "community_jid": {
+            "type": "string",
+            "description": "The WhatsApp JID of the parent community. Absent when the group has no known parent community."
+          },
+          "create_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the group was created on WhatsApp. Absent when WhatsApp supplies no creation time."
+          },
+          "synced_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the service last synced the group. Absent before the first sync."
+          },
+          "inbox": {
+            "$ref": "#/components/schemas/GroupInbox",
+            "description": "The effective group inbox setting and its source, even before the first group sync."
+          }
+        },
+        "required": [
+          "inbox"
+        ]
+      },
+      "ChatMember": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of this membership in the group."
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The WhatsApp user ID that appears as sender.id on messages. Absent when no user matches the member's LID."
+          },
+          "lid": {
+            "type": "string",
+            "description": "The member's WhatsApp privacy ID (LID). Absent when WhatsApp supplies only a phone JID."
+          },
+          "phone": {
+            "type": "string",
+            "description": "The member's WhatsApp phone JID. Absent when WhatsApp supplies only a LID."
+          },
+          "push_name": {
+            "type": "string",
+            "description": "The name the member sets on WhatsApp. Absent when unknown."
+          },
+          "role": {
+            "$ref": "#/components/schemas/GroupRole",
+            "description": "The member's role in the group."
+          },
+          "is_self": {
+            "type": "boolean",
+            "description": "Whether the member is the agent's own WhatsApp account."
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "is_self"
         ]
       },
       "ChatMessage": {
@@ -18886,6 +20930,35 @@
         "required": [
           "chat_id"
         ]
+      },
+      "ChatOperationNotAllowedDetails": {
+        "type": "object",
+        "properties": {
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The chat the operation names."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ChatOperationRefusal",
+            "description": "Why the operation is refused."
+          }
+        },
+        "required": [
+          "chat_id",
+          "reason"
+        ]
+      },
+      "ChatOperationRefusal": {
+        "type": "string",
+        "enum": [
+          "not_member",
+          "announce_only",
+          "no_messages",
+          "phone_inactive",
+          "unaddressable"
+        ],
+        "description": "Why an operation on a chat is refused."
       },
       "ChatParty": {
         "type": "object",
@@ -20977,13 +23050,196 @@
         ],
         "additionalProperties": false
       },
+      "CreateGroupRequestInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/GroupRequestType",
+            "description": "Operation to perform. Supply only the matching object."
+          },
+          "create": {
+            "description": "Agent, name and initial members for a new group.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupCreate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "add_members": {
+            "description": "Members to add to an existing group.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupAddMembers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rename": {
+            "description": "New name for an existing group.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupRename"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected_review_digest": {
+            "type": "string",
+            "description": "Digest returned by preview. If supplied, changed facts prevent the write."
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CreateGroupRequestInputVariant1"
+          },
+          {
+            "$ref": "#/components/schemas/CreateGroupRequestInputVariant2"
+          },
+          {
+            "$ref": "#/components/schemas/CreateGroupRequestInputVariant3"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "add_members": "#/components/schemas/CreateGroupRequestInputVariant1",
+            "create": "#/components/schemas/CreateGroupRequestInputVariant2",
+            "rename": "#/components/schemas/CreateGroupRequestInputVariant3"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateGroupRequestInputVariant1": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "add_members"
+          },
+          "create": {
+            "not": {}
+          },
+          "add_members": {
+            "$ref": "#/components/schemas/GroupAddMembers"
+          },
+          "rename": {
+            "not": {}
+          },
+          "expected_review_digest": {
+            "type": "string",
+            "description": "Digest returned by preview. If supplied, changed facts prevent the write."
+          }
+        },
+        "required": [
+          "type",
+          "add_members"
+        ]
+      },
+      "CreateGroupRequestInputVariant2": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "create"
+          },
+          "create": {
+            "$ref": "#/components/schemas/GroupCreate"
+          },
+          "add_members": {
+            "not": {}
+          },
+          "rename": {
+            "not": {}
+          },
+          "expected_review_digest": {
+            "type": "string",
+            "description": "Digest returned by preview. If supplied, changed facts prevent the write."
+          }
+        },
+        "required": [
+          "type",
+          "create"
+        ]
+      },
+      "CreateGroupRequestInputVariant3": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "rename"
+          },
+          "create": {
+            "not": {}
+          },
+          "add_members": {
+            "not": {}
+          },
+          "rename": {
+            "$ref": "#/components/schemas/GroupRename"
+          },
+          "expected_review_digest": {
+            "type": "string",
+            "description": "Digest returned by preview. If supplied, changed facts prevent the write."
+          }
+        },
+        "required": [
+          "type",
+          "rename"
+        ]
+      },
+      "CreateGroupRequestOutput": {
+        "type": "object",
+        "properties": {
+          "group_request": {
+            "$ref": "#/components/schemas/GroupRequestReceipt",
+            "description": "Current acknowledgment, including on replay."
+          }
+        },
+        "required": [
+          "group_request"
+        ]
+      },
+      "CreateGroupRequestOutputEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CreateGroupRequestOutput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "success"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        ]
+      },
       "CreateMessageInput": {
         "type": "object",
         "properties": {
           "agent_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender."
+            "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -20997,7 +23253,7 @@
               "+60 12-345 6789",
               "(60)123456789"
             ],
-            "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
+            "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id."
           },
           "type": {
             "$ref": "#/components/schemas/CreateMessageType",
@@ -21031,7 +23287,7 @@
             ]
           },
           "reaction": {
-            "description": "Reaction, edit and revoke change an earlier message in a direct\nchat. Edit and revoke apply to the agent's own messages and require\nwhatsapp.message.write.",
+            "description": "Reaction, edit and revoke change an earlier message in a\nchat. Edit and revoke apply to the agent's own messages and require\nwhatsapp.message.write.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/MessageReaction"
@@ -21066,11 +23322,11 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
+            "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy",
-            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+            "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
@@ -21152,7 +23408,12 @@
           "agent_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender."
+            "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -21166,7 +23427,7 @@
               "+60 12-345 6789",
               "(60)123456789"
             ],
-            "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
+            "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id."
           },
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
@@ -21191,11 +23452,11 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
+            "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy",
-            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+            "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
@@ -21250,7 +23511,12 @@
           "agent_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender."
+            "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -21264,7 +23530,7 @@
               "+60 12-345 6789",
               "(60)123456789"
             ],
-            "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
+            "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id."
           },
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
@@ -21289,11 +23555,11 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
+            "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy",
-            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+            "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
@@ -21348,7 +23614,12 @@
           "agent_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender."
+            "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -21362,7 +23633,7 @@
               "+60 12-345 6789",
               "(60)123456789"
             ],
-            "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
+            "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id."
           },
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
@@ -21387,11 +23658,11 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
+            "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy",
-            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+            "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
@@ -21446,7 +23717,12 @@
           "agent_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender."
+            "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -21460,7 +23736,7 @@
               "+60 12-345 6789",
               "(60)123456789"
             ],
-            "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
+            "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id."
           },
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
@@ -21485,11 +23761,11 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
+            "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy",
-            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+            "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
@@ -21544,7 +23820,12 @@
           "agent_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender."
+            "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -21558,7 +23839,7 @@
               "+60 12-345 6789",
               "(60)123456789"
             ],
-            "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone."
+            "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id."
           },
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
@@ -21583,11 +23864,11 @@
           "reply_to_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read."
+            "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read."
           },
           "strategy": {
             "$ref": "#/components/schemas/SendMessageStrategy",
-            "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+            "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
           },
           "priority": {
             "$ref": "#/components/schemas/SendPriorityClass",
@@ -22914,6 +25195,37 @@
           }
         ]
       },
+      "FetchChatMembersOutput": {
+        "type": "object",
+        "properties": {
+          "members": {
+            "$ref": "#/components/schemas/ListPageChatMember",
+            "description": "Page of the chat's members."
+          }
+        },
+        "required": [
+          "members"
+        ]
+      },
+      "FetchChatMembersOutputEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FetchChatMembersOutput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "success"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        ]
+      },
       "FetchChatMessageOutput": {
         "type": "object",
         "properties": {
@@ -23180,6 +25492,37 @@
           "retryable"
         ]
       },
+      "GetGroupRequestOutput": {
+        "type": "object",
+        "properties": {
+          "group_request": {
+            "$ref": "#/components/schemas/GroupRequest",
+            "description": "The requested change and its latest outcome."
+          }
+        },
+        "required": [
+          "group_request"
+        ]
+      },
+      "GetGroupRequestOutputEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/GetGroupRequestOutput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "success"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        ]
+      },
       "Group": {
         "type": "object",
         "description": "Group combines `rules` and nested `groups` using `conjunction` (`AND` or\n`OR`). Set `negated` to true to reverse the result of the whole group.\n\nTo filter by related resources, set `edge` to the relationship name and\nchoose a supported `quantifier` (`SOME`, `EVERY`, or `NONE`). Use field\nnames from the related resource in that group's rules.",
@@ -23233,6 +25576,395 @@
           "conjunction"
         ],
         "additionalProperties": false
+      },
+      "GroupAddMembers": {
+        "type": "object",
+        "properties": {
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Existing group to receive the members."
+          },
+          "members": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "One to 20 distinct E.164 numbers, excluding the agent's own number.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "chat_id",
+          "members"
+        ],
+        "additionalProperties": false
+      },
+      "GroupCreate": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Agent that will create the group."
+          },
+          "name": {
+            "type": "string",
+            "description": "Group name, 1 to 25 characters after trimming."
+          },
+          "members": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "One to 20 distinct E.164 numbers, excluding the agent's own number.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "agent_id",
+          "name",
+          "members"
+        ],
+        "additionalProperties": false
+      },
+      "GroupInbox": {
+        "type": "object",
+        "properties": {
+          "is_enabled": {
+            "type": "boolean",
+            "description": "Whether the inbox records group messages."
+          },
+          "source": {
+            "$ref": "#/components/schemas/GroupInboxSource",
+            "description": "The level that sets the effective value, or default when no level overrides it."
+          }
+        },
+        "required": [
+          "is_enabled",
+          "source"
+        ]
+      },
+      "GroupInboxOffDetails": {
+        "type": "object",
+        "properties": {
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the group chat whose inbox is disabled."
+          },
+          "level": {
+            "$ref": "#/components/schemas/GroupInboxSource",
+            "description": "The level that disables the inbox for this chat (agent, outlet or organization)."
+          }
+        },
+        "required": [
+          "chat_id",
+          "level"
+        ]
+      },
+      "GroupInboxSource": {
+        "type": "string",
+        "enum": [
+          "agent",
+          "outlet",
+          "organization",
+          "default"
+        ]
+      },
+      "GroupMemberReview": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Requested phone number in compact E.164 form."
+          },
+          "is_suppressed": {
+            "type": "boolean",
+            "description": "True when the organization blocks contact with this number. The agent will skip it."
+          }
+        },
+        "required": [
+          "phone",
+          "is_suppressed"
+        ]
+      },
+      "GroupMemberStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "added",
+          "not_added",
+          "unknown"
+        ]
+      },
+      "GroupMembership": {
+        "type": "string",
+        "enum": [
+          "joined",
+          "left"
+        ]
+      },
+      "GroupRename": {
+        "type": "object",
+        "properties": {
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Existing group to rename."
+          },
+          "name": {
+            "type": "string",
+            "description": "New name, 1 to 25 characters after trimming."
+          }
+        },
+        "required": [
+          "chat_id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "GroupRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID returned when the request was accepted."
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Agent that received the request."
+          },
+          "type": {
+            "$ref": "#/components/schemas/GroupRequestType",
+            "description": "Operation requested on the group."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Target chat. For a create, available only after confirmed success."
+          },
+          "name": {
+            "type": "string",
+            "description": "Requested group name. Read the chat for its current name."
+          },
+          "status": {
+            "$ref": "#/components/schemas/GroupRequestStatus",
+            "description": "Poll while pending. Completed means WhatsApp accepted the operation, even if no member joined.\nFailed means nothing changed. Unknown may still settle. Check the app or list the agent's chats before trying again. A new key can create a duplicate group."
+          },
+          "error": {
+            "$ref": "#/components/schemas/GroupRequestError",
+            "description": "Reason the request failed or could not be confirmed."
+          },
+          "members": {
+            "type": "array",
+            "description": "Individual outcomes in request order. Empty for a rename.",
+            "items": {
+              "$ref": "#/components/schemas/GroupRequestMember"
+            },
+            "maxItems": 20
+          },
+          "create_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time the service accepted this request."
+          },
+          "update_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of the last request update."
+          }
+        },
+        "required": [
+          "id",
+          "agent_id",
+          "type",
+          "status",
+          "members",
+          "create_at",
+          "update_at"
+        ]
+      },
+      "GroupRequestError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable reason code. New codes may appear."
+          },
+          "detail": {
+            "type": "string",
+            "description": "Explanation of the outcome."
+          },
+          "provider_code": {
+            "type": "integer",
+            "description": "Numeric refusal returned by WhatsApp, when supplied."
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ]
+      },
+      "GroupRequestLabels": {
+        "type": "object",
+        "properties": {
+          "agent_name": {
+            "type": "string",
+            "description": "Display name of the agent."
+          },
+          "chat_name": {
+            "type": "string",
+            "description": "Current group name when known."
+          },
+          "requested_name": {
+            "type": "string",
+            "description": "Name requested for a create or rename."
+          }
+        },
+        "required": [
+          "agent_name"
+        ]
+      },
+      "GroupRequestLimitDetails": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of members, creates or renames in 24 hours."
+          },
+          "used": {
+            "type": "integer",
+            "description": "Units accepted during the previous 24 hours."
+          },
+          "requested": {
+            "type": "integer",
+            "description": "Units this request would consume."
+          }
+        },
+        "required": [
+          "limit",
+          "used",
+          "requested"
+        ]
+      },
+      "GroupRequestMember": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Requested phone number in compact E.164 form."
+          },
+          "status": {
+            "$ref": "#/components/schemas/GroupMemberStatus",
+            "description": "Whether the member was added. Unknown means there is no confirmation for this number."
+          },
+          "error": {
+            "$ref": "#/components/schemas/GroupRequestError",
+            "description": "Reason the member was skipped, refused or unconfirmed."
+          }
+        },
+        "required": [
+          "phone",
+          "status"
+        ]
+      },
+      "GroupRequestReceipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Request ID to use when polling for the result."
+          },
+          "status": {
+            "$ref": "#/components/schemas/GroupRequestStatus",
+            "description": "Current status. Poll while pending. After unknown, check chats first. A new key can create a duplicate group."
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "GroupRequestReview": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/GroupRequestType",
+            "description": "Operation that will run on the account."
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Agent that will perform the operation."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Existing group for an add or rename."
+          },
+          "members": {
+            "type": "array",
+            "description": "Requested numbers and their eligibility. Empty for a rename.",
+            "items": {
+              "$ref": "#/components/schemas/GroupMemberReview"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "type",
+          "agent_id",
+          "members"
+        ]
+      },
+      "GroupRequestStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "completed",
+          "failed",
+          "unknown"
+        ]
+      },
+      "GroupRequestType": {
+        "type": "string",
+        "enum": [
+          "create",
+          "add_members",
+          "rename"
+        ]
+      },
+      "GroupRequestWriteInputs": {
+        "type": "object",
+        "properties": {
+          "expected_review_digest": {
+            "type": "string",
+            "description": "Pass this digest with the write to require the reviewed facts."
+          }
+        },
+        "required": [
+          "expected_review_digest"
+        ]
+      },
+      "GroupRole": {
+        "type": "string",
+        "enum": [
+          "member",
+          "admin",
+          "superadmin"
+        ]
       },
       "IdempotencyKeyConflictProblem": {
         "type": "object",
@@ -23669,6 +26401,57 @@
           "has_prev_page"
         ]
       },
+      "ListPageChatMember": {
+        "type": "object",
+        "description": "One page of a list, selected by page number or by cursor.",
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "Items of this page; never null.",
+            "items": {
+              "$ref": "#/components/schemas/ChatMember"
+            }
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Effective page size after defaults and clamping."
+          },
+          "has_next_page": {
+            "type": "boolean",
+            "description": "Whether a following page may exist. Advisory: the next request can be\nempty. Clients stop on false, never on a short or empty page."
+          },
+          "has_prev_page": {
+            "type": "boolean",
+            "description": "Whether a preceding page may exist."
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Cursor for the following page; set when has_next_page and the sort is\nseekable."
+          },
+          "prev_cursor": {
+            "type": "string",
+            "description": "Cursor for the preceding page; set when has_prev_page, the sort is\nseekable and data is non-empty."
+          },
+          "page": {
+            "type": "integer",
+            "description": "1-based page number; page mode only."
+          },
+          "total_items": {
+            "type": "integer",
+            "description": "Matching rows; present only when counted (total=exact)."
+          },
+          "total_pages": {
+            "type": "integer",
+            "description": "Pages of page_size; page mode with total=exact only."
+          }
+        },
+        "required": [
+          "data",
+          "page_size",
+          "has_next_page",
+          "has_prev_page"
+        ]
+      },
       "ListPageChatMessage": {
         "type": "object",
         "description": "One page of a list, selected by page number or by cursor.",
@@ -23889,6 +26672,11 @@
             ],
             "description": "The agent's current phone number, which may differ from its number when the message was sent."
           },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination of a chat-addressed send."
+          },
           "to": {
             "type": "string",
             "format": "phone",
@@ -23898,7 +26686,7 @@
               "+60 12-345 6789",
               "(60)123456789"
             ],
-            "description": "The recipient phone; absent for an operation in a chat whose\ncounterpart has no known phone."
+            "description": "The recipient phone, absent for groups and phone-less direct chats."
           },
           "type": {
             "$ref": "#/components/schemas/MessageKind",
@@ -24031,7 +26819,7 @@
           },
           "reason": {
             "$ref": "#/components/schemas/SendFailureReason",
-            "description": "Dispatch authority refusal, when applicable."
+            "description": "Dispatch refusal, when applicable."
           }
         },
         "required": [
@@ -24101,7 +26889,8 @@
       "MessageOperationRefusal": {
         "type": "string",
         "enum": [
-          "group_chat",
+          "not_member",
+          "announce_only",
           "not_own",
           "revoked",
           "not_text",
@@ -24716,6 +27505,178 @@
           "retryable"
         ]
       },
+      "PreviewCreateGroupRequestInput": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/GroupRequestType",
+            "description": "Operation to perform. Supply only the matching object."
+          },
+          "create": {
+            "description": "Agent, name and initial members for a new group.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupCreate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "add_members": {
+            "description": "Members to add to an existing group.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupAddMembers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rename": {
+            "description": "New name for an existing group.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupRename"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PreviewCreateGroupRequestInputVariant1"
+          },
+          {
+            "$ref": "#/components/schemas/PreviewCreateGroupRequestInputVariant2"
+          },
+          {
+            "$ref": "#/components/schemas/PreviewCreateGroupRequestInputVariant3"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "add_members": "#/components/schemas/PreviewCreateGroupRequestInputVariant1",
+            "create": "#/components/schemas/PreviewCreateGroupRequestInputVariant2",
+            "rename": "#/components/schemas/PreviewCreateGroupRequestInputVariant3"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PreviewCreateGroupRequestInputVariant1": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "add_members"
+          },
+          "create": {
+            "not": {}
+          },
+          "add_members": {
+            "$ref": "#/components/schemas/GroupAddMembers"
+          },
+          "rename": {
+            "not": {}
+          }
+        },
+        "required": [
+          "type",
+          "add_members"
+        ]
+      },
+      "PreviewCreateGroupRequestInputVariant2": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "create"
+          },
+          "create": {
+            "$ref": "#/components/schemas/GroupCreate"
+          },
+          "add_members": {
+            "not": {}
+          },
+          "rename": {
+            "not": {}
+          }
+        },
+        "required": [
+          "type",
+          "create"
+        ]
+      },
+      "PreviewCreateGroupRequestInputVariant3": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "rename"
+          },
+          "create": {
+            "not": {}
+          },
+          "add_members": {
+            "not": {}
+          },
+          "rename": {
+            "$ref": "#/components/schemas/GroupRename"
+          }
+        },
+        "required": [
+          "type",
+          "rename"
+        ]
+      },
+      "PreviewCreateGroupRequestOutput": {
+        "type": "object",
+        "properties": {
+          "review": {
+            "$ref": "#/components/schemas/GroupRequestReview",
+            "description": "Facts to confirm before performing the operation."
+          },
+          "labels": {
+            "$ref": "#/components/schemas/GroupRequestLabels",
+            "description": "Display labels excluded from the digest."
+          },
+          "write_inputs": {
+            "$ref": "#/components/schemas/GroupRequestWriteInputs",
+            "description": "Additional fields to include with the confirmed write."
+          }
+        },
+        "required": [
+          "review",
+          "labels",
+          "write_inputs"
+        ]
+      },
+      "PreviewCreateGroupRequestOutputEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PreviewCreateGroupRequestOutput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "success"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        ]
+      },
       "PreviewMessageTemplateInput": {
         "type": "object",
         "properties": {
@@ -24996,6 +27957,16 @@
             "type": "number",
             "description": "Upper bound of a number (max) or item count (max_items)."
           },
+          "min_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Earliest allowed date (min)."
+          },
+          "max_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Latest allowed date (max)."
+          },
           "min_length": {
             "type": "integer"
           },
@@ -25255,6 +28226,55 @@
           "is_enabled"
         ],
         "additionalProperties": false
+      },
+      "ReviewChangedProblem": {
+        "type": "object",
+        "description": "REVIEW_CHANGED (409): The details changed since the preview. Preview again before you continue.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/REVIEW_CHANGED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The details changed since the preview. Preview again before you continue.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "REVIEW_CHANGED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
       },
       "Rule": {
         "type": "object",
@@ -25925,6 +28945,13 @@
             ],
             "format": "uuid",
             "description": "Outlet to assign the agent to; null removes the assignment."
+          },
+          "is_group_inbox_enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether to keep group messages. Null inherits the outlet or organization setting."
           }
         },
         "additionalProperties": false
@@ -26948,6 +29975,371 @@
           "details"
         ]
       },
+      "WhatsAppChatOperationNotAllowedProblem": {
+        "type": "object",
+        "description": "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED (409): This operation is not allowed on the chat.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"This operation is not allowed on the chat.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized, rendered from details; English template: \"Operation refused: {reason}.\""
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ChatOperationNotAllowedDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable",
+          "details"
+        ]
+      },
+      "WhatsAppGroupAdminRequiredProblem": {
+        "type": "object",
+        "description": "WHATSAPP_GROUP_ADMIN_REQUIRED (409): Only a group admin can rename this group.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_ADMIN_REQUIRED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"Only a group admin can rename this group.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_GROUP_ADMIN_REQUIRED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "WhatsAppGroupInboxOffProblem": {
+        "type": "object",
+        "description": "WHATSAPP_GROUP_INBOX_OFF (409): The inbox is off for this group.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_INBOX_OFF",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The inbox is off for this group.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized, rendered from details; English template: \"The group inbox is turned off at the {level} level.\""
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_GROUP_INBOX_OFF"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/GroupInboxOffDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable",
+          "details"
+        ]
+      },
+      "WhatsAppGroupRequestBusyProblem": {
+        "type": "object",
+        "description": "WHATSAPP_GROUP_REQUEST_BUSY (429): A group request is pending or was accepted within the last minute. Retryable.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUEST_BUSY",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"A group request is pending or was accepted within the last minute.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 429
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_GROUP_REQUEST_BUSY"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": true
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "WhatsAppGroupRequestLimitReachedProblem": {
+        "type": "object",
+        "description": "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED (429): This request exceeds the agent’s 24-hour group limit. Retryable.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUEST_LIMIT_REACHED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"This request exceeds the agent’s 24-hour group limit.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 429
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": true
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/GroupRequestLimitDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable",
+          "details"
+        ]
+      },
+      "WhatsAppGroupRequestNotFoundProblem": {
+        "type": "object",
+        "description": "WHATSAPP_GROUP_REQUEST_NOT_FOUND (404): Group request not found.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUEST_NOT_FOUND",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"Group request not found.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 404
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_GROUP_REQUEST_NOT_FOUND"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "WhatsAppGroupRequestsUnsupportedProblem": {
+        "type": "object",
+        "description": "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED (409): This agent runs an older version. Restart it, then try again.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUESTS_UNSUPPORTED",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"This agent runs an older version. Restart it, then try again.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
       "WhatsAppMessageNotFoundProblem": {
         "type": "object",
         "description": "WHATSAPP_MESSAGE_NOT_FOUND (404): Message not found.",
@@ -27845,6 +31237,63 @@
       }
     },
     {
+      "code": "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUESTS_UNSUPPORTED",
+      "status": 409,
+      "retryable": false,
+      "title": "This agent runs an older version. Restart it, then try again.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppGroupRequestsUnsupportedProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_GROUP_ADMIN_REQUIRED",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_ADMIN_REQUIRED",
+      "status": 409,
+      "retryable": false,
+      "title": "Only a group admin can rename this group.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppGroupAdminRequiredProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_GROUP_REQUEST_BUSY",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUEST_BUSY",
+      "status": 429,
+      "retryable": true,
+      "title": "A group request is pending or was accepted within the last minute.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppGroupRequestBusyProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUEST_LIMIT_REACHED",
+      "status": 429,
+      "retryable": true,
+      "title": "This request exceeds the agent’s 24-hour group limit.",
+      "details": {
+        "$ref": "#/components/schemas/GroupRequestLimitDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppGroupRequestLimitReachedProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_GROUP_REQUEST_NOT_FOUND",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_REQUEST_NOT_FOUND",
+      "status": 404,
+      "retryable": false,
+      "title": "Group request not found.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppGroupRequestNotFoundProblem"
+      }
+    },
+    {
       "code": "WHATSAPP_AGENT_NOT_READY",
       "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_AGENT_NOT_READY",
       "status": 409,
@@ -28063,6 +31512,32 @@
       },
       "problem": {
         "$ref": "#/components/schemas/WhatsAppChatNotFoundProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_GROUP_INBOX_OFF",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_INBOX_OFF",
+      "status": 409,
+      "retryable": false,
+      "title": "The inbox is off for this group.",
+      "details": {
+        "$ref": "#/components/schemas/GroupInboxOffDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppGroupInboxOffProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+      "status": 409,
+      "retryable": false,
+      "title": "This operation is not allowed on the chat.",
+      "details": {
+        "$ref": "#/components/schemas/ChatOperationNotAllowedDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem"
       }
     },
     {
@@ -28347,6 +31822,17 @@
       },
       "problem": {
         "$ref": "#/components/schemas/BatchRejectedProblem"
+      }
+    },
+    {
+      "code": "REVIEW_CHANGED",
+      "type": "https://docs.gatherdeal.ai/errors/REVIEW_CHANGED",
+      "status": 409,
+      "retryable": false,
+      "title": "The details changed since the preview. Preview again before you continue.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/ReviewChangedProblem"
       }
     },
     {

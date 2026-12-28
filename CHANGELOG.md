@@ -1,7 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.20.0 (2026-12-28)
 
+- `whatsapp group-requests create` creates groups, adds members and renames
+  groups. Use `preview-create` to check the change and `get` for member
+  outcomes. At login, choose **View and edit** and turn on **Send messages to
+  customers**, which includes `whatsapp.chat.write`.
+- **Breaking:** WhatsApp chat lists now include groups, which have no phone
+  number. Scripts must allow for a missing phone number. Chat commands also
+  include group messages.
+  `whatsapp chats members list` lists members with `whatsapp.chat.read`.
+  `whatsapp agents update` accepts `is_group_inbox_enabled`.
+- `whatsapp messages create` accepts `chat_id` for text and template sends.
+  Groups support replies, reactions, edits and revocations.
+- **Breaking:** WhatsApp message operation refusals replace `group_chat`
+  with `not_member` and `announce_only`.
+- **Breaking:** Broadcast resume now requires an idempotency key.
+  `whatsapp broadcasts resume` supplies one and no longer fails for a
+  missing key.
 - New `outlets opening-days get` shows the opening hours that apply to an outlet
   on each date of a range. It requires `identity.outlet.read`.
 - New `organizations opening-days get` shows the organization's hours on each
