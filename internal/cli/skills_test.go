@@ -306,7 +306,7 @@ func TestSkillIndexes(t *testing.T) {
 	skill := content["SKILL.md"]
 	for _, want := range []string{
 		"- crm: Manage CRM contacts, tasks and deals, and read sales pipelines. Notes and resources: references/crm.md or `gatherdeal agent-context crm`.\n",
-		"- whatsapp: Manage WhatsApp agents and send WhatsApp messages. Notes and resources: references/whatsapp.md or `gatherdeal agent-context whatsapp`.\n",
+		"- whatsapp: Manage WhatsApp agents, groups and messages. Notes and resources: references/whatsapp.md or `gatherdeal agent-context whatsapp`.\n",
 		"- auth: Log in, check or end the access, and list local profiles. Verbs: login, logout, status.\n",
 		"- version: Show the CLI version (no network).\n",
 		"gatherdeal commands --search TEXT",

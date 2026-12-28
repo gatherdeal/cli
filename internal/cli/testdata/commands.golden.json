@@ -665,6 +665,7 @@
           "update_at",
           "distribution_id",
           "outlet_id",
+          "is_group_inbox_enabled",
           "organization_id",
           "is_system",
           "name",
@@ -745,6 +746,7 @@
           "update_at",
           "distribution_id",
           "outlet_id",
+          "is_group_inbox_enabled",
           "organization_id",
           "is_system",
           "name",
@@ -879,6 +881,7 @@
           "agent_id",
           "organization_id",
           "from",
+          "chat_id",
           "to",
           "type",
           "purpose",
@@ -958,6 +961,7 @@
           "agent_id",
           "organization_id",
           "from",
+          "chat_id",
           "to",
           "type",
           "purpose",
@@ -1183,6 +1187,13 @@
         "input_schema": {
           "additionalProperties": false,
           "properties": {
+            "is_group_inbox_enabled": {
+              "description": "Whether to keep group messages. Null inherits the outlet or organization setting.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "outlet_id": {
               "description": "Outlet to assign the agent to; null removes the assignment.",
               "format": "uuid",
@@ -1199,7 +1210,7 @@
         "operation": "whatsapp.agents.update",
         "output": "json",
         "read_only": false,
-        "summary": "Change a WhatsApp agent's outlet."
+        "summary": "Change a WhatsApp agent's outlet or group inbox setting."
       },
       {
         "app": "whatsapp",
@@ -1319,7 +1330,12 @@
             "CreateMessageInputVariant1": {
               "properties": {
                 "agent_id": {
-                  "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+                  "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "chat_id": {
+                  "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1361,7 +1377,7 @@
                   "not": {}
                 },
                 "reply_to_id": {
-                  "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+                  "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read.",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1381,7 +1397,7 @@
                 },
                 "strategy": {
                   "$ref": "#/$defs/SendMessageStrategy",
-                  "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+                  "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
                 },
                 "template": {
                   "not": {}
@@ -1390,7 +1406,7 @@
                   "not": {}
                 },
                 "to": {
-                  "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+                  "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id.",
                   "examples": [
                     "+60 123456789",
                     "+60 12-345 6789",
@@ -1417,7 +1433,12 @@
             "CreateMessageInputVariant2": {
               "properties": {
                 "agent_id": {
-                  "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+                  "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "chat_id": {
+                  "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1459,7 +1480,7 @@
                   "$ref": "#/$defs/MessageReaction"
                 },
                 "reply_to_id": {
-                  "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+                  "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read.",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1479,7 +1500,7 @@
                 },
                 "strategy": {
                   "$ref": "#/$defs/SendMessageStrategy",
-                  "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+                  "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
                 },
                 "template": {
                   "not": {}
@@ -1488,7 +1509,7 @@
                   "not": {}
                 },
                 "to": {
-                  "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+                  "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id.",
                   "examples": [
                     "+60 123456789",
                     "+60 12-345 6789",
@@ -1515,7 +1536,12 @@
             "CreateMessageInputVariant3": {
               "properties": {
                 "agent_id": {
-                  "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+                  "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "chat_id": {
+                  "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1557,7 +1583,7 @@
                   "not": {}
                 },
                 "reply_to_id": {
-                  "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+                  "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read.",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1577,7 +1603,7 @@
                 },
                 "strategy": {
                   "$ref": "#/$defs/SendMessageStrategy",
-                  "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+                  "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
                 },
                 "template": {
                   "not": {}
@@ -1586,7 +1612,7 @@
                   "not": {}
                 },
                 "to": {
-                  "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+                  "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id.",
                   "examples": [
                     "+60 123456789",
                     "+60 12-345 6789",
@@ -1613,7 +1639,12 @@
             "CreateMessageInputVariant4": {
               "properties": {
                 "agent_id": {
-                  "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+                  "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "chat_id": {
+                  "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1655,7 +1686,7 @@
                   "not": {}
                 },
                 "reply_to_id": {
-                  "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+                  "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read.",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1675,7 +1706,7 @@
                 },
                 "strategy": {
                   "$ref": "#/$defs/SendMessageStrategy",
-                  "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+                  "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
                 },
                 "template": {
                   "$ref": "#/$defs/SendMessageTemplate"
@@ -1684,7 +1715,7 @@
                   "not": {}
                 },
                 "to": {
-                  "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+                  "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id.",
                   "examples": [
                     "+60 123456789",
                     "+60 12-345 6789",
@@ -1711,7 +1742,12 @@
             "CreateMessageInputVariant5": {
               "properties": {
                 "agent_id": {
-                  "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+                  "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "chat_id": {
+                  "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1753,7 +1789,7 @@
                   "not": {}
                 },
                 "reply_to_id": {
-                  "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+                  "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read.",
                   "format": "uuid",
                   "type": "string"
                 },
@@ -1773,7 +1809,7 @@
                 },
                 "strategy": {
                   "$ref": "#/$defs/SendMessageStrategy",
-                  "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+                  "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
                 },
                 "template": {
                   "not": {}
@@ -1782,7 +1818,7 @@
                   "$ref": "#/$defs/MessageText"
                 },
                 "to": {
-                  "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+                  "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id.",
                   "examples": [
                     "+60 123456789",
                     "+60 12-345 6789",
@@ -2119,7 +2155,12 @@
           ],
           "properties": {
             "agent_id": {
-              "description": "The agent to send from. Required for organization-scoped requests\nunless reply_to_id or an operation names a chat message, whose agent\nit then must be. Authorized requests without an organization may omit\nit to select an available sender.",
+              "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
+              "format": "uuid",
+              "type": "string"
+            },
+            "chat_id": {
+              "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
               "format": "uuid",
               "type": "string"
             },
@@ -2166,7 +2207,7 @@
               "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
             },
             "reaction": {
-              "description": "Reaction, edit and revoke change an earlier message in a direct\nchat. Edit and revoke apply to the agent's own messages and require\nwhatsapp.message.write.",
+              "description": "Reaction, edit and revoke change an earlier message in a\nchat. Edit and revoke apply to the agent's own messages and require\nwhatsapp.message.write.",
               "oneOf": [
                 {
                   "$ref": "#/$defs/MessageReaction"
@@ -2177,7 +2218,7 @@
               ]
             },
             "reply_to_id": {
-              "description": "Makes a text or template send a reply quoting that chat message (a\ndirect chat only); quoting a received message also requires\nwhatsapp.chat.read.",
+              "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read.",
               "format": "uuid",
               "type": "string"
             },
@@ -2205,7 +2246,7 @@
             },
             "strategy": {
               "$ref": "#/$defs/SendMessageStrategy",
-              "description": "How the recipient phone is resolved; not allowed with reply_to_id or\nan operation, which send to the message's chat."
+              "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
             },
             "template": {
               "description": "Template sends render server-side; replies may use them too.",
@@ -2230,7 +2271,7 @@
               ]
             },
             "to": {
-              "description": "The recipient. Required unless reply_to_id or an operation (reaction,\nedit, revoke) names a chat message: the send then goes to that\nmessage's chat, and to, if given, must be that chat's phone.",
+              "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id.",
               "examples": [
                 "+60 123456789",
                 "+60 12-345 6789",
@@ -2258,7 +2299,7 @@
         "operation": "whatsapp.messages.create",
         "output": "json",
         "read_only": false,
-        "summary": "Send a WhatsApp message to one recipient."
+        "summary": "Send a WhatsApp message to a recipient or group."
       },
       {
         "app": "identity",
@@ -12449,6 +12490,11 @@
             "usage": "Explicitly confirm execution of this write."
           },
           {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
             "name": "jq",
             "type": "string",
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
@@ -12998,6 +13044,7 @@
         "output": "json",
         "read_only": true,
         "record_fields": [
+          "group",
           "id",
           "agent_id",
           "type",
@@ -13108,6 +13155,7 @@
         "output": "json",
         "read_only": true,
         "record_fields": [
+          "group",
           "id",
           "agent_id",
           "type",
@@ -13121,6 +13169,111 @@
           "update_at"
         ],
         "summary": "Fetch Chats."
+      },
+      {
+        "app": "whatsapp",
+        "args": [
+          {
+            "name": "chat-id",
+            "usage": "The chat whose members to list."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "page",
+            "type": "int",
+            "usage": "Page number (1-based; default 1). Page numbers reach at most 10000 rows deep; continue with --after beyond that."
+          },
+          {
+            "name": "page-size",
+            "type": "int",
+            "usage": "Members per page (1-100; default 20, or 100 with --all or --limit)."
+          },
+          {
+            "name": "after",
+            "type": "string",
+            "usage": "Opaque cursor: the page after it (meta.page_info.next_cursor of the previous page). Not with --page; the other flags must stay the same."
+          },
+          {
+            "name": "total",
+            "type": "string",
+            "usage": "Whether the server counts matching members (default: exact with --page, none with --after).",
+            "values": [
+              "exact",
+              "none"
+            ]
+          },
+          {
+            "name": "all",
+            "type": "bool",
+            "usage": "Walk forward through every page with cursors (starting after --after when given) and return all members in one data array, at most 10000 (the hard cap; then meta.page_info.has_next_page is true). A live traversal, not a snapshot: members created, changed or deleted during the walk may be missed or seen out of order."
+          },
+          {
+            "name": "limit",
+            "type": "int",
+            "usage": "Return at most this many members (1-10000), following cursors across pages as needed (a walk like --all; not with --page or --total). meta.page_info.has_next_page is true if more exist; resume with --after \u003cnext_cursor\u003e when present."
+          },
+          {
+            "name": "before",
+            "type": "string",
+            "usage": "Opaque cursor: the page before this position. Pass a previous response's\nprev_cursor."
+          },
+          {
+            "name": "sort",
+            "type": "string",
+            "usage": "Comma-separated fields to sort by, from: create_at. A field sorts ascending; prefix it with - to sort descending (for example -create_at)."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "whatsapp chats members list",
+        "network": true,
+        "operation": "whatsapp.chats.members.list",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "id",
+          "user_id",
+          "lid",
+          "phone",
+          "push_name",
+          "role",
+          "is_self"
+        ],
+        "summary": "Fetch Chat Members."
       },
       {
         "app": "whatsapp",
@@ -13238,6 +13391,662 @@
           "receipt"
         ],
         "summary": "Fetch Chat Messages."
+      },
+      {
+        "app": "whatsapp",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) within this access's approved write scope."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Show the server's preview and stop; nothing is changed."
+          },
+          {
+            "name": "yes",
+            "type": "bool",
+            "usage": "Write after the preview without asking; required without a terminal."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "input",
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "agent",
+            "type": "string",
+            "usage": "Agent ID for a new group. Supply --name and --member."
+          },
+          {
+            "name": "chat",
+            "type": "string",
+            "usage": "Group chat ID. Supply --member to add members or --name to rename."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "usage": "New group name (1 to 25 characters)."
+          },
+          {
+            "name": "member",
+            "type": "string[]",
+            "usage": "Member phone number in E.164 with leading + (repeat for up to 20 numbers)."
+          },
+          {
+            "name": "no-wait",
+            "type": "bool",
+            "usage": "Return the receipt immediately. Check later with whatsapp group-requests get."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "GroupAddMembers": {
+              "additionalProperties": false,
+              "properties": {
+                "chat_id": {
+                  "description": "Existing group to receive the members.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "members": {
+                  "description": "One to 20 distinct E.164 numbers, excluding the agent's own number.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 20,
+                  "minItems": 1,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "chat_id",
+                "members"
+              ],
+              "type": "object"
+            },
+            "GroupCreate": {
+              "additionalProperties": false,
+              "properties": {
+                "agent_id": {
+                  "description": "Agent that will create the group.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "members": {
+                  "description": "One to 20 distinct E.164 numbers, excluding the agent's own number.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 20,
+                  "minItems": 1,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "description": "Group name, 1 to 25 characters after trimming.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "agent_id",
+                "name",
+                "members"
+              ],
+              "type": "object"
+            },
+            "GroupRename": {
+              "additionalProperties": false,
+              "properties": {
+                "chat_id": {
+                  "description": "Existing group to rename.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "New name, 1 to 25 characters after trimming.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "chat_id",
+                "name"
+              ],
+              "type": "object"
+            },
+            "GroupRequestType": {
+              "enum": [
+                "create",
+                "add_members",
+                "rename"
+              ],
+              "type": "string"
+            },
+            "PreviewCreateGroupRequestInputVariant1": {
+              "properties": {
+                "add_members": {
+                  "$ref": "#/$defs/GroupAddMembers"
+                },
+                "create": {
+                  "not": {}
+                },
+                "rename": {
+                  "not": {}
+                },
+                "type": {
+                  "const": "add_members",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "add_members"
+              ],
+              "type": "object"
+            },
+            "PreviewCreateGroupRequestInputVariant2": {
+              "properties": {
+                "add_members": {
+                  "not": {}
+                },
+                "create": {
+                  "$ref": "#/$defs/GroupCreate"
+                },
+                "rename": {
+                  "not": {}
+                },
+                "type": {
+                  "const": "create",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "create"
+              ],
+              "type": "object"
+            },
+            "PreviewCreateGroupRequestInputVariant3": {
+              "properties": {
+                "add_members": {
+                  "not": {}
+                },
+                "create": {
+                  "not": {}
+                },
+                "rename": {
+                  "$ref": "#/$defs/GroupRename"
+                },
+                "type": {
+                  "const": "rename",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "rename"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "discriminator": {
+            "mapping": {
+              "add_members": "#/$defs/PreviewCreateGroupRequestInputVariant1",
+              "create": "#/$defs/PreviewCreateGroupRequestInputVariant2",
+              "rename": "#/$defs/PreviewCreateGroupRequestInputVariant3"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant1"
+            },
+            {
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant2"
+            },
+            {
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant3"
+            }
+          ],
+          "properties": {
+            "add_members": {
+              "description": "Members to add to an existing group.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/GroupAddMembers"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "create": {
+              "description": "Agent, name and initial members for a new group.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/GroupCreate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rename": {
+              "description": "New name for an existing group.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/GroupRename"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "$ref": "#/$defs/GroupRequestType",
+              "description": "Operation to perform. Supply only the matching object."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        "name": "whatsapp group-requests create",
+        "network": true,
+        "operation": "whatsapp.group_requests.create",
+        "output": "json",
+        "read_only": false,
+        "summary": "Create Group Request."
+      },
+      {
+        "app": "whatsapp",
+        "args": [
+          {
+            "name": "group-request-id",
+            "usage": "Request ID returned by the write."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "fields",
+            "type": "string",
+            "usage": "Comma-separated top-level fields to keep in each record (the data object, or each element of the data array); the envelope stays. Fields a record lacks stay absent. Names must come from record_fields in `gatherdeal commands`. Applied before --jq."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "whatsapp group-requests get",
+        "network": true,
+        "operation": "whatsapp.group_requests.get",
+        "output": "json",
+        "read_only": true,
+        "record_fields": [
+          "id",
+          "agent_id",
+          "type",
+          "chat_id",
+          "name",
+          "status",
+          "error",
+          "members",
+          "create_at",
+          "update_at"
+        ],
+        "summary": "Get Group Request."
+      },
+      {
+        "app": "whatsapp",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "input",
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "agent",
+            "type": "string",
+            "usage": "Agent ID for a new group. Supply --name and --member."
+          },
+          {
+            "name": "chat",
+            "type": "string",
+            "usage": "Group chat ID. Supply --member to add members or --name to rename."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "usage": "New group name (1 to 25 characters)."
+          },
+          {
+            "name": "member",
+            "type": "string[]",
+            "usage": "Member phone number in E.164 with leading + (repeat for up to 20 numbers)."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "GroupAddMembers": {
+              "additionalProperties": false,
+              "properties": {
+                "chat_id": {
+                  "description": "Existing group to receive the members.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "members": {
+                  "description": "One to 20 distinct E.164 numbers, excluding the agent's own number.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 20,
+                  "minItems": 1,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "chat_id",
+                "members"
+              ],
+              "type": "object"
+            },
+            "GroupCreate": {
+              "additionalProperties": false,
+              "properties": {
+                "agent_id": {
+                  "description": "Agent that will create the group.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "members": {
+                  "description": "One to 20 distinct E.164 numbers, excluding the agent's own number.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 20,
+                  "minItems": 1,
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "description": "Group name, 1 to 25 characters after trimming.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "agent_id",
+                "name",
+                "members"
+              ],
+              "type": "object"
+            },
+            "GroupRename": {
+              "additionalProperties": false,
+              "properties": {
+                "chat_id": {
+                  "description": "Existing group to rename.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "New name, 1 to 25 characters after trimming.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "chat_id",
+                "name"
+              ],
+              "type": "object"
+            },
+            "GroupRequestType": {
+              "enum": [
+                "create",
+                "add_members",
+                "rename"
+              ],
+              "type": "string"
+            },
+            "PreviewCreateGroupRequestInputVariant1": {
+              "properties": {
+                "add_members": {
+                  "$ref": "#/$defs/GroupAddMembers"
+                },
+                "create": {
+                  "not": {}
+                },
+                "rename": {
+                  "not": {}
+                },
+                "type": {
+                  "const": "add_members",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "add_members"
+              ],
+              "type": "object"
+            },
+            "PreviewCreateGroupRequestInputVariant2": {
+              "properties": {
+                "add_members": {
+                  "not": {}
+                },
+                "create": {
+                  "$ref": "#/$defs/GroupCreate"
+                },
+                "rename": {
+                  "not": {}
+                },
+                "type": {
+                  "const": "create",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "create"
+              ],
+              "type": "object"
+            },
+            "PreviewCreateGroupRequestInputVariant3": {
+              "properties": {
+                "add_members": {
+                  "not": {}
+                },
+                "create": {
+                  "not": {}
+                },
+                "rename": {
+                  "$ref": "#/$defs/GroupRename"
+                },
+                "type": {
+                  "const": "rename",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "rename"
+              ],
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "discriminator": {
+            "mapping": {
+              "add_members": "#/$defs/PreviewCreateGroupRequestInputVariant1",
+              "create": "#/$defs/PreviewCreateGroupRequestInputVariant2",
+              "rename": "#/$defs/PreviewCreateGroupRequestInputVariant3"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant1"
+            },
+            {
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant2"
+            },
+            {
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant3"
+            }
+          ],
+          "properties": {
+            "add_members": {
+              "description": "Members to add to an existing group.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/GroupAddMembers"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "create": {
+              "description": "Agent, name and initial members for a new group.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/GroupCreate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rename": {
+              "description": "New name for an existing group.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/GroupRename"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "$ref": "#/$defs/GroupRequestType",
+              "description": "Operation to perform. Supply only the matching object."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        "name": "whatsapp group-requests preview-create",
+        "network": true,
+        "operation": "whatsapp.group_requests.preview_create",
+        "output": "json",
+        "read_only": true,
+        "summary": "Preview Create Group Request."
       },
       {
         "app": "whatsapp",

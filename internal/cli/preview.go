@@ -77,7 +77,7 @@ func previewedCommand(summary string, write, preview boundOperation) *Command {
 	}
 
 	confirmation := ConfirmConfig
-	if op.Effect.Interaction == "external" {
+	if requiresSend(op) {
 		confirmation = ConfirmSend
 	}
 	policy := &WritePolicy{Confirmation: confirmation}
@@ -101,11 +101,11 @@ func previewedCommand(summary string, write, preview boundOperation) *Command {
 		}
 		body := map[string]jsontext.Value{}
 		if preview.hasBody {
-			raw, err := ReadBody[json.RawMessage](inv.str("input"), inv.Env.Stdin)
+			raw, err := inv.commandBody(preview.op.PublicID)
 			if err != nil {
 				return nil, err
 			}
-			if err := json.Unmarshal(*raw, &body); err != nil {
+			if err := json.Unmarshal(raw, &body); err != nil {
 				return nil, usageError("--input must be a JSON object")
 			}
 			for name := range body {
@@ -144,7 +144,13 @@ func previewedCommand(summary string, write, preview boundOperation) *Command {
 			shown[previewFindings] != nil && json.Unmarshal(shown[previewFindings], &findings) != nil {
 			return nil, protocol("answer cannot be read")
 		}
-		inv.printPreview(shown)
+		if op.PublicID == groupCreate {
+			if !inv.printGroupPreview(answer) {
+				return nil, protocol("has an incomplete group review")
+			}
+		} else {
+			inv.printPreview(shown)
+		}
 		var stopped []string
 		for _, f := range findings {
 			if f.Enforcement != "notify" && f.Enforcement != "allow" {
@@ -243,6 +249,9 @@ func previewedCommand(summary string, write, preview boundOperation) *Command {
 		if err != nil {
 			return nil, previewedWriteError(auth.Explain(err), key)
 		}
+		if op.PublicID == groupCreate {
+			return inv.awaitGroupRequest(ctx, raw)
+		}
 		if len(raw) == 0 {
 			return nil, nil
 		}
@@ -252,9 +261,11 @@ func previewedCommand(summary string, write, preview boundOperation) *Command {
 	c.Run = policy.reviewed
 	c.Flags = append(c.Flags, policy.flags(op)...)
 	if preview.hasBody {
-		input := flagInput
-		input.Required = true
-		c.Flags = append(c.Flags, input)
+		c.addBodyFlags(preview.op.PublicID)
+	}
+	if op.PublicID == groupCreate {
+		c.Flags = append(c.Flags,
+			FlagSpec{Name: "no-wait", Kind: kindBool, Usage: "Return the receipt immediately. Check later with whatsapp group-requests get."})
 	}
 	return c
 }
