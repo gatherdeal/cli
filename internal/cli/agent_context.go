@@ -270,8 +270,8 @@ var appNotes = map[string]string{
 - Pass the required --agent-id UUID to whatsapp chats list and
   whatsapp chat-messages list. Both include groups. Use whatsapp chats
   members list <chat_id> for group members (whatsapp.chat.read).
-- For whatsapp group-requests create and preview-create, add whatsapp.chat.write
-  under "Allow more" at login. Use --agent ID --name NAME --member PHONE to
+- For whatsapp group-requests create and preview-create, turn on "Send messages
+  to customers" at login; it includes whatsapp.chat.write. Use --agent ID --name NAME --member PHONE to
   create, --chat ID --member PHONE to add, or --chat ID --name NAME to rename.
   Repeat --member for each number. Run create with --dry-run and show the
   person the agent, group, every number and which will be skipped. Use --yes

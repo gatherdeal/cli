@@ -4,7 +4,8 @@
 
 - `whatsapp group-requests create` creates groups, adds members and renames
   groups. Use `preview-create` to check the change and `get` for member
-  outcomes. Add `whatsapp.chat.write` under **Allow more** at login.
+  outcomes. At login, choose **View and edit** and turn on **Send messages to
+  customers**, which includes `whatsapp.chat.write`.
 - **Breaking:** WhatsApp chat lists now include groups, which have no phone
   number. Scripts must allow for a missing phone number. Chat commands also
   include group messages.

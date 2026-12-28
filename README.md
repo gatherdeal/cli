@@ -745,9 +745,9 @@ Scripts must allow for a missing phone number. Group messages now appear
 alongside direct messages.
 Check `group.inbox` on a group chat for the effective setting and its source.
 Listing members requires `whatsapp.chat.read`. To preview or change groups,
-choose **View and edit** and add `whatsapp.chat.write` under **Allow more**
-at login. Login suggests **View only** by default. Either permission lets
-you read a request.
+choose **View and edit** at login and turn on **Send messages to customers**,
+which includes `whatsapp.chat.write`. Login suggests **View only** by default.
+Either permission lets you read a request.
 
 ```sh
 gatherdeal whatsapp chats list --agent-id <agent-id>
