@@ -122,3 +122,22 @@ func TestFetchChatMessageMediaSends(t *testing.T) {
 		t.Fatalf("fetch-media: %s keys=%v", res.stdout, keys)
 	}
 }
+
+// A replay while the file is processing still offers the target, and a second
+// PUT answers 412: the bytes are there.
+func TestUploadAlreadySent(t *testing.T) {
+	f, te := loggedIn(t)
+	storage := &fakeStorage{}
+	handle := storage.handle(t)
+	f.storage = func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/signed/put" {
+			w.WriteHeader(http.StatusPreconditionFailed)
+			return
+		}
+		handle(w, r)
+	}
+	te.stdin = "bytes"
+	if res := te.run("storage", "files", "upload", "-", "--filename", "a.txt", "--yes"); res.exit != 0 || res.data()["file_id"] != testFileID {
+		t.Fatalf("upload: %s", res.stdout)
+	}
+}
