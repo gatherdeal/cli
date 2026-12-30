@@ -771,6 +771,10 @@ document's `file_name` under the member of that name. For a phone send, give
 `whatsapp.message.send`, the access needs `storage.file.upload` and
 `storage.file.read`. `--dry-run` uploads nothing.
 
+The file goes to `--outlet`, which must then be the agent's outlet. Without it
+the file belongs to the organization, which needs `storage.file.upload` for
+every outlet.
+
 If the command fails, run it again with the same file and `--idempotency-key`:
 the file is not uploaded twice.
 
