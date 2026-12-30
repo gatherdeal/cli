@@ -32819,14 +32819,606 @@
       ]
     },
     {
+      "service": "storage",
+      "version": "v1",
+      "server": "https://api.gatherdeal.ai",
+      "service_path": "/storage",
+      "contract": "contracts/storage/v1/openapi.json",
+      "go_package": "internal/generated/storage/v1",
+      "digest": "sha256:1266ee5b4f15c67637a2eb85fa11e222f7b84e269010b2d83fdc35eb2b845a87",
+      "generated_go_digest": "sha256:9d2d6869fa453da2eab9d2e20c80766e42e93eebfb2c58173c566b43a8dba924",
+      "operations": [
+        {
+          "public_id": "storage.files.read",
+          "command": "storage files read",
+          "tool": "storage_files_read",
+          "method": "POST",
+          "path": "/v1/files/public-reads",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "storage.file.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "safe",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "item_errors": [
+            "INTERNAL_ERROR",
+            "STORAGE_FILE_NOT_FOUND"
+          ],
+          "go_method": "ReadPublicFiles",
+          "input_type": "ReadPublicFilesInput",
+          "output_type": "ReadFilesOutput"
+        },
+        {
+          "public_id": "storage.files.upload",
+          "command": "storage files upload",
+          "tool": "storage_files_upload",
+          "method": "POST",
+          "path": "/v1/files/uploads",
+          "elicitation": {
+            "kind": "none"
+          },
+          "effect": {
+            "mutation": "additive",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "storage.file.upload"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "QUOTA_EXCEEDED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "SCOPE_ERASED",
+              "status": 410,
+              "retryable": false
+            },
+            {
+              "code": "STORAGE_FILE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "STORAGE_SPACE_USAGE_UNVERIFIED",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            }
+          ],
+          "go_method": "CreateFileUpload",
+          "input_type": "CreateFileUploadInput",
+          "output_type": "CreateFileUploadOutput"
+        }
+      ],
+      "errors": [
+        {
+          "code": "BAD_REQUEST",
+          "type": "https://docs.gatherdeal.ai/errors/BAD_REQUEST",
+          "status": 400,
+          "retryable": false,
+          "title": "The request is invalid.",
+          "schema": "#/components/schemas/BadRequestProblem"
+        },
+        {
+          "code": "CLIENT_UPGRADE_REQUIRED",
+          "type": "https://docs.gatherdeal.ai/errors/CLIENT_UPGRADE_REQUIRED",
+          "status": 426,
+          "retryable": false,
+          "title": "This client version is no longer supported. Update the client to continue.",
+          "schema": "#/components/schemas/ClientUpgradeRequiredProblem"
+        },
+        {
+          "code": "CONFLICT",
+          "type": "https://docs.gatherdeal.ai/errors/CONFLICT",
+          "status": 409,
+          "retryable": false,
+          "title": "The request conflicts with the current state of the resource.",
+          "schema": "#/components/schemas/ConflictProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+          "status": 403,
+          "retryable": false,
+          "title": "The credential audience does not match this resource.",
+          "schema": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+          "status": 401,
+          "retryable": false,
+          "title": "Delegated access credentials must be sent in the Authorization header.",
+          "schema": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "The delegated access does not allow this operation.",
+          "schema": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "This expansion is not available to delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+          "status": 403,
+          "retryable": false,
+          "title": "The organization is not entitled to delegated access through MCP.",
+          "schema": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "This filter is not available to delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "Delegated access cannot impersonate.",
+          "schema": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_INACTIVE",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_INACTIVE",
+          "status": 401,
+          "retryable": false,
+          "title": "The delegated access is no longer active.",
+          "schema": "#/components/schemas/DelegatedAccessInactiveProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "This credential kind is not available on this resource.",
+          "schema": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+          "status": 403,
+          "retryable": false,
+          "title": "This operation is not available to organization API keys.",
+          "schema": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+          "status": 403,
+          "retryable": false,
+          "title": "The selected organization does not match the delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "The selected outlet is outside the delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_PERMISSION_DENIED",
+          "status": 403,
+          "retryable": false,
+          "title": "The delegated access lacks a required permission.",
+          "schema": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+          "status": 403,
+          "retryable": false,
+          "title": "The delegated access's user is no longer eligible in its organization.",
+          "schema": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+          "status": 403,
+          "retryable": false,
+          "title": "This route is not available to delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_TARGET_MISMATCH",
+          "status": 403,
+          "retryable": false,
+          "title": "The credential target does not match this service.",
+          "schema": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+        },
+        {
+          "code": "DELEGATED_ACCESS_UNSUPPORTED",
+          "type": "https://docs.gatherdeal.ai/errors/DELEGATED_ACCESS_UNSUPPORTED",
+          "status": 401,
+          "retryable": false,
+          "title": "The caller does not support delegated access.",
+          "schema": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+        },
+        {
+          "code": "FORBIDDEN",
+          "type": "https://docs.gatherdeal.ai/errors/FORBIDDEN",
+          "status": 403,
+          "retryable": false,
+          "title": "You do not have permission to perform this action.",
+          "schema": "#/components/schemas/ForbiddenProblem"
+        },
+        {
+          "code": "IDEMPOTENCY_KEY_CONFLICT",
+          "type": "https://docs.gatherdeal.ai/errors/IDEMPOTENCY_KEY_CONFLICT",
+          "status": 409,
+          "retryable": false,
+          "title": "The idempotency key is already bound to a different request.",
+          "schema": "#/components/schemas/IdempotencyKeyConflictProblem"
+        },
+        {
+          "code": "IDEMPOTENCY_KEY_REQUIRED",
+          "type": "https://docs.gatherdeal.ai/errors/IDEMPOTENCY_KEY_REQUIRED",
+          "status": 400,
+          "retryable": false,
+          "title": "A valid Idempotency-Key header is required.",
+          "schema": "#/components/schemas/IdempotencyKeyRequiredProblem"
+        },
+        {
+          "code": "INTERNAL_ERROR",
+          "type": "https://docs.gatherdeal.ai/errors/INTERNAL_ERROR",
+          "status": 500,
+          "retryable": false,
+          "title": "Internal server error.",
+          "schema": "#/components/schemas/InternalErrorProblem"
+        },
+        {
+          "code": "QUOTA_EXCEEDED",
+          "type": "https://docs.gatherdeal.ai/errors/QUOTA_EXCEEDED",
+          "status": 422,
+          "retryable": false,
+          "title": "Your organization has reached a limit of its plan.",
+          "schema": "#/components/schemas/QuotaExceededProblem"
+        },
+        {
+          "code": "RATE_LIMITED",
+          "type": "https://docs.gatherdeal.ai/errors/RATE_LIMITED",
+          "status": 429,
+          "retryable": true,
+          "title": "Too many requests. Try again later.",
+          "schema": "#/components/schemas/RateLimitedProblem"
+        },
+        {
+          "code": "SCOPE_ERASED",
+          "type": "https://docs.gatherdeal.ai/errors/SCOPE_ERASED",
+          "status": 410,
+          "retryable": false,
+          "title": "The requested scope has been erased.",
+          "schema": "#/components/schemas/ScopeErasedProblem"
+        },
+        {
+          "code": "STORAGE_FILE_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/STORAGE_FILE_NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "File not found.",
+          "schema": "#/components/schemas/StorageFileNotFoundProblem"
+        },
+        {
+          "code": "STORAGE_SPACE_USAGE_UNVERIFIED",
+          "type": "https://docs.gatherdeal.ai/errors/STORAGE_SPACE_USAGE_UNVERIFIED",
+          "status": 503,
+          "retryable": true,
+          "title": "Storage space usage could not be verified, please try again later.",
+          "schema": "#/components/schemas/StorageSpaceUsageUnverifiedProblem"
+        },
+        {
+          "code": "UNAUTHORIZED",
+          "type": "https://docs.gatherdeal.ai/errors/UNAUTHORIZED",
+          "status": 401,
+          "retryable": false,
+          "title": "Authentication is required.",
+          "schema": "#/components/schemas/UnauthorizedProblem"
+        },
+        {
+          "code": "VALIDATION_FAILED",
+          "type": "https://docs.gatherdeal.ai/errors/VALIDATION_FAILED",
+          "status": 422,
+          "retryable": false,
+          "title": "Some fields are invalid.",
+          "schema": "#/components/schemas/ValidationFailedProblem"
+        }
+      ]
+    },
+    {
       "service": "whatsapp",
       "version": "v1",
       "server": "https://api.gatherdeal.ai",
       "service_path": "/whatsapp",
       "contract": "contracts/whatsapp/v1/openapi.json",
       "go_package": "internal/generated/whatsapp/v1",
-      "digest": "sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc",
-      "generated_go_digest": "sha256:51620ff0e0917de664874a2ed12aa972aa36338fa20f9b3f31b200d2b2bae564",
+      "digest": "sha256:79ca4efb3006fcc2997eab874b5174ce62cbd99f2c55f15e7c869718f13399ed",
+      "generated_go_digest": "sha256:4b4c2d66bf00f196293839aee16ca9eeb04c2653ce80e9ce37b7f9bf78094a64",
       "operations": [
         {
           "public_id": "whatsapp.agents.create",
@@ -36602,6 +37194,190 @@
           "output_type": "BroadcastOutput"
         },
         {
+          "public_id": "whatsapp.chat_messages.fetch_media",
+          "command": "whatsapp chat-messages fetch-media",
+          "tool": "whatsapp_chat_messages_fetch_media",
+          "method": "POST",
+          "path": "/v1/chat-messages/:message_id/fetch-media",
+          "effect": {
+            "mutation": "none",
+            "interaction": "closed",
+            "risks": []
+          },
+          "permissions": {
+            "allOf": [
+              "whatsapp.chat.read"
+            ]
+          },
+          "outlet_scope": "filtered",
+          "idempotency": "keyed",
+          "errors": [
+            {
+              "code": "BAD_REQUEST",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "CLIENT_UPGRADE_REQUIRED",
+              "status": 426,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_AUDIENCE_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_CREDENTIAL_LOCATION",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_FILTER_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_INACTIVE",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_KIND_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ORGANIZATION_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PERMISSION_DENIED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_PRINCIPAL_INACTIVE",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_TARGET_MISMATCH",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "DELEGATED_ACCESS_UNSUPPORTED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "FORBIDDEN",
+              "status": 403,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_CONFLICT",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "IDEMPOTENCY_KEY_REQUIRED",
+              "status": 400,
+              "retryable": false
+            },
+            {
+              "code": "INTERNAL_ERROR",
+              "status": 500,
+              "retryable": false
+            },
+            {
+              "code": "RATE_LIMITED",
+              "status": 429,
+              "retryable": true
+            },
+            {
+              "code": "UNAUTHORIZED",
+              "status": 401,
+              "retryable": false
+            },
+            {
+              "code": "VALIDATION_FAILED",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_AGENT_FILE_NO_OWNER",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_GROUP_INBOX_OFF",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_MEDIA_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_MEDIA_QUEUE_FULL",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "WHATSAPP_MEDIA_UNAVAILABLE",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_MESSAGE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            }
+          ],
+          "go_method": "FetchChatMessageMedia",
+          "input_type": "FetchChatMessageMediaInput",
+          "output_type": "FetchChatMessageMediaOutput"
+        },
+        {
           "public_id": "whatsapp.chat_messages.get",
           "command": "whatsapp chat-messages get",
           "tool": "whatsapp_chat_messages_get",
@@ -39325,6 +40101,11 @@
               "retryable": false
             },
             {
+              "code": "WHATSAPP_AGENT_FILE_NO_OWNER",
+              "status": 409,
+              "retryable": false
+            },
+            {
               "code": "WHATSAPP_AGENT_LOGGED_OUT",
               "status": 409,
               "retryable": false
@@ -39346,6 +40127,31 @@
             },
             {
               "code": "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+              "status": 409,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_FILE_NOT_FOUND",
+              "status": 404,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_FILE_NOT_READY",
+              "status": 503,
+              "retryable": true
+            },
+            {
+              "code": "WHATSAPP_FILE_TOO_LARGE",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_FILE_TYPE_MISMATCH",
+              "status": 422,
+              "retryable": false
+            },
+            {
+              "code": "WHATSAPP_FILE_UNAVAILABLE",
               "status": 409,
               "retryable": false
             },
@@ -40373,6 +41179,14 @@
           "schema": "#/components/schemas/WhatsAppAgentsFencedProblem"
         },
         {
+          "code": "WHATSAPP_AGENT_FILE_NO_OWNER",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_AGENT_FILE_NO_OWNER",
+          "status": 409,
+          "retryable": false,
+          "title": "This account has no organization, so it cannot use files.",
+          "schema": "#/components/schemas/WhatsAppAgentFileNoOwnerProblem"
+        },
+        {
           "code": "WHATSAPP_AGENT_LINKED",
           "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_AGENT_LINKED",
           "status": 409,
@@ -40501,6 +41315,46 @@
           "schema": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem"
         },
         {
+          "code": "WHATSAPP_FILE_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "File not found.",
+          "schema": "#/components/schemas/WhatsAppFileNotFoundProblem"
+        },
+        {
+          "code": "WHATSAPP_FILE_NOT_READY",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_NOT_READY",
+          "status": 503,
+          "retryable": true,
+          "title": "The file is still being uploaded or processed. Try again shortly.",
+          "schema": "#/components/schemas/WhatsAppFileNotReadyProblem"
+        },
+        {
+          "code": "WHATSAPP_FILE_TOO_LARGE",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_TOO_LARGE",
+          "status": 422,
+          "retryable": false,
+          "title": "The file is too large for this message type.",
+          "schema": "#/components/schemas/WhatsAppFileTooLargeProblem"
+        },
+        {
+          "code": "WHATSAPP_FILE_TYPE_MISMATCH",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_TYPE_MISMATCH",
+          "status": 422,
+          "retryable": false,
+          "title": "The file's content does not match the message type. Send it as a document instead.",
+          "schema": "#/components/schemas/WhatsAppFileTypeMismatchProblem"
+        },
+        {
+          "code": "WHATSAPP_FILE_UNAVAILABLE",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_UNAVAILABLE",
+          "status": 409,
+          "retryable": false,
+          "title": "This file can no longer be used.",
+          "schema": "#/components/schemas/WhatsAppFileUnavailableProblem"
+        },
+        {
           "code": "WHATSAPP_GROUP_ADMIN_REQUIRED",
           "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_GROUP_ADMIN_REQUIRED",
           "status": 409,
@@ -40547,6 +41401,30 @@
           "retryable": false,
           "title": "Group request not found.",
           "schema": "#/components/schemas/WhatsAppGroupRequestNotFoundProblem"
+        },
+        {
+          "code": "WHATSAPP_MEDIA_NOT_FOUND",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_MEDIA_NOT_FOUND",
+          "status": 404,
+          "retryable": false,
+          "title": "Message media not found.",
+          "schema": "#/components/schemas/WhatsAppMediaNotFoundProblem"
+        },
+        {
+          "code": "WHATSAPP_MEDIA_QUEUE_FULL",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_MEDIA_QUEUE_FULL",
+          "status": 503,
+          "retryable": true,
+          "title": "Too many media downloads are waiting for this agent. Try again later.",
+          "schema": "#/components/schemas/WhatsAppMediaQueueFullProblem"
+        },
+        {
+          "code": "WHATSAPP_MEDIA_UNAVAILABLE",
+          "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_MEDIA_UNAVAILABLE",
+          "status": 409,
+          "retryable": false,
+          "title": "This media can no longer be downloaded.",
+          "schema": "#/components/schemas/WhatsAppMediaUnavailableProblem"
         },
         {
           "code": "WHATSAPP_MESSAGE_NOT_FOUND",

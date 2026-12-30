@@ -11820,6 +11820,520 @@
         }
       }
     },
+    "/v1/chat-messages/{message_id}/fetch-media": {
+      "post": {
+        "operationId": "fetchChatMessageMedia",
+        "summary": "Fetch Chat Message Media",
+        "description": "Starts fetching the file of a received or sent chat message, such as a group's image or document, and returns its media status and, once stored, its file ID. Use when a chat message has media without a file ID; repeat with the same Idempotency-Key, or read the message, to follow it.",
+        "tags": [
+          "chat-messages"
+        ],
+        "x-gd-public-id": "whatsapp.chat_messages.fetch_media",
+        "x-gd-resource": "ChatMessage",
+        "x-gd-effect": {
+          "mutation": "none",
+          "interaction": "closed",
+          "risks": []
+        },
+        "x-required-permissions": {
+          "allOf": [
+            "whatsapp.chat.read"
+          ]
+        },
+        "x-gd-organization-keys-admitted": true,
+        "x-gd-idempotency": "keyed",
+        "x-gd-rate": {
+          "class": "read",
+          "points": 1
+        },
+        "x-gd-outlet-scope": "filtered",
+        "x-gd-outlet-selector": {
+          "name": "outlet_id",
+          "in": "query"
+        },
+        "security": [
+          {
+            "gatherdealBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Reuse the key when retrying the same logical operation.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "description": "The chat message whose media to fetch.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope (`status: \"success\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FetchChatMessageMediaOutputEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: problem document (BAD_REQUEST, IDEMPOTENCY_KEY_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequestProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "BAD_REQUEST": "#/components/schemas/BadRequestProblem",
+                      "IDEMPOTENCY_KEY_REQUIRED": "#/components/schemas/IdempotencyKeyRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: problem document (DELEGATED_ACCESS_CREDENTIAL_LOCATION, DELEGATED_ACCESS_INACTIVE, DELEGATED_ACCESS_UNSUPPORTED, UNAUTHORIZED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessCredentialLocationProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessUnsupportedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_CREDENTIAL_LOCATION": "#/components/schemas/DelegatedAccessCredentialLocationProblem",
+                      "DELEGATED_ACCESS_INACTIVE": "#/components/schemas/DelegatedAccessInactiveProblem",
+                      "DELEGATED_ACCESS_UNSUPPORTED": "#/components/schemas/DelegatedAccessUnsupportedProblem",
+                      "UNAUTHORIZED": "#/components/schemas/UnauthorizedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: problem document (DELEGATED_ACCESS_AUDIENCE_MISMATCH, DELEGATED_ACCESS_EFFECT_NOT_ALLOWED, DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED, DELEGATED_ACCESS_FEATURE_NOT_ENTITLED, DELEGATED_ACCESS_FILTER_NOT_ALLOWED, DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED, DELEGATED_ACCESS_KIND_NOT_ALLOWED, DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED, DELEGATED_ACCESS_ORGANIZATION_MISMATCH, DELEGATED_ACCESS_OUTLET_NOT_ALLOWED, DELEGATED_ACCESS_PERMISSION_DENIED, DELEGATED_ACCESS_PRINCIPAL_INACTIVE, DELEGATED_ACCESS_ROUTE_NOT_ALLOWED, DELEGATED_ACCESS_TARGET_MISMATCH, FORBIDDEN)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessAudienceMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessKindNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPermissionDeniedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DelegatedAccessTargetMismatchProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ForbiddenProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "DELEGATED_ACCESS_AUDIENCE_MISMATCH": "#/components/schemas/DelegatedAccessAudienceMismatchProblem",
+                      "DELEGATED_ACCESS_EFFECT_NOT_ALLOWED": "#/components/schemas/DelegatedAccessEffectNotAllowedProblem",
+                      "DELEGATED_ACCESS_EXPANSION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessExpansionNotAllowedProblem",
+                      "DELEGATED_ACCESS_FEATURE_NOT_ENTITLED": "#/components/schemas/DelegatedAccessFeatureNotEntitledProblem",
+                      "DELEGATED_ACCESS_FILTER_NOT_ALLOWED": "#/components/schemas/DelegatedAccessFilterNotAllowedProblem",
+                      "DELEGATED_ACCESS_IMPERSONATION_NOT_ALLOWED": "#/components/schemas/DelegatedAccessImpersonationNotAllowedProblem",
+                      "DELEGATED_ACCESS_KIND_NOT_ALLOWED": "#/components/schemas/DelegatedAccessKindNotAllowedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_KEY_NOT_ADMITTED": "#/components/schemas/DelegatedAccessOrganizationKeyNotAdmittedProblem",
+                      "DELEGATED_ACCESS_ORGANIZATION_MISMATCH": "#/components/schemas/DelegatedAccessOrganizationMismatchProblem",
+                      "DELEGATED_ACCESS_OUTLET_NOT_ALLOWED": "#/components/schemas/DelegatedAccessOutletNotAllowedProblem",
+                      "DELEGATED_ACCESS_PERMISSION_DENIED": "#/components/schemas/DelegatedAccessPermissionDeniedProblem",
+                      "DELEGATED_ACCESS_PRINCIPAL_INACTIVE": "#/components/schemas/DelegatedAccessPrincipalInactiveProblem",
+                      "DELEGATED_ACCESS_ROUTE_NOT_ALLOWED": "#/components/schemas/DelegatedAccessRouteNotAllowedProblem",
+                      "DELEGATED_ACCESS_TARGET_MISMATCH": "#/components/schemas/DelegatedAccessTargetMismatchProblem",
+                      "FORBIDDEN": "#/components/schemas/ForbiddenProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: problem document (WHATSAPP_MEDIA_NOT_FOUND, WHATSAPP_MESSAGE_NOT_FOUND)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppMediaNotFoundProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppMessageNotFoundProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "WHATSAPP_MEDIA_NOT_FOUND": "#/components/schemas/WhatsAppMediaNotFoundProblem",
+                      "WHATSAPP_MESSAGE_NOT_FOUND": "#/components/schemas/WhatsAppMessageNotFoundProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: problem document (IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_AGENT_FILE_NO_OWNER, WHATSAPP_GROUP_INBOX_OFF, WHATSAPP_MEDIA_UNAVAILABLE)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppAgentFileNoOwnerProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppGroupInboxOffProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppMediaUnavailableProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
+                      "WHATSAPP_AGENT_FILE_NO_OWNER": "#/components/schemas/WhatsAppAgentFileNoOwnerProblem",
+                      "WHATSAPP_GROUP_INBOX_OFF": "#/components/schemas/WhatsAppGroupInboxOffProblem",
+                      "WHATSAPP_MEDIA_UNAVAILABLE": "#/components/schemas/WhatsAppMediaUnavailableProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "Upgrade Required: problem document (CLIENT_UPGRADE_REQUIRED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Upgrade": {
+                "$ref": "#/components/headers/Upgrade"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "CLIENT_UPGRADE_REQUIRED": "#/components/schemas/ClientUpgradeRequiredProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: problem document (RATE_LIMITED)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RateLimitedProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "RATE_LIMITED": "#/components/schemas/RateLimitedProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: problem document (INTERNAL_ERROR)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InternalErrorProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "INTERNAL_ERROR": "#/components/schemas/InternalErrorProblem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable: problem document (WHATSAPP_MEDIA_QUEUE_FULL)",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/ProblemCacheControl"
+              },
+              "Content-Language": {
+                "$ref": "#/components/headers/ProblemContentLanguage"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/ProblemVary"
+              },
+              "X-Correlation-Id": {
+                "$ref": "#/components/headers/CorrelationId"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WhatsAppMediaQueueFullProblem"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "WHATSAPP_MEDIA_QUEUE_FULL": "#/components/schemas/WhatsAppMediaQueueFullProblem"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/chats": {
       "get": {
         "operationId": "fetchChats",
@@ -18333,7 +18847,7 @@
       "post": {
         "operationId": "createMessage",
         "summary": "Create Message",
-        "description": "Submits a WhatsApp text or template message, reply, reaction, edit, or revocation for delivery to one recipient and returns the outbound message record with its ID. Use when sending or replying to a message, reacting to a message, or editing or revoking a message sent by the agent.",
+        "description": "Submits a WhatsApp text, template, image, video, voice note or document message, reply, reaction, edit, or revocation for delivery to one recipient or chat and returns the outbound message record with its ID. Use when sending or replying to a message, reacting to a message, or editing or revoking a message sent by the agent.",
         "tags": [
           "messages"
         ],
@@ -18597,7 +19111,7 @@
             }
           },
           "404": {
-            "description": "Not Found: problem document (WHATSAPP_CHAT_NOT_FOUND, WHATSAPP_MESSAGE_TARGET_NOT_FOUND, WHATSAPP_SENDER_AGENT_NOT_FOUND, WHATSAPP_TEMPLATE_NOT_FOUND)",
+            "description": "Not Found: problem document (WHATSAPP_CHAT_NOT_FOUND, WHATSAPP_FILE_NOT_FOUND, WHATSAPP_MESSAGE_TARGET_NOT_FOUND, WHATSAPP_SENDER_AGENT_NOT_FOUND, WHATSAPP_TEMPLATE_NOT_FOUND)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -18620,6 +19134,9 @@
                       "$ref": "#/components/schemas/WhatsAppChatNotFoundProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/WhatsAppFileNotFoundProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppMessageTargetNotFoundProblem"
                     },
                     {
@@ -18633,6 +19150,7 @@
                     "propertyName": "code",
                     "mapping": {
                       "WHATSAPP_CHAT_NOT_FOUND": "#/components/schemas/WhatsAppChatNotFoundProblem",
+                      "WHATSAPP_FILE_NOT_FOUND": "#/components/schemas/WhatsAppFileNotFoundProblem",
                       "WHATSAPP_MESSAGE_TARGET_NOT_FOUND": "#/components/schemas/WhatsAppMessageTargetNotFoundProblem",
                       "WHATSAPP_SENDER_AGENT_NOT_FOUND": "#/components/schemas/WhatsAppSenderAgentNotFoundProblem",
                       "WHATSAPP_TEMPLATE_NOT_FOUND": "#/components/schemas/WhatsAppTemplateNotFoundProblem"
@@ -18643,7 +19161,7 @@
             }
           },
           "409": {
-            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_AGENT_LOGGED_OUT, WHATSAPP_AGENT_NOT_READY, WHATSAPP_CHAT_OPERATION_NOT_ALLOWED, WHATSAPP_GROUP_INBOX_OFF, WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED, WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED, WHATSAPP_MESSAGE_TARGET_NOT_SENT)",
+            "description": "Conflict: problem document (CONFLICT, IDEMPOTENCY_KEY_CONFLICT, WHATSAPP_AGENT_FILE_NO_OWNER, WHATSAPP_AGENT_LOGGED_OUT, WHATSAPP_AGENT_NOT_READY, WHATSAPP_CHAT_OPERATION_NOT_ALLOWED, WHATSAPP_FILE_UNAVAILABLE, WHATSAPP_GROUP_INBOX_OFF, WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED, WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED, WHATSAPP_MESSAGE_TARGET_NOT_SENT)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -18669,6 +19187,9 @@
                       "$ref": "#/components/schemas/IdempotencyKeyConflictProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/WhatsAppAgentFileNoOwnerProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppAgentLoggedOutProblem"
                     },
                     {
@@ -18676,6 +19197,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppFileUnavailableProblem"
                     },
                     {
                       "$ref": "#/components/schemas/WhatsAppGroupInboxOffProblem"
@@ -18695,9 +19219,11 @@
                     "mapping": {
                       "CONFLICT": "#/components/schemas/ConflictProblem",
                       "IDEMPOTENCY_KEY_CONFLICT": "#/components/schemas/IdempotencyKeyConflictProblem",
+                      "WHATSAPP_AGENT_FILE_NO_OWNER": "#/components/schemas/WhatsAppAgentFileNoOwnerProblem",
                       "WHATSAPP_AGENT_LOGGED_OUT": "#/components/schemas/WhatsAppAgentLoggedOutProblem",
                       "WHATSAPP_AGENT_NOT_READY": "#/components/schemas/WhatsAppAgentNotReadyProblem",
                       "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED": "#/components/schemas/WhatsAppChatOperationNotAllowedProblem",
+                      "WHATSAPP_FILE_UNAVAILABLE": "#/components/schemas/WhatsAppFileUnavailableProblem",
                       "WHATSAPP_GROUP_INBOX_OFF": "#/components/schemas/WhatsAppGroupInboxOffProblem",
                       "WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED": "#/components/schemas/WhatsAppMessageOperationNotAllowedProblem",
                       "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED": "#/components/schemas/WhatsAppMessageRuntimeUnsupportedProblem",
@@ -18709,7 +19235,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED, WHATSAPP_TEMPLATE_RENDERED_TOO_LONG)",
+            "description": "Unprocessable Entity: problem document (VALIDATION_FAILED, WHATSAPP_FILE_TOO_LARGE, WHATSAPP_FILE_TYPE_MISMATCH, WHATSAPP_TEMPLATE_RENDERED_TOO_LONG)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -18732,6 +19258,12 @@
                       "$ref": "#/components/schemas/ValidationFailedProblem"
                     },
                     {
+                      "$ref": "#/components/schemas/WhatsAppFileTooLargeProblem"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhatsAppFileTypeMismatchProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppTemplateRenderedTooLongProblem"
                     }
                   ],
@@ -18739,6 +19271,8 @@
                     "propertyName": "code",
                     "mapping": {
                       "VALIDATION_FAILED": "#/components/schemas/ValidationFailedProblem",
+                      "WHATSAPP_FILE_TOO_LARGE": "#/components/schemas/WhatsAppFileTooLargeProblem",
+                      "WHATSAPP_FILE_TYPE_MISMATCH": "#/components/schemas/WhatsAppFileTypeMismatchProblem",
                       "WHATSAPP_TEMPLATE_RENDERED_TOO_LONG": "#/components/schemas/WhatsAppTemplateRenderedTooLongProblem"
                     }
                   }
@@ -18859,7 +19393,7 @@
             }
           },
           "503": {
-            "description": "Service Unavailable: problem document (WHATSAPP_SYSTEM_AGENT_UNAVAILABLE)",
+            "description": "Service Unavailable: problem document (WHATSAPP_FILE_NOT_READY, WHATSAPP_SYSTEM_AGENT_UNAVAILABLE)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -18882,12 +19416,16 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/WhatsAppFileNotReadyProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppSystemAgentUnavailableProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "WHATSAPP_FILE_NOT_READY": "#/components/schemas/WhatsAppFileNotReadyProblem",
                       "WHATSAPP_SYSTEM_AGENT_UNAVAILABLE": "#/components/schemas/WhatsAppSystemAgentUnavailableProblem"
                     }
                   }
@@ -20848,6 +21386,10 @@
             "$ref": "#/components/schemas/Content",
             "description": "Absent once the message was deleted for everyone or disappeared."
           },
+          "media": {
+            "$ref": "#/components/schemas/ChatMessageMedia",
+            "description": "The message's media, also the image of a text's link preview; absent\nwithout one or once the content is gone."
+          },
           "quoted_id": {
             "type": "string",
             "format": "uuid",
@@ -20898,6 +21440,30 @@
         "required": [
           "id",
           "rev"
+        ]
+      },
+      "ChatMessageMedia": {
+        "type": "object",
+        "description": "ChatMessageMedia is the state of a message's media file. A change of status\ndoes not move the message's revision: read the message, or repeat the fetch\nwith its Idempotency-Key, to follow it.",
+        "properties": {
+          "media_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The media of the message."
+          },
+          "status": {
+            "$ref": "#/components/schemas/MessageMediaStatus",
+            "description": "available: not fetched; requested: the fetch is running; stored: the\nfile is ready to read; failed: fetch it again; unavailable or purging:\nit can no longer be fetched."
+          },
+          "file_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The media's last stored file, kept while a newer fetch runs or after it\nfailed. Read it with files.read, which needs storage.file.read; storage\ndecides who may read it, and it may since have been removed."
+          }
+        },
+        "required": [
+          "media_id",
+          "status"
         ]
       },
       "ChatMessageOrigin": {
@@ -21277,73 +21843,73 @@
         ],
         "oneOf": [
           {
-            "$ref": "#/components/schemas/ContentVariant1"
+            "$ref": "#/components/schemas/ContentVariant_Audio"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant2"
+            "$ref": "#/components/schemas/ContentVariant_Call"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant3"
+            "$ref": "#/components/schemas/ContentVariant_Contacts"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant4"
+            "$ref": "#/components/schemas/ContentVariant_Document"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant5"
+            "$ref": "#/components/schemas/ContentVariant_Image"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant6"
+            "$ref": "#/components/schemas/ContentVariant_Interactive"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant7"
+            "$ref": "#/components/schemas/ContentVariant_InteractiveReply"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant8"
+            "$ref": "#/components/schemas/ContentVariant_Location"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant9"
+            "$ref": "#/components/schemas/ContentVariant_Poll"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant10"
+            "$ref": "#/components/schemas/ContentVariant_PollVote"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant11"
+            "$ref": "#/components/schemas/ContentVariant_Sticker"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant12"
+            "$ref": "#/components/schemas/ContentVariant_System"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant13"
+            "$ref": "#/components/schemas/ContentVariant_Text"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant14"
+            "$ref": "#/components/schemas/ContentVariant_Unavailable"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant15"
+            "$ref": "#/components/schemas/ContentVariant_Unsupported"
           },
           {
-            "$ref": "#/components/schemas/ContentVariant16"
+            "$ref": "#/components/schemas/ContentVariant_Video"
           }
         ],
         "discriminator": {
           "propertyName": "type",
           "mapping": {
-            "audio": "#/components/schemas/ContentVariant1",
-            "call": "#/components/schemas/ContentVariant2",
-            "contacts": "#/components/schemas/ContentVariant3",
-            "document": "#/components/schemas/ContentVariant4",
-            "image": "#/components/schemas/ContentVariant5",
-            "interactive": "#/components/schemas/ContentVariant6",
-            "interactive_reply": "#/components/schemas/ContentVariant7",
-            "location": "#/components/schemas/ContentVariant8",
-            "poll": "#/components/schemas/ContentVariant9",
-            "poll_vote": "#/components/schemas/ContentVariant10",
-            "sticker": "#/components/schemas/ContentVariant11",
-            "system": "#/components/schemas/ContentVariant12",
-            "text": "#/components/schemas/ContentVariant13",
-            "unavailable": "#/components/schemas/ContentVariant14",
-            "unsupported": "#/components/schemas/ContentVariant15",
-            "video": "#/components/schemas/ContentVariant16"
+            "audio": "#/components/schemas/ContentVariant_Audio",
+            "call": "#/components/schemas/ContentVariant_Call",
+            "contacts": "#/components/schemas/ContentVariant_Contacts",
+            "document": "#/components/schemas/ContentVariant_Document",
+            "image": "#/components/schemas/ContentVariant_Image",
+            "interactive": "#/components/schemas/ContentVariant_Interactive",
+            "interactive_reply": "#/components/schemas/ContentVariant_InteractiveReply",
+            "location": "#/components/schemas/ContentVariant_Location",
+            "poll": "#/components/schemas/ContentVariant_Poll",
+            "poll_vote": "#/components/schemas/ContentVariant_PollVote",
+            "sticker": "#/components/schemas/ContentVariant_Sticker",
+            "system": "#/components/schemas/ContentVariant_System",
+            "text": "#/components/schemas/ContentVariant_Text",
+            "unavailable": "#/components/schemas/ContentVariant_Unavailable",
+            "unsupported": "#/components/schemas/ContentVariant_Unsupported",
+            "video": "#/components/schemas/ContentVariant_Video"
           }
         }
       },
@@ -21823,7 +22389,7 @@
           "reason"
         ]
       },
-      "ContentVariant1": {
+      "ContentVariant_Audio": {
         "type": "object",
         "properties": {
           "type": {
@@ -21888,462 +22454,7 @@
           "audio"
         ]
       },
-      "ContentVariant10": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "poll_vote"
-          },
-          "text": {
-            "not": {}
-          },
-          "image": {
-            "not": {}
-          },
-          "video": {
-            "not": {}
-          },
-          "audio": {
-            "not": {}
-          },
-          "document": {
-            "not": {}
-          },
-          "sticker": {
-            "not": {}
-          },
-          "location": {
-            "not": {}
-          },
-          "contacts": {
-            "not": {}
-          },
-          "poll": {
-            "not": {}
-          },
-          "poll_vote": {
-            "$ref": "#/components/schemas/ContentPollVote"
-          },
-          "interactive": {
-            "not": {}
-          },
-          "interactive_reply": {
-            "not": {}
-          },
-          "system": {
-            "not": {}
-          },
-          "call": {
-            "not": {}
-          },
-          "unavailable": {
-            "not": {}
-          },
-          "unsupported": {
-            "not": {}
-          },
-          "context": {
-            "$ref": "#/components/schemas/ContentContext",
-            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
-          }
-        },
-        "required": [
-          "type",
-          "poll_vote"
-        ]
-      },
-      "ContentVariant11": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "sticker"
-          },
-          "text": {
-            "not": {}
-          },
-          "image": {
-            "not": {}
-          },
-          "video": {
-            "not": {}
-          },
-          "audio": {
-            "not": {}
-          },
-          "document": {
-            "not": {}
-          },
-          "sticker": {
-            "$ref": "#/components/schemas/ContentSticker"
-          },
-          "location": {
-            "not": {}
-          },
-          "contacts": {
-            "not": {}
-          },
-          "poll": {
-            "not": {}
-          },
-          "poll_vote": {
-            "not": {}
-          },
-          "interactive": {
-            "not": {}
-          },
-          "interactive_reply": {
-            "not": {}
-          },
-          "system": {
-            "not": {}
-          },
-          "call": {
-            "not": {}
-          },
-          "unavailable": {
-            "not": {}
-          },
-          "unsupported": {
-            "not": {}
-          },
-          "context": {
-            "$ref": "#/components/schemas/ContentContext",
-            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
-          }
-        },
-        "required": [
-          "type",
-          "sticker"
-        ]
-      },
-      "ContentVariant12": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "system"
-          },
-          "text": {
-            "not": {}
-          },
-          "image": {
-            "not": {}
-          },
-          "video": {
-            "not": {}
-          },
-          "audio": {
-            "not": {}
-          },
-          "document": {
-            "not": {}
-          },
-          "sticker": {
-            "not": {}
-          },
-          "location": {
-            "not": {}
-          },
-          "contacts": {
-            "not": {}
-          },
-          "poll": {
-            "not": {}
-          },
-          "poll_vote": {
-            "not": {}
-          },
-          "interactive": {
-            "not": {}
-          },
-          "interactive_reply": {
-            "not": {}
-          },
-          "system": {
-            "$ref": "#/components/schemas/ContentSystem"
-          },
-          "call": {
-            "not": {}
-          },
-          "unavailable": {
-            "not": {}
-          },
-          "unsupported": {
-            "not": {}
-          },
-          "context": {
-            "$ref": "#/components/schemas/ContentContext",
-            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
-          }
-        },
-        "required": [
-          "type",
-          "system"
-        ]
-      },
-      "ContentVariant13": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "text"
-          },
-          "text": {
-            "$ref": "#/components/schemas/ContentText"
-          },
-          "image": {
-            "not": {}
-          },
-          "video": {
-            "not": {}
-          },
-          "audio": {
-            "not": {}
-          },
-          "document": {
-            "not": {}
-          },
-          "sticker": {
-            "not": {}
-          },
-          "location": {
-            "not": {}
-          },
-          "contacts": {
-            "not": {}
-          },
-          "poll": {
-            "not": {}
-          },
-          "poll_vote": {
-            "not": {}
-          },
-          "interactive": {
-            "not": {}
-          },
-          "interactive_reply": {
-            "not": {}
-          },
-          "system": {
-            "not": {}
-          },
-          "call": {
-            "not": {}
-          },
-          "unavailable": {
-            "not": {}
-          },
-          "unsupported": {
-            "not": {}
-          },
-          "context": {
-            "$ref": "#/components/schemas/ContentContext",
-            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
-          }
-        },
-        "required": [
-          "type",
-          "text"
-        ]
-      },
-      "ContentVariant14": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "unavailable"
-          },
-          "text": {
-            "not": {}
-          },
-          "image": {
-            "not": {}
-          },
-          "video": {
-            "not": {}
-          },
-          "audio": {
-            "not": {}
-          },
-          "document": {
-            "not": {}
-          },
-          "sticker": {
-            "not": {}
-          },
-          "location": {
-            "not": {}
-          },
-          "contacts": {
-            "not": {}
-          },
-          "poll": {
-            "not": {}
-          },
-          "poll_vote": {
-            "not": {}
-          },
-          "interactive": {
-            "not": {}
-          },
-          "interactive_reply": {
-            "not": {}
-          },
-          "system": {
-            "not": {}
-          },
-          "call": {
-            "not": {}
-          },
-          "unavailable": {
-            "$ref": "#/components/schemas/ContentUnavailable"
-          },
-          "unsupported": {
-            "not": {}
-          },
-          "context": {
-            "$ref": "#/components/schemas/ContentContext",
-            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
-          }
-        },
-        "required": [
-          "type",
-          "unavailable"
-        ]
-      },
-      "ContentVariant15": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "unsupported"
-          },
-          "text": {
-            "not": {}
-          },
-          "image": {
-            "not": {}
-          },
-          "video": {
-            "not": {}
-          },
-          "audio": {
-            "not": {}
-          },
-          "document": {
-            "not": {}
-          },
-          "sticker": {
-            "not": {}
-          },
-          "location": {
-            "not": {}
-          },
-          "contacts": {
-            "not": {}
-          },
-          "poll": {
-            "not": {}
-          },
-          "poll_vote": {
-            "not": {}
-          },
-          "interactive": {
-            "not": {}
-          },
-          "interactive_reply": {
-            "not": {}
-          },
-          "system": {
-            "not": {}
-          },
-          "call": {
-            "not": {}
-          },
-          "unavailable": {
-            "not": {}
-          },
-          "unsupported": {
-            "$ref": "#/components/schemas/ContentUnsupported"
-          },
-          "context": {
-            "$ref": "#/components/schemas/ContentContext",
-            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
-          }
-        },
-        "required": [
-          "type",
-          "unsupported"
-        ]
-      },
-      "ContentVariant16": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "video"
-          },
-          "text": {
-            "not": {}
-          },
-          "image": {
-            "not": {}
-          },
-          "video": {
-            "$ref": "#/components/schemas/ContentVideo"
-          },
-          "audio": {
-            "not": {}
-          },
-          "document": {
-            "not": {}
-          },
-          "sticker": {
-            "not": {}
-          },
-          "location": {
-            "not": {}
-          },
-          "contacts": {
-            "not": {}
-          },
-          "poll": {
-            "not": {}
-          },
-          "poll_vote": {
-            "not": {}
-          },
-          "interactive": {
-            "not": {}
-          },
-          "interactive_reply": {
-            "not": {}
-          },
-          "system": {
-            "not": {}
-          },
-          "call": {
-            "not": {}
-          },
-          "unavailable": {
-            "not": {}
-          },
-          "unsupported": {
-            "not": {}
-          },
-          "context": {
-            "$ref": "#/components/schemas/ContentContext",
-            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
-          }
-        },
-        "required": [
-          "type",
-          "video"
-        ]
-      },
-      "ContentVariant2": {
+      "ContentVariant_Call": {
         "type": "object",
         "properties": {
           "type": {
@@ -22408,7 +22519,7 @@
           "call"
         ]
       },
-      "ContentVariant3": {
+      "ContentVariant_Contacts": {
         "type": "object",
         "properties": {
           "type": {
@@ -22473,7 +22584,7 @@
           "contacts"
         ]
       },
-      "ContentVariant4": {
+      "ContentVariant_Document": {
         "type": "object",
         "properties": {
           "type": {
@@ -22538,7 +22649,7 @@
           "document"
         ]
       },
-      "ContentVariant5": {
+      "ContentVariant_Image": {
         "type": "object",
         "properties": {
           "type": {
@@ -22603,7 +22714,7 @@
           "image"
         ]
       },
-      "ContentVariant6": {
+      "ContentVariant_Interactive": {
         "type": "object",
         "properties": {
           "type": {
@@ -22668,7 +22779,7 @@
           "interactive"
         ]
       },
-      "ContentVariant7": {
+      "ContentVariant_InteractiveReply": {
         "type": "object",
         "properties": {
           "type": {
@@ -22733,7 +22844,7 @@
           "interactive_reply"
         ]
       },
-      "ContentVariant8": {
+      "ContentVariant_Location": {
         "type": "object",
         "properties": {
           "type": {
@@ -22798,7 +22909,7 @@
           "location"
         ]
       },
-      "ContentVariant9": {
+      "ContentVariant_Poll": {
         "type": "object",
         "properties": {
           "type": {
@@ -22861,6 +22972,461 @@
         "required": [
           "type",
           "poll"
+        ]
+      },
+      "ContentVariant_PollVote": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "poll_vote"
+          },
+          "text": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "not": {}
+          },
+          "sticker": {
+            "not": {}
+          },
+          "location": {
+            "not": {}
+          },
+          "contacts": {
+            "not": {}
+          },
+          "poll": {
+            "not": {}
+          },
+          "poll_vote": {
+            "$ref": "#/components/schemas/ContentPollVote"
+          },
+          "interactive": {
+            "not": {}
+          },
+          "interactive_reply": {
+            "not": {}
+          },
+          "system": {
+            "not": {}
+          },
+          "call": {
+            "not": {}
+          },
+          "unavailable": {
+            "not": {}
+          },
+          "unsupported": {
+            "not": {}
+          },
+          "context": {
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
+          }
+        },
+        "required": [
+          "type",
+          "poll_vote"
+        ]
+      },
+      "ContentVariant_Sticker": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "sticker"
+          },
+          "text": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "not": {}
+          },
+          "sticker": {
+            "$ref": "#/components/schemas/ContentSticker"
+          },
+          "location": {
+            "not": {}
+          },
+          "contacts": {
+            "not": {}
+          },
+          "poll": {
+            "not": {}
+          },
+          "poll_vote": {
+            "not": {}
+          },
+          "interactive": {
+            "not": {}
+          },
+          "interactive_reply": {
+            "not": {}
+          },
+          "system": {
+            "not": {}
+          },
+          "call": {
+            "not": {}
+          },
+          "unavailable": {
+            "not": {}
+          },
+          "unsupported": {
+            "not": {}
+          },
+          "context": {
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
+          }
+        },
+        "required": [
+          "type",
+          "sticker"
+        ]
+      },
+      "ContentVariant_System": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "system"
+          },
+          "text": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "not": {}
+          },
+          "sticker": {
+            "not": {}
+          },
+          "location": {
+            "not": {}
+          },
+          "contacts": {
+            "not": {}
+          },
+          "poll": {
+            "not": {}
+          },
+          "poll_vote": {
+            "not": {}
+          },
+          "interactive": {
+            "not": {}
+          },
+          "interactive_reply": {
+            "not": {}
+          },
+          "system": {
+            "$ref": "#/components/schemas/ContentSystem"
+          },
+          "call": {
+            "not": {}
+          },
+          "unavailable": {
+            "not": {}
+          },
+          "unsupported": {
+            "not": {}
+          },
+          "context": {
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
+          }
+        },
+        "required": [
+          "type",
+          "system"
+        ]
+      },
+      "ContentVariant_Text": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "text"
+          },
+          "text": {
+            "$ref": "#/components/schemas/ContentText"
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "not": {}
+          },
+          "sticker": {
+            "not": {}
+          },
+          "location": {
+            "not": {}
+          },
+          "contacts": {
+            "not": {}
+          },
+          "poll": {
+            "not": {}
+          },
+          "poll_vote": {
+            "not": {}
+          },
+          "interactive": {
+            "not": {}
+          },
+          "interactive_reply": {
+            "not": {}
+          },
+          "system": {
+            "not": {}
+          },
+          "call": {
+            "not": {}
+          },
+          "unavailable": {
+            "not": {}
+          },
+          "unsupported": {
+            "not": {}
+          },
+          "context": {
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ]
+      },
+      "ContentVariant_Unavailable": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "unavailable"
+          },
+          "text": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "not": {}
+          },
+          "sticker": {
+            "not": {}
+          },
+          "location": {
+            "not": {}
+          },
+          "contacts": {
+            "not": {}
+          },
+          "poll": {
+            "not": {}
+          },
+          "poll_vote": {
+            "not": {}
+          },
+          "interactive": {
+            "not": {}
+          },
+          "interactive_reply": {
+            "not": {}
+          },
+          "system": {
+            "not": {}
+          },
+          "call": {
+            "not": {}
+          },
+          "unavailable": {
+            "$ref": "#/components/schemas/ContentUnavailable"
+          },
+          "unsupported": {
+            "not": {}
+          },
+          "context": {
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
+          }
+        },
+        "required": [
+          "type",
+          "unavailable"
+        ]
+      },
+      "ContentVariant_Unsupported": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "unsupported"
+          },
+          "text": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "not": {}
+          },
+          "sticker": {
+            "not": {}
+          },
+          "location": {
+            "not": {}
+          },
+          "contacts": {
+            "not": {}
+          },
+          "poll": {
+            "not": {}
+          },
+          "poll_vote": {
+            "not": {}
+          },
+          "interactive": {
+            "not": {}
+          },
+          "interactive_reply": {
+            "not": {}
+          },
+          "system": {
+            "not": {}
+          },
+          "call": {
+            "not": {}
+          },
+          "unavailable": {
+            "not": {}
+          },
+          "unsupported": {
+            "$ref": "#/components/schemas/ContentUnsupported"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
+          }
+        },
+        "required": [
+          "type",
+          "unsupported"
+        ]
+      },
+      "ContentVariant_Video": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "video"
+          },
+          "text": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "$ref": "#/components/schemas/ContentVideo"
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "not": {}
+          },
+          "sticker": {
+            "not": {}
+          },
+          "location": {
+            "not": {}
+          },
+          "contacts": {
+            "not": {}
+          },
+          "poll": {
+            "not": {}
+          },
+          "poll_vote": {
+            "not": {}
+          },
+          "interactive": {
+            "not": {}
+          },
+          "interactive_reply": {
+            "not": {}
+          },
+          "system": {
+            "not": {}
+          },
+          "call": {
+            "not": {}
+          },
+          "unavailable": {
+            "not": {}
+          },
+          "unsupported": {
+            "not": {}
+          },
+          "context": {
+            "$ref": "#/components/schemas/ContentContext",
+            "description": "The quoted message, mentions and forwarding flag; absent when the\nmessage has none of them."
+          }
+        },
+        "required": [
+          "type",
+          "video"
         ]
       },
       "ContentVideo": {
@@ -23100,26 +23666,26 @@
         ],
         "oneOf": [
           {
-            "$ref": "#/components/schemas/CreateGroupRequestInputVariant1"
+            "$ref": "#/components/schemas/CreateGroupRequestInputVariant_AddMembers"
           },
           {
-            "$ref": "#/components/schemas/CreateGroupRequestInputVariant2"
+            "$ref": "#/components/schemas/CreateGroupRequestInputVariant_Create"
           },
           {
-            "$ref": "#/components/schemas/CreateGroupRequestInputVariant3"
+            "$ref": "#/components/schemas/CreateGroupRequestInputVariant_Rename"
           }
         ],
         "discriminator": {
           "propertyName": "type",
           "mapping": {
-            "add_members": "#/components/schemas/CreateGroupRequestInputVariant1",
-            "create": "#/components/schemas/CreateGroupRequestInputVariant2",
-            "rename": "#/components/schemas/CreateGroupRequestInputVariant3"
+            "add_members": "#/components/schemas/CreateGroupRequestInputVariant_AddMembers",
+            "create": "#/components/schemas/CreateGroupRequestInputVariant_Create",
+            "rename": "#/components/schemas/CreateGroupRequestInputVariant_Rename"
           }
         },
         "additionalProperties": false
       },
-      "CreateGroupRequestInputVariant1": {
+      "CreateGroupRequestInputVariant_AddMembers": {
         "type": "object",
         "properties": {
           "type": {
@@ -23145,7 +23711,7 @@
           "add_members"
         ]
       },
-      "CreateGroupRequestInputVariant2": {
+      "CreateGroupRequestInputVariant_Create": {
         "type": "object",
         "properties": {
           "type": {
@@ -23171,7 +23737,7 @@
           "create"
         ]
       },
-      "CreateGroupRequestInputVariant3": {
+      "CreateGroupRequestInputVariant_Rename": {
         "type": "object",
         "properties": {
           "type": {
@@ -23239,7 +23805,7 @@
           "chat_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
+            "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -23257,7 +23823,7 @@
           },
           "type": {
             "$ref": "#/components/schemas/CreateMessageType",
-            "description": "What to send: text, template, reaction, edit or revoke; the member of the same name carries its content."
+            "description": "What to send: text, template, image, video, audio (a voice note),\ndocument, reaction, edit or revoke; the member of the same name carries\nits content."
           },
           "purpose": {
             "$ref": "#/components/schemas/SendPurpose",
@@ -23280,6 +23846,50 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SendMessageTemplate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image": {
+            "description": "Media messages send a storage file of the account's organization, of\nits outlet or of no outlet, and also require storage.file.read on the\naccount's outlet. They cannot reply to a message.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MessageImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video": {
+            "description": "The video, for a video message.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MessageVideo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audio": {
+            "description": "The audio, for an audio message.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MessageAudio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document": {
+            "description": "The document, for a document message.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MessageDocument"
               },
               {
                 "type": "null"
@@ -23371,39 +23981,55 @@
         ],
         "oneOf": [
           {
-            "$ref": "#/components/schemas/CreateMessageInputVariant1"
+            "$ref": "#/components/schemas/CreateMessageInputVariant_Audio"
           },
           {
-            "$ref": "#/components/schemas/CreateMessageInputVariant2"
+            "$ref": "#/components/schemas/CreateMessageInputVariant_Document"
           },
           {
-            "$ref": "#/components/schemas/CreateMessageInputVariant3"
+            "$ref": "#/components/schemas/CreateMessageInputVariant_Edit"
           },
           {
-            "$ref": "#/components/schemas/CreateMessageInputVariant4"
+            "$ref": "#/components/schemas/CreateMessageInputVariant_Image"
           },
           {
-            "$ref": "#/components/schemas/CreateMessageInputVariant5"
+            "$ref": "#/components/schemas/CreateMessageInputVariant_Reaction"
+          },
+          {
+            "$ref": "#/components/schemas/CreateMessageInputVariant_Revoke"
+          },
+          {
+            "$ref": "#/components/schemas/CreateMessageInputVariant_Template"
+          },
+          {
+            "$ref": "#/components/schemas/CreateMessageInputVariant_Text"
+          },
+          {
+            "$ref": "#/components/schemas/CreateMessageInputVariant_Video"
           }
         ],
         "discriminator": {
           "propertyName": "type",
           "mapping": {
-            "edit": "#/components/schemas/CreateMessageInputVariant1",
-            "reaction": "#/components/schemas/CreateMessageInputVariant2",
-            "revoke": "#/components/schemas/CreateMessageInputVariant3",
-            "template": "#/components/schemas/CreateMessageInputVariant4",
-            "text": "#/components/schemas/CreateMessageInputVariant5"
+            "audio": "#/components/schemas/CreateMessageInputVariant_Audio",
+            "document": "#/components/schemas/CreateMessageInputVariant_Document",
+            "edit": "#/components/schemas/CreateMessageInputVariant_Edit",
+            "image": "#/components/schemas/CreateMessageInputVariant_Image",
+            "reaction": "#/components/schemas/CreateMessageInputVariant_Reaction",
+            "revoke": "#/components/schemas/CreateMessageInputVariant_Revoke",
+            "template": "#/components/schemas/CreateMessageInputVariant_Template",
+            "text": "#/components/schemas/CreateMessageInputVariant_Text",
+            "video": "#/components/schemas/CreateMessageInputVariant_Video"
           }
         },
         "additionalProperties": false
       },
-      "CreateMessageInputVariant1": {
+      "CreateMessageInputVariant_Audio": {
         "type": "object",
         "properties": {
           "type": {
             "type": "string",
-            "const": "edit"
+            "const": "audio"
           },
           "agent_id": {
             "type": "string",
@@ -23413,7 +24039,7 @@
           "chat_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
+            "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -23438,6 +24064,248 @@
             "not": {}
           },
           "template": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "$ref": "#/components/schemas/MessageAudio"
+          },
+          "document": {
+            "not": {}
+          },
+          "reaction": {
+            "not": {}
+          },
+          "edit": {
+            "not": {}
+          },
+          "revoke": {
+            "not": {}
+          },
+          "reply_to_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read."
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/SendMessageStrategy",
+            "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+          },
+          "priority_offset": {
+            "type": "integer",
+            "minimum": -2,
+            "maximum": 2,
+            "description": "Orders messages within the class; higher is sent first."
+          },
+          "send_window": {
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendWindow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "not_before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Scheduled send: the message is not sent before this time."
+          },
+          "not_after": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening."
+          }
+        },
+        "required": [
+          "type",
+          "audio"
+        ]
+      },
+      "CreateMessageInputVariant_Document": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "document"
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id."
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "phone",
+            "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+            "examples": [
+              "+60 123456789",
+              "+60 12-345 6789",
+              "(60)123456789"
+            ],
+            "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id."
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "service",
+            "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
+          },
+          "text": {
+            "not": {}
+          },
+          "template": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "$ref": "#/components/schemas/MessageDocument"
+          },
+          "reaction": {
+            "not": {}
+          },
+          "edit": {
+            "not": {}
+          },
+          "revoke": {
+            "not": {}
+          },
+          "reply_to_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read."
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/SendMessageStrategy",
+            "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+          },
+          "priority_offset": {
+            "type": "integer",
+            "minimum": -2,
+            "maximum": 2,
+            "description": "Orders messages within the class; higher is sent first."
+          },
+          "send_window": {
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendWindow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "not_before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Scheduled send: the message is not sent before this time."
+          },
+          "not_after": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening."
+          }
+        },
+        "required": [
+          "type",
+          "document"
+        ]
+      },
+      "CreateMessageInputVariant_Edit": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "edit"
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id."
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "phone",
+            "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+            "examples": [
+              "+60 123456789",
+              "+60 12-345 6789",
+              "(60)123456789"
+            ],
+            "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id."
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "service",
+            "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
+          },
+          "text": {
+            "not": {}
+          },
+          "template": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
             "not": {}
           },
           "reaction": {
@@ -23501,12 +24369,12 @@
           "edit"
         ]
       },
-      "CreateMessageInputVariant2": {
+      "CreateMessageInputVariant_Image": {
         "type": "object",
         "properties": {
           "type": {
             "type": "string",
-            "const": "reaction"
+            "const": "image"
           },
           "agent_id": {
             "type": "string",
@@ -23516,7 +24384,7 @@
           "chat_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
+            "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -23541,6 +24409,133 @@
             "not": {}
           },
           "template": {
+            "not": {}
+          },
+          "image": {
+            "$ref": "#/components/schemas/MessageImage"
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "not": {}
+          },
+          "reaction": {
+            "not": {}
+          },
+          "edit": {
+            "not": {}
+          },
+          "revoke": {
+            "not": {}
+          },
+          "reply_to_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read."
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/SendMessageStrategy",
+            "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+          },
+          "priority_offset": {
+            "type": "integer",
+            "minimum": -2,
+            "maximum": 2,
+            "description": "Orders messages within the class; higher is sent first."
+          },
+          "send_window": {
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendWindow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "not_before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Scheduled send: the message is not sent before this time."
+          },
+          "not_after": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening."
+          }
+        },
+        "required": [
+          "type",
+          "image"
+        ]
+      },
+      "CreateMessageInputVariant_Reaction": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "reaction"
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id."
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "phone",
+            "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+            "examples": [
+              "+60 123456789",
+              "+60 12-345 6789",
+              "(60)123456789"
+            ],
+            "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id."
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "service",
+            "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
+          },
+          "text": {
+            "not": {}
+          },
+          "template": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
             "not": {}
           },
           "reaction": {
@@ -23604,7 +24599,7 @@
           "reaction"
         ]
       },
-      "CreateMessageInputVariant3": {
+      "CreateMessageInputVariant_Revoke": {
         "type": "object",
         "properties": {
           "type": {
@@ -23619,7 +24614,7 @@
           "chat_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
+            "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -23644,6 +24639,18 @@
             "not": {}
           },
           "template": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
             "not": {}
           },
           "reaction": {
@@ -23707,7 +24714,7 @@
           "revoke"
         ]
       },
-      "CreateMessageInputVariant4": {
+      "CreateMessageInputVariant_Template": {
         "type": "object",
         "properties": {
           "type": {
@@ -23722,7 +24729,7 @@
           "chat_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
+            "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -23748,6 +24755,18 @@
           },
           "template": {
             "$ref": "#/components/schemas/SendMessageTemplate"
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "not": {}
           },
           "reaction": {
             "not": {}
@@ -23810,7 +24829,7 @@
           "template"
         ]
       },
-      "CreateMessageInputVariant5": {
+      "CreateMessageInputVariant_Text": {
         "type": "object",
         "properties": {
           "type": {
@@ -23825,7 +24844,7 @@
           "chat_id": {
             "type": "string",
             "format": "uuid",
-            "description": "The destination for a text or template. Excludes to, strategy and reply_to_id."
+            "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id."
           },
           "to": {
             "type": [
@@ -23850,6 +24869,18 @@
             "$ref": "#/components/schemas/MessageText"
           },
           "template": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "not": {}
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
             "not": {}
           },
           "reaction": {
@@ -23911,6 +24942,121 @@
         "required": [
           "type",
           "text"
+        ]
+      },
+      "CreateMessageInputVariant_Video": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "video"
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it."
+          },
+          "chat_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id."
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "phone",
+            "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+            "examples": [
+              "+60 123456789",
+              "+60 12-345 6789",
+              "(60)123456789"
+            ],
+            "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id."
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SendPurpose",
+            "default": "service",
+            "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
+          },
+          "text": {
+            "not": {}
+          },
+          "template": {
+            "not": {}
+          },
+          "image": {
+            "not": {}
+          },
+          "video": {
+            "$ref": "#/components/schemas/MessageVideo"
+          },
+          "audio": {
+            "not": {}
+          },
+          "document": {
+            "not": {}
+          },
+          "reaction": {
+            "not": {}
+          },
+          "edit": {
+            "not": {}
+          },
+          "revoke": {
+            "not": {}
+          },
+          "reply_to_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read."
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/SendMessageStrategy",
+            "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SendPriorityClass",
+            "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+          },
+          "priority_offset": {
+            "type": "integer",
+            "minimum": -2,
+            "maximum": 2,
+            "description": "Orders messages within the class; higher is sent first."
+          },
+          "send_window": {
+            "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendWindow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "not_before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Scheduled send: the message is not sent before this time."
+          },
+          "not_after": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening."
+          }
+        },
+        "required": [
+          "type",
+          "video"
         ]
       },
       "CreateMessageOutput": {
@@ -24000,7 +25146,11 @@
           "template",
           "reaction",
           "edit",
-          "revoke"
+          "revoke",
+          "image",
+          "video",
+          "audio",
+          "document"
         ]
       },
       "DelegatedAccessAudienceMismatchProblem": {
@@ -25226,6 +26376,42 @@
           }
         ]
       },
+      "FetchChatMessageMediaOutput": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The chat message."
+          },
+          "media": {
+            "$ref": "#/components/schemas/ChatMessageMedia",
+            "description": "The media's current state."
+          }
+        },
+        "required": [
+          "message_id"
+        ]
+      },
+      "FetchChatMessageMediaOutputEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FetchChatMessageMediaOutput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "success"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        ]
+      },
       "FetchChatMessageOutput": {
         "type": "object",
         "properties": {
@@ -25441,6 +26627,20 @@
               "status"
             ]
           }
+        ]
+      },
+      "FileTooLargeDetails": {
+        "type": "object",
+        "description": "The size limit a media file exceeded.",
+        "properties": {
+          "max_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Largest file of the message type, in bytes."
+          }
+        },
+        "required": [
+          "max_bytes"
         ]
       },
       "ForbiddenProblem": {
@@ -26785,6 +27985,44 @@
           "update_at"
         ]
       },
+      "MessageAudio": {
+        "type": "object",
+        "description": "MessageAudio is audio to send, as a voice note.",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The storage file to send, at most 16 MiB."
+          }
+        },
+        "required": [
+          "file_id"
+        ],
+        "additionalProperties": false
+      },
+      "MessageDocument": {
+        "type": "object",
+        "description": "MessageDocument is a file to send as a document.",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The storage file to send, at most 100 MiB."
+          },
+          "caption": {
+            "type": "string",
+            "description": "Text shown with the document."
+          },
+          "file_name": {
+            "type": "string",
+            "description": "Name shown to the recipient; defaults to the file's name."
+          }
+        },
+        "required": [
+          "file_id"
+        ],
+        "additionalProperties": false
+      },
       "MessageEdit": {
         "type": "object",
         "description": "MessageEdit replaces the text of one of the agent's own text messages,\nwithin 20 minutes of its send.",
@@ -26827,6 +28065,25 @@
           "detail"
         ]
       },
+      "MessageImage": {
+        "type": "object",
+        "description": "MessageImage is an image to send.",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The storage file to send, at most 16 MiB."
+          },
+          "caption": {
+            "type": "string",
+            "description": "Text shown with the image."
+          }
+        },
+        "required": [
+          "file_id"
+        ],
+        "additionalProperties": false
+      },
       "MessageKey": {
         "type": "object",
         "description": "MessageKey identifies a WhatsApp message by `chat`, the original author\nin `sender`, and the WhatsApp message ID in `wid`. `sender.self` marks\nmessages authored by the receiving account.",
@@ -26867,6 +28124,17 @@
           "unknown"
         ],
         "description": "The content type of a WhatsApp message, or the operation a send performs\non an earlier message (reaction, edit, revoke)."
+      },
+      "MessageMediaStatus": {
+        "type": "string",
+        "x-extensible-enum": [
+          "available",
+          "requested",
+          "stored",
+          "failed",
+          "unavailable",
+          "purging"
+        ]
       },
       "MessageOperationNotAllowedDetails": {
         "type": "object",
@@ -27160,6 +28428,25 @@
         "required": [
           "body"
         ]
+      },
+      "MessageVideo": {
+        "type": "object",
+        "description": "MessageVideo is a video to send.",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The storage file to send, at most 32 MiB."
+          },
+          "caption": {
+            "type": "string",
+            "description": "Text shown with the video."
+          }
+        },
+        "required": [
+          "file_id"
+        ],
+        "additionalProperties": false
       },
       "Operator": {
         "type": "string",
@@ -27551,26 +28838,26 @@
         ],
         "oneOf": [
           {
-            "$ref": "#/components/schemas/PreviewCreateGroupRequestInputVariant1"
+            "$ref": "#/components/schemas/PreviewCreateGroupRequestInputVariant_AddMembers"
           },
           {
-            "$ref": "#/components/schemas/PreviewCreateGroupRequestInputVariant2"
+            "$ref": "#/components/schemas/PreviewCreateGroupRequestInputVariant_Create"
           },
           {
-            "$ref": "#/components/schemas/PreviewCreateGroupRequestInputVariant3"
+            "$ref": "#/components/schemas/PreviewCreateGroupRequestInputVariant_Rename"
           }
         ],
         "discriminator": {
           "propertyName": "type",
           "mapping": {
-            "add_members": "#/components/schemas/PreviewCreateGroupRequestInputVariant1",
-            "create": "#/components/schemas/PreviewCreateGroupRequestInputVariant2",
-            "rename": "#/components/schemas/PreviewCreateGroupRequestInputVariant3"
+            "add_members": "#/components/schemas/PreviewCreateGroupRequestInputVariant_AddMembers",
+            "create": "#/components/schemas/PreviewCreateGroupRequestInputVariant_Create",
+            "rename": "#/components/schemas/PreviewCreateGroupRequestInputVariant_Rename"
           }
         },
         "additionalProperties": false
       },
-      "PreviewCreateGroupRequestInputVariant1": {
+      "PreviewCreateGroupRequestInputVariant_AddMembers": {
         "type": "object",
         "properties": {
           "type": {
@@ -27592,7 +28879,7 @@
           "add_members"
         ]
       },
-      "PreviewCreateGroupRequestInputVariant2": {
+      "PreviewCreateGroupRequestInputVariant_Create": {
         "type": "object",
         "properties": {
           "type": {
@@ -27614,7 +28901,7 @@
           "create"
         ]
       },
-      "PreviewCreateGroupRequestInputVariant3": {
+      "PreviewCreateGroupRequestInputVariant_Rename": {
         "type": "object",
         "properties": {
           "type": {
@@ -29149,6 +30436,55 @@
         ],
         "description": "Weekday names the local date on which a send window occurrence opens."
       },
+      "WhatsAppAgentFileNoOwnerProblem": {
+        "type": "object",
+        "description": "WHATSAPP_AGENT_FILE_NO_OWNER (409): This account has no organization, so it cannot use files.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_AGENT_FILE_NO_OWNER",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"This account has no organization, so it cannot use files.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_AGENT_FILE_NO_OWNER"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
       "WhatsAppAgentLinkedProblem": {
         "type": "object",
         "description": "WHATSAPP_AGENT_LINKED (409): The agent is linked to a messaging channel; its outlet changes only through messaging.",
@@ -30028,6 +31364,260 @@
           "details"
         ]
       },
+      "WhatsAppFileNotFoundProblem": {
+        "type": "object",
+        "description": "WHATSAPP_FILE_NOT_FOUND (404): File not found.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_NOT_FOUND",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"File not found.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 404
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_FILE_NOT_FOUND"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "WhatsAppFileNotReadyProblem": {
+        "type": "object",
+        "description": "WHATSAPP_FILE_NOT_READY (503): The file is still being uploaded or processed. Try again shortly. Retryable.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_NOT_READY",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The file is still being uploaded or processed. Try again shortly.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 503
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_FILE_NOT_READY"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": true
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "WhatsAppFileTooLargeProblem": {
+        "type": "object",
+        "description": "WHATSAPP_FILE_TOO_LARGE (422): The file is too large for this message type.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_TOO_LARGE",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The file is too large for this message type.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 422
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_FILE_TOO_LARGE"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          },
+          "details": {
+            "$ref": "#/components/schemas/FileTooLargeDetails"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable",
+          "details"
+        ]
+      },
+      "WhatsAppFileTypeMismatchProblem": {
+        "type": "object",
+        "description": "WHATSAPP_FILE_TYPE_MISMATCH (422): The file's content does not match the message type. Send it as a document instead.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_TYPE_MISMATCH",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"The file's content does not match the message type. Send it as a document instead.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 422
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_FILE_TYPE_MISMATCH"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "WhatsAppFileUnavailableProblem": {
+        "type": "object",
+        "description": "WHATSAPP_FILE_UNAVAILABLE (409): This file can no longer be used.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_UNAVAILABLE",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"This file can no longer be used.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_FILE_UNAVAILABLE"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
       "WhatsAppGroupAdminRequiredProblem": {
         "type": "object",
         "description": "WHATSAPP_GROUP_ADMIN_REQUIRED (409): Only a group admin can rename this group.",
@@ -30320,6 +31910,158 @@
           "code": {
             "type": "string",
             "const": "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "WhatsAppMediaNotFoundProblem": {
+        "type": "object",
+        "description": "WHATSAPP_MEDIA_NOT_FOUND (404): Message media not found.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_MEDIA_NOT_FOUND",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"Message media not found.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 404
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_MEDIA_NOT_FOUND"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": false
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "WhatsAppMediaQueueFullProblem": {
+        "type": "object",
+        "description": "WHATSAPP_MEDIA_QUEUE_FULL (503): Too many media downloads are waiting for this agent. Try again later. Retryable.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_MEDIA_QUEUE_FULL",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"Too many media downloads are waiting for this agent. Try again later.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 503
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_MEDIA_QUEUE_FULL"
+          },
+          "retryable": {
+            "type": "boolean",
+            "const": true
+          },
+          "retry_after_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Milliseconds to wait before retrying the request. The Retry-After header gives the same wait in seconds."
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProblemRecord"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retryable"
+        ]
+      },
+      "WhatsAppMediaUnavailableProblem": {
+        "type": "object",
+        "description": "WHATSAPP_MEDIA_UNAVAILABLE (409): This media can no longer be downloaded.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "const": "https://docs.gatherdeal.ai/errors/WHATSAPP_MEDIA_UNAVAILABLE",
+            "description": "Problem type URI, one-to-one with code; documentation only, never dereferenced at runtime."
+          },
+          "title": {
+            "type": "string",
+            "description": "Localized by Accept-Language; English: \"This media can no longer be downloaded.\""
+          },
+          "status": {
+            "type": "integer",
+            "const": 409
+          },
+          "detail": {
+            "type": "string",
+            "description": "Localized instance-specific text."
+          },
+          "instance": {
+            "type": "string",
+            "description": "urn:gatherdeal:request:<correlation_id>"
+          },
+          "code": {
+            "type": "string",
+            "const": "WHATSAPP_MEDIA_UNAVAILABLE"
           },
           "retryable": {
             "type": "boolean",
@@ -31460,6 +33202,107 @@
       "details": null,
       "problem": {
         "$ref": "#/components/schemas/WhatsAppAgentsFencedProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_AGENT_FILE_NO_OWNER",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_AGENT_FILE_NO_OWNER",
+      "status": 409,
+      "retryable": false,
+      "title": "This account has no organization, so it cannot use files.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppAgentFileNoOwnerProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_FILE_NOT_FOUND",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_NOT_FOUND",
+      "status": 404,
+      "retryable": false,
+      "title": "File not found.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppFileNotFoundProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_FILE_NOT_READY",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_NOT_READY",
+      "status": 503,
+      "retryable": true,
+      "title": "The file is still being uploaded or processed. Try again shortly.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppFileNotReadyProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_FILE_UNAVAILABLE",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_UNAVAILABLE",
+      "status": 409,
+      "retryable": false,
+      "title": "This file can no longer be used.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppFileUnavailableProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_FILE_TYPE_MISMATCH",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_TYPE_MISMATCH",
+      "status": 422,
+      "retryable": false,
+      "title": "The file's content does not match the message type. Send it as a document instead.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppFileTypeMismatchProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_FILE_TOO_LARGE",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_FILE_TOO_LARGE",
+      "status": 422,
+      "retryable": false,
+      "title": "The file is too large for this message type.",
+      "details": {
+        "$ref": "#/components/schemas/FileTooLargeDetails"
+      },
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppFileTooLargeProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_MEDIA_NOT_FOUND",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_MEDIA_NOT_FOUND",
+      "status": 404,
+      "retryable": false,
+      "title": "Message media not found.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppMediaNotFoundProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_MEDIA_UNAVAILABLE",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_MEDIA_UNAVAILABLE",
+      "status": 409,
+      "retryable": false,
+      "title": "This media can no longer be downloaded.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppMediaUnavailableProblem"
+      }
+    },
+    {
+      "code": "WHATSAPP_MEDIA_QUEUE_FULL",
+      "type": "https://docs.gatherdeal.ai/errors/WHATSAPP_MEDIA_QUEUE_FULL",
+      "status": 503,
+      "retryable": true,
+      "title": "Too many media downloads are waiting for this agent. Try again later.",
+      "details": null,
+      "problem": {
+        "$ref": "#/components/schemas/WhatsAppMediaQueueFullProblem"
       }
     },
     {

@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
+// Contract: whatsapp v1, bundle digest sha256:79ca4efb3006fcc2997eab874b5174ce62cbd99f2c55f15e7c869718f13399ed.
 package whatsappv1
 
 import (
@@ -1790,10 +1790,13 @@ type ChatMessage struct {
 	// with the send); device: sent from another device of the account;
 	// unknown: sent by the account, but not provably through this API or from
 	// another device. Absent on a tombstone.
-	Origin     ChatMessageOrigin `json:"origin,omitzero"`
-	Source     ChatMessageSource `json:"source,omitzero"`       // How the message entered the ledger; absent on a tombstone.
-	WID        string            `json:"wid,omitzero"`          // The WhatsApp message ID; absent on a tombstone.
-	Content    *Content          `json:"content,omitzero"`      // Absent once the message was deleted for everyone or disappeared.
+	Origin  ChatMessageOrigin `json:"origin,omitzero"`
+	Source  ChatMessageSource `json:"source,omitzero"`  // How the message entered the ledger; absent on a tombstone.
+	WID     string            `json:"wid,omitzero"`     // The WhatsApp message ID; absent on a tombstone.
+	Content *Content          `json:"content,omitzero"` // Absent once the message was deleted for everyone or disappeared.
+	// The message's media, also the image of a text's link preview; absent
+	// without one or once the content is gone.
+	Media      *ChatMessageMedia `json:"media,omitzero"`
 	QuotedID   *string           `json:"quoted_id,omitzero"`    // The chat message this one replies to.
 	TargetID   *string           `json:"target_id,omitzero"`    // The chat message a poll vote refers to.
 	SentAt     *time.Time        `json:"sent_at,omitzero"`      // When the message was sent, as WhatsApp reports it.
@@ -2266,6 +2269,49 @@ type ContentReferral struct {
 // ReferralMediaType is the kind of a referral's preview media.
 type ReferralMediaType string
 
+// ChatMessageMedia is the state of a message's media file. A change of status
+// does not move the message's revision: read the message, or repeat the fetch
+// with its Idempotency-Key, to follow it.
+type ChatMessageMedia struct {
+	MediaID string `json:"media_id"` // The media of the message.
+	// available: not fetched; requested: the fetch is running; stored: the
+	// file is ready to read; failed: fetch it again; unavailable or purging:
+	// it can no longer be fetched.
+	Status MessageMediaStatus `json:"status"`
+	// The media's last stored file, kept while a newer fetch runs or after it
+	// failed. Read it with files.read, which needs storage.file.read; storage
+	// decides who may read it, and it may since have been removed.
+	FileID *string `json:"file_id,omitzero"`
+}
+
+type MessageMediaStatus string
+
+const (
+	MessageMediaStatusAvailable   MessageMediaStatus = "available"
+	MessageMediaStatusRequested   MessageMediaStatus = "requested"
+	MessageMediaStatusStored      MessageMediaStatus = "stored"
+	MessageMediaStatusFailed      MessageMediaStatus = "failed"
+	MessageMediaStatusUnavailable MessageMediaStatus = "unavailable"
+	MessageMediaStatusPurging     MessageMediaStatus = "purging"
+)
+
+// Values returns the valid MessageMediaStatus values.
+func (MessageMediaStatus) Values() []string {
+	return []string{
+		string(MessageMediaStatusAvailable),
+		string(MessageMediaStatusRequested),
+		string(MessageMediaStatusStored),
+		string(MessageMediaStatusFailed),
+		string(MessageMediaStatusUnavailable),
+		string(MessageMediaStatusPurging),
+	}
+}
+
+// String returns e as a plain string.
+func (e MessageMediaStatus) String() string {
+	return string(e)
+}
+
 // ChatReaction is one user's current reaction to a chat message.
 type ChatReaction struct {
 	UserID    string    `json:"user_id"`    // The reacting WhatsApp user.
@@ -2326,6 +2372,54 @@ type FetchChatMessageInput struct {
 
 type FetchChatMessageOutput struct {
 	Message *ChatMessage `json:"message,omitzero"` // The chat message.
+}
+
+type GroupInboxOffDetails struct {
+	ChatID string           `json:"chat_id"` // The ID of the group chat whose inbox is disabled.
+	Level  GroupInboxSource `json:"level"`   // The level that disables the inbox for this chat (agent, outlet or organization).
+}
+
+type GroupInboxSource string
+
+const (
+	GroupInboxSourceAgent        GroupInboxSource = "agent"
+	GroupInboxSourceOutlet       GroupInboxSource = "outlet"
+	GroupInboxSourceOrganization GroupInboxSource = "organization"
+	GroupInboxSourceDefault      GroupInboxSource = "default"
+)
+
+// Values returns the valid GroupInboxSource values.
+func (GroupInboxSource) Values() []string {
+	return []string{
+		string(GroupInboxSourceAgent),
+		string(GroupInboxSourceOutlet),
+		string(GroupInboxSourceOrganization),
+		string(GroupInboxSourceDefault),
+	}
+}
+
+// Validate reports whether e is a defined GroupInboxSource value.
+func (e GroupInboxSource) Validate() error {
+	switch e {
+	case GroupInboxSourceAgent, GroupInboxSourceOutlet, GroupInboxSourceOrganization, GroupInboxSourceDefault:
+		return nil
+	default:
+		return errors.New("invalid GroupInboxSource: " + string(e))
+	}
+}
+
+// String returns e as a plain string.
+func (e GroupInboxSource) String() string {
+	return string(e)
+}
+
+type FetchChatMessageMediaInput struct {
+	MessageID string `json:"-"` // The chat message whose media to fetch.
+}
+
+type FetchChatMessageMediaOutput struct {
+	MessageID string            `json:"message_id"`     // The chat message.
+	Media     *ChatMessageMedia `json:"media,omitzero"` // The media's current state.
 }
 
 type FetchChatsInput struct {
@@ -2468,40 +2562,6 @@ func (e GroupRole) String() string {
 type GroupInbox struct {
 	IsEnabled bool             `json:"is_enabled"` // Whether the inbox records group messages.
 	Source    GroupInboxSource `json:"source"`     // The level that sets the effective value, or default when no level overrides it.
-}
-
-type GroupInboxSource string
-
-const (
-	GroupInboxSourceAgent        GroupInboxSource = "agent"
-	GroupInboxSourceOutlet       GroupInboxSource = "outlet"
-	GroupInboxSourceOrganization GroupInboxSource = "organization"
-	GroupInboxSourceDefault      GroupInboxSource = "default"
-)
-
-// Values returns the valid GroupInboxSource values.
-func (GroupInboxSource) Values() []string {
-	return []string{
-		string(GroupInboxSourceAgent),
-		string(GroupInboxSourceOutlet),
-		string(GroupInboxSourceOrganization),
-		string(GroupInboxSourceDefault),
-	}
-}
-
-// Validate reports whether e is a defined GroupInboxSource value.
-func (e GroupInboxSource) Validate() error {
-	switch e {
-	case GroupInboxSourceAgent, GroupInboxSourceOutlet, GroupInboxSourceOrganization, GroupInboxSourceDefault:
-		return nil
-	default:
-		return errors.New("invalid GroupInboxSource: " + string(e))
-	}
-}
-
-// String returns e as a plain string.
-func (e GroupInboxSource) String() string {
-	return string(e)
 }
 
 type ChatType string
@@ -3387,23 +3447,33 @@ func (e MessageOperationRefusal) String() string {
 	return string(e)
 }
 
-type GroupInboxOffDetails struct {
-	ChatID string           `json:"chat_id"` // The ID of the group chat whose inbox is disabled.
-	Level  GroupInboxSource `json:"level"`   // The level that disables the inbox for this chat (agent, outlet or organization).
+// The size limit a media file exceeded.
+type FileTooLargeDetails struct {
+	MaxBytes int64 `json:"max_bytes"` // Largest file of the message type, in bytes.
 }
 
 type CreateMessageInput struct {
 	// The sending agent. When a chat or message determines the agent,
 	// an optional agent_id must match. Organization phone sends require it.
 	AgentID string `json:"agent_id,omitzero"`
-	ChatID  string `json:"chat_id,omitzero"` // The destination for a text or template. Excludes to, strategy and reply_to_id.
+	ChatID  string `json:"chat_id,omitzero"` // The destination for a text, template or media message. Excludes to, strategy and reply_to_id.
 	// Required for phone sends. For replies and operations an optional
 	// phone must match the chat. Omit it when specifying chat_id.
-	To       string                 `json:"to,omitzero"`
-	Type     CreateMessageType      `json:"type"`              // What to send: text, template, reaction, edit or revoke; the member of the same name carries its content.
+	To string `json:"to,omitzero"`
+	// What to send: text, template, image, video, audio (a voice note),
+	// document, reaction, edit or revoke; the member of the same name carries
+	// its content.
+	Type     CreateMessageType      `json:"type"`
 	Purpose  Patchable[SendPurpose] `json:"purpose,omitzero"`  // The purpose of the send. Set it explicitly; defaults to service when omitted.
 	Text     *MessageText           `json:"text,omitzero"`     // The text to send, for a text message.
 	Template *SendMessageTemplate   `json:"template,omitzero"` // Template sends render server-side; replies may use them too.
+	// Media messages send a storage file of the account's organization, of
+	// its outlet or of no outlet, and also require storage.file.read on the
+	// account's outlet. They cannot reply to a message.
+	Image    *MessageImage    `json:"image,omitzero"`
+	Video    *MessageVideo    `json:"video,omitzero"`    // The video, for a video message.
+	Audio    *MessageAudio    `json:"audio,omitzero"`    // The audio, for an audio message.
+	Document *MessageDocument `json:"document,omitzero"` // The document, for a document message.
 	// Reaction, edit and revoke change an earlier message in a
 	// chat. Edit and revoke apply to the agent's own messages and require
 	// whatsapp.message.write.
@@ -3440,6 +3510,10 @@ const (
 	CreateMessageTypeReaction CreateMessageType = "reaction"
 	CreateMessageTypeEdit     CreateMessageType = "edit"
 	CreateMessageTypeRevoke   CreateMessageType = "revoke"
+	CreateMessageTypeImage    CreateMessageType = "image"
+	CreateMessageTypeVideo    CreateMessageType = "video"
+	CreateMessageTypeAudio    CreateMessageType = "audio"
+	CreateMessageTypeDocument CreateMessageType = "document"
 )
 
 // Values returns the valid CreateMessageType values.
@@ -3450,13 +3524,17 @@ func (CreateMessageType) Values() []string {
 		string(CreateMessageTypeReaction),
 		string(CreateMessageTypeEdit),
 		string(CreateMessageTypeRevoke),
+		string(CreateMessageTypeImage),
+		string(CreateMessageTypeVideo),
+		string(CreateMessageTypeAudio),
+		string(CreateMessageTypeDocument),
 	}
 }
 
 // Validate reports whether e is a defined CreateMessageType value.
 func (e CreateMessageType) Validate() error {
 	switch e {
-	case CreateMessageTypeText, CreateMessageTypeTemplate, CreateMessageTypeReaction, CreateMessageTypeEdit, CreateMessageTypeRevoke:
+	case CreateMessageTypeText, CreateMessageTypeTemplate, CreateMessageTypeReaction, CreateMessageTypeEdit, CreateMessageTypeRevoke, CreateMessageTypeImage, CreateMessageTypeVideo, CreateMessageTypeAudio, CreateMessageTypeDocument:
 		return nil
 	default:
 		return errors.New("invalid CreateMessageType: " + string(e))
@@ -3471,6 +3549,30 @@ func (e CreateMessageType) String() string {
 type SendMessageTemplate struct {
 	ID     string                        `json:"id"`     // The message template to render.
 	Params map[string]TemplateParamValue `json:"params"` // A value for every template parameter, by parameter name.
+}
+
+// MessageImage is an image to send.
+type MessageImage struct {
+	FileID  string `json:"file_id"`          // The storage file to send, at most 16 MiB.
+	Caption string `json:"caption,omitzero"` // Text shown with the image.
+}
+
+// MessageVideo is a video to send.
+type MessageVideo struct {
+	FileID  string `json:"file_id"`          // The storage file to send, at most 32 MiB.
+	Caption string `json:"caption,omitzero"` // Text shown with the video.
+}
+
+// MessageAudio is audio to send, as a voice note.
+type MessageAudio struct {
+	FileID string `json:"file_id"` // The storage file to send, at most 16 MiB.
+}
+
+// MessageDocument is a file to send as a document.
+type MessageDocument struct {
+	FileID   string `json:"file_id"`            // The storage file to send, at most 100 MiB.
+	Caption  string `json:"caption,omitzero"`   // Text shown with the document.
+	FileName string `json:"file_name,omitzero"` // Name shown to the recipient; defaults to the file's name.
 }
 
 // MessageReaction sets the agent's reaction on a chat message.
