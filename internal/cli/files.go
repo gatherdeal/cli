@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -238,7 +239,7 @@ func runFileUpload(ctx context.Context, inv *Invocation) (any, error) {
 		*fileSource
 	}{id, src}
 	if err != nil {
-		return result, output.AsError(err).WithHint("Run the command again with --idempotency-key " + inv.Meta.Write.IdempotencyKey + " to continue this upload.")
+		return result, inv.addHint(err, "Run the command again with --idempotency-key "+inv.Meta.Write.IdempotencyKey+" to continue this upload.")
 	}
 	return result, nil
 }
@@ -280,13 +281,19 @@ func runFileDownload(ctx context.Context, inv *Invocation) (any, error) {
 		_, err := client.Get(ctx, file.URL, inv.Env.Stdout)
 		return nil, err
 	}
-	// A failed download leaves no partial file behind.
-	partial, err := os.CreateTemp(filepath.Dir(path), ".gatherdeal-download-*")
+	// A failed download leaves no partial file behind. 0o666 gives a new file
+	// the umask's default mode; a replaced file keeps its own.
+	partial, err := os.OpenFile(filepath.Join(filepath.Dir(path), ".gatherdeal-download-"+rand.Text()), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666) //nolint:gosec // a new file takes the umask default
 	if err != nil {
 		return nil, usageError("cannot write --output: %v", err)
 	}
 	defer os.Remove(partial.Name())
 	defer partial.Close()
+	if info, err := os.Stat(path); err == nil {
+		if err := partial.Chmod(info.Mode().Perm()); err != nil {
+			return nil, usageError("cannot write --output: %v", err)
+		}
+	}
 	size, err := client.Get(ctx, file.URL, partial)
 	if err != nil {
 		return nil, err
@@ -303,6 +310,12 @@ func runFileDownload(ctx context.Context, inv *Invocation) (any, error) {
 		Size     int64  `json:"size_bytes"`
 		MimeType string `json:"mime_type"`
 	}{id, path, size, file.MimeType}, nil
+}
+
+// addHint appends hint to the hint err has, the login recovery included.
+func (inv *Invocation) addHint(err error, hint string) error {
+	e := output.AsError(inv.authRecovery(err))
+	return e.WithHint(strings.TrimSpace(e.Hint + " " + hint))
 }
 
 // fileMembers are the members of a request body that take a file: objects
@@ -425,7 +438,7 @@ func withFile(members []string, preview, next commandFunc) commandFunc {
 		sum := sha256.Sum256([]byte("file:" + key))
 		id, err := inv.upload(ctx, src, hex.EncodeToString(sum[:16]))
 		if err != nil {
-			return nil, output.AsError(err).WithHint(fmt.Sprintf("Nothing was sent. Run the command again with --idempotency-key %s to reuse the upload.", key))
+			return nil, inv.addHint(err, fmt.Sprintf("Nothing was sent. Run the command again with --idempotency-key %s to reuse the upload.", key))
 		}
 		if err := setFile(id); err != nil {
 			return nil, err

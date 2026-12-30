@@ -38,6 +38,12 @@ func New(h *http.Client, transport http.RoundTripper, base string) (*Client, err
 	if _, err := storagev1.NewClient(root, h); err != nil {
 		return nil, output.Errorf(output.ExitUnclassified, output.CodeDiscoveryInvalid, "invalid Storage base URL").WithCause(err)
 	}
+	if transport == nil {
+		// A signed PUT carries the returned headers only: no Accept-Encoding.
+		t := http.DefaultTransport.(*http.Transport).Clone()
+		t.DisableCompression = true
+		transport = t
+	}
 	transfer := &http.Client{
 		Transport:     transport,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
