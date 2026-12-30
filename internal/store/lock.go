@@ -56,7 +56,7 @@ func openLockFile(path string) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := restrictToOwner(path, false); err != nil {
+	if err := restrictToOwner(path); err != nil {
 		_ = f.Close()
 		return nil, err
 	}
