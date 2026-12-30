@@ -5,6 +5,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/gatherdeal/cli/internal/output"
 	"github.com/gatherdeal/cli/internal/server"
 	"github.com/gatherdeal/cli/internal/store"
 )
@@ -15,17 +16,23 @@ func TestConcurrentStateChanges(t *testing.T) {
 	fake := newFake(t, server.ProductionOrigin)
 	te := newTestEnv(t, fake)
 	var wg sync.WaitGroup
-	for i := range 6 {
+	var results [6]result
+	for i := range results {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
 			sub := *te
 			sub.t = t
 			profile := []string{"default", "a", "b"}[i%3]
-			sub.run("auth", "login", "--no-wait", "--profile", profile)
+			results[i] = sub.run("auth", "login", "--no-wait", "--profile", profile)
 		}(i)
 	}
 	wg.Wait()
+	for i, r := range results {
+		if r.errorCode() != output.CodeLoginPending {
+			t.Errorf("login %d: exit %d\nstdout: %s\nstderr: %s", i, r.exit, r.stdout, r.stderr)
+		}
+	}
 	p, err := store.LoadProfiles(te.root)
 	if err != nil {
 		t.Fatal(err)

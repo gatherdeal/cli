@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -18,6 +19,26 @@ func saveOne(t *testing.T, root string) {
 	p.Put("default", &Profile{Server: "https://api.example.com", Issuer: "https://api.example.com/oidc"})
 	if err := p.Save(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Concurrent first runs never find the config directory open to others.
+func TestConcurrentFirstUse(t *testing.T) {
+	base := t.TempDir()
+	for i := range 50 {
+		dir := filepath.Join(base, strconv.Itoa(i))
+		errs := make(chan error)
+		for range 8 {
+			go func() { errs <- ensurePrivateDir(dir) }()
+		}
+		for range 8 {
+			if err := <-errs; err != nil {
+				t.Error(err)
+			}
+		}
+		if t.Failed() {
+			return
+		}
 	}
 }
 

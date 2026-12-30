@@ -32,9 +32,11 @@ func expectedMode(fi fs.FileInfo) fs.FileMode {
 	return 0o600
 }
 
-// restrictToOwner is a no-op on Unix: files and directories are created with
-// owner-only modes.
-func restrictToOwner(string, bool) error { return nil }
+// mkdirPrivate creates dir and missing parents owner-only.
+func mkdirPrivate(dir string) error { return os.MkdirAll(dir, 0o700) }
+
+// restrictToOwner is a no-op on Unix: files are created with owner-only modes.
+func restrictToOwner(string) error { return nil }
 
 // syncDir flushes a directory entry after a rename.
 func syncDir(dir string) error {

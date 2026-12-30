@@ -14,11 +14,8 @@ import (
 func ensurePrivateDir(dir string) error {
 	fi, err := os.Lstat(dir)
 	if errors.Is(err, fs.ErrNotExist) {
-		if err := os.MkdirAll(dir, 0o700); err != nil {
+		if err := mkdirPrivate(dir); err != nil {
 			return err
-		}
-		if err := restrictToOwner(dir, true); err != nil {
-			return fmt.Errorf("%s: cannot restrict access: %w", dir, err)
 		}
 		fi, err = os.Lstat(dir)
 	}
@@ -73,7 +70,7 @@ func writeFileAtomic(dir, name string, data []byte) (err error) {
 	if err = tmp.Chmod(0o600); err != nil && !errors.Is(err, errors.ErrUnsupported) {
 		return err
 	}
-	if err = restrictToOwner(tmpName, false); err != nil {
+	if err = restrictToOwner(tmpName); err != nil {
 		return err
 	}
 	if _, err = tmp.Write(data); err != nil {

@@ -3,8 +3,11 @@
 package store
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
+	"os"
+	"path/filepath"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -85,21 +88,46 @@ func checkOwnerOnly(path string, _ fs.FileInfo) error {
 	return nil
 }
 
-// restrictToOwner replaces the DACL of path with a protected one that grants
-// access to the current user only, and makes the current user its owner.
-func restrictToOwner(path string, isDir bool) error {
+// mkdirPrivate creates dir with its owner-only access list already in place,
+// so another process never finds it open to others. Missing parents are
+// created with inherited access; an existing dir is left as it is.
+func mkdirPrivate(dir string) error {
+	if err := os.MkdirAll(filepath.Dir(dir), 0o700); err != nil {
+		return err
+	}
 	sid, err := currentUserSID()
 	if err != nil {
 		return err
 	}
-	inherit := uint32(windows.NO_INHERITANCE)
-	if isDir {
-		inherit = windows.SUB_CONTAINERS_AND_OBJECTS_INHERIT
+	user := sid.String()
+	sd, err := windows.SecurityDescriptorFromString("O:" + user + "D:P(A;OICI;GA;;;" + user + ")")
+	if err != nil {
+		return err
+	}
+	name, err := windows.UTF16PtrFromString(dir)
+	if err != nil {
+		return err
+	}
+	sa := &windows.SecurityAttributes{SecurityDescriptor: sd}
+	sa.Length = uint32(unsafe.Sizeof(*sa))
+	if err := windows.CreateDirectory(name, sa); err != nil && !errors.Is(err, windows.ERROR_ALREADY_EXISTS) {
+		return &fs.PathError{Op: "mkdir", Path: dir, Err: err}
+	}
+	return nil
+}
+
+// restrictToOwner replaces the DACL of the file at path with a protected one
+// that grants access to the current user only, and makes the current user its
+// owner.
+func restrictToOwner(path string) error {
+	sid, err := currentUserSID()
+	if err != nil {
+		return err
 	}
 	acl, err := windows.ACLFromEntries([]windows.EXPLICIT_ACCESS{{
 		AccessPermissions: windows.GENERIC_ALL,
 		AccessMode:        windows.GRANT_ACCESS,
-		Inheritance:       inherit,
+		Inheritance:       windows.NO_INHERITANCE,
 		Trustee: windows.TRUSTEE{
 			TrusteeForm:  windows.TRUSTEE_IS_SID,
 			TrusteeType:  windows.TRUSTEE_IS_USER,
