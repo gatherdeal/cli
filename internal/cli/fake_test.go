@@ -74,6 +74,7 @@ type fakeServer struct {
 	contactTags        http.HandlerFunc
 	agentic            http.HandlerFunc
 	whatsapp           http.HandlerFunc
+	storage            http.HandlerFunc // the Storage API and its signed URLs
 	outlets            http.HandlerFunc
 }
 
@@ -162,7 +163,7 @@ func (f *fakeServer) discovery() server.Discovery {
 		SchemaVersion: 1, Server: o, Issuer: o + "/oidc", ClientID: "gatherdeal-cli",
 		DeviceAuthorizationEndpoint: o + "/oidc/device/authorize", TokenEndpoint: o + "/oidc/device/token",
 		RevocationEndpoint: o + "/oidc/revoke", StatusEndpoint: o + "/identity/v1/access-context",
-		VerificationURI: f.verificationURI, Services: map[string]server.Service{"crm": {BasePath: "/crm/v1"}},
+		VerificationURI: f.verificationURI, Services: map[string]server.Service{"crm": {BasePath: "/crm/v1"}, "storage": {BasePath: "/storage/v1"}},
 		MinCLIVersion: "0.1.0",
 	}
 }
@@ -199,6 +200,8 @@ func (f *fakeServer) handle(w http.ResponseWriter, r *http.Request) {
 		f.outlets(w, r)
 	case strings.HasPrefix(r.URL.Path, "/agentic/") && f.agentic != nil:
 		f.agentic(w, r)
+	case (strings.HasPrefix(r.URL.Path, "/storage/") || strings.HasPrefix(r.URL.Path, "/signed/")) && f.storage != nil:
+		f.storage(w, r)
 	case strings.HasPrefix(r.URL.Path, "/whatsapp/") && f.whatsapp != nil:
 		f.whatsapp(w, r)
 	case r.Method == http.MethodGet && r.URL.Path == server.DiscoveryPath:

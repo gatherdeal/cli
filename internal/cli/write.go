@@ -146,7 +146,8 @@ func PrepareWrite(op contracts.Operation, policy WritePolicy, opts WriteOptions,
 // before dispatch. Caller-supplied keys already have a recovery path.
 func (inv *Invocation) recordWriteKey() error {
 	meta := inv.Meta.Write
-	if !meta.IdempotencyKeyGenerated {
+	// A command that uploads a file records its key before the upload.
+	if !meta.IdempotencyKeyGenerated || meta.InvocationID != "" {
 		return nil
 	}
 	id, err := store.RecordWriteKey(inv.target.root, meta.IdempotencyKey)

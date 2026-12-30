@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"encoding/json/jsontext"
 	"fmt"
@@ -13,6 +14,7 @@ import (
 	"github.com/gatherdeal/cli/contracts"
 	"github.com/gatherdeal/cli/internal/auth"
 	crmv1 "github.com/gatherdeal/cli/internal/generated/crm/v1"
+	storagev1 "github.com/gatherdeal/cli/internal/generated/storage/v1"
 	wa "github.com/gatherdeal/cli/internal/generated/whatsapp/v1"
 	"github.com/gatherdeal/cli/internal/httpx"
 	"github.com/gatherdeal/cli/internal/output"
@@ -95,6 +97,15 @@ func generatedCommands(existing []*Command) []*Command {
 			commands = append(commands, c)
 		}
 	}
+	for _, b := range storagev1.CLIBindings() {
+		if bound[b.PublicID] != nil {
+			continue
+		}
+		op := contracts.MustOperation(b.PublicID)
+		if c := generatedCommand(op, b.Summary, b.HasBody, b.Arguments, nil, b.Bind, (*storagev1.Client)(nil), storageConnect(b, op)); c != nil {
+			commands = append(commands, c)
+		}
+	}
 	return append(append(append(commands, agenticCommands()...), appointmentCommands()...), identityCommands()...)
 }
 
@@ -132,6 +143,19 @@ func waConnect(b wa.CLIBinding, op contracts.Operation) func(*Invocation) (invok
 	}
 }
 
+func storageConnect(b storagev1.CLIBinding, op contracts.Operation) func(*Invocation) (invokeInput, error) {
+	return func(inv *Invocation) (invokeInput, error) {
+		client, err := inv.storageClient()
+		if err != nil {
+			return nil, err
+		}
+		outlet := selectedOutlet(inv)
+		return func(ctx context.Context, input any, key string) (jsontext.Value, string, error) {
+			return client.Invoke(ctx, b, input, outlet, key, !op.ReadOnly())
+		}, nil
+	}
+}
+
 func crmOperation(id string) boundOperation {
 	for _, b := range crmv1.CLIBindings() {
 		if b.PublicID == id {
@@ -165,7 +189,18 @@ func bindingArguments[A ~struct {
 
 func (inv *Invocation) generatedWriteKey(op contracts.Operation) (string, error) {
 	if op.ReadOnly() {
-		return "", nil
+		if op.Idempotency != contracts.IdempotencyKeyed {
+			return "", nil
+		}
+		// A keyed read needs a key but no confirmation or recovery file.
+		if !inv.isSet("idempotency-key") {
+			return rand.Text(), nil
+		}
+		key := inv.str("idempotency-key")
+		if !idempotencyKeyRE.MatchString(key) || inv.Env.redact().ContainsCredential(key) {
+			return "", usageError("invalid --idempotency-key")
+		}
+		return key, nil
 	}
 	if err := inv.recordWriteKey(); err != nil {
 		return "", err
@@ -354,6 +389,9 @@ func generatedCommand[A ~struct {
 		return raw, nil
 	}
 	c.Run = run
+	if op.ReadOnly() && op.Idempotency == contracts.IdempotencyKeyed {
+		c.Flags = append(c.Flags, FlagSpec{Name: "idempotency-key", Kind: kindString, Usage: "Replay key of the request (default: a new one)."})
+	}
 	if !op.ReadOnly() {
 		confirmation := ConfirmConfig
 		if op.Effect.Interaction == "external" {

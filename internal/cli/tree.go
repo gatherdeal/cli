@@ -98,6 +98,8 @@ var groupSummaries = map[string]string{
 	"outlets":                         "List and look up the outlets this access may read.",
 	"outlets opening-days":            "Show an outlet's opening hours by date.",
 	"skills":                          "Install or print the GatherDeal agent skill.",
+	"storage":                         "Upload, download and read files.",
+	"storage files":                   "Upload, download and read the state of files.",
 	"whatsapp":                        "Manage WhatsApp agents, groups and messages.",
 	"whatsapp agents":                 "List, create, pair, update and delete WhatsApp agents.",
 	"whatsapp agents pairing":         "Check a WhatsApp agent's pairing.",

@@ -77,6 +77,20 @@ func (e *Env) now() time.Time {
 	return time.Now()
 }
 
+func (e *Env) sleep(ctx context.Context, d time.Duration) error {
+	if e.Sleep != nil {
+		return e.Sleep(ctx, d)
+	}
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
+}
+
 // stderrf writes a diagnostic from a trusted format string and sanitizes
 // string and error arguments.
 func (e *Env) stderrf(format string, args ...any) {
@@ -218,6 +232,9 @@ type Invocation struct {
 	credentialSource string
 	// shaping is the parsed --fields and --jq.
 	shaping shaping
+	// rawOutput is set when stdout carries file bytes: no envelope is printed
+	// and errors go to stderr.
+	rawOutput bool
 }
 
 func (inv *Invocation) str(name string) string    { return *inv.strs[name] }
@@ -271,7 +288,7 @@ func runWithCommands(ctx context.Context, env *Env, args []string, cmds []*Comma
 	}
 	inv.commands = cmds
 	data, err := inv.run(ctx)
-	if cmd.Output == "ndjson" {
+	if cmd.Output == "ndjson" || inv.rawOutput {
 		if err != nil {
 			return emitStreamError(env, inv.authRecovery(err))
 		}

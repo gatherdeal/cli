@@ -30,6 +30,7 @@ import (
 	appointmentv1 "github.com/gatherdeal/cli/internal/generated/appointment/v1"
 	crmv1 "github.com/gatherdeal/cli/internal/generated/crm/v1"
 	identityv1 "github.com/gatherdeal/cli/internal/generated/identity/v1"
+	storagev1 "github.com/gatherdeal/cli/internal/generated/storage/v1"
 	whatsappv1 "github.com/gatherdeal/cli/internal/generated/whatsapp/v1"
 )
 
@@ -345,6 +346,9 @@ func TestBindingCommandPaths(t *testing.T) {
 	for _, b := range identityv1.CLIBindings() {
 		recordBinding(b.PublicID, b.Command)
 	}
+	for _, b := range storagev1.CLIBindings() {
+		recordBinding(b.PublicID, b.Command)
+	}
 	for _, b := range whatsappv1.CLIBindings() {
 		recordBinding(b.PublicID, b.Command)
 	}
@@ -528,7 +532,11 @@ func TestRequestFlagsMatchContracts(t *testing.T) {
 				file, hasFile := flags["file"]
 				batch := route.Batch != nil
 				scalarBody := route.ID == "whatsapp.broadcast_suppressions.create"
-				if hasInput != (route.RequestBody != nil && !batch && !scalarBody) || hasFile != batch || batch && (!file.Required || route.RequestBody == nil) {
+				// upload builds its body from a local file; --file of a message
+				// uploads one before the request.
+				fileBody := route.ID == "storage.files.upload"
+				attaches := route.ID == "whatsapp.messages.create"
+				if hasInput != (route.RequestBody != nil && !batch && !scalarBody && !fileBody) || hasFile != (batch || attaches) || batch && (!file.Required || route.RequestBody == nil) {
 					t.Errorf("%s: --input present=%v, --file present=%v, OpenAPI request body present=%v, batch=%v", c.Name(), hasInput, hasFile, route.RequestBody != nil, batch)
 				}
 				if scalarBody {

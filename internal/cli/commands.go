@@ -101,6 +101,7 @@ func commands() ([]*Command, error) {
 	cmds = append(cmds, whatsappCommands()...)
 	cmds = append(cmds, outletCommands()...)
 	cmds = append(cmds, crmEventsCommand())
+	cmds = append(cmds, fileCommands()...)
 	cmds = append(cmds, generatedCommands(cmds)...)
 	// API paths and app ownership come from the published contracts.
 	m, err := contracts.Load()
@@ -133,6 +134,7 @@ func commands() ([]*Command, error) {
 		}
 	}
 	for _, c := range cmds {
+		addFileFlags(c)
 		addShapingFlags(c)
 	}
 	return cmds, nil
