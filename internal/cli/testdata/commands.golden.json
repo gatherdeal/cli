@@ -3267,7 +3267,7 @@
           {
             "name": "outlet",
             "type": "string",
-            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+            "usage": "Outlet id (UUID) the file belongs to (default: the organization)."
           },
           {
             "name": "filename",

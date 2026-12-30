@@ -35,10 +35,12 @@ var (
 )
 
 func fileCommands() []*Command {
+	outlet := flagOutlet
+	outlet.Usage = "Outlet id (UUID) the file belongs to (default: the organization)."
 	upload := &Command{
 		Operation: uploadOperation, Summary: "Upload a file, wait until it is ready and print its file_id. Uploaded files cannot be deleted.",
 		Args:  []ArgSpec{{Name: "path", Usage: "File to upload, or - for standard input; at most 200 MiB."}},
-		Flags: append(append([]FlagSpec{}, targetFlags...), flagOutlet, flagFilename), Output: "json", Network: true, Run: runFileUpload,
+		Flags: append(append([]FlagSpec{}, targetFlags...), outlet, flagFilename), Output: "json", Network: true, Run: runFileUpload,
 	}
 	upload.Write = &WritePolicy{Confirmation: ConfirmConfig, Preview: previewFileUpload}
 	upload.Flags = append(upload.Flags, upload.Write.flags(upload.Contract())...)
