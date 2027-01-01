@@ -74,6 +74,12 @@ const (
 
 const CodeOutletNotFound = "CLI_OUTLET_NOT_FOUND"
 
+// Codes of file transfer.
+const (
+	CodeFileNotReady    = "CLI_FILE_NOT_READY"
+	CodeFileUnavailable = "CLI_FILE_UNAVAILABLE"
+)
+
 // CodeJQFailed reports a --jq expression that failed on a successful
 // result; the error envelope's data holds the unfiltered result.
 const CodeJQFailed = "CLI_JQ_FAILED"

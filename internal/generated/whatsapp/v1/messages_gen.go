@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
+// Contract: whatsapp v1, bundle digest sha256:6af3be4a96d07edb2f14b41306ada5664900c628b479302c1810528c0f3f87c3.
 package whatsappv1
 
 import (
@@ -182,10 +182,11 @@ func (c *Client) FetchMessagesAll(ctx context.Context, input *FetchMessagesInput
 
 // CreateMessage calls POST /v1/messages (whatsapp.messages.create).
 //
-// Submits a WhatsApp text or template message, reply, reaction, edit,
-// or revocation for delivery to one recipient and returns the outbound message
-// record with its ID. Use when sending or replying to a message, reacting to a
-// message, or editing or revoking a message sent by the agent.
+// Submits a WhatsApp text, template, image, video, voice note or document
+// message, reply, reaction, edit, or revocation for delivery to one recipient
+// or chat and returns the outbound message record with its ID. Use when sending
+// or replying to a message, reacting to a message, or editing or revoking a
+// message sent by the agent.
 func (c *Client) CreateMessage(ctx context.Context, input *CreateMessageInput, opts ...RequestOption) (*CreateMessageOutput, error) {
 	var out CreateMessageOutput
 	if err := c.callCreateMessage(ctx, input, &out, nil, opts); err != nil {

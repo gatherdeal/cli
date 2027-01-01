@@ -1320,6 +1320,16 @@
             "usage": "JSON body: inline JSON, a file path, or - for standard input."
           },
           {
+            "name": "file",
+            "type": "string",
+            "usage": "Upload this file (a path, or - for standard input; at most 200 MiB) and put its file_id into the --input member named by type. --dry-run uploads nothing."
+          },
+          {
+            "name": "filename",
+            "type": "string",
+            "usage": "Name of the uploaded file, required when reading standard input (default: the file's name). Its extension sets the MIME type."
+          },
+          {
             "name": "jq",
             "type": "string",
             "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
@@ -1327,20 +1337,259 @@
         ],
         "input_schema": {
           "$defs": {
-            "CreateMessageInputVariant1": {
+            "CreateMessageInputVariant_Audio": {
               "properties": {
                 "agent_id": {
                   "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
                   "format": "uuid",
                   "type": "string"
                 },
+                "audio": {
+                  "$ref": "#/$defs/MessageAudio"
+                },
                 "chat_id": {
-                  "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
+                  "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id.",
                   "format": "uuid",
                   "type": "string"
                 },
+                "document": {
+                  "not": {}
+                },
+                "edit": {
+                  "not": {}
+                },
+                "image": {
+                  "not": {}
+                },
+                "not_after": {
+                  "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "not_before": {
+                  "description": "Scheduled send: the message is not sent before this time.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/$defs/SendPriorityClass",
+                  "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                },
+                "priority_offset": {
+                  "description": "Orders messages within the class; higher is sent first.",
+                  "maximum": 2,
+                  "minimum": -2,
+                  "type": "integer"
+                },
+                "purpose": {
+                  "$ref": "#/$defs/SendPurpose",
+                  "default": "service",
+                  "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
+                },
+                "reaction": {
+                  "not": {}
+                },
+                "reply_to_id": {
+                  "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "revoke": {
+                  "not": {}
+                },
+                "send_window": {
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/SendWindow"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "strategy": {
+                  "$ref": "#/$defs/SendMessageStrategy",
+                  "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
+                },
+                "template": {
+                  "not": {}
+                },
+                "text": {
+                  "not": {}
+                },
+                "to": {
+                  "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "audio",
+                  "type": "string"
+                },
+                "video": {
+                  "not": {}
+                }
+              },
+              "required": [
+                "type",
+                "audio"
+              ],
+              "type": "object"
+            },
+            "CreateMessageInputVariant_Document": {
+              "properties": {
+                "agent_id": {
+                  "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "audio": {
+                  "not": {}
+                },
+                "chat_id": {
+                  "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "document": {
+                  "$ref": "#/$defs/MessageDocument"
+                },
+                "edit": {
+                  "not": {}
+                },
+                "image": {
+                  "not": {}
+                },
+                "not_after": {
+                  "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "not_before": {
+                  "description": "Scheduled send: the message is not sent before this time.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/$defs/SendPriorityClass",
+                  "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                },
+                "priority_offset": {
+                  "description": "Orders messages within the class; higher is sent first.",
+                  "maximum": 2,
+                  "minimum": -2,
+                  "type": "integer"
+                },
+                "purpose": {
+                  "$ref": "#/$defs/SendPurpose",
+                  "default": "service",
+                  "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
+                },
+                "reaction": {
+                  "not": {}
+                },
+                "reply_to_id": {
+                  "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "revoke": {
+                  "not": {}
+                },
+                "send_window": {
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/SendWindow"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "strategy": {
+                  "$ref": "#/$defs/SendMessageStrategy",
+                  "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
+                },
+                "template": {
+                  "not": {}
+                },
+                "text": {
+                  "not": {}
+                },
+                "to": {
+                  "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "document",
+                  "type": "string"
+                },
+                "video": {
+                  "not": {}
+                }
+              },
+              "required": [
+                "type",
+                "document"
+              ],
+              "type": "object"
+            },
+            "CreateMessageInputVariant_Edit": {
+              "properties": {
+                "agent_id": {
+                  "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "audio": {
+                  "not": {}
+                },
+                "chat_id": {
+                  "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "document": {
+                  "not": {}
+                },
                 "edit": {
                   "$ref": "#/$defs/MessageEdit"
+                },
+                "image": {
+                  "not": {}
                 },
                 "not_after": {
                   "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
@@ -1422,6 +1671,9 @@
                 "type": {
                   "const": "edit",
                   "type": "string"
+                },
+                "video": {
+                  "not": {}
                 }
               },
               "required": [
@@ -1430,19 +1682,143 @@
               ],
               "type": "object"
             },
-            "CreateMessageInputVariant2": {
+            "CreateMessageInputVariant_Image": {
               "properties": {
                 "agent_id": {
                   "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
                   "format": "uuid",
                   "type": "string"
                 },
+                "audio": {
+                  "not": {}
+                },
                 "chat_id": {
-                  "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
+                  "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id.",
                   "format": "uuid",
                   "type": "string"
                 },
+                "document": {
+                  "not": {}
+                },
                 "edit": {
+                  "not": {}
+                },
+                "image": {
+                  "$ref": "#/$defs/MessageImage"
+                },
+                "not_after": {
+                  "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "not_before": {
+                  "description": "Scheduled send: the message is not sent before this time.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/$defs/SendPriorityClass",
+                  "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                },
+                "priority_offset": {
+                  "description": "Orders messages within the class; higher is sent first.",
+                  "maximum": 2,
+                  "minimum": -2,
+                  "type": "integer"
+                },
+                "purpose": {
+                  "$ref": "#/$defs/SendPurpose",
+                  "default": "service",
+                  "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
+                },
+                "reaction": {
+                  "not": {}
+                },
+                "reply_to_id": {
+                  "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "revoke": {
+                  "not": {}
+                },
+                "send_window": {
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/SendWindow"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "strategy": {
+                  "$ref": "#/$defs/SendMessageStrategy",
+                  "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
+                },
+                "template": {
+                  "not": {}
+                },
+                "text": {
+                  "not": {}
+                },
+                "to": {
+                  "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "image",
+                  "type": "string"
+                },
+                "video": {
+                  "not": {}
+                }
+              },
+              "required": [
+                "type",
+                "image"
+              ],
+              "type": "object"
+            },
+            "CreateMessageInputVariant_Reaction": {
+              "properties": {
+                "agent_id": {
+                  "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "audio": {
+                  "not": {}
+                },
+                "chat_id": {
+                  "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "document": {
+                  "not": {}
+                },
+                "edit": {
+                  "not": {}
+                },
+                "image": {
                   "not": {}
                 },
                 "not_after": {
@@ -1525,6 +1901,9 @@
                 "type": {
                   "const": "reaction",
                   "type": "string"
+                },
+                "video": {
+                  "not": {}
                 }
               },
               "required": [
@@ -1533,19 +1912,28 @@
               ],
               "type": "object"
             },
-            "CreateMessageInputVariant3": {
+            "CreateMessageInputVariant_Revoke": {
               "properties": {
                 "agent_id": {
                   "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
                   "format": "uuid",
                   "type": "string"
                 },
+                "audio": {
+                  "not": {}
+                },
                 "chat_id": {
-                  "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
+                  "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id.",
                   "format": "uuid",
                   "type": "string"
                 },
+                "document": {
+                  "not": {}
+                },
                 "edit": {
+                  "not": {}
+                },
+                "image": {
                   "not": {}
                 },
                 "not_after": {
@@ -1628,6 +2016,9 @@
                 "type": {
                   "const": "revoke",
                   "type": "string"
+                },
+                "video": {
+                  "not": {}
                 }
               },
               "required": [
@@ -1636,19 +2027,28 @@
               ],
               "type": "object"
             },
-            "CreateMessageInputVariant4": {
+            "CreateMessageInputVariant_Template": {
               "properties": {
                 "agent_id": {
                   "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
                   "format": "uuid",
                   "type": "string"
                 },
+                "audio": {
+                  "not": {}
+                },
                 "chat_id": {
-                  "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
+                  "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id.",
                   "format": "uuid",
                   "type": "string"
                 },
+                "document": {
+                  "not": {}
+                },
                 "edit": {
+                  "not": {}
+                },
+                "image": {
                   "not": {}
                 },
                 "not_after": {
@@ -1731,6 +2131,9 @@
                 "type": {
                   "const": "template",
                   "type": "string"
+                },
+                "video": {
+                  "not": {}
                 }
               },
               "required": [
@@ -1739,19 +2142,28 @@
               ],
               "type": "object"
             },
-            "CreateMessageInputVariant5": {
+            "CreateMessageInputVariant_Text": {
               "properties": {
                 "agent_id": {
                   "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
                   "format": "uuid",
                   "type": "string"
                 },
+                "audio": {
+                  "not": {}
+                },
                 "chat_id": {
-                  "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
+                  "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id.",
                   "format": "uuid",
                   "type": "string"
                 },
+                "document": {
+                  "not": {}
+                },
                 "edit": {
+                  "not": {}
+                },
+                "image": {
                   "not": {}
                 },
                 "not_after": {
@@ -1834,11 +2246,129 @@
                 "type": {
                   "const": "text",
                   "type": "string"
+                },
+                "video": {
+                  "not": {}
                 }
               },
               "required": [
                 "type",
                 "text"
+              ],
+              "type": "object"
+            },
+            "CreateMessageInputVariant_Video": {
+              "properties": {
+                "agent_id": {
+                  "description": "The sending agent. When a chat or message determines the agent,\nan optional agent_id must match. Organization phone sends require it.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "audio": {
+                  "not": {}
+                },
+                "chat_id": {
+                  "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "document": {
+                  "not": {}
+                },
+                "edit": {
+                  "not": {}
+                },
+                "image": {
+                  "not": {}
+                },
+                "not_after": {
+                  "description": "After this time the service stops trying to send the message and it\nends expired. Must be in the future, after not_before, and after the\nwindow's first opening.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "not_before": {
+                  "description": "Scheduled send: the message is not sent before this time.",
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/$defs/SendPriorityClass",
+                  "description": "Send priority class. Defaults to normal.\nOrganization callers may request up to interaction; critical is refused with 403.\nPriority orders an agent's queue only; it never changes pacing."
+                },
+                "priority_offset": {
+                  "description": "Orders messages within the class; higher is sent first.",
+                  "maximum": 2,
+                  "minimum": -2,
+                  "type": "integer"
+                },
+                "purpose": {
+                  "$ref": "#/$defs/SendPurpose",
+                  "default": "service",
+                  "description": "The purpose of the send. Set it explicitly; defaults to service when omitted."
+                },
+                "reaction": {
+                  "not": {}
+                },
+                "reply_to_id": {
+                  "description": "Makes a text or template send a reply quoting that chat message.\nQuoting a received message also requires\nwhatsapp.chat.read.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "revoke": {
+                  "not": {}
+                },
+                "send_window": {
+                  "description": "A recurring local window in which the message may be sent; outside it\nthe message waits for the next opening.",
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/SendWindow"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "strategy": {
+                  "$ref": "#/$defs/SendMessageStrategy",
+                  "description": "How the recipient phone is resolved; not allowed with chat_id, reply_to_id or\nan operation, which send to the message's chat."
+                },
+                "template": {
+                  "not": {}
+                },
+                "text": {
+                  "not": {}
+                },
+                "to": {
+                  "description": "Required for phone sends. For replies and operations an optional\nphone must match the chat. Omit it when specifying chat_id.",
+                  "examples": [
+                    "+60 123456789",
+                    "+60 12-345 6789",
+                    "(60)123456789"
+                  ],
+                  "format": "phone",
+                  "pattern": "^(?:\\+[1-9][0-9]+|(?:\\([1-9][0-9]*\\)|\\+[1-9][0-9]*[ -])(?:[ .-]*(?:[0-9]+|\\([ .-]*[0-9][0-9 .-]*\\)))+[ .-]*)$",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "const": "video",
+                  "type": "string"
+                },
+                "video": {
+                  "$ref": "#/$defs/MessageVideo"
+                }
+              },
+              "required": [
+                "type",
+                "video"
               ],
               "type": "object"
             },
@@ -1848,13 +2378,55 @@
                 "template",
                 "reaction",
                 "edit",
-                "revoke"
+                "revoke",
+                "image",
+                "video",
+                "audio",
+                "document"
               ],
               "type": "string"
             },
+            "MessageAudio": {
+              "additionalProperties": false,
+              "description": "An audio file to send as a voice note.",
+              "properties": {
+                "file_id": {
+                  "description": "The storage file to send, at most 16 MiB.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file_id"
+              ],
+              "type": "object"
+            },
+            "MessageDocument": {
+              "additionalProperties": false,
+              "description": "A file to send as a document.",
+              "properties": {
+                "caption": {
+                  "description": "Text shown with the document.",
+                  "type": "string"
+                },
+                "file_id": {
+                  "description": "The storage file to send, at most 100 MiB.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "file_name": {
+                  "description": "Name shown to the recipient; defaults to the file's name.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file_id"
+              ],
+              "type": "object"
+            },
             "MessageEdit": {
               "additionalProperties": false,
-              "description": "MessageEdit replaces the text of one of the agent's own text messages,\nwithin 20 minutes of its send.",
+              "description": "Replace the text of a message the agent sent as text. WhatsApp must\nreceive the edit within 20 minutes of the original send. The service\nreserves the last minute for delivery.",
               "properties": {
                 "body": {
                   "description": "The new message text.",
@@ -1873,9 +2445,28 @@
               ],
               "type": "object"
             },
+            "MessageImage": {
+              "additionalProperties": false,
+              "description": "An image to send with an optional caption.",
+              "properties": {
+                "caption": {
+                  "description": "Text shown with the image.",
+                  "type": "string"
+                },
+                "file_id": {
+                  "description": "The storage file to send, at most 16 MiB.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file_id"
+              ],
+              "type": "object"
+            },
             "MessageReaction": {
               "additionalProperties": false,
-              "description": "MessageReaction sets the agent's reaction on a chat message.",
+              "description": "Set or remove the agent's reaction to a chat message.",
               "properties": {
                 "emoji": {
                   "description": "One emoji; an empty string removes the agent's reaction.",
@@ -1894,7 +2485,7 @@
             },
             "MessageRevoke": {
               "additionalProperties": false,
-              "description": "MessageRevoke deletes one of the agent's own messages for everyone,\nwithin 48 hours of its send.",
+              "description": "Delete a message for everyone within 48 hours of sending it.\nThe agent can delete only its own messages.",
               "properties": {
                 "target_id": {
                   "description": "The chat message to delete for everyone.",
@@ -1918,6 +2509,25 @@
               },
               "required": [
                 "body"
+              ],
+              "type": "object"
+            },
+            "MessageVideo": {
+              "additionalProperties": false,
+              "description": "A video to send with an optional caption.",
+              "properties": {
+                "caption": {
+                  "description": "Text shown with the video.",
+                  "type": "string"
+                },
+                "file_id": {
+                  "description": "The storage file to send, at most 32 MiB.",
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "file_id"
               ],
               "type": "object"
             },
@@ -1999,7 +2609,7 @@
             },
             "SendWindow": {
               "additionalProperties": false,
-              "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+              "description": "Recurring period in local time when the message may be sent.\nOutside this period, the message waits for the next opening.",
               "properties": {
                 "days": {
                   "description": "Weekdays on which the window opens, unique; absent or empty means\nevery day. A window that wraps past midnight belongs to the day it opens.",
@@ -2112,7 +2722,7 @@
               "type": "object"
             },
             "Weekday": {
-              "description": "Weekday names the local date on which a send window occurrence opens.",
+              "description": "Local day of the week on which the send window opens.",
               "enum": [
                 "mon",
                 "tue",
@@ -2128,29 +2738,45 @@
           "additionalProperties": false,
           "discriminator": {
             "mapping": {
-              "edit": "#/$defs/CreateMessageInputVariant1",
-              "reaction": "#/$defs/CreateMessageInputVariant2",
-              "revoke": "#/$defs/CreateMessageInputVariant3",
-              "template": "#/$defs/CreateMessageInputVariant4",
-              "text": "#/$defs/CreateMessageInputVariant5"
+              "audio": "#/$defs/CreateMessageInputVariant_Audio",
+              "document": "#/$defs/CreateMessageInputVariant_Document",
+              "edit": "#/$defs/CreateMessageInputVariant_Edit",
+              "image": "#/$defs/CreateMessageInputVariant_Image",
+              "reaction": "#/$defs/CreateMessageInputVariant_Reaction",
+              "revoke": "#/$defs/CreateMessageInputVariant_Revoke",
+              "template": "#/$defs/CreateMessageInputVariant_Template",
+              "text": "#/$defs/CreateMessageInputVariant_Text",
+              "video": "#/$defs/CreateMessageInputVariant_Video"
             },
             "propertyName": "type"
           },
           "oneOf": [
             {
-              "$ref": "#/$defs/CreateMessageInputVariant1"
+              "$ref": "#/$defs/CreateMessageInputVariant_Audio"
             },
             {
-              "$ref": "#/$defs/CreateMessageInputVariant2"
+              "$ref": "#/$defs/CreateMessageInputVariant_Document"
             },
             {
-              "$ref": "#/$defs/CreateMessageInputVariant3"
+              "$ref": "#/$defs/CreateMessageInputVariant_Edit"
             },
             {
-              "$ref": "#/$defs/CreateMessageInputVariant4"
+              "$ref": "#/$defs/CreateMessageInputVariant_Image"
             },
             {
-              "$ref": "#/$defs/CreateMessageInputVariant5"
+              "$ref": "#/$defs/CreateMessageInputVariant_Reaction"
+            },
+            {
+              "$ref": "#/$defs/CreateMessageInputVariant_Revoke"
+            },
+            {
+              "$ref": "#/$defs/CreateMessageInputVariant_Template"
+            },
+            {
+              "$ref": "#/$defs/CreateMessageInputVariant_Text"
+            },
+            {
+              "$ref": "#/$defs/CreateMessageInputVariant_Video"
             }
           ],
           "properties": {
@@ -2159,16 +2785,49 @@
               "format": "uuid",
               "type": "string"
             },
+            "audio": {
+              "description": "The audio, for an audio message.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MessageAudio"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "chat_id": {
-              "description": "The destination for a text or template. Excludes to, strategy and reply_to_id.",
+              "description": "The destination for a text, template or media message. Excludes to, strategy and reply_to_id.",
               "format": "uuid",
               "type": "string"
+            },
+            "document": {
+              "description": "The document, for a document message.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MessageDocument"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "edit": {
               "description": "The edit, for an edit operation.",
               "oneOf": [
                 {
                   "$ref": "#/$defs/MessageEdit"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "image": {
+              "description": "Media messages send a storage file of the account's organization, of\nits outlet or of no outlet, and also require storage.file.read on the\naccount's outlet. They cannot reply to a message.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MessageImage"
                 },
                 {
                   "type": "null"
@@ -2286,7 +2945,18 @@
             },
             "type": {
               "$ref": "#/$defs/CreateMessageType",
-              "description": "What to send: text, template, reaction, edit or revoke; the member of the same name carries its content."
+              "description": "What to send: text, template, image, video, audio (a voice note),\ndocument, reaction, edit or revoke; the member of the same name carries\nits content."
+            },
+            "video": {
+              "description": "The video, for a video message.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MessageVideo"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -2564,6 +3234,125 @@
         "output": "ndjson",
         "read_only": true,
         "summary": "Stream CRM events as newline-delimited JSON."
+      },
+      {
+        "app": "storage",
+        "args": [
+          {
+            "name": "path",
+            "usage": "File to upload, or - for standard input; at most 200 MiB."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) the file belongs to (default: the organization)."
+          },
+          {
+            "name": "filename",
+            "type": "string",
+            "usage": "Name of the uploaded file, required when reading standard input (default: the file's name). Its extension sets the MIME type."
+          },
+          {
+            "name": "dry-run",
+            "type": "bool",
+            "usage": "Preview the typed request without submitting the write."
+          },
+          {
+            "name": "yes",
+            "type": "bool",
+            "usage": "Explicitly confirm execution of this write."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Stable replay key; preserve it when reconciling an uncertain result."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "storage files upload",
+        "network": true,
+        "operation": "storage.files.upload",
+        "output": "json",
+        "read_only": false,
+        "summary": "Upload a file, wait until it is ready and print its file_id. Uploaded files cannot be deleted."
+      },
+      {
+        "app": "storage",
+        "args": [
+          {
+            "name": "file_id",
+            "usage": "File id (UUID)."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "output",
+            "required": true,
+            "type": "string",
+            "usage": "Where to write the file: a path (replaced if it exists), or - for standard output."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "storage files download",
+        "network": true,
+        "output": "json",
+        "read_only": false,
+        "summary": "Download a file."
       },
       {
         "app": "crm",
@@ -11528,7 +12317,7 @@
         "input_schema": {
           "$defs": {
             "BroadcastAffinityFallback": {
-              "description": "BroadcastAffinityFallback is what happens to a recipient whose preferred\nsender is gone: back to the pool, or failed with no_sender.",
+              "description": "What to do when a recipient's preferred sender is gone: choose another\nsender by round robin (`round_robin`) or fail the send with `no_sender` (`none`).",
               "enum": [
                 "round_robin",
                 "none"
@@ -11537,7 +12326,7 @@
             },
             "BroadcastContent": {
               "additionalProperties": false,
-              "description": "BroadcastContent is a broadcast's content: a text body, or a template\nrendered for each recipient with its params.",
+              "description": "The message to broadcast: the same text for everyone or a template\nfilled in with each recipient's parameter values.",
               "properties": {
                 "template": {
                   "description": "The template rendered for each recipient, for template content.",
@@ -11588,7 +12377,7 @@
             },
             "BroadcastInterval": {
               "additionalProperties": false,
-              "description": "BroadcastInterval is the range each message's cooldown is drawn from:\nafter a broadcast message settles, its sender sends no other broadcast\nmessage for the drawn time. 10 000 \u003c= min_ms \u003c= max_ms \u003c= 600 000.",
+              "description": "Range of delays between broadcast sends. After each broadcast message\nsucceeds or fails, the sender waits for a duration drawn from this range\nbefore sending another broadcast message. 10 000 \u003c= min_ms \u003c= max_ms \u003c= 600 000.",
               "properties": {
                 "max_ms": {
                   "description": "Longest cooldown, in milliseconds; at least min_ms.",
@@ -11611,7 +12400,7 @@
             },
             "BroadcastTemplateReference": {
               "additionalProperties": false,
-              "description": "BroadcastTemplateReference names the template a broadcast renders.",
+              "description": "The message template to use for this broadcast.",
               "properties": {
                 "id": {
                   "description": "The message template to render.",
@@ -11648,7 +12437,7 @@
             },
             "SendWindow": {
               "additionalProperties": false,
-              "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+              "description": "Recurring period in local time when the message may be sent.\nOutside this period, the message waits for the next opening.",
               "properties": {
                 "days": {
                   "description": "Weekdays on which the window opens, unique; absent or empty means\nevery day. A window that wraps past midnight belongs to the day it opens.",
@@ -11684,7 +12473,7 @@
               "type": "object"
             },
             "Weekday": {
-              "description": "Weekday names the local date on which a send window occurrence opens.",
+              "description": "Local day of the week on which the send window opens.",
               "enum": [
                 "mon",
                 "tue",
@@ -12101,7 +12890,7 @@
           "$defs": {
             "BroadcastRecipientInput": {
               "additionalProperties": false,
-              "description": "BroadcastRecipientInput is one recipient of an upload batch: its number\nand, for template content, the template's values for it.",
+              "description": "One recipient in an upload batch. Provide the phone number and, for\ntemplate messages only, the parameter values for this recipient.",
               "properties": {
                 "params": {
                   "additionalProperties": {
@@ -12623,7 +13412,7 @@
         "input_schema": {
           "$defs": {
             "BroadcastAffinityFallback": {
-              "description": "BroadcastAffinityFallback is what happens to a recipient whose preferred\nsender is gone: back to the pool, or failed with no_sender.",
+              "description": "What to do when a recipient's preferred sender is gone: choose another\nsender by round robin (`round_robin`) or fail the send with `no_sender` (`none`).",
               "enum": [
                 "round_robin",
                 "none"
@@ -12632,7 +13421,7 @@
             },
             "BroadcastContent": {
               "additionalProperties": false,
-              "description": "BroadcastContent is a broadcast's content: a text body, or a template\nrendered for each recipient with its params.",
+              "description": "The message to broadcast: the same text for everyone or a template\nfilled in with each recipient's parameter values.",
               "properties": {
                 "template": {
                   "description": "The template rendered for each recipient, for template content.",
@@ -12683,7 +13472,7 @@
             },
             "BroadcastInterval": {
               "additionalProperties": false,
-              "description": "BroadcastInterval is the range each message's cooldown is drawn from:\nafter a broadcast message settles, its sender sends no other broadcast\nmessage for the drawn time. 10 000 \u003c= min_ms \u003c= max_ms \u003c= 600 000.",
+              "description": "Range of delays between broadcast sends. After each broadcast message\nsucceeds or fails, the sender waits for a duration drawn from this range\nbefore sending another broadcast message. 10 000 \u003c= min_ms \u003c= max_ms \u003c= 600 000.",
               "properties": {
                 "max_ms": {
                   "description": "Longest cooldown, in milliseconds; at least min_ms.",
@@ -12706,7 +13495,7 @@
             },
             "BroadcastTemplateReference": {
               "additionalProperties": false,
-              "description": "BroadcastTemplateReference names the template a broadcast renders.",
+              "description": "The message template to use for this broadcast.",
               "properties": {
                 "id": {
                   "description": "The message template to render.",
@@ -12735,7 +13524,7 @@
             },
             "SendWindow": {
               "additionalProperties": false,
-              "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+              "description": "Recurring period in local time when the message may be sent.\nOutside this period, the message waits for the next opening.",
               "properties": {
                 "days": {
                   "description": "Weekdays on which the window opens, unique; absent or empty means\nevery day. A window that wraps past midnight belongs to the day it opens.",
@@ -12771,7 +13560,7 @@
               "type": "object"
             },
             "Weekday": {
-              "description": "Weekday names the local date on which a send window occurrence opens.",
+              "description": "Local day of the week on which the send window opens.",
               "enum": [
                 "mon",
                 "tue",
@@ -12866,6 +13655,58 @@
         "app": "whatsapp",
         "args": [
           {
+            "name": "message-id",
+            "usage": "The chat message whose media to fetch."
+          }
+        ],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "idempotency-key",
+            "type": "string",
+            "usage": "Replay key of the request (default: a new one)."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "name": "whatsapp chat-messages fetch-media",
+        "network": true,
+        "operation": "whatsapp.chat_messages.fetch_media",
+        "output": "json",
+        "read_only": true,
+        "summary": "Fetch Chat Message Media."
+      },
+      {
+        "app": "whatsapp",
+        "args": [
+          {
             "name": "id",
             "usage": "The chat message to read."
           }
@@ -12923,6 +13764,7 @@
           "source",
           "wid",
           "content",
+          "media",
           "quoted_id",
           "target_id",
           "sent_at",
@@ -13380,6 +14222,7 @@
           "source",
           "wid",
           "content",
+          "media",
           "quoted_id",
           "target_id",
           "sent_at",
@@ -13560,7 +14403,7 @@
               ],
               "type": "string"
             },
-            "PreviewCreateGroupRequestInputVariant1": {
+            "PreviewCreateGroupRequestInputVariant_AddMembers": {
               "properties": {
                 "add_members": {
                   "$ref": "#/$defs/GroupAddMembers"
@@ -13582,7 +14425,7 @@
               ],
               "type": "object"
             },
-            "PreviewCreateGroupRequestInputVariant2": {
+            "PreviewCreateGroupRequestInputVariant_Create": {
               "properties": {
                 "add_members": {
                   "not": {}
@@ -13604,7 +14447,7 @@
               ],
               "type": "object"
             },
-            "PreviewCreateGroupRequestInputVariant3": {
+            "PreviewCreateGroupRequestInputVariant_Rename": {
               "properties": {
                 "add_members": {
                   "not": {}
@@ -13630,21 +14473,21 @@
           "additionalProperties": false,
           "discriminator": {
             "mapping": {
-              "add_members": "#/$defs/PreviewCreateGroupRequestInputVariant1",
-              "create": "#/$defs/PreviewCreateGroupRequestInputVariant2",
-              "rename": "#/$defs/PreviewCreateGroupRequestInputVariant3"
+              "add_members": "#/$defs/PreviewCreateGroupRequestInputVariant_AddMembers",
+              "create": "#/$defs/PreviewCreateGroupRequestInputVariant_Create",
+              "rename": "#/$defs/PreviewCreateGroupRequestInputVariant_Rename"
             },
             "propertyName": "type"
           },
           "oneOf": [
             {
-              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant1"
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant_AddMembers"
             },
             {
-              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant2"
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant_Create"
             },
             {
-              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant3"
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant_Rename"
             }
           ],
           "properties": {
@@ -13910,7 +14753,7 @@
               ],
               "type": "string"
             },
-            "PreviewCreateGroupRequestInputVariant1": {
+            "PreviewCreateGroupRequestInputVariant_AddMembers": {
               "properties": {
                 "add_members": {
                   "$ref": "#/$defs/GroupAddMembers"
@@ -13932,7 +14775,7 @@
               ],
               "type": "object"
             },
-            "PreviewCreateGroupRequestInputVariant2": {
+            "PreviewCreateGroupRequestInputVariant_Create": {
               "properties": {
                 "add_members": {
                   "not": {}
@@ -13954,7 +14797,7 @@
               ],
               "type": "object"
             },
-            "PreviewCreateGroupRequestInputVariant3": {
+            "PreviewCreateGroupRequestInputVariant_Rename": {
               "properties": {
                 "add_members": {
                   "not": {}
@@ -13980,21 +14823,21 @@
           "additionalProperties": false,
           "discriminator": {
             "mapping": {
-              "add_members": "#/$defs/PreviewCreateGroupRequestInputVariant1",
-              "create": "#/$defs/PreviewCreateGroupRequestInputVariant2",
-              "rename": "#/$defs/PreviewCreateGroupRequestInputVariant3"
+              "add_members": "#/$defs/PreviewCreateGroupRequestInputVariant_AddMembers",
+              "create": "#/$defs/PreviewCreateGroupRequestInputVariant_Create",
+              "rename": "#/$defs/PreviewCreateGroupRequestInputVariant_Rename"
             },
             "propertyName": "type"
           },
           "oneOf": [
             {
-              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant1"
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant_AddMembers"
             },
             {
-              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant2"
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant_Create"
             },
             {
-              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant3"
+              "$ref": "#/$defs/PreviewCreateGroupRequestInputVariant_Rename"
             }
           ],
           "properties": {
@@ -14817,6 +15660,193 @@
         "output": "json",
         "read_only": true,
         "summary": "Preview Sender."
+      },
+      {
+        "app": "storage",
+        "args": [],
+        "flags": [
+          {
+            "name": "profile",
+            "type": "string",
+            "usage": "Local profile name (default: \"default\", the built-in production profile; with --server: the server host)."
+          },
+          {
+            "name": "server",
+            "type": "string",
+            "usage": "Non-default GatherDeal server origin. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "usage": "Language of server error text: a tag such as ms, zh-Hans, zh-Hant or en, or an Accept-Language list (default: from LC_ALL, LC_MESSAGES or LANG; otherwise en). Error codes never change."
+          },
+          {
+            "name": "accept-server-risk",
+            "type": "string",
+            "usage": "Confirm a non-default --server during auth login without a terminal prompt; ignored by other commands. Must equal the server origin exactly. Only pass it if you chose that server yourself."
+          },
+          {
+            "name": "outlet",
+            "type": "string",
+            "usage": "Outlet id (UUID) to read from; it must be one of the outlets this access may read."
+          },
+          {
+            "name": "input",
+            "required": true,
+            "type": "string",
+            "usage": "JSON body: inline JSON, a file path, or - for standard input."
+          },
+          {
+            "name": "jq",
+            "type": "string",
+            "usage": "jq expression over data (not the envelope) of a successful result. Prints each result on its own line instead of the envelope: strings raw, other values as compact JSON. A failure prints the normal error envelope unfiltered. An invalid expression exits 2 before any request."
+          }
+        ],
+        "input_schema": {
+          "$defs": {
+            "AudioFormat": {
+              "description": "Encoding of the converted audio.",
+              "enum": [
+                "aac"
+              ],
+              "type": "string"
+            },
+            "AudioSelector": {
+              "additionalProperties": false,
+              "description": "Format to request for converted audio.",
+              "properties": {
+                "format": {
+                  "$ref": "#/$defs/AudioFormat",
+                  "description": "Format is the encoding of the converted audio."
+                },
+                "kind": {
+                  "const": "audio",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "format"
+              ],
+              "type": "object"
+            },
+            "FileReadItem": {
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "$ref": "#/$defs/ReadDisposition",
+                  "description": "Disposition asks how the URL is to be treated; inline when missing."
+                },
+                "file_id": {
+                  "description": "FileID is the file to read.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "selector": {
+                  "description": "Selector names a rendition; without it the original is read.",
+                  "discriminator": {
+                    "mapping": {
+                      "audio": "#/$defs/AudioSelector",
+                      "image": "#/$defs/ImageSelector"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AudioSelector"
+                    },
+                    {
+                      "$ref": "#/$defs/ImageSelector"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "file_id"
+              ],
+              "type": "object"
+            },
+            "ImageFormat": {
+              "description": "Encoding of the resized image.",
+              "enum": [
+                "webp",
+                "jpeg"
+              ],
+              "type": "string"
+            },
+            "ImageSelector": {
+              "additionalProperties": false,
+              "description": "Size and format to request for a resized image.",
+              "properties": {
+                "format": {
+                  "$ref": "#/$defs/ImageFormat",
+                  "description": "Format is the encoding of the resized image."
+                },
+                "kind": {
+                  "const": "image",
+                  "type": "string"
+                },
+                "size": {
+                  "$ref": "#/$defs/ImageSize",
+                  "description": "Size bounds the long edge of the image."
+                }
+              },
+              "required": [
+                "kind",
+                "size",
+                "format"
+              ],
+              "type": "object"
+            },
+            "ImageSize": {
+              "description": "Maximum length of the longer edge in pixels: nano 32, mini 96, small 256,\nmedium 640, large 1280, xlarge 1920. Use orig for the original dimensions.\nImages are never enlarged.",
+              "enum": [
+                "nano",
+                "mini",
+                "small",
+                "medium",
+                "large",
+                "xlarge",
+                "orig"
+              ],
+              "type": "string"
+            },
+            "ReadDisposition": {
+              "description": "How to handle the file at the URL: display it inline or download it.\nUnchecked file types and types that cannot be displayed safely always\nrequire a download.",
+              "enum": [
+                "inline",
+                "attachment"
+              ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "description": "List of 1 to 100 public files to read, with optional rendition and display\npreferences for each file.",
+          "properties": {
+            "items": {
+              "description": "From 1 to 100 items.",
+              "items": {
+                "$ref": "#/$defs/FileReadItem"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        },
+        "name": "storage files read",
+        "network": true,
+        "operation": "storage.files.read",
+        "output": "json",
+        "read_only": true,
+        "summary": "Read Public Files."
       },
       {
         "app": "agentic",

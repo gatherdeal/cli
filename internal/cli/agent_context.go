@@ -265,6 +265,18 @@ var appNotes = map[string]string{
   gatherdeal auth status shows the organization id. Outlets can differ: use
   outlets opening-days get for one outlet.
 `,
+	"storage": `- gatherdeal storage files upload <path|-> --yes uploads a file (at most
+  200 MiB), waits until it is ready and prints data.file_id. - reads stdin and
+  needs --filename. It needs storage.file.upload and storage.file.read. An
+  uploaded file cannot be deleted and counts against the storage quota, so
+  upload only what the person asked for.
+- To send a file, do not upload it first: pass --file to the sending command.
+- gatherdeal storage files download <file_id> --output <path|-> saves a file.
+- gatherdeal storage files read --input '{"items":[{"file_id":"…"}]}' returns
+  the state and a short-lived url of up to 100 files. Never build or keep a url.
+- To continue an interrupted upload, repeat it with the same file and
+  --idempotency-key.
+`,
 	"whatsapp": `- These agents serve the WhatsApp API. They do not appear as messaging inbox
   channels; messaging channels are a separate system.
 - Pass the required --agent-id UUID to whatsapp chats list and
@@ -310,6 +322,13 @@ var appNotes = map[string]string{
   add one. Variants left out are removed.
 - messages create takes chat_id for a direct or group chat. Status describes runtime
   acceptance, not recipient delivery.
+- To send a file, set type to image, video, audio or document and add
+  --file <path|->; do not upload it first:
+  gatherdeal whatsapp messages create --input '{"chat_id":"…","type":"document"}'
+  --file report.pdf --send. It also needs storage.file.upload and
+  storage.file.read. - reads stdin and needs --filename. After a failure, rerun
+  with the same file and --idempotency-key.
+- chat-messages fetch-media <message_id> asks for the media of a chat message.
 `,
 }
 

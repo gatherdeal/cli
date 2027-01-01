@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
+// Contract: whatsapp v1, bundle digest sha256:6af3be4a96d07edb2f14b41306ada5664900c628b479302c1810528c0f3f87c3.
 package whatsappv1
 
 // The problem runtime of this package: RFC 9457 problem documents with the
@@ -645,6 +645,7 @@ const (
 	CodeUnavailable                               = "UNAVAILABLE"
 	CodeValidationFailed                          = "VALIDATION_FAILED"
 	CodeWhatsAppAgentsFenced                      = "WHATSAPP_AGENTS_FENCED"
+	CodeWhatsAppAgentFileNoOwner                  = "WHATSAPP_AGENT_FILE_NO_OWNER"
 	CodeWhatsAppAgentLinked                       = "WHATSAPP_AGENT_LINKED"
 	CodeWhatsAppAgentLoggedOut                    = "WHATSAPP_AGENT_LOGGED_OUT"
 	CodeWhatsAppAgentNotFound                     = "WHATSAPP_AGENT_NOT_FOUND"
@@ -661,12 +662,20 @@ const (
 	CodeWhatsAppBroadcastSuppressionNotFound      = "WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND"
 	CodeWhatsAppChatNotFound                      = "WHATSAPP_CHAT_NOT_FOUND"
 	CodeWhatsAppChatOperationNotAllowed           = "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED"
+	CodeWhatsAppFileNotFound                      = "WHATSAPP_FILE_NOT_FOUND"
+	CodeWhatsAppFileNotReady                      = "WHATSAPP_FILE_NOT_READY"
+	CodeWhatsAppFileTooLarge                      = "WHATSAPP_FILE_TOO_LARGE"
+	CodeWhatsAppFileTypeMismatch                  = "WHATSAPP_FILE_TYPE_MISMATCH"
+	CodeWhatsAppFileUnavailable                   = "WHATSAPP_FILE_UNAVAILABLE"
 	CodeWhatsAppGroupAdminRequired                = "WHATSAPP_GROUP_ADMIN_REQUIRED"
 	CodeWhatsAppGroupInboxOff                     = "WHATSAPP_GROUP_INBOX_OFF"
 	CodeWhatsAppGroupRequestsUnsupported          = "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED"
 	CodeWhatsAppGroupRequestBusy                  = "WHATSAPP_GROUP_REQUEST_BUSY"
 	CodeWhatsAppGroupRequestLimitReached          = "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED"
 	CodeWhatsAppGroupRequestNotFound              = "WHATSAPP_GROUP_REQUEST_NOT_FOUND"
+	CodeWhatsAppMediaNotFound                     = "WHATSAPP_MEDIA_NOT_FOUND"
+	CodeWhatsAppMediaQueueFull                    = "WHATSAPP_MEDIA_QUEUE_FULL"
+	CodeWhatsAppMediaUnavailable                  = "WHATSAPP_MEDIA_UNAVAILABLE"
 	CodeWhatsAppMessageNotFound                   = "WHATSAPP_MESSAGE_NOT_FOUND"
 	CodeWhatsAppMessageOperationNotAllowed        = "WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED"
 	CodeWhatsAppMessagePriorityNotAllowed         = "WHATSAPP_MESSAGE_PRIORITY_NOT_ALLOWED"
@@ -1023,6 +1032,17 @@ func AsWhatsAppChatOperationNotAllowedDetails(err error) (ChatOperationNotAllowe
 		return zero, false
 	}
 	return decodeDetails[ChatOperationNotAllowedDetails](p.Details, false)
+}
+
+// AsWhatsAppFileTooLargeDetails returns the typed details of the WHATSAPP_FILE_TOO_LARGE problem in err's chain.
+// Missing or incompatible details return false.
+func AsWhatsAppFileTooLargeDetails(err error) (FileTooLargeDetails, bool) {
+	p, ok := asProblem(err)
+	if !ok || p.Code != CodeWhatsAppFileTooLarge {
+		var zero FileTooLargeDetails
+		return zero, false
+	}
+	return decodeDetails[FileTooLargeDetails](p.Details, false)
 }
 
 // AsWhatsAppGroupInboxOffDetails returns the typed details of the WHATSAPP_GROUP_INBOX_OFF problem in err's chain.

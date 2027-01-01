@@ -232,15 +232,15 @@ func whatsappInput(inv *Invocation) (any, error) {
 			(in.Revoke != nil && in.Revoke.TargetID == zeroUUID) {
 			return nil, usageError("target_id must be a nonzero UUID")
 		}
-		direct := in.Type == wa.CreateMessageTypeText || in.Type == wa.CreateMessageTypeTemplate
-		if !direct && in.ReplyToID != "" {
+		operation := in.Type == wa.CreateMessageTypeReaction || in.Type == wa.CreateMessageTypeEdit || in.Type == wa.CreateMessageTypeRevoke
+		if in.Type != wa.CreateMessageTypeText && in.Type != wa.CreateMessageTypeTemplate && in.ReplyToID != "" {
 			return nil, usageError("reply_to_id requires a text or template message")
 		}
 		if in.ChatID != "" {
-			if in.ChatID == zeroUUID || !direct || in.To != "" || in.ReplyToID != "" || in.Strategy != "" {
-				return nil, usageError("chat_id requires a nonzero UUID and a text or template without to, reply_to_id or strategy")
+			if in.ChatID == zeroUUID || operation || in.To != "" || in.ReplyToID != "" || in.Strategy != "" {
+				return nil, usageError("chat_id requires a nonzero UUID and cannot be combined with to, reply_to_id, strategy, a reaction, an edit or a revoke")
 			}
-		} else if direct && in.ReplyToID == "" {
+		} else if !operation && in.ReplyToID == "" {
 			if in.AgentID == "" || in.To == "" {
 				return nil, usageError("input agent_id and to are required for a new chat message")
 			}
@@ -430,19 +430,7 @@ func awaitPairing(ctx context.Context, inv *Invocation, c *whatsapp.Client, id s
 			return pairingResult(inv, id, p)
 		}
 		delay := min(2*time.Second, remaining)
-		err = nil
-		if inv.Env.Sleep != nil {
-			err = inv.Env.Sleep(ctx, delay)
-		} else {
-			timer := time.NewTimer(delay)
-			select {
-			case <-ctx.Done():
-				err = ctx.Err()
-			case <-timer.C:
-			}
-			timer.Stop()
-		}
-		if err != nil {
+		if err = inv.Env.sleep(ctx, delay); err != nil {
 			return data, err
 		}
 		p, inv.Meta.CorrelationID, err = c.FetchAgentPairing(ctx, &wa.FetchAgentPairingInput{AgentID: id}, inv.str("outlet"))

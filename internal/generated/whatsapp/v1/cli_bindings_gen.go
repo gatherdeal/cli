@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
+// Contract: whatsapp v1, bundle digest sha256:6af3be4a96d07edb2f14b41306ada5664900c628b479302c1810528c0f3f87c3.
 package whatsappv1
 
 import (
@@ -860,6 +860,43 @@ func CLIBindings() []CLIBinding {
 				var raw jsontext.Value
 				var output BroadcastOutput
 				err := client.callUpdateBroadcast(ctx, request, &output, &raw, opts)
+				return raw, err
+			},
+		},
+		{
+			PublicID:    "whatsapp.chat_messages.fetch_media",
+			Command:     "whatsapp chat-messages fetch-media",
+			Summary:     "Fetch Chat Message Media",
+			HasBody:     false,
+			Keyed:       true,
+			Idempotency: "keyed",
+			Arguments: []CLIArgument{
+				{Name: "message-id", WireName: "message_id", In: "path", Required: true},
+			},
+			Bind: func(arguments map[string]jsontext.Value, body jsontext.Value) (any, error) {
+				input := new(FetchChatMessageMediaInput)
+				if len(body) != 0 {
+					return nil, fmt.Errorf("whatsapp.chat_messages.fetch_media: unexpected JSON body")
+				}
+				if err := bindCLIArguments(arguments, map[string]cliArgumentTarget{
+					"message-id": {value: &input.MessageID, required: true},
+				}); err != nil {
+					return nil, err
+				}
+				return input, nil
+			},
+			Invoke: func(ctx context.Context, client *Client, input any, key string, opts ...RequestOption) (jsontext.Value, error) {
+				request, ok := input.(*FetchChatMessageMediaInput)
+				if !ok || request == nil {
+					return nil, fmt.Errorf("whatsapp.chat_messages.fetch_media: expected *FetchChatMessageMediaInput input, got %T", input)
+				}
+				if !validCLIKey(key) {
+					return nil, fmt.Errorf("whatsapp.chat_messages.fetch_media: idempotency key must contain 1–128 visible ASCII characters")
+				}
+				opts = append(append([]RequestOption(nil), opts...), WithIdempotencyKey(key))
+				var raw jsontext.Value
+				var output FetchChatMessageMediaOutput
+				err := client.callFetchChatMessageMedia(ctx, request, &output, &raw, opts)
 				return raw, err
 			},
 		},

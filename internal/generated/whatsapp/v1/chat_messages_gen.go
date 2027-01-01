@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:04e8b430ab2dfc8a9a928cb72a032fd35b1d88ce28a84101ed103e59aabb75fc.
+// Contract: whatsapp v1, bundle digest sha256:6af3be4a96d07edb2f14b41306ada5664900c628b479302c1810528c0f3f87c3.
 package whatsappv1
 
 import (
@@ -59,4 +59,27 @@ func (c *Client) callFetchChatMessage(ctx context.Context, input *FetchChatMessa
 	}
 	path := fmt.Sprintf("/v1/chat-messages/%s", url.PathEscape(input.ID))
 	return c.do(ctx, http.MethodGet, path, nil, nil, out, raw, opts)
+}
+
+// FetchChatMessageMedia calls POST /v1/chat-messages/:message_id/fetch-media (whatsapp.chat_messages.fetch_media).
+//
+// Starts fetching the file of a received or sent chat message, such as a
+// group's image or document, and returns its media status and, once stored,
+// its file ID. Use when a chat message has media without a file ID; repeat with
+// the same Idempotency-Key, or read the message, to follow it.
+func (c *Client) FetchChatMessageMedia(ctx context.Context, input *FetchChatMessageMediaInput, opts ...RequestOption) (*FetchChatMessageMediaOutput, error) {
+	var out FetchChatMessageMediaOutput
+	if err := c.callFetchChatMessageMedia(ctx, input, &out, nil, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *Client) callFetchChatMessageMedia(ctx context.Context, input *FetchChatMessageMediaInput, out any, raw *jsontext.Value, opts []RequestOption) error {
+	opts = append(append([]RequestOption(nil), opts...), withDefaultIdempotencyKey)
+	if input == nil {
+		return fmt.Errorf("FetchChatMessageMedia: %w", ErrNilInput)
+	}
+	path := fmt.Sprintf("/v1/chat-messages/%s/fetch-media", url.PathEscape(input.MessageID))
+	return c.do(ctx, http.MethodPost, path, nil, nil, out, raw, opts)
 }

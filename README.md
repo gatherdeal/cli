@@ -636,6 +636,20 @@ add those details. An absent or out-of-scope outlet returns
 (exit 5 for both).
 Keep the same profile; never retry a denial or not-found in another organization.
 
+## Files
+
+```sh
+gatherdeal storage files upload ./report.pdf --yes
+gatherdeal storage files download <file-id> --output ./report.pdf
+gatherdeal storage files read --input '{"items":[{"file_id":"<file-id>"}]}'
+```
+
+`upload` sends a file of at most 200 MiB, waits until it is ready and prints its
+`file_id`. Uploaded files cannot be deleted and count against the storage quota.
+`upload -` reads standard input and needs `--filename`; `download --output -`
+writes the file to standard output. Upload needs `storage.file.upload` and
+`storage.file.read`; download needs `storage.file.read`.
+
 ## WhatsApp API
 
 Use `gatherdeal commands whatsapp` to find broadcast, recipient,
@@ -737,6 +751,32 @@ write retries.
 
 Paginated record lists support `--all`, `--limit`, and `--after`. Keep the same
 profile, outlet, and filters when continuing a list.
+
+### Send files
+
+Add `--file` to send an image, video, audio or document; the CLI uploads it,
+waits until it is ready and sends the message:
+
+```sh
+gatherdeal whatsapp messages create --send \
+  --input '{"chat_id":"<chat-id>","type":"document"}' --file ./report.pdf
+cat a.png | gatherdeal whatsapp messages create --send \
+  --input '{"chat_id":"<chat-id>","type":"image"}' --file - --filename a.png
+```
+
+`type` selects where the file goes, so leave `file_id` out; add `caption` or a
+document's `file_name` under the member of that name. For a phone send, give
+`agent_id` and `to` instead of `chat_id`. `-` reads standard input and needs
+`--filename`; it cannot be combined with `--input -`. Besides
+`whatsapp.message.send`, the access needs `storage.file.upload` and
+`storage.file.read`. `--dry-run` uploads nothing.
+
+The file goes to `--outlet`, which must then be the agent's outlet. Without it
+the file belongs to the organization, which needs `storage.file.upload` for
+every outlet.
+
+If the command fails, run it again with the same file and `--idempotency-key`:
+the file is not uploaded twice.
 
 ### WhatsApp groups
 

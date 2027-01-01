@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:d1ddbd515059295b1d0e1b3654cbd96aefcc564526a155d948d864c49b7289ef.
+// Contract: identity v1, bundle digest sha256:149af9beb353868a8e845f9b8f11ab00a3a8c3a32b10651a8cbed485740fd479.
 
 // Package identityv1 calls the published identity v1 operations
 // described by contracts/identity/v1/openapi.json. It imports the
@@ -34,7 +34,7 @@ const (
 	Version = "v1"
 	// BundleDigest is the digest of the public contract this package was
 	// generated from (see contracts/manifest.json).
-	BundleDigest = "sha256:d1ddbd515059295b1d0e1b3654cbd96aefcc564526a155d948d864c49b7289ef"
+	BundleDigest = "sha256:149af9beb353868a8e845f9b8f11ab00a3a8c3a32b10651a8cbed485740fd479"
 	// DefaultBaseURL is the production service root; request paths
 	// ("/v1/...") are appended to it.
 	DefaultBaseURL = "https://api.gatherdeal.ai/identity"

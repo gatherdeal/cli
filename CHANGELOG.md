@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- New `storage files upload <path|->` and `storage files download <file_id>
+  --output <path|->`, and `storage files read`.
+- `whatsapp messages create --file <path|->` uploads and sends an image, video,
+  audio or document in one command.
+- `whatsapp messages create` accepts `chat_id` for media sends.
+- New `whatsapp chat-messages fetch-media` asks for the media of a chat message.
+
 ## 0.20.0 (2026-12-28)
 
 - `whatsapp group-requests create` creates groups, adds members and renames

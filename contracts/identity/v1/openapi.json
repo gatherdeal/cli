@@ -2205,7 +2205,7 @@
       },
       "BusinessHoursIntervalOutput": {
         "type": "object",
-        "description": "BusinessHoursInterval is a half-open local-time interval within one day.\nMidnight-crossing openings are split into intervals on consecutive days.",
+        "description": "An opening period within one local day includes the start time but excludes\nthe end time. Hours that cross midnight are split across consecutive days.",
         "properties": {
           "start": {
             "type": "string",
@@ -3976,7 +3976,7 @@
       },
       "OpeningDay": {
         "type": "object",
-        "description": "OpeningDay is what applies on one local date.",
+        "description": "Opening hours for one local date. When `intervals` is empty, the location\nis closed if `level` is present. Otherwise, no hours were specified.",
         "properties": {
           "date": {
             "type": "string",
@@ -4007,7 +4007,7 @@
       },
       "OpeningDays": {
         "type": "object",
-        "description": "OpeningDays is what applies on each date of a requested range.",
+        "description": "Opening hours for each local date in the requested range, in date order.",
         "properties": {
           "timezone": {
             "type": "string",
@@ -4029,7 +4029,7 @@
       },
       "OpeningHoursHoliday": {
         "type": "object",
-        "description": "OpeningHoursHoliday names the public holiday a special day answers.",
+        "description": "The ID and name of the public holiday associated with this special day.",
         "properties": {
           "id": {
             "type": "string",
@@ -4047,7 +4047,7 @@
       },
       "OpeningHoursSpecialDay": {
         "type": "object",
-        "description": "OpeningHoursSpecialDay is a dated statement that replaces the normal week.",
+        "description": "For the specified dates, the organization or outlet closes, sets special\nhours, or explicitly follows its normal weekly schedule.",
         "properties": {
           "id": {
             "type": "string",
