@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.0 (2027-01-01)
 
 - New `storage files upload <path|->` and `storage files download <file_id>
   --output <path|->`, and `storage files read`.
