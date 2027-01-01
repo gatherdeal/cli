@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: whatsapp v1, bundle digest sha256:79ca4efb3006fcc2997eab874b5174ce62cbd99f2c55f15e7c869718f13399ed.
+// Contract: whatsapp v1, bundle digest sha256:6af3be4a96d07edb2f14b41306ada5664900c628b479302c1810528c0f3f87c3.
 package whatsappv1
 
 import (
@@ -1141,7 +1141,7 @@ type Broadcast struct {
 	UpdateAt         time.Time         `json:"update_at"`             // When the broadcast was last changed.
 }
 
-// BroadcastPauseReason says why a broadcast is paused; set iff paused.
+// Reason for the pause. Present if and only if the broadcast is paused.
 type BroadcastPauseReason string
 
 const (
@@ -1180,8 +1180,8 @@ func (e BroadcastPauseReason) String() string {
 	return string(e)
 }
 
-// BroadcastContent is a broadcast's content: a text body, or a template
-// rendered for each recipient with its params.
+// The message to broadcast: the same text for everyone or a template
+// filled in with each recipient's parameter values.
 type BroadcastContent struct {
 	Type     BroadcastContentType        `json:"type"`              // Content kind; selects which of text or template is set.
 	Text     *MessageText                `json:"text,omitzero"`     // The text body, for text content.
@@ -1222,7 +1222,7 @@ type MessageText struct {
 	Body string `json:"body"` // The message text.
 }
 
-// BroadcastTemplateReference names the template a broadcast renders.
+// The message template to use for this broadcast.
 type BroadcastTemplateReference struct {
 	ID string `json:"id"` // The message template to render.
 }
@@ -1290,8 +1290,8 @@ func (e BroadcastDistribution) String() string {
 	return string(e)
 }
 
-// BroadcastAffinityFallback is what happens to a recipient whose preferred
-// sender is gone: back to the pool, or failed with no_sender.
+// What to do when a recipient's preferred sender is gone: choose another
+// sender by round robin (`round_robin`) or fail the send with `no_sender` (`none`).
 type BroadcastAffinityFallback string
 
 const (
@@ -1322,16 +1322,16 @@ func (e BroadcastAffinityFallback) String() string {
 	return string(e)
 }
 
-// BroadcastInterval is the range each message's cooldown is drawn from:
-// after a broadcast message settles, its sender sends no other broadcast
-// message for the drawn time. 10 000 <= min_ms <= max_ms <= 600 000.
+// Range of delays between broadcast sends. After each broadcast message
+// succeeds or fails, the sender waits for a duration drawn from this range
+// before sending another broadcast message. 10 000 <= min_ms <= max_ms <= 600 000.
 type BroadcastInterval struct {
 	MinMs int `json:"min_ms"` // Shortest cooldown, in milliseconds.
 	MaxMs int `json:"max_ms"` // Longest cooldown, in milliseconds; at least min_ms.
 }
 
-// SendWindow is a recurring local wall-clock window in which a message may be
-// sent; outside it the message waits for the next opening.
+// Recurring period in local time when the message may be sent.
+// Outside this period, the message waits for the next opening.
 type SendWindow struct {
 	From     string `json:"from"`     // Opening time, "HH:MM" 24-hour, local to timezone.
 	To       string `json:"to"`       // Closing time, "HH:MM", exclusive; earlier than from wraps past midnight. Must differ from from.
@@ -1341,7 +1341,7 @@ type SendWindow struct {
 	Days []Weekday `json:"days,omitzero"`
 }
 
-// Weekday names the local date on which a send window occurrence opens.
+// Local day of the week on which the send window opens.
 type Weekday string
 
 const (
@@ -1382,7 +1382,7 @@ func (e Weekday) String() string {
 	return string(e)
 }
 
-// BroadcastSender is one sender agent and the recipients it took.
+// A sending agent and the counts of recipients assigned to it by status.
 type BroadcastSender struct {
 	AgentID  string `json:"agent_id"` // The sender agent.
 	Position int    `json:"position"` // The sender's place in the broadcast's sender order.
@@ -1425,7 +1425,7 @@ func (e BroadcastSenderState) String() string {
 	return string(e)
 }
 
-// BroadcastProgress counts the recipients by status.
+// Number of broadcast recipients in total and by status.
 type BroadcastProgress struct {
 	Total      int `json:"total"`      // All recipients of the broadcast.
 	Pending    int `json:"pending"`    // Recipients not yet handed to a sender.
@@ -1730,8 +1730,8 @@ type AddBroadcastRecipientsInput struct {
 	Recipients []BroadcastRecipientInput `json:"recipients"`
 }
 
-// BroadcastRecipientInput is one recipient of an upload batch: its number
-// and, for template content, the template's values for it.
+// One recipient in an upload batch. Provide the phone number and, for
+// template messages only, the parameter values for this recipient.
 type BroadcastRecipientInput struct {
 	To string `json:"to"` // The recipient's phone number.
 	// The template's values for this recipient, by parameter name; required
@@ -1775,8 +1775,8 @@ type PollChatMessagesOutput struct {
 	HasMore  bool          `json:"has_more"`  // More messages are ready now.
 }
 
-// ChatMessage is one message of a WhatsApp chat. A copy found to duplicate
-// another message is a tombstone: only id, rev and merged_into_id are set.
+// A message in a WhatsApp conversation. A duplicate is returned as a
+// tombstone with only `id`, `rev` and `merged_into_id` set.
 type ChatMessage struct {
 	ID string `json:"id"` // Chat message ID.
 	// Message revision. Pass it as `after_rev` when polling
@@ -1808,7 +1808,7 @@ type ChatMessage struct {
 	Receipt    *MessageReceipt   `json:"receipt,omitzero"`      // The receipt state of the account's own messages.
 }
 
-// ChatParty is one WhatsApp user as the agent's account sees them.
+// A WhatsApp user as seen by the agent's account.
 type ChatParty struct {
 	ID           string `json:"id"`                     // WhatsApp user ID in this service.
 	LID          string `json:"lid,omitzero"`           // The user's LID (privacy identity), "<digits>@lid"; absent when unknown.
@@ -2269,9 +2269,9 @@ type ContentReferral struct {
 // ReferralMediaType is the kind of a referral's preview media.
 type ReferralMediaType string
 
-// ChatMessageMedia is the state of a message's media file. A change of status
-// does not move the message's revision: read the message, or repeat the fetch
-// with its Idempotency-Key, to follow it.
+// Status of a message's media file. Status changes do not change the
+// message revision. To check the latest status, read the message again
+// or repeat the fetch with the same `Idempotency-Key`.
 type ChatMessageMedia struct {
 	MediaID string `json:"media_id"` // The media of the message.
 	// available: not fetched; requested: the fetch is running; stored: the
@@ -2312,15 +2312,15 @@ func (e MessageMediaStatus) String() string {
 	return string(e)
 }
 
-// ChatReaction is one user's current reaction to a chat message.
+// A user's current reaction to a chat message.
 type ChatReaction struct {
 	UserID    string    `json:"user_id"`    // The reacting WhatsApp user.
 	Emoji     string    `json:"emoji"`      // The reaction emoji.
 	ReactedAt time.Time `json:"reacted_at"` // When the user reacted.
 }
 
-// MessageReceipt is the WhatsApp receipt state of a sent message. Receipts
-// are best effort: a recipient with read receipts off never reports read.
+// WhatsApp delivery and read status for a sent message. Receipts are best
+// effort: recipients who disable read receipts never report a read.
 type MessageReceipt struct {
 	Status      MessageReceiptStatus `json:"status"`                // The highest receipt level reported.
 	SentAt      *time.Time           `json:"sent_at,omitzero"`      // When WhatsApp accepted the message.
@@ -2467,7 +2467,7 @@ type ListPageChat struct {
 	TotalPages *int   `json:"total_pages,omitzero"` // Pages of page_size; page mode with total=exact only.
 }
 
-// Chat is one WhatsApp conversation of an agent.
+// A WhatsApp conversation on the agent's account.
 type Chat struct {
 	Group            *ChatGroup `json:"group,omitzero"`           // Group details and inbox settings. Absent for direct chats.
 	ID               string     `json:"id"`                       // Chat ID.
@@ -3054,7 +3054,7 @@ type TemplateParam struct {
 	Kind TemplateParamKind `json:"kind"` // Value kind each send supplies for the parameter.
 }
 
-// TemplateVariant is one text variant of a message template.
+// One version of the text in a message template.
 type TemplateVariant struct {
 	ID        string `json:"id"`         // Variant ID.
 	Text      string `json:"text"`       // Variant text with {{name}} parameter placeholders.
@@ -3317,7 +3317,7 @@ func (e MessageKind) String() string {
 	return string(e)
 }
 
-// MessageReactionEmoji is the emoji a reaction send sets.
+// The emoji used for the agent's reaction, or an empty string to remove it.
 type MessageReactionEmoji struct {
 	Emoji string `json:"emoji"` // Empty when the send removes the agent's reaction.
 }
@@ -3551,31 +3551,31 @@ type SendMessageTemplate struct {
 	Params map[string]TemplateParamValue `json:"params"` // A value for every template parameter, by parameter name.
 }
 
-// MessageImage is an image to send.
+// An image to send with an optional caption.
 type MessageImage struct {
 	FileID  string `json:"file_id"`          // The storage file to send, at most 16 MiB.
 	Caption string `json:"caption,omitzero"` // Text shown with the image.
 }
 
-// MessageVideo is a video to send.
+// A video to send with an optional caption.
 type MessageVideo struct {
 	FileID  string `json:"file_id"`          // The storage file to send, at most 32 MiB.
 	Caption string `json:"caption,omitzero"` // Text shown with the video.
 }
 
-// MessageAudio is audio to send, as a voice note.
+// An audio file to send as a voice note.
 type MessageAudio struct {
 	FileID string `json:"file_id"` // The storage file to send, at most 16 MiB.
 }
 
-// MessageDocument is a file to send as a document.
+// A file to send as a document.
 type MessageDocument struct {
 	FileID   string `json:"file_id"`            // The storage file to send, at most 100 MiB.
 	Caption  string `json:"caption,omitzero"`   // Text shown with the document.
 	FileName string `json:"file_name,omitzero"` // Name shown to the recipient; defaults to the file's name.
 }
 
-// MessageReaction sets the agent's reaction on a chat message.
+// Set or remove the agent's reaction to a chat message.
 type MessageReaction struct {
 	// ID of the chat message to react to. A message sent through the API
 	// can be identified by its message ID. Reacting to a received message
@@ -3584,15 +3584,16 @@ type MessageReaction struct {
 	Emoji    string `json:"emoji,omitzero"` // One emoji; an empty string removes the agent's reaction.
 }
 
-// MessageEdit replaces the text of one of the agent's own text messages,
-// within 20 minutes of its send.
+// Replace the text of a message the agent sent as text. WhatsApp must
+// receive the edit within 20 minutes of the original send. The service
+// reserves the last minute for delivery.
 type MessageEdit struct {
 	TargetID string `json:"target_id"` // The chat message to edit.
 	Body     string `json:"body"`      // The new message text.
 }
 
-// MessageRevoke deletes one of the agent's own messages for everyone,
-// within 48 hours of its send.
+// Delete a message for everyone within 48 hours of sending it.
+// The agent can delete only its own messages.
 type MessageRevoke struct {
 	TargetID string `json:"target_id"` // The chat message to delete for everyone.
 }

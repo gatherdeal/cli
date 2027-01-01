@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: storage v1, bundle digest sha256:1266ee5b4f15c67637a2eb85fa11e222f7b84e269010b2d83fdc35eb2b845a87.
+// Contract: storage v1, bundle digest sha256:9646886aca3fbddaab247796ed1c8261deb4616e82fa514984d8ff3228fcd98e.
 package storagev1
 
 import (
@@ -216,7 +216,8 @@ func (e RateClass) String() string {
 	return string(e)
 }
 
-// ReadPublicFilesInput names the files to read.
+// List of 1 to 100 public files to read, with optional rendition and display
+// preferences for each file.
 type ReadPublicFilesInput struct {
 	Items []FileReadItem `json:"items"` // From 1 to 100 items.
 }
@@ -227,13 +228,13 @@ type FileReadItem struct {
 	Disposition ReadDisposition `json:"disposition,omitzero"` // Disposition asks how the URL is to be treated; inline when missing.
 }
 
-// AudioSelector is converted audio.
+// Format to request for converted audio.
 type AudioSelector struct {
 	Kind   MediaKind   `json:"kind"`   // Kind is pinned to "audio" when encoded.
 	Format AudioFormat `json:"format"` // Format is the encoding of the converted audio.
 }
 
-// MediaKind tells the members of MediaInfo and MediaSelector apart.
+// Identifies which fields apply to the media details or rendition request.
 type MediaKind string
 
 const (
@@ -268,7 +269,7 @@ func (e MediaKind) String() string {
 	return string(e)
 }
 
-// AudioFormat is the encoding of converted audio.
+// Encoding of the converted audio.
 type AudioFormat string
 
 const (
@@ -297,16 +298,16 @@ func (e AudioFormat) String() string {
 	return string(e)
 }
 
-// ImageSelector is a resized image.
+// Size and format to request for a resized image.
 type ImageSelector struct {
 	Kind   MediaKind   `json:"kind"`   // Kind is pinned to "image" when encoded.
 	Size   ImageSize   `json:"size"`   // Size bounds the long edge of the image.
 	Format ImageFormat `json:"format"` // Format is the encoding of the resized image.
 }
 
-// ImageSize bounds the long edge in pixels: nano 32, mini 96, small 256,
-// medium 640, large 1280, xlarge 1920, orig the source size. An image is never
-// enlarged.
+// Maximum length of the longer edge in pixels: nano 32, mini 96, small 256,
+// medium 640, large 1280, xlarge 1920. Use orig for the original dimensions.
+// Images are never enlarged.
 type ImageSize string
 
 const (
@@ -347,7 +348,7 @@ func (e ImageSize) String() string {
 	return string(e)
 }
 
-// ImageFormat is the encoding of a resized image.
+// Encoding of the resized image.
 type ImageFormat string
 
 const (
@@ -378,8 +379,9 @@ func (e ImageFormat) String() string {
 	return string(e)
 }
 
-// ReadDisposition is how the holder of the URL should treat the file. A type
-// that storage has not checked, or cannot show safely, is always a download.
+// How to handle the file at the URL: display it inline or download it.
+// Unchecked file types and types that cannot be displayed safely always
+// require a download.
 type ReadDisposition string
 
 const (
@@ -458,26 +460,26 @@ type FileRead struct {
 	RetryAfterMs     *int             `json:"retry_after_ms,omitzero"` // RetryAfterMs is how long to wait before asking again for the rendition.
 }
 
-// AudioInfo describes audio.
+// Duration and loudness waveform of the audio, when available.
 type AudioInfo struct {
 	Kind       MediaKind `json:"kind"`                 // Kind is pinned to "audio" when encoded.
 	DurationMs *int      `json:"duration_ms,omitzero"` // DurationMs is the playing time in milliseconds, absent until known.
 	Waveform   []int     `json:"waveform,omitzero"`    // Waveform is 100 loudness values from 0 to 255, over equal windows.
 }
 
-// GenericFileInfo is any other file.
+// Details for a file other than an image, audio or video.
 type GenericFileInfo struct {
 	Kind MediaKind `json:"kind"` // Kind is pinned to "file" when encoded.
 }
 
-// ImageInfo describes an image as displayed.
+// Dimensions of the image as displayed, when known.
 type ImageInfo struct {
 	Kind   MediaKind `json:"kind"`            // Kind is pinned to "image" when encoded.
 	Width  *int      `json:"width,omitzero"`  // Width is in pixels, absent until known.
 	Height *int      `json:"height,omitzero"` // Height is in pixels, absent until known.
 }
 
-// VideoInfo describes a video.
+// Dimensions and duration of the video, when known.
 type VideoInfo struct {
 	Kind       MediaKind `json:"kind"`                 // Kind is pinned to "video" when encoded.
 	Width      *int      `json:"width,omitzero"`       // Width is in pixels, absent until known.
@@ -485,8 +487,7 @@ type VideoInfo struct {
 	DurationMs *int      `json:"duration_ms,omitzero"` // DurationMs is the playing time in milliseconds, absent until known.
 }
 
-// FileStatus is the state of the file's bytes; unavailable means they are
-// missing from the store.
+// State of the file's contents. An unavailable file is missing from storage.
 type FileStatus string
 
 const (
@@ -511,7 +512,7 @@ func (e FileStatus) String() string {
 	return string(e)
 }
 
-// FileKind represents the kind of a file content or content variant.
+// Content category of the original file or one of its variants.
 type FileKind string
 
 const (
@@ -552,10 +553,11 @@ func (e FileKind) String() string {
 	return string(e)
 }
 
-// DerivativeStatus is the state of the requested rendition: ready, it is served;
-// processing, ask again after retry_after_ms; failed, it will not come, do not
-// ask again; ineligible with a url, no other size is made for this file, the url
-// is the original, show it. Absent, the state could not be read in time.
+// Status of the requested rendition. If ready, the URL serves the rendition.
+// If processing, retry after retry_after_ms milliseconds. If failed, do not
+// retry. If ineligible and a URL is present, display the original at that URL;
+// no other size is generated for this file. If omitted, the status could not
+// be retrieved in time.
 type DerivativeStatus string
 
 const (
@@ -709,7 +711,7 @@ type CreateFileUploadOutput struct {
 	Upload *FileUploadTarget `json:"upload,omitzero"` // Upload is missing once the bytes have arrived.
 }
 
-// FileUploadTarget is where to send the bytes: one request, without the API
+// Send the file contents to this URL in a single request without your API
 // credential.
 type FileUploadTarget struct {
 	Method    string            `json:"method"`     // Method is the HTTP method of the request.

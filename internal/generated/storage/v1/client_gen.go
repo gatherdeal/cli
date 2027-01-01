@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: storage v1, bundle digest sha256:1266ee5b4f15c67637a2eb85fa11e222f7b84e269010b2d83fdc35eb2b845a87.
+// Contract: storage v1, bundle digest sha256:9646886aca3fbddaab247796ed1c8261deb4616e82fa514984d8ff3228fcd98e.
 
 // Package storagev1 calls the published storage v1 operations
 // described by contracts/storage/v1/openapi.json. It imports the
@@ -35,7 +35,7 @@ const (
 	Version = "v1"
 	// BundleDigest is the digest of the public contract this package was
 	// generated from (see contracts/manifest.json).
-	BundleDigest = "sha256:1266ee5b4f15c67637a2eb85fa11e222f7b84e269010b2d83fdc35eb2b845a87"
+	BundleDigest = "sha256:9646886aca3fbddaab247796ed1c8261deb4616e82fa514984d8ff3228fcd98e"
 	// DefaultBaseURL is the production service root; request paths
 	// ("/v1/...") are appended to it.
 	DefaultBaseURL = "https://api.gatherdeal.ai/storage"

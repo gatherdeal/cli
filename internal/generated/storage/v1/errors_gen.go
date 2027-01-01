@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: storage v1, bundle digest sha256:1266ee5b4f15c67637a2eb85fa11e222f7b84e269010b2d83fdc35eb2b845a87.
+// Contract: storage v1, bundle digest sha256:9646886aca3fbddaab247796ed1c8261deb4616e82fa514984d8ff3228fcd98e.
 package storagev1
 
 // The problem runtime of this package: RFC 9457 problem documents with the

@@ -940,11 +940,11 @@
         "enum": [
           "aac"
         ],
-        "description": "AudioFormat is the encoding of converted audio."
+        "description": "Encoding of the converted audio."
       },
       "AudioInfo": {
         "type": "object",
-        "description": "AudioInfo describes audio.",
+        "description": "Duration and loudness waveform of the audio, when available.",
         "properties": {
           "kind": {
             "type": "string",
@@ -969,7 +969,7 @@
       },
       "AudioSelector": {
         "type": "object",
-        "description": "AudioSelector is converted audio.",
+        "description": "Format to request for converted audio.",
         "properties": {
           "kind": {
             "type": "string",
@@ -988,7 +988,7 @@
       },
       "AudioSelectorOutput": {
         "type": "object",
-        "description": "AudioSelector is converted audio.",
+        "description": "Format to request for converted audio.",
         "properties": {
           "kind": {
             "type": "string",
@@ -2223,7 +2223,7 @@
           "failed",
           "ineligible"
         ],
-        "description": "DerivativeStatus is the state of the requested rendition: ready, it is served;\nprocessing, ask again after retry_after_ms; failed, it will not come, do not\nask again; ineligible with a url, no other size is made for this file, the url\nis the original, show it. Absent, the state could not be read in time."
+        "description": "Status of the requested rendition. If ready, the URL serves the rendition.\nIf processing, retry after retry_after_ms milliseconds. If failed, do not\nretry. If ineligible and a URL is present, display the original at that URL;\nno other size is generated for this file. If omitted, the status could not\nbe retrieved in time."
       },
       "FileKind": {
         "type": "string",
@@ -2236,7 +2236,7 @@
           "archive",
           "other"
         ],
-        "description": "FileKind represents the kind of a file content or content variant."
+        "description": "Content category of the original file or one of its variants."
       },
       "FileRead": {
         "type": "object",
@@ -2413,11 +2413,11 @@
           "ready",
           "unavailable"
         ],
-        "description": "FileStatus is the state of the file's bytes; unavailable means they are\nmissing from the store."
+        "description": "State of the file's contents. An unavailable file is missing from storage."
       },
       "FileUploadTarget": {
         "type": "object",
-        "description": "FileUploadTarget is where to send the bytes: one request, without the API\ncredential.",
+        "description": "Send the file contents to this URL in a single request without your API\ncredential.",
         "properties": {
           "method": {
             "type": "string",
@@ -2498,7 +2498,7 @@
       },
       "GenericFileInfo": {
         "type": "object",
-        "description": "GenericFileInfo is any other file.",
+        "description": "Details for a file other than an image, audio or video.",
         "properties": {
           "kind": {
             "type": "string",
@@ -2613,11 +2613,11 @@
           "webp",
           "jpeg"
         ],
-        "description": "ImageFormat is the encoding of a resized image."
+        "description": "Encoding of the resized image."
       },
       "ImageInfo": {
         "type": "object",
-        "description": "ImageInfo describes an image as displayed.",
+        "description": "Dimensions of the image as displayed, when known.",
         "properties": {
           "kind": {
             "type": "string",
@@ -2638,7 +2638,7 @@
       },
       "ImageSelector": {
         "type": "object",
-        "description": "ImageSelector is a resized image.",
+        "description": "Size and format to request for a resized image.",
         "properties": {
           "kind": {
             "type": "string",
@@ -2662,7 +2662,7 @@
       },
       "ImageSelectorOutput": {
         "type": "object",
-        "description": "ImageSelector is a resized image.",
+        "description": "Size and format to request for a resized image.",
         "properties": {
           "kind": {
             "type": "string",
@@ -2694,7 +2694,7 @@
           "xlarge",
           "orig"
         ],
-        "description": "ImageSize bounds the long edge in pixels: nano 32, mini 96, small 256,\nmedium 640, large 1280, xlarge 1920, orig the source size. An image is never\nenlarged."
+        "description": "Maximum length of the longer edge in pixels: nano 32, mini 96, small 256,\nmedium 640, large 1280, xlarge 1920. Use orig for the original dimensions.\nImages are never enlarged."
       },
       "InternalErrorProblem": {
         "type": "object",
@@ -2940,7 +2940,7 @@
           "video",
           "file"
         ],
-        "description": "MediaKind tells the members of MediaInfo and MediaSelector apart."
+        "description": "Identifies which fields apply to the media details or rendition request."
       },
       "ParamIn": {
         "type": "string",
@@ -3320,7 +3320,7 @@
           "inline",
           "attachment"
         ],
-        "description": "ReadDisposition is how the holder of the URL should treat the file. A type\nthat storage has not checked, or cannot show safely, is always a download."
+        "description": "How to handle the file at the URL: display it inline or download it.\nUnchecked file types and types that cannot be displayed safely always\nrequire a download."
       },
       "ReadFilesOutput": {
         "type": "object",
@@ -3355,7 +3355,7 @@
       },
       "ReadPublicFilesInput": {
         "type": "object",
-        "description": "ReadPublicFilesInput names the files to read.",
+        "description": "List of 1 to 100 public files to read, with optional rendition and display\npreferences for each file.",
         "properties": {
           "items": {
             "type": [
@@ -3730,7 +3730,7 @@
       },
       "VideoInfo": {
         "type": "object",
-        "description": "VideoInfo describes a video.",
+        "description": "Dimensions and duration of the video, when known.",
         "properties": {
           "kind": {
             "type": "string",

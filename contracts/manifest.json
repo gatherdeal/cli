@@ -31733,8 +31733,8 @@
       "service_path": "/identity",
       "contract": "contracts/identity/v1/openapi.json",
       "go_package": "internal/generated/identity/v1",
-      "digest": "sha256:d1ddbd515059295b1d0e1b3654cbd96aefcc564526a155d948d864c49b7289ef",
-      "generated_go_digest": "sha256:65e271a140f93f0910f60cb7916e5a6ef34c541de1154c37d7d7b2621a648636",
+      "digest": "sha256:149af9beb353868a8e845f9b8f11ab00a3a8c3a32b10651a8cbed485740fd479",
+      "generated_go_digest": "sha256:6206d9dad03482c00418bfc90600947889c7ac73285276a5751c49d671bad2db",
       "operations": [
         {
           "public_id": "identity.organizations.opening_days.get",
@@ -32825,8 +32825,8 @@
       "service_path": "/storage",
       "contract": "contracts/storage/v1/openapi.json",
       "go_package": "internal/generated/storage/v1",
-      "digest": "sha256:1266ee5b4f15c67637a2eb85fa11e222f7b84e269010b2d83fdc35eb2b845a87",
-      "generated_go_digest": "sha256:9d2d6869fa453da2eab9d2e20c80766e42e93eebfb2c58173c566b43a8dba924",
+      "digest": "sha256:9646886aca3fbddaab247796ed1c8261deb4616e82fa514984d8ff3228fcd98e",
+      "generated_go_digest": "sha256:0a719480825525626ce90dd532650f00f15687df5cc8c5823578f364fb45d107",
       "operations": [
         {
           "public_id": "storage.files.read",
@@ -33417,8 +33417,8 @@
       "service_path": "/whatsapp",
       "contract": "contracts/whatsapp/v1/openapi.json",
       "go_package": "internal/generated/whatsapp/v1",
-      "digest": "sha256:79ca4efb3006fcc2997eab874b5174ce62cbd99f2c55f15e7c869718f13399ed",
-      "generated_go_digest": "sha256:4b4c2d66bf00f196293839aee16ca9eeb04c2653ce80e9ce37b7f9bf78094a64",
+      "digest": "sha256:6af3be4a96d07edb2f14b41306ada5664900c628b479302c1810528c0f3f87c3",
+      "generated_go_digest": "sha256:fe9cf7911baa4a24932a221472ed215d6f98af3b3841a74f6d8d2dfc02124d7a",
       "operations": [
         {
           "public_id": "whatsapp.agents.create",
@@ -37338,6 +37338,11 @@
               "retryable": false
             },
             {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
+            },
+            {
               "code": "VALIDATION_FAILED",
               "status": 422,
               "retryable": false
@@ -40094,6 +40099,11 @@
               "code": "UNAUTHORIZED",
               "status": 401,
               "retryable": false
+            },
+            {
+              "code": "UNAVAILABLE",
+              "status": 503,
+              "retryable": true
             },
             {
               "code": "VALIDATION_FAILED",

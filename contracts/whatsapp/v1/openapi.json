@@ -12295,7 +12295,7 @@
             }
           },
           "503": {
-            "description": "Service Unavailable: problem document (WHATSAPP_MEDIA_QUEUE_FULL)",
+            "description": "Service Unavailable: problem document (UNAVAILABLE, WHATSAPP_MEDIA_QUEUE_FULL)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -12318,12 +12318,16 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/UnavailableProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppMediaQueueFullProblem"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "UNAVAILABLE": "#/components/schemas/UnavailableProblem",
                       "WHATSAPP_MEDIA_QUEUE_FULL": "#/components/schemas/WhatsAppMediaQueueFullProblem"
                     }
                   }
@@ -19393,7 +19397,7 @@
             }
           },
           "503": {
-            "description": "Service Unavailable: problem document (WHATSAPP_FILE_NOT_READY, WHATSAPP_SYSTEM_AGENT_UNAVAILABLE)",
+            "description": "Service Unavailable: problem document (UNAVAILABLE, WHATSAPP_FILE_NOT_READY, WHATSAPP_SYSTEM_AGENT_UNAVAILABLE)",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/ProblemCacheControl"
@@ -19416,6 +19420,9 @@
                 "schema": {
                   "oneOf": [
                     {
+                      "$ref": "#/components/schemas/UnavailableProblem"
+                    },
+                    {
                       "$ref": "#/components/schemas/WhatsAppFileNotReadyProblem"
                     },
                     {
@@ -19425,6 +19432,7 @@
                   "discriminator": {
                     "propertyName": "code",
                     "mapping": {
+                      "UNAVAILABLE": "#/components/schemas/UnavailableProblem",
                       "WHATSAPP_FILE_NOT_READY": "#/components/schemas/WhatsAppFileNotReadyProblem",
                       "WHATSAPP_SYSTEM_AGENT_UNAVAILABLE": "#/components/schemas/WhatsAppSystemAgentUnavailableProblem"
                     }
@@ -20604,11 +20612,11 @@
           "round_robin",
           "none"
         ],
-        "description": "BroadcastAffinityFallback is what happens to a recipient whose preferred\nsender is gone: back to the pool, or failed with no_sender."
+        "description": "What to do when a recipient's preferred sender is gone: choose another\nsender by round robin (`round_robin`) or fail the send with `no_sender` (`none`)."
       },
       "BroadcastContent": {
         "type": "object",
-        "description": "BroadcastContent is a broadcast's content: a text body, or a template\nrendered for each recipient with its params.",
+        "description": "The message to broadcast: the same text for everyone or a template\nfilled in with each recipient's parameter values.",
         "properties": {
           "type": {
             "$ref": "#/components/schemas/BroadcastContentType",
@@ -20644,7 +20652,7 @@
       },
       "BroadcastContentOutput": {
         "type": "object",
-        "description": "BroadcastContent is a broadcast's content: a text body, or a template\nrendered for each recipient with its params.",
+        "description": "The message to broadcast: the same text for everyone or a template\nfilled in with each recipient's parameter values.",
         "properties": {
           "type": {
             "$ref": "#/components/schemas/BroadcastContentType",
@@ -20680,7 +20688,7 @@
       },
       "BroadcastInterval": {
         "type": "object",
-        "description": "BroadcastInterval is the range each message's cooldown is drawn from:\nafter a broadcast message settles, its sender sends no other broadcast\nmessage for the drawn time. 10 000 <= min_ms <= max_ms <= 600 000.",
+        "description": "Range of delays between broadcast sends. After each broadcast message\nsucceeds or fails, the sender waits for a duration drawn from this range\nbefore sending another broadcast message. 10 000 <= min_ms <= max_ms <= 600 000.",
         "properties": {
           "min_ms": {
             "type": "integer",
@@ -20703,7 +20711,7 @@
       },
       "BroadcastIntervalOutput": {
         "type": "object",
-        "description": "BroadcastInterval is the range each message's cooldown is drawn from:\nafter a broadcast message settles, its sender sends no other broadcast\nmessage for the drawn time. 10 000 <= min_ms <= max_ms <= 600 000.",
+        "description": "Range of delays between broadcast sends. After each broadcast message\nsucceeds or fails, the sender waits for a duration drawn from this range\nbefore sending another broadcast message. 10 000 <= min_ms <= max_ms <= 600 000.",
         "properties": {
           "min_ms": {
             "type": "integer",
@@ -20796,11 +20804,11 @@
           "sender_outlet_changed",
           "authority_lost"
         ],
-        "description": "BroadcastPauseReason says why a broadcast is paused; set iff paused."
+        "description": "Reason for the pause. Present if and only if the broadcast is paused."
       },
       "BroadcastProgress": {
         "type": "object",
-        "description": "BroadcastProgress counts the recipients by status.",
+        "description": "Number of broadcast recipients in total and by status.",
         "properties": {
           "total": {
             "type": "integer",
@@ -20963,7 +20971,7 @@
       },
       "BroadcastRecipientInput": {
         "type": "object",
-        "description": "BroadcastRecipientInput is one recipient of an upload batch: its number\nand, for template content, the template's values for it.",
+        "description": "One recipient in an upload batch. Provide the phone number and, for\ntemplate messages only, the parameter values for this recipient.",
         "properties": {
           "to": {
             "type": [
@@ -21031,7 +21039,7 @@
       },
       "BroadcastSender": {
         "type": "object",
-        "description": "BroadcastSender is one sender agent and the recipients it took.",
+        "description": "A sending agent and the counts of recipients assigned to it by status.",
         "properties": {
           "agent_id": {
             "type": "string",
@@ -21156,7 +21164,7 @@
       },
       "BroadcastTemplateReference": {
         "type": "object",
-        "description": "BroadcastTemplateReference names the template a broadcast renders.",
+        "description": "The message template to use for this broadcast.",
         "properties": {
           "id": {
             "type": "string",
@@ -21171,7 +21179,7 @@
       },
       "BroadcastTemplateReferenceOutput": {
         "type": "object",
-        "description": "BroadcastTemplateReference names the template a broadcast renders.",
+        "description": "The message template to use for this broadcast.",
         "properties": {
           "id": {
             "type": "string",
@@ -21185,7 +21193,7 @@
       },
       "Chat": {
         "type": "object",
-        "description": "Chat is one WhatsApp conversation of an agent.",
+        "description": "A WhatsApp conversation on the agent's account.",
         "properties": {
           "group": {
             "$ref": "#/components/schemas/ChatGroup",
@@ -21339,7 +21347,7 @@
       },
       "ChatMessage": {
         "type": "object",
-        "description": "ChatMessage is one message of a WhatsApp chat. A copy found to duplicate\nanother message is a tombstone: only id, rev and merged_into_id are set.",
+        "description": "A message in a WhatsApp conversation. A duplicate is returned as a\ntombstone with only `id`, `rev` and `merged_into_id` set.",
         "properties": {
           "id": {
             "type": "string",
@@ -21444,7 +21452,7 @@
       },
       "ChatMessageMedia": {
         "type": "object",
-        "description": "ChatMessageMedia is the state of a message's media file. A change of status\ndoes not move the message's revision: read the message, or repeat the fetch\nwith its Idempotency-Key, to follow it.",
+        "description": "Status of a message's media file. Status changes do not change the\nmessage revision. To check the latest status, read the message again\nor repeat the fetch with the same `Idempotency-Key`.",
         "properties": {
           "media_id": {
             "type": "string",
@@ -21528,7 +21536,7 @@
       },
       "ChatParty": {
         "type": "object",
-        "description": "ChatParty is one WhatsApp user as the agent's account sees them.",
+        "description": "A WhatsApp user as seen by the agent's account.",
         "properties": {
           "id": {
             "type": "string",
@@ -21563,7 +21571,7 @@
       },
       "ChatReaction": {
         "type": "object",
-        "description": "ChatReaction is one user's current reaction to a chat message.",
+        "description": "A user's current reaction to a chat message.",
         "properties": {
           "user_id": {
             "type": "string",
@@ -27987,7 +27995,7 @@
       },
       "MessageAudio": {
         "type": "object",
-        "description": "MessageAudio is audio to send, as a voice note.",
+        "description": "An audio file to send as a voice note.",
         "properties": {
           "file_id": {
             "type": "string",
@@ -28002,7 +28010,7 @@
       },
       "MessageDocument": {
         "type": "object",
-        "description": "MessageDocument is a file to send as a document.",
+        "description": "A file to send as a document.",
         "properties": {
           "file_id": {
             "type": "string",
@@ -28025,7 +28033,7 @@
       },
       "MessageEdit": {
         "type": "object",
-        "description": "MessageEdit replaces the text of one of the agent's own text messages,\nwithin 20 minutes of its send.",
+        "description": "Replace the text of a message the agent sent as text. WhatsApp must\nreceive the edit within 20 minutes of the original send. The service\nreserves the last minute for delivery.",
         "properties": {
           "target_id": {
             "type": "string",
@@ -28067,7 +28075,7 @@
       },
       "MessageImage": {
         "type": "object",
-        "description": "MessageImage is an image to send.",
+        "description": "An image to send with an optional caption.",
         "properties": {
           "file_id": {
             "type": "string",
@@ -28169,7 +28177,7 @@
       },
       "MessageReaction": {
         "type": "object",
-        "description": "MessageReaction sets the agent's reaction on a chat message.",
+        "description": "Set or remove the agent's reaction to a chat message.",
         "properties": {
           "target_id": {
             "type": "string",
@@ -28188,7 +28196,7 @@
       },
       "MessageReactionEmoji": {
         "type": "object",
-        "description": "MessageReactionEmoji is the emoji a reaction send sets.",
+        "description": "The emoji used for the agent's reaction, or an empty string to remove it.",
         "properties": {
           "emoji": {
             "type": "string",
@@ -28201,7 +28209,7 @@
       },
       "MessageReceipt": {
         "type": "object",
-        "description": "MessageReceipt is the WhatsApp receipt state of a sent message. Receipts\nare best effort: a recipient with read receipts off never reports read.",
+        "description": "WhatsApp delivery and read status for a sent message. Receipts are best\neffort: recipients who disable read receipts never report a read.",
         "properties": {
           "status": {
             "$ref": "#/components/schemas/MessageReceiptStatus",
@@ -28245,7 +28253,7 @@
       },
       "MessageRevoke": {
         "type": "object",
-        "description": "MessageRevoke deletes one of the agent's own messages for everyone,\nwithin 48 hours of its send.",
+        "description": "Delete a message for everyone within 48 hours of sending it.\nThe agent can delete only its own messages.",
         "properties": {
           "target_id": {
             "type": "string",
@@ -28431,7 +28439,7 @@
       },
       "MessageVideo": {
         "type": "object",
-        "description": "MessageVideo is a video to send.",
+        "description": "A video to send with an optional caption.",
         "properties": {
           "file_id": {
             "type": "string",
@@ -29713,7 +29721,7 @@
       },
       "SendWindow": {
         "type": "object",
-        "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+        "description": "Recurring period in local time when the message may be sent.\nOutside this period, the message waits for the next opening.",
         "properties": {
           "from": {
             "type": "string",
@@ -29750,7 +29758,7 @@
       },
       "SendWindowOutput": {
         "type": "object",
-        "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+        "description": "Recurring period in local time when the message may be sent.\nOutside this period, the message waits for the next opening.",
         "properties": {
           "from": {
             "type": "string",
@@ -30063,7 +30071,7 @@
       },
       "TemplateVariant": {
         "type": "object",
-        "description": "TemplateVariant is one text variant of a message template.",
+        "description": "One version of the text in a message template.",
         "properties": {
           "id": {
             "type": "string",
@@ -30434,7 +30442,7 @@
           "sat",
           "sun"
         ],
-        "description": "Weekday names the local date on which a send window occurrence opens."
+        "description": "Local day of the week on which the send window opens."
       },
       "WhatsAppAgentFileNoOwnerProblem": {
         "type": "object",

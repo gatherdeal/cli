@@ -1,5 +1,5 @@
 // Code generated automatically. DO NOT EDIT.
-// Contract: identity v1, bundle digest sha256:d1ddbd515059295b1d0e1b3654cbd96aefcc564526a155d948d864c49b7289ef.
+// Contract: identity v1, bundle digest sha256:149af9beb353868a8e845f9b8f11ab00a3a8c3a32b10651a8cbed485740fd479.
 package identityv1
 
 // The problem runtime of this package: RFC 9457 problem documents with the

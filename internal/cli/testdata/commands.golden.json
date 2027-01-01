@@ -2388,7 +2388,7 @@
             },
             "MessageAudio": {
               "additionalProperties": false,
-              "description": "MessageAudio is audio to send, as a voice note.",
+              "description": "An audio file to send as a voice note.",
               "properties": {
                 "file_id": {
                   "description": "The storage file to send, at most 16 MiB.",
@@ -2403,7 +2403,7 @@
             },
             "MessageDocument": {
               "additionalProperties": false,
-              "description": "MessageDocument is a file to send as a document.",
+              "description": "A file to send as a document.",
               "properties": {
                 "caption": {
                   "description": "Text shown with the document.",
@@ -2426,7 +2426,7 @@
             },
             "MessageEdit": {
               "additionalProperties": false,
-              "description": "MessageEdit replaces the text of one of the agent's own text messages,\nwithin 20 minutes of its send.",
+              "description": "Replace the text of a message the agent sent as text. WhatsApp must\nreceive the edit within 20 minutes of the original send. The service\nreserves the last minute for delivery.",
               "properties": {
                 "body": {
                   "description": "The new message text.",
@@ -2447,7 +2447,7 @@
             },
             "MessageImage": {
               "additionalProperties": false,
-              "description": "MessageImage is an image to send.",
+              "description": "An image to send with an optional caption.",
               "properties": {
                 "caption": {
                   "description": "Text shown with the image.",
@@ -2466,7 +2466,7 @@
             },
             "MessageReaction": {
               "additionalProperties": false,
-              "description": "MessageReaction sets the agent's reaction on a chat message.",
+              "description": "Set or remove the agent's reaction to a chat message.",
               "properties": {
                 "emoji": {
                   "description": "One emoji; an empty string removes the agent's reaction.",
@@ -2485,7 +2485,7 @@
             },
             "MessageRevoke": {
               "additionalProperties": false,
-              "description": "MessageRevoke deletes one of the agent's own messages for everyone,\nwithin 48 hours of its send.",
+              "description": "Delete a message for everyone within 48 hours of sending it.\nThe agent can delete only its own messages.",
               "properties": {
                 "target_id": {
                   "description": "The chat message to delete for everyone.",
@@ -2514,7 +2514,7 @@
             },
             "MessageVideo": {
               "additionalProperties": false,
-              "description": "MessageVideo is a video to send.",
+              "description": "A video to send with an optional caption.",
               "properties": {
                 "caption": {
                   "description": "Text shown with the video.",
@@ -2609,7 +2609,7 @@
             },
             "SendWindow": {
               "additionalProperties": false,
-              "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+              "description": "Recurring period in local time when the message may be sent.\nOutside this period, the message waits for the next opening.",
               "properties": {
                 "days": {
                   "description": "Weekdays on which the window opens, unique; absent or empty means\nevery day. A window that wraps past midnight belongs to the day it opens.",
@@ -2722,7 +2722,7 @@
               "type": "object"
             },
             "Weekday": {
-              "description": "Weekday names the local date on which a send window occurrence opens.",
+              "description": "Local day of the week on which the send window opens.",
               "enum": [
                 "mon",
                 "tue",
@@ -12317,7 +12317,7 @@
         "input_schema": {
           "$defs": {
             "BroadcastAffinityFallback": {
-              "description": "BroadcastAffinityFallback is what happens to a recipient whose preferred\nsender is gone: back to the pool, or failed with no_sender.",
+              "description": "What to do when a recipient's preferred sender is gone: choose another\nsender by round robin (`round_robin`) or fail the send with `no_sender` (`none`).",
               "enum": [
                 "round_robin",
                 "none"
@@ -12326,7 +12326,7 @@
             },
             "BroadcastContent": {
               "additionalProperties": false,
-              "description": "BroadcastContent is a broadcast's content: a text body, or a template\nrendered for each recipient with its params.",
+              "description": "The message to broadcast: the same text for everyone or a template\nfilled in with each recipient's parameter values.",
               "properties": {
                 "template": {
                   "description": "The template rendered for each recipient, for template content.",
@@ -12377,7 +12377,7 @@
             },
             "BroadcastInterval": {
               "additionalProperties": false,
-              "description": "BroadcastInterval is the range each message's cooldown is drawn from:\nafter a broadcast message settles, its sender sends no other broadcast\nmessage for the drawn time. 10 000 \u003c= min_ms \u003c= max_ms \u003c= 600 000.",
+              "description": "Range of delays between broadcast sends. After each broadcast message\nsucceeds or fails, the sender waits for a duration drawn from this range\nbefore sending another broadcast message. 10 000 \u003c= min_ms \u003c= max_ms \u003c= 600 000.",
               "properties": {
                 "max_ms": {
                   "description": "Longest cooldown, in milliseconds; at least min_ms.",
@@ -12400,7 +12400,7 @@
             },
             "BroadcastTemplateReference": {
               "additionalProperties": false,
-              "description": "BroadcastTemplateReference names the template a broadcast renders.",
+              "description": "The message template to use for this broadcast.",
               "properties": {
                 "id": {
                   "description": "The message template to render.",
@@ -12437,7 +12437,7 @@
             },
             "SendWindow": {
               "additionalProperties": false,
-              "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+              "description": "Recurring period in local time when the message may be sent.\nOutside this period, the message waits for the next opening.",
               "properties": {
                 "days": {
                   "description": "Weekdays on which the window opens, unique; absent or empty means\nevery day. A window that wraps past midnight belongs to the day it opens.",
@@ -12473,7 +12473,7 @@
               "type": "object"
             },
             "Weekday": {
-              "description": "Weekday names the local date on which a send window occurrence opens.",
+              "description": "Local day of the week on which the send window opens.",
               "enum": [
                 "mon",
                 "tue",
@@ -12890,7 +12890,7 @@
           "$defs": {
             "BroadcastRecipientInput": {
               "additionalProperties": false,
-              "description": "BroadcastRecipientInput is one recipient of an upload batch: its number\nand, for template content, the template's values for it.",
+              "description": "One recipient in an upload batch. Provide the phone number and, for\ntemplate messages only, the parameter values for this recipient.",
               "properties": {
                 "params": {
                   "additionalProperties": {
@@ -13412,7 +13412,7 @@
         "input_schema": {
           "$defs": {
             "BroadcastAffinityFallback": {
-              "description": "BroadcastAffinityFallback is what happens to a recipient whose preferred\nsender is gone: back to the pool, or failed with no_sender.",
+              "description": "What to do when a recipient's preferred sender is gone: choose another\nsender by round robin (`round_robin`) or fail the send with `no_sender` (`none`).",
               "enum": [
                 "round_robin",
                 "none"
@@ -13421,7 +13421,7 @@
             },
             "BroadcastContent": {
               "additionalProperties": false,
-              "description": "BroadcastContent is a broadcast's content: a text body, or a template\nrendered for each recipient with its params.",
+              "description": "The message to broadcast: the same text for everyone or a template\nfilled in with each recipient's parameter values.",
               "properties": {
                 "template": {
                   "description": "The template rendered for each recipient, for template content.",
@@ -13472,7 +13472,7 @@
             },
             "BroadcastInterval": {
               "additionalProperties": false,
-              "description": "BroadcastInterval is the range each message's cooldown is drawn from:\nafter a broadcast message settles, its sender sends no other broadcast\nmessage for the drawn time. 10 000 \u003c= min_ms \u003c= max_ms \u003c= 600 000.",
+              "description": "Range of delays between broadcast sends. After each broadcast message\nsucceeds or fails, the sender waits for a duration drawn from this range\nbefore sending another broadcast message. 10 000 \u003c= min_ms \u003c= max_ms \u003c= 600 000.",
               "properties": {
                 "max_ms": {
                   "description": "Longest cooldown, in milliseconds; at least min_ms.",
@@ -13495,7 +13495,7 @@
             },
             "BroadcastTemplateReference": {
               "additionalProperties": false,
-              "description": "BroadcastTemplateReference names the template a broadcast renders.",
+              "description": "The message template to use for this broadcast.",
               "properties": {
                 "id": {
                   "description": "The message template to render.",
@@ -13524,7 +13524,7 @@
             },
             "SendWindow": {
               "additionalProperties": false,
-              "description": "SendWindow is a recurring local wall-clock window in which a message may be\nsent; outside it the message waits for the next opening.",
+              "description": "Recurring period in local time when the message may be sent.\nOutside this period, the message waits for the next opening.",
               "properties": {
                 "days": {
                   "description": "Weekdays on which the window opens, unique; absent or empty means\nevery day. A window that wraps past midnight belongs to the day it opens.",
@@ -13560,7 +13560,7 @@
               "type": "object"
             },
             "Weekday": {
-              "description": "Weekday names the local date on which a send window occurrence opens.",
+              "description": "Local day of the week on which the send window opens.",
               "enum": [
                 "mon",
                 "tue",
@@ -15705,7 +15705,7 @@
         "input_schema": {
           "$defs": {
             "AudioFormat": {
-              "description": "AudioFormat is the encoding of converted audio.",
+              "description": "Encoding of the converted audio.",
               "enum": [
                 "aac"
               ],
@@ -15713,7 +15713,7 @@
             },
             "AudioSelector": {
               "additionalProperties": false,
-              "description": "AudioSelector is converted audio.",
+              "description": "Format to request for converted audio.",
               "properties": {
                 "format": {
                   "$ref": "#/$defs/AudioFormat",
@@ -15767,7 +15767,7 @@
               "type": "object"
             },
             "ImageFormat": {
-              "description": "ImageFormat is the encoding of a resized image.",
+              "description": "Encoding of the resized image.",
               "enum": [
                 "webp",
                 "jpeg"
@@ -15776,7 +15776,7 @@
             },
             "ImageSelector": {
               "additionalProperties": false,
-              "description": "ImageSelector is a resized image.",
+              "description": "Size and format to request for a resized image.",
               "properties": {
                 "format": {
                   "$ref": "#/$defs/ImageFormat",
@@ -15799,7 +15799,7 @@
               "type": "object"
             },
             "ImageSize": {
-              "description": "ImageSize bounds the long edge in pixels: nano 32, mini 96, small 256,\nmedium 640, large 1280, xlarge 1920, orig the source size. An image is never\nenlarged.",
+              "description": "Maximum length of the longer edge in pixels: nano 32, mini 96, small 256,\nmedium 640, large 1280, xlarge 1920. Use orig for the original dimensions.\nImages are never enlarged.",
               "enum": [
                 "nano",
                 "mini",
@@ -15812,7 +15812,7 @@
               "type": "string"
             },
             "ReadDisposition": {
-              "description": "ReadDisposition is how the holder of the URL should treat the file. A type\nthat storage has not checked, or cannot show safely, is always a download.",
+              "description": "How to handle the file at the URL: display it inline or download it.\nUnchecked file types and types that cannot be displayed safely always\nrequire a download.",
               "enum": [
                 "inline",
                 "attachment"
@@ -15821,7 +15821,7 @@
             }
           },
           "additionalProperties": false,
-          "description": "ReadPublicFilesInput names the files to read.",
+          "description": "List of 1 to 100 public files to read, with optional rendition and display\npreferences for each file.",
           "properties": {
             "items": {
               "description": "From 1 to 100 items.",
